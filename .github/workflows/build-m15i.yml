@@ -1,0 +1,26 @@
+name: Build verified M15I candidate
+on:
+  push:
+    branches: ['candidate/222-M15I']
+    paths: ['.github/workflows/build-m15i.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct locally browser-tested exact HTML
+        run: |
+          python3 build_m15i.py index.html mma-career-v222-M15I.html
+          echo '8711f06ed12a16880d94ad3d87d657c9595cb01fbeab5bbd8932ef17f63c48bf  mma-career-v222-M15I.html' | sha256sum -c -
+          test "$(git hash-object mma-career-v222-M15I.html)" = f7df3bbc186ec398a08080d6fe4c74925120218b
+          test "$(wc -c < mma-career-v222-M15I.html)" = 7876024
+      - name: Preserve exact verified candidate, not main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M15I.html
+          git commit -m 'Archive exact verified M15I candidate HTML'
+          git push origin HEAD:refs/heads/candidate/222-M15I
