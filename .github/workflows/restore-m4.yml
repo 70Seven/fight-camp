@@ -1,0 +1,36 @@
+name: Reconstruct verified M4 candidate
+on:
+  push:
+    branches: ["transfer/222-M4"]
+    paths: [".github/workflows/restore-m4.yml"]
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore and verify candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp fight-camp-M4.patch /tmp/fight-camp-M4.patch
+          test "$(git hash-object /tmp/fight-camp-M4.patch)" = 25eb75e9bb481728d6ac82c9f7e67921812fc700
+          git checkout --detach d76db451e98ba18c64a08f9c77d4e7c272dc5b96
+          test "$(git hash-object index.html)" = 2b366917bf12cd257e4f9febf38a086a714ba78b
+          git apply --unidiff-zero /tmp/fight-camp-M4.patch
+          test "$(wc -c < index.html | tr -d ' ')" = 7848178
+          test "$(git hash-object index.html)" = 1264828f1666f6e0e0604a9d0321e75a02f5123f
+          echo "39673c16d75149c716030826ed67f3ed85410d9fd2ee295f9c4a1a3e1cff1aa3  index.html" | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("CHANGELOG.md")
+          p.write_text("## 222-M4 FINAL EXCHANGE — 2026-12-15\n\n- 一本決着時の接触・タップ・技の解除・勝利表示を改善。\n- Chromium 390/320幅で登録・計量成功・試合・勝利を検証。84試行、3400フレーム、旧版との判定一致。\n- Ver.242原本未回収、未統合。実機Safari・怪我・計量失敗は未検証。\n\n"+p.read_text())
+          PY
+          git config user.name "fight-camp-build"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "222-M4: verified final exchange animation"
+          git push origin HEAD:refs/heads/candidate/222-M4
