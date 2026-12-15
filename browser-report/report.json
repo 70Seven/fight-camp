@@ -1,0 +1,62 @@
+{
+  "sha256": "2519daa8c42190f410a1fb0149eedaf8f6a1458a5bee22463553ddc522b0da72",
+  "baseline": false,
+  "cases": [
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "register": true,
+      "save_load": true,
+      "spar_before": {
+        "h": 100,
+        "oh": 100,
+        "st": 100,
+        "turn": 0
+      },
+      "spar_after": {
+        "h": 100,
+        "oh": 92.5,
+        "st": 93,
+        "turn": 0
+      },
+      "M8": {
+        "frames": 22,
+        "adjusted": 4,
+        "rejected": 0,
+        "before": 429.9951180544493,
+        "after": 428.2156166322449
+      },
+      "page_errors": []
+    },
+    {
+      "viewport": [
+        320,
+        568
+      ],
+      "register": true,
+      "save_load": true,
+      "spar_before": {
+        "h": 100,
+        "oh": 100,
+        "st": 100,
+        "turn": 0
+      },
+      "spar_after": {
+        "h": 100,
+        "oh": 93.5,
+        "st": 93,
+        "turn": 0
+      },
+      "M8": {
+        "frames": 23,
+        "adjusted": 5,
+        "rejected": 0,
+        "before": 437.9146625386833,
+        "after": 435.35375512943085
+      },
+      "page_errors": []
+    }
+  ]
+}
