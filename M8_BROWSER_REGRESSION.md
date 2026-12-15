@@ -26,3 +26,6 @@ Direct 7.9 MB UTF-8 and 10.5 MB base64 API blob uploads failed with an HTTP/2 bo
 4. On successful Chromium test, commit the exact candidate to the transfer branch with ordinary non-force git push. A subsequent main release can use the existing blob SHA with create_tree/create_commit/update_ref and expected main head, without transferring the HTML again.
 5. Never treat CI reconstruction as V242 original recovery. Original V242 still missing, no hash or bytes, no delta parts transferred. Keep the original recovery instructions unchanged.
 6. Public Pages deployment workflow run 49578798947 succeeded. Exact public response verification is a separate step in verify-m8.yml.
+
+## Final public verification
+Exact public response verification succeeded on 2026-12-16 00:41 JST. Run 49578976715, job 152664788363 fetched https://70seven.github.io/fight-camp/?v=222-M8 and matched the candidate SHA-256. First request timed out; retry returned exact bytes. Both GitHub Pages deployment (49578798947) and independent public response check passed.
