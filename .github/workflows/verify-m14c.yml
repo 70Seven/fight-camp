@@ -1,0 +1,49 @@
+name: Verify M14C candidate (no deployment)
+on:
+  push:
+    branches: ['candidate/222-M14C']
+    paths: ['.github/workflows/verify-m14c.yml', 'build_m14c.py', 'browser_smoke_m14c.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fight-camp-m14c-verify
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build from immutable M13
+        run: |
+          git show cb79152cd14ff694259849f3b8f689c6b026b27d:index.html > /tmp/fc-base.html
+          python3 build_m14c.py /tmp/fc-base.html mma-career-v222-M14C.html
+          echo '2519daa8c42190f410a1fb0149eedaf8f6a1458a5bee22463553ddc522b0da72  mma-career-v222-M14C.html' | sha256sum -c -
+          test "$(git hash-object mma-career-v222-M14C.html)" = 5ac892024995cbd0f6abf89865c03db445a9cf04
+      - name: Install test-only browser
+        run: |
+          python3 -m pip install playwright==1.51.0
+          python3 -m playwright install --with-deps chromium
+      - name: Chromium smoke
+        run: python3 browser_smoke_m14c.py mma-career-v222-M14C.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M14C-candidate-and-browser-report
+          path: |
+            mma-career-v222-M14C.html
+            browser-report/
+          retention-days: 30
+      - name: Preserve only successful candidate
+        if: success() && github.ref == 'refs/heads/candidate/222-M14C'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M14C.html browser-report/report.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Preserve browser-tested M14C candidate [skip ci]'
+            git push origin HEAD:refs/heads/candidate/222-M14C
+          fi
