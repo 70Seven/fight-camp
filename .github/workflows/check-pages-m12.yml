@@ -1,0 +1,27 @@
+name: Confirm M12 Pages bytes
+on:
+  push:
+    branches: ['transfer/222-M12']
+    paths: ['.github/workflows/check-pages-m12.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare public response with tested M12 hash
+        run: |
+          expected=eb78bfcbb4408928896bbcf83595b98e382e03e1dd511de2ce3ebe47abb1812f
+          for i in $(seq 1 18); do
+            if curl -fLsS --max-time 15 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?verify=m12-$i" -o /tmp/pages-m12.html; then
+              got=$(sha256sum /tmp/pages-m12.html | cut -d ' ' -f1)
+              echo "Attempt $i SHA-256 $got"
+              if [ "$got" = "$expected" ]; then
+                echo "M12 public bytes match exactly"
+                exit 0
+              fi
+            fi
+            sleep 8
+          done
+          exit 1
