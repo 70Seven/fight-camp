@@ -1,0 +1,107 @@
+--- a/index.html
++++ b/index.html
+@@ -9 +9 @@
+-<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M3 — FOOTWORK</title><style>
++<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M4 — FINAL EXCHANGE</title><style>
+@@ -8186,0 +8187 @@
++  M4 synchronizes submission contact, tap-out and release with the action clock.
+@@ -8985 +8985,0 @@
+- if(u<.179||e.m==='一本'&&u<.235)return;
+@@ -8986,0 +8987,2 @@
++ const phase=!ko&&view.pair?.stop&&Number.isFinite(view.pair.t)?view.pair.t:u;
++ if(ko?u<.179:!settled&&phase<.235)return;
+@@ -8988 +8990 @@
+- const x=C(settled?w*(won?.61:.39):ko?.5*(pos[0]+pos[1]):w*.5,w*.28,w*.72);
++ const x=C(settled?ko?w*(won?.61:.39):pos[won?0:1]:ko?.5*(pos[0]+pos[1]):w*.5,w*.28,w*.72);
+@@ -8990 +8992 @@
+- const a=still?1:step(u,ko?.179:.235,ko?.269:.316)*(1-gate(u,ko?.65:.45,ko?.701:.535,.711,.773));
++ const a=still?1:step(phase,ko?.179:.235,ko?.269:.316)*(1-gate(u,ko?.65:.45,ko?.701:.535,.711,.773));
+@@ -9038,0 +9041,8 @@
++// M4: map the first beat of a finish to its actual contact instant, not the
++// playback speed. Keep the hand taps and release inside the original cinema.
++const tallyM4={finishes:0,releases:0,softened:0};
++function finishPhaseM4(ct,contact){
++ // The cinema still needs enough time to move both bodies at 4x.
++ const grip=Math.max(contact,.185);
++ return ct<=grip?.19*ct/grip:.19+(.424-.19)*(ct-grip)/(.424-grip);
++}
+@@ -9058 +9068,6 @@
+- if(stop&&!q.stop){q.stop=e;tallyM2.stops++}
++ if(stop&&q.stop!==e){
++   q.stop=e;q.stopBase=(scene.last||fs).map(captureActor);
++   q.mid=(q.stopBase[0].x+q.stopBase[1].x)/2;
++   q.contactPhase=C((m.t+m.d*c-e.start)/e.duration,.035,.31);
++   q.release=null;q.releaseAt=null;tallyM2.stops++;tallyM4.finishes++;
++ }
+@@ -9060,2 +9075,2 @@
+- const t=stop?ct:c===.5?ph:ph<c?.5*ph/c:.5+.5*(ph-c)/(1-c);
+- const engage=step(t,0,stop?.21:.46),letGo=stop?step(t,.429,.625):step(t,hit?.653:.443,hit?.99:.836),
++ const t=stop?finishPhaseM4(ct,q.contactPhase):c===.5?ph:ph<c?.5*ph/c:.5+.5*(ph-c)/(1-c);
++ const engage=step(t,0,stop?.19:.46),letGo=stop?step(t,.429,.625):step(t,hit?.653:.443,hit?.99:.836),
+@@ -9095 +9110 @@
+- const base=q.base;
++ const base=stop?q.stopBase:q.base;
+@@ -9112,0 +9128,5 @@
++ // The small contact reaction stays on the action clock even at fast speed.
++ if(stop){
++   const cue=gate(ct,q.contactPhase-.012,q.contactPhase+.018,q.contactPhase+.032,q.contactPhase+.072);
++   v.p.dy+=6*cue;v.p.headTurn+=.026*cue;
++ }
+@@ -9138 +9158 @@
+- const tap=stop?gate(ct,.164,.215,.398,.467):0;
++ const tap=stop?gate(t,.19,.224,.398,.424):0;
+@@ -9142 +9162 @@
+-   pulse=gate(ct,.202,.247,.252,.295)+gate(ct,.303,.346,.351,.392);
++   pulse=gate(t,.224,.247,.253,.292)+gate(t,.303,.346,.352,.392);
+@@ -9194 +9214,6 @@
+- if(!q.release)q.release=(scene.last||view.fs).map(captureActor);
++ if(!q.release){
++   q.release=(scene.last||view.fs).map(captureActor);
++   // A delayed animation frame starts from the last visible hold, rather than
++   // skipping part of the first release pose. Catch up safely after a long gap.
++   q.releaseAt=C(t,.424,.49);tallyM4.releases++;
++ }
+@@ -9201 +9226 @@
+- const mid=w*.50,near=mid-d*Math.min(w*.19,38*sc),far=mid+d*Math.min(w*.20,42*sc);
++ const mid=C(q.mid,w*.32,w*.68),near=mid-d*Math.min(w*.19,38*sc),far=mid+d*Math.min(w*.20,42*sc);
+@@ -9214 +9239 @@
+- const straight=captureActor(a);
++ const straight=captureActor(a);straight.x=near;
+@@ -9219 +9244 @@
+- poseAt(a,[[.424,win],[.579,kneel],[.672,push],[.764,stand],[.919,straight],[1,straight]]);
++ poseAt(a,[[q.releaseAt,win],[.579,kneel],[.672,push],[.764,stand],[.919,straight],[1,straight]]);
+@@ -9223 +9248 @@
+- poseAt(v,[[.424,def],[.677,seated],[1,tired]]);
++ poseAt(v,[[q.releaseAt,def],[.677,seated],[1,tired]]);
+@@ -9225 +9250 @@
+- const arch=gate(t,.424,.535,.549,.67);
++ const arch=gate(t,q.releaseAt,.535,.549,.67);
+@@ -9228 +9253 @@
+-   const pass=gate(t,.424,.457,.492,.568);
++   const pass=gate(t,q.releaseAt,Math.max(.457,q.releaseAt+.018),.515,.568);
+@@ -9232 +9257 @@
+- view.pair={w:a.i,kind:q.kind,stop:true,pulse:0,layer:t<.49&&(q.kind!=='choke'||!a.top)};
++ view.pair={w:a.i,kind:q.kind,stop:true,pulse:0,t,layer:t<.49&&(q.kind!=='choke'||!a.top)};
+@@ -9234,0 +9260,16 @@
++// Preserve a paired silhouette if a frame arrives late or the action is fast.
++// Both fighters use the same blend weight, so the held limbs do not detach.
++function softenFinishM4(fs,b,sc,dt){
++ if(!view.pair?.stop||!scene.last||!(dt>0&&dt<=100))return;
++ const rate=C(dt/(1000/30),.15,3),headLimit=8.5*sc*rate,handLimit=11.8*sc*rate;
++ let k=1;
++ for(const f of fs){
++   const old=scene.last[f.i],hd=D(head(old,b,sc),head(f,b,sc));
++   if(hd>headLimit)k=Math.min(k,headLimit/hd);
++   for(let j=0;j<2;j++){
++     const d=D(limb(old,j,b,sc).tipWorld,limb(f,j,b,sc).tipWorld);
++     if(d>handLimit)k=Math.min(k,handLimit/d);
++   }
++ }
++ if(k<1){for(const f of fs)blendActor(f,scene.last[f.i],1-k);tallyM4.softened++}
++}
+@@ -9258,0 +9300 @@
++   softenFinishM4(fs,b,sc,dt);
+@@ -9267 +9309,2 @@
+-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M3';
++window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
++const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M4';
