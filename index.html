@@ -6,7 +6,7 @@
 <!-- V25 LIVING LEAGUE: V24 preserved; deterministic persistent class-specific rivals, 4-week training, NPC fixtures every 8 weeks, shared match roster, scouting comparisons, legacy save migration. -->
 <!-- V23 CORNER REPORT: outcome-specific result scenes, condition before/after bars, reduced motion support; V22 simulation preserved. -->
 <!doctype html>
-<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M1 — RINGSIDE</title><style>
+<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M2 — MAT CONTROL</title><style>
 *{box-sizing:border-box}body{margin:0;background:#090c13;color:#f5f6fa;font:15px system-ui,'Yu Gothic',sans-serif}button,input,select{font:inherit}button{cursor:pointer;color:inherit;border:1px solid #303a4d;background:#1a2434;border-radius:10px;padding:14px;font-weight:800;transition:.2s}button:hover{transform:translateY(-2px);border-color:#d9fa59}button:disabled{opacity:.35;cursor:default;transform:none}main{max-width:1000px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #303747;padding-bottom:15px}small,.muted{color:#9ba9bd}.logo{font-size:26px;font-weight:1000;font-style:italic;letter-spacing:-1px}.lime{color:#d9fa59}.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 90% 25%,#384827 0,transparent 55%),linear-gradient(130deg,#202d40,#101622 70%);border:1px solid #344155;border-radius:18px;padding:25px;margin:20px 0;min-height:170px}.hero:after{content:'FIGHT';position:absolute;right:0;bottom:-40px;font-size:135px;font-weight:1000;font-style:italic;color:#ffffff07;pointer-events:none}.hero h1{font-size:36px;margin:6px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:#111925;border:1px solid #263246;border-radius:15px;padding:18px}.panel h3{margin:0 0 14px;font-size:14px;letter-spacing:2px}.stat{display:grid;grid-template-columns:85px 1fr 40px;gap:8px;align-items:center;margin:11px 0}.track{height:7px;background:#283245;border-radius:10px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#82b85e,#d9fa59);transition:width .5s}.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.actions button{text-align:left;min-height:76px}.actions small{display:block;font-weight:400;margin-top:4px}.primary{background:#d9fa59;color:#10160c;border:0}.danger{background:#a43841}.log{line-height:1.8;max-height:210px;overflow:auto}.tag{display:inline-block;background:#303d28;color:#d9fa59;padding:5px 10px;border-radius:5px;font-size:12px}.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:20px;z-index:10}.modal>div{width:min(520px,100%);background:#161f2e;border:1px solid #526079;padding:25px;border-radius:18px;max-height:90vh;overflow:auto;animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}input,select{width:100%;padding:13px;background:#0c121d;color:white;border:1px solid #46536b;border-radius:8px;margin:8px 0 15px}.hidden{display:none}.fightline{padding:9px;border-bottom:1px solid #344155}.big{font-size:42px;font-weight:1000;font-style:italic}.footer{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}@media(max-width:650px){main{padding:12px}.grid{grid-template-columns:1fr}.hero h1{font-size:29px}.hero{padding:18px}.logo{font-size:20px}}
 
 body{background:radial-gradient(ellipse at top right,#292c38,transparent 55%),#0b0c11;font-family:system-ui,"Yu Gothic UI",Meiryo,sans-serif}main{max-width:1180px}.hero{border-radius:5px;background:linear-gradient(110deg,#191d29 15%,#373b35 100%);border-left:5px solid #e8fa64}.hero:after{content:'CAMP';font-size:180px}.hero h1{letter-spacing:-1.5px}.panel{border-radius:6px;background:linear-gradient(145deg,#1a1e29,#11141c);box-shadow:0 7px 20px #0003}.panel h3{color:#e5edab;border-bottom:1px solid #343a48;padding-bottom:12px}button{border-radius:5px;background:linear-gradient(135deg,#303849,#1b202c)}.primary{background:linear-gradient(110deg,#e8fa64,#b8d84a)}.weightdeck{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.metric{background:#0a0d14a0;padding:14px;border:1px solid #3b4350;border-radius:5px}.metric b{font-size:26px;display:block;font-variant-numeric:tabular-nums}.metric small{font-size:11px}.diet{display:flex;gap:6px;flex-wrap:wrap}.diet button{flex:1;padding:10px;min-width:95px}.diet .active{border-color:#e8fa64;color:#e8fa64}.hero .weightdeck,.hero .diet{position:relative;z-index:1}.modal>div{border-radius:6px;border-top:4px solid #d9fa59}.notice{padding:12px;background:#252b37;border-left:3px solid #e8fa64;margin:12px 0}.panel{animation:enter .25s ease-out}@keyframes enter{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(max-width:650px){.metric{padding:8px}.metric b{font-size:19px}.hero:after{font-size:100px}}
@@ -3323,7 +3323,7 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
    if(finish&&ct>.15&&ct<.39){const pulse=Math.abs(Math.sin((ct-.15)*Math.PI*18));const free=q.a.sub88==='arm'?0:1,hand=arm(v,free,b,sc).tipWorld;steer(v,free,[hand[0]+v.dir*5*sc, v.y-(4+13*pulse)*sc],S((ct-.15)/.06),b,sc);stats.tap++;}
  };
  // A compact technical callout is rendered in the live canvas and captured in the existing replay.
- const overlay=window.signatureCinema76;window.signatureCinema76=function(ctx,b,w,h,now,rm,end){overlay?.(ctx,b,w,h,now,rm,end);const q=mark(b,now);if(rm||end||!q||b.range!==3||scene42.transition||window.signature76?.visible(b,now))return;const ph=q.phase,alpha=S(ph/.12)*(1-S((ph-.82)/.18));if(alpha<=0)return;const label=q.a.sub88==='arm'?'腕十字':q.a.sub88==='back'?'バックチョーク':'絞め技',stage=ph<q.a.contact?'仕掛け':q.a.hit?(ph>.78?'解放':'圧力をかける'):'外される';ctx.save();ctx.globalAlpha=alpha;const compact=h<145,bw=Math.min(w*(compact?.52:.65),compact?148:184),x=(w-bw)/2,y=compact?20:h*.12,bh=compact?15:28;ctx.fillStyle='#07121ae8';ctx.fillRect(x,y,bw,bh);ctx.fillStyle=q.a.hit?'#d8b67c':'#8fc1d2';ctx.fillRect(x,y,3,bh);ctx.textAlign='center';ctx.font='800 10px system-ui';if(compact){ctx.font='700 9px system-ui';ctx.fillText(label+' / '+(stage==='圧力をかける'?'圧力':stage),w/2,y+10.5,bw-9);}else{ctx.fillText(label,w/2,y+12);ctx.font='600 8px system-ui';ctx.fillText(stage,w/2,y+23);}ctx.restore();};
+ const overlay=window.signatureCinema76;window.signatureCinema76=function(ctx,b,w,h,now,rm,end){overlay?.(ctx,b,w,h,now,rm,end);const q=mark(b,now);if(window.ringsideMotionM2?.hud(ctx,b,w,h,now,rm,end))return;if(rm||end||!q||b.range!==3||scene42.transition||window.signature76?.visible(b,now))return;const ph=q.phase,alpha=S(ph/.12)*(1-S((ph-.82)/.18));if(alpha<=0)return;const label=q.a.sub88==='arm'?'腕十字':q.a.sub88==='back'?'バックチョーク':'絞め技',stage=ph<q.a.contact?'仕掛け':q.a.hit?(ph>.78?'解放':'圧力をかける'):'外される';ctx.save();ctx.globalAlpha=alpha;const compact=h<145,bw=Math.min(w*(compact?.52:.65),compact?148:184),x=(w-bw)/2,y=compact?20:h*.12,bh=compact?15:28;ctx.fillStyle='#07121ae8';ctx.fillRect(x,y,bw,bh);ctx.fillStyle=q.a.hit?'#d8b67c':'#8fc1d2';ctx.fillRect(x,y,3,bh);ctx.textAlign='center';ctx.font='800 10px system-ui';if(compact){ctx.font='700 9px system-ui';ctx.fillText(label+' / '+(stage==='圧力をかける'?'圧力':stage),w/2,y+10.5,bw-9);}else{ctx.fillText(label,w/2,y+12);ctx.font='600 8px system-ui';ctx.fillText(stage,w/2,y+23);}ctx.restore();};
  window.submission88={diagnostics:()=>({...stats}),current:()=>active&&{w:active.w,kind:active.a.sub88,hit:active.a.hit}};
  const logo=document.querySelector('.logo small');if(logo)logo.textContent='88';
 })();
@@ -8183,6 +8183,7 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
 })();
 </script>
 <!-- FIGHT CAMP V222-M1 / RINGSIDE · 2026-12-15
+  M2 adds paired ground poses, separation, mat taps and a compact technique HUD.
   Standalone presentation pass, base V222. Keep the full block when moving to a newer compatible rig.
   Reworked striking distance, grounded pivots, paired reactions, contact timing, grappling,
   textured joint coverage, visual feedback and finishing-shot continuity. No progression or AI writes.
@@ -8647,7 +8648,7 @@ function art(i,o){
 function shape(ctx,pts){
  ctx.beginPath();ctx.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)ctx.lineTo(...pts[i]);ctx.closePath()
 }
-function renderSkin(ctx,f,asset,b,sc){
+function renderSkin(ctx,f,asset,b,sc,layer=0){
  const p=f.p,id=body46(f.i,b.o),scale=sc*id.height/6.35,im=asset.im;
  const mv=id.muscle||1,lv=id.legMass||1;
  ctx.save();ctx.translate(f.x,f.y);ctx.scale(scale*id.width*f.dir,scale);ctx.translate(p.root-256,-758);
@@ -8710,6 +8711,9 @@ function renderSkin(ctx,f,asset,b,sc){
    }
    cut('chest');ctx.restore()
  }
+ if(layer===1){legLayer(1);upper(1);if(view.pair.kind==="back")lower(1);torso();part('head',R.neck,R.head,n,face,1);ctx.restore();return}
+ if(layer===2){legLayer(0);if(view.pair.kind!=="back")lower(1);upper(0);lower(0);ctx.restore();return}
+ if(layer===3){lower(0);ctx.restore();return}
  legLayer(1);legLayer(0);upper(1);torso();
  const behind=(p.farM1||0)<.2;
  if(behind&&p.turnM1>35)lower(1);
@@ -8721,6 +8725,15 @@ const drawBase=rig41.draw;
 rig41.draw=function(ctx,x,y,dir,sc,p,col,i,opp){
  const use=view&&ctx.canvas===scene35.canvas&&view.b===bout&&view.fs[i]?.p===p;
  if(!use)return drawBase.apply(this,arguments);
+ if(view.pair?.layer){
+   const a=view.pair.w,v=1-a,atlas=art(a,view.b.o),other=art(v,view.b.o);
+   if(atlas&&other){
+     if(++view.drawn===1)return;
+     const draw=(j,l)=>renderSkin(ctx,view.fs[j],j===a?atlas:other,view.b,sc,l);
+     draw(a,1);draw(v,0);draw(a,2);draw(v,3);
+     afterActors(ctx,view);return
+   }
+ }
  const asset=art(i,view.b.o);
  if(asset)renderSkin(ctx,view.fs[i],asset,view.b,sc);else drawBase.apply(this,arguments);
  if(++view.drawn===2&&!view.rm)afterActors(ctx,view)
@@ -8818,11 +8831,11 @@ function score(ctx,e,age,w,h){
  const life=e.damage>0?615:465;if(age<0||age>=life||window.signature76?.visible(view.b,view.now))return;
  const guard=['blocked','guard'].includes(e.result),hit=e.damage>0,
   color=guard?'#9be7f2':hit?'#ffdb96':'#c7ddf5',
-  label=guard?'GUARD':e.result==='evade'?'EVADE':e.result==='outside'?'RANGE':!hit?'MISS':
+  label=e.kind==='submission'?(guard?'GUARD':hit?'LOCK':'ESCAPE'):guard?'GUARD':e.result==='evade'?'EVADE':e.result==='outside'?'RANGE':!hit?'MISS':
     e.kind==='counter'?'COUNTER':e.kind==='takedown'?'TD':e.kind==='ground'?'GROUND':'HIT';
  const compact=h<145,tag=compact?9:10,amount=hit?'−'+(e.damage>=1?Math.round(e.damage):e.damage.toFixed(1)):'';
  const key=e.a||scene35.acts[e.w]||e;
- let side=cardSides.get(key);
+ let side=e.kind==='submission'?1:cardSides.get(key);
  if(!side){
   const cam=view.cam,heads=view.fs.map(f=>head(f,view.b,view.sc)[0]*cam.zoom+cam.tx);
   const left=Math.min(...heads),right=w-Math.max(...heads);
@@ -8842,6 +8855,10 @@ function score(ctx,e,age,w,h){
 const hitBase=exchange103.drawHit,missBase=exchange103.drawMiss;
 exchange103.drawHit=function(ctx,hit,age,x,y,sc,w,h){
  const e=hit?.exchange103;
+ if(e?.kind==='submission'&&view&&e.b===view.b&&hit?.k==='submission'&&['arm','back','choke'].includes(e.a?.sub88)){
+   if(!view.b.cine39&&exchange103.latest()?.kind==='submission'&&exchange103.visible(view.b,view.now))score(ctx,e,age,w,h);
+   return true
+ }
  if(!view||!e||e.kind==='submission'||e.b!==view.b)return hitBase.apply(this,arguments);
  const latest=exchange103.latest();
  if((latest?.w===e.w&&latest?.kind===e.kind&&latest?.damage===e.damage||!exchange103.visible(view.b,view.now))&&!view.b.cine39)score(ctx,e,age,w,h);
@@ -8849,6 +8866,11 @@ exchange103.drawHit=function(ctx,hit,age,x,y,sc,w,h){
 };
 exchange103.drawMiss=function(ctx,b,fs,sc,now,w,h,cam){
  const e=exchange103.latest(),act=e&&scene35.acts[e.w];
+ if(e?.kind==='submission'&&view&&!view.rm&&act?.sub88&&e.damage<=0&&act.k===e.kind&&b===view.b&&!b.cine39){
+   ctx.save();ctx.beginPath();ctx.rect(0,0,0,0);ctx.clip();try{missBase.apply(this,arguments)}finally{ctx.restore()}
+   if(exchange103.visible(b,now))score(ctx,e,now-act.t-act.d*act.contact,w,h);
+   return
+ }
  if(!e||e.kind==='submission'||e.damage>0||!act||act.k!==e.kind||b.cine39||!view||b!==view.b)return missBase.apply(this,arguments);
  // Keep the original once-only miss sound and suppress only the old centre label.
  ctx.save();ctx.beginPath();ctx.rect(0,0,0,0);ctx.clip();try{missBase.apply(this,arguments)}finally{ctx.restore()}
@@ -8882,12 +8904,12 @@ window.finishCaption44=function(ctx,b,w,h,t){
  const e=b.cine39;
  if(!view||!e||e.m==='判定')return caption.apply(this,arguments);
  const still=view.rm,u=still?1:t;
- if(u<.179)return;
+ if(u<.179||e.m==='一本'&&u<.235)return;
  const ko=e.m==='KO/TKO',won=e.r===1,settled=u>.71,cam=view.cam;
  const pos=view.fs.map(f=>head(f,b,view.sc)[0]*cam.zoom+cam.tx+cam.shake);
- const x=C(settled?w*(won?.61:.39):.5*(pos[0]+pos[1]),w*.28,w*.72);
- const y=h<135?5:Math.max(7,h*.044),tiny=h<140,span=settled?Math.min(w*.39,129):Math.min(w*.27,Math.abs(pos[1]-pos[0])*.69,99);
- const a=still?1:step(u,.179,.269)*(1-gate(u,.65,.701,.711,.773));
+ const x=C(settled?w*(won?.61:.39):ko?.5*(pos[0]+pos[1]):w*.5,w*.28,w*.72);
+ const y=h<135?5:Math.max(7,h*.044),tiny=h<140,span=settled?Math.min(w*.39,129):(ko?Math.min(w*.27,Math.abs(pos[1]-pos[0])*.69,99):Math.min(98,w*.33));
+ const a=still?1:step(u,ko?.179:.235,ko?.269:.316)*(1-gate(u,ko?.65:.45,ko?.701:.535,.711,.773));
  const line=settled?(won?'VICTORY':'DEFEAT'):(ko?'K.O.':'TAP OUT'),color=!settled||won?'#ffe0a3':'#ffb099';
  ctx.save();ctx.translate(x,y);ctx.globalAlpha=a;
  const bh=tiny?23:34,g=ctx.createLinearGradient(-span*.62,0,span*.62,0);
@@ -8931,6 +8953,207 @@ togglePause=function(){
  }
  return out
 };
+// V222-M2. Keep the pair in the same local frame while the camera follows the mat.
+// The game chooses fighter, contact, guard, score and stoppage. These keys only draw them.
+const holdsM2=new WeakMap();
+const titlesM2={arm:'腕十字',back:'バックチョーク',choke:'絞め技'};
+const tallyM2={arm:0,choke:0,back:0,stops:0,misses:0,protected:0};
+function pairedMat(fs,b,sc,now,tr,live,end){
+ if(tr||b.range!==3)return;
+ const e=b.cine39,stop=end&&e?.m==='一本'&&!!e.r;
+ if(end&&!stop)return;
+ const i=stop?(e.r===1?0:1):live.findIndex(m=>m?.k==='submission'&&titlesM2[m.sub88]);
+ if(i<0)return;
+ const m=stop?scene35.acts[i]:live[i],kind=m?.sub88;
+ if(!titlesM2[kind]||m.k!=='submission'||(!stop&&fs[i].k!=='submission')||(stop&&(!m.hit||Math.abs(e.start-m.t)>m.d+60)))return;
+ const j=1-i,a=fs[i],v=fs[j],d=a.dir;
+ if(!stop&&(!['idle','recoil','guard'].includes(v.k)||live[j]?.k==='submission')){tallyM2.protected++;return}
+ const ct=stop?C((now-e.start)/e.duration):0;
+ const c=m.contact||.5,ph=C((now-m.t)/m.d);
+ const hit=!!m.hit,back=kind==='back',bar=kind==='arm',top=a.top;
+ let q=holdsM2.get(m);
+ if(!q||q.scene!==scene){
+   const prev=scene.last||fs;
+   q={scene,kind,base:prev.map(captureActor),mid:(prev[0].x+prev[1].x)/2};
+   holdsM2.set(m,q);tallyM2[kind]++;if(!hit)tallyM2.misses++;
+ }
+ if(stop&&!q.stop){q.stop=e;tallyM2.stops++}
+ if(stop&&ct>.424)return separateM2(q,a,v,b,sc,ct);
+ const t=stop?ct:c===.5?ph:ph<c?.5*ph/c:.5+.5*(ph-c)/(1-c);
+ const engage=step(t,0,stop?.21:.46),letGo=stop?step(t,.429,.625):step(t,hit?.653:.443,hit?.99:.836),
+   load=engage*(1-letGo),lock=gate(t,stop?.064:.135,stop?.19:.465,stop?.389:hit?.636:.411,stop?.536:hit?.877:.683),
+   escape=hit?0:gate(t,.351,.55,.57,.89),
+   resist=hit?gate(t,stop?.17:.45,stop?.27:.55,stop?.345:.594,stop?.424:.76):0;
+ const sub=scene42.hit,blocked=!!(sub?.k==='submission'&&sub.w===i&&sub.exchange103?.guard);
+ const strain=(blocked?.45:1)*resist;
+ const floor=view.h*.916;
+ const mid=q.mid,place=(f,x,y,angle,turn,legs)=>{
+   const o=captureActor(f),p=o.p;
+   o.x=mid+d*x*sc;o.y=floor;
+   Object.assign(p,{root:0,dx:0,dy:373-y*6.35/body46(f.i,b.o).height,angle,headTurn:turn,turnM1:0,toeM1:0});
+   legs.forEach((u,k)=>leg(p,k,u));
+   return o
+ };
+ // Separate the chest and head silhouettes; elbows and wrists are solved after placement.
+ let A0,B0;
+ const sgn=top?1:-1;
+ if(back){
+   A0=place(a,sgn*(12+3*escape),17,-sgn*(.09+.07*strain),sgn*.24,
+     top?[[-77,707],[9,689]]:[[513,685],[461,699]]);
+   B0=place(v,-sgn*(7+7*escape),13,sgn*(.235+.25*escape-.095*strain),sgn*.14,
+     top?[[482,697],[607,706]]:[[-82,699],[7,708]]);
+ }else if(bar){
+   A0=place(a,-7-5*escape,16,-.227-.166*strain+.38*escape,.25,[[523,550],[572,623]]);
+   B0=place(v,5+5*escape,14,-1.245+.16*escape-.104*strain,.20,[[428,709],[548,688]]);
+ }else if(top){
+   A0=place(a,-5-8*escape,25,1.032-.181*escape+.036*strain,.09,[[45,704],[302,705]]);
+   B0=place(v,4+4*escape,14,-1.477+.084*escape,.15,[[392,707],[552,680]]);
+ }else{
+   A0=place(a,-6-5*escape,14,-1.467+.039*strain,.185,[[524,471],[513,516]]);
+   B0=place(v,7+7*escape,27,1.012-.18*escape+.047*strain,.135,[[62,700],[325,700]]);
+ }
+ // Start on the last painted frame. On release restore the idle pose directly, never
+ // the generic submission pose that the simulation continues to supply until expiry.
+ const base=q.base;
+ for(const f of fs){
+    const leader=f===a;
+    let target=leader?A0:B0;
+ 
+    const start=captureActor(base[f.i]);
+
+    f.x=start.x;f.y=start.y;f.p=start.p;
+    blendActor(f,target,load);
+    const arc=4*load*(1-load)*(leader?1:.65);
+    f.p.dy-=arc*(leader?36:12);
+    if(back&&f.top){
+      // Lift first, so the heads never pass through one another when sitting up.
+      f.p.dy-=arc*83;
+    }
+    if(back&&leader&&top)f.p.angle+=.046*load;
+ }
+
+ const n=world(v,b,sc,rot(v.p,R.neck)),an=world(a,b,sc,rot(a.p,R.neck));
+ const offset=(xy,x,y)=>shift(xy,x*d*sc,y*sc);
+ if(back&&top)a.p.turnM1=78*lock;
+ const defend=hit?lock:lock*.62;
+
+ if(bar){
+    const g=offset(an,13+14*escape,12+4*escape);
+    reach(v,1,g,b,sc,lock);
+    const l=limb(v,1,b,sc);
+    reach(a,1,offset(P(l.midWorld,l.tipWorld,.86),-1.4,-1),b,sc,lock);
+    reach(a,0,offset(P(l.midWorld,l.tipWorld,.46),-.2,1.6),b,sc,defend);
+    reach(v,0,offset(l.midWorld,2,4),b,sc,lock);
+ }else{
+    const fwd=back?-sgn:top?1:-1;
+    reach(a,1,offset(n,back?3*fwd:6*fwd,back?11:4),b,sc,lock);
+    reach(a,0,offset(n,back?(top?11:6)*fwd:-3,back?10:6),b,sc,defend);
+    const glove=limb(a,0,b,sc);
+    reach(v,0,offset(P(glove.midWorld,glove.tipWorld,.78),-1,3),b,sc,lock);
+    reach(v,1,back?top?offset(glove.tipWorld,1,4):offset(glove.midWorld,-3,6):offset(an,3,8),b,sc,lock*(back||blocked?1:.76));
+ }
+ if(!hit){
+   reach(v,0,offset(an,3,3),b,sc,escape);
+   reach(a,0,offset(an,2,20),b,sc,escape);
+   reach(a,1,offset(an,10,11),b,sc,escape);
+ }
+ const tap=stop?gate(ct,.164,.215,.398,.467):0;
+ // A real finish gets two taps. The seated fighter taps the visible thigh.
+ let pulse=0;
+ if(tap>0){
+   pulse=gate(ct,.202,.247,.252,.295)+gate(ct,.303,.346,.351,.392);
+   const root=world(v,b,sc,sh(v.p,0));
+   const land=back?offset(root,-sgn*14,22):offset(root,top||bar?12:13,24);
+   land[1]=Math.min(floor-4*sc,land[1]);
+   reach(v,0,shift(land,0,(-11+11*pulse)*sc),b,sc,tap);
+ }
+ view.pair={w:i,kind,load,layer:(back||bar||!top)&&load>.42,pulse,hit,stop,t};
+}
+const originalAfterM2=afterActors;
+afterActors=function(ctx,v){
+ originalAfterM2(ctx,v);
+ const q=v.pair;
+ if(!q?.pulse||q.pulse<.65)return;
+ const p=limb(v.fs[1-q.w],0,v.b,v.sc).tipWorld;
+ ctx.save();ctx.translate(...p);ctx.scale(v.sc,v.sc);ctx.globalAlpha=(q.pulse-.65)*2.1;
+ ctx.strokeStyle='#ffe6a8';ctx.lineWidth=1;ctx.lineCap='round';
+ for(const a of [-2.97,-2.47,-.69,-.18]){
+  ctx.beginPath();ctx.moveTo(7*Math.cos(a),7*Math.sin(a));ctx.lineTo(11*Math.cos(a),11*Math.sin(a));ctx.stroke()
+ }
+ ctx.restore()
+};
+window.ringsideMotionM2={diagnostics:()=>({...tallyM2}),hud(ctx,b,w,h,now,rm,end){
+ const q=view?.pair;
+ if(!q||view.b!==b||rm||end)return false;
+ if(window.signature76?.visible(b,now))return true;
+ const small=h<147,t=q.t,span=Math.min(w*.39,small?100:122),height=small?18:22,x=7,y=6;
+ const tint=t<.5?'#ffe1a1':q.hit?'#ffcc81':'#a0def5';
+ ctx.save();ctx.globalAlpha=gate(t,0,.088,.86,1);ctx.translate(x,y);
+ ctx.fillStyle='#07121ee6';shape(ctx,[[3,0],[span,0],[span-4,height],[0,height]]);ctx.fill();
+ ctx.fillStyle=tint;ctx.fillRect(1,height-2,(span-5)*q.load,1.7);
+ ctx.font='bold '+(small?10:12)+'px system-ui,"Noto Sans CJK JP",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+ ctx.fillText(titlesM2[q.kind],8,height*.46,span-13);ctx.restore();return true
+}};
+
+// Project lower joints into the mat plane. Preserve the femur and shin lengths;
+// use the same projected endpoint for rendering, camera bounds and contact shadows.
+function matPlaneM2(fs,b,sc){
+ if(!view.pair)return;
+ for(const f of fs)for(let j=0;j<2;j++){
+   const l=limb(f,j,b,sc,true),q=localBones[1][j],o=l.origin;
+   const limit=758-35-(f.y-view.h*.916)/body(f,b,sc)[1];
+   if(l.mid[1]<=limit||o[1]>=limit||l.tip[0]>=o[0])continue;
+   const dx=Math.sqrt(Math.max(0,q.l*q.l-(limit-o[1])**2));
+   const ankle=C(l.tip[1],limit-q.r+2,limit-7);
+   const x=o[0]-dx-Math.sqrt(Math.max(0,q.r*q.r-(limit-ankle)**2));
+   leg(f.p,j,[x,ankle]);
+ }
+}
+// Release in place, post the hand and rise. The athlete who tapped sits up
+// independently of who started on top, without cutting back to a mount.
+function separateM2(q,a,v,b,sc,t){
+ const d=a.dir,floor=view.h*.916,w=view.w;
+ if(!q.release)q.release=(scene.last||view.fs).map(captureActor);
+ const pose=(f,x,y,angle,turn,arms,legs)=>{
+    const z=captureActor(f),p=z.p;z.x=x;z.y=floor;
+    Object.assign(p,{angle,dx:0,dy:373-y*6.35/body46(z.i,b.o).height,headTurn:turn,root:0,turnM1:0,toeM1:0});
+    for(let k=0;k<2;k++){arm(p,k,arms[k]);leg(p,k,legs[k])}
+    return z
+ };
+ const mid=w*.50,near=mid-d*Math.min(w*.19,38*sc),far=mid+d*Math.min(w*.20,42*sc);
+ const poseAt=(f,keys)=>{
+    let prev=keys[0];
+    for(const next of keys.slice(1)){
+      if(t<=next[0]){
+        const k=step(t,prev[0],next[0]);
+        f.x=prev[1].x;f.y=prev[1].y;f.p=clone(prev[1].p);
+        blendActor(f,next[1],k);return
+      }
+      prev=next
+    }
+ };
+ const win=q.release[a.i],def=q.release[v.i];
+ const straight=captureActor(a);
+ arm(straight.p,0,[69,7]);arm(straight.p,1,[413,11]);straight.p.headTurn=-.045;
+ const kneel=pose(a,near,27,.31,-.12,[[168,698],[386,499]],[[48,716],[415,701]]);
+ const push=pose(a,L(near,straight.x,.51),39,.27,-.17,[[234,442],[426,401]],[[48,716],[401,709]]);
+ const stand=pose(a,straight.x,58,.052,-.046,[[145,342],[372,303]],[[115,701],[377,698]]);
+ poseAt(a,[[.424,win],[.579,kneel],[.672,push],[.764,stand],[.919,straight],[1,straight]]);
+ const bend=.09*Math.sin(step(t,.645,1)*pi);
+ const seated=pose(v,far,15,-.317+bend,.37,[[47,719],[439,601]],[[471,704],[618,701]]);
+ const tired=pose(v,far,14,-.034,.379,[[135,706],[432,568]],[[467,704],[618,701]]);
+ poseAt(v,[[.424,def],[.677,seated],[1,tired]]);
+ // The upper athlete clears the other fighter before the winner straightens up.
+ const arch=gate(t,.424,.535,.549,.67);
+ a.p.dy-=arch*72;
+ if(q.kind==="back"&&a.top){
+   const pass=gate(t,.424,.457,.492,.568);
+   a.p.dy-=pass*79;v.p.angle-=pass*.19;v.p.dy+=pass*12;
+ }
+ v.p.dy+=arch*10;
+ view.pair={w:a.i,kind:q.kind,stop:true,pulse:0,layer:t<.49&&(q.kind!=='choke'||!a.top)};
+}
+
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -8953,7 +9176,9 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age){
    if(down&&baseDown)for(let i=0;i<2;i++)blendActor(fs[i],baseDown[i],step((now-tr.t)/tr.d,.048,.30));
    choreograph(fs,live,b,sc,now,tr,end);
    if(end)finishFall(fs,b,sc,now);
+   pairedMat(fs,b,sc,now,tr,live,end);
    continuity(fs,b,sc,now,tr,live,end,dt);
+   matPlaneM2(fs,b,sc);
    scene.last=fs.map(captureActor);
    stats.frames++;
  }
@@ -8961,7 +9186,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age){
  view.cam=cam;return cam;
 };
 window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M1';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M2';
 })();
 
 </script>
