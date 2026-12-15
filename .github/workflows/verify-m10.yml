@@ -1,0 +1,67 @@
+name: Verify M10 candidate (no deployment)
+on:
+  push:
+    branches: ['transfer/222-M10']
+    paths: ['.github/workflows/verify-m10.yml', 'build_m10.py', 'grapple_m10_test.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fight-camp-m10-verify
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild exact locally tested candidate
+        run: |
+          git show 1976b9c7ae162d2a3d2b9d019a0cab5168e240a3:index.html > /tmp/fc-base.html
+          python3 build_m10.py /tmp/fc-base.html mma-career-v222-M10.html
+          echo '47a0936bc19b83b524f3117a9a798ae9eb4922a223ec35dc98ab4e523ec02d91  mma-career-v222-M10.html' | sha256sum -c -
+          test "$(git hash-object mma-career-v222-M10.html)" = 4b0f3d405ce2fd3fe038b175d1fbc9acbbc6193a
+      - name: Install test browser
+        run: |
+          python3 -m pip install playwright==1.51.0
+          python3 -m playwright install --with-deps chromium
+      - name: Registration save and sparring regression
+        run: |
+          git show 4d94e221ba1107496caefd3607c600163c6e68e3:browser_smoke.py > /tmp/fc-smoke.py
+          sed -i 's/ad406c4b629f4c11a0d2fe068d54d34fc285d49770a3b30a05d27d33afc58786/47a0936bc19b83b524f3117a9a798ae9eb4922a223ec35dc98ab4e523ec02d91/g' /tmp/fc-smoke.py
+          python3 /tmp/fc-smoke.py mma-career-v222-M10.html
+      - name: Paired grappling comparison
+        run: |
+          python3 grapple_m10_test.py /tmp/fc-base.html baseline-m9.json
+          python3 grapple_m10_test.py mma-career-v222-M10.html candidate-m10.json
+          python3 - <<'PY'
+          import json
+          a=json.load(open('baseline-m9.json'));b=json.load(open('candidate-m10.json'))
+          assert len(a)==len(b)==12
+          assert all(x['final']==y['final'] and y['finite'] and y['midMax']<x['midMax'] for x,y in zip(a,b)), (a,b)
+          assert all(y['diag']['arcFrames']>0 and y['diag']['limitedFrames']>0 for y in b)
+          print("All 12 candidate cases improve maximum displacement; identical combat state.")
+          PY
+          git rev-parse '1976b9c7ae162d2a3d2b9d019a0cab5168e240a3^{tree}' > base-tree.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M10-candidate-and-browser-report
+          path: |
+            mma-career-v222-M10.html
+            browser-report/
+            baseline-m9.json
+            candidate-m10.json
+            base-tree.txt
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Preserve only successful candidate
+        if: success() && github.ref == 'refs/heads/transfer/222-M10'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M10.html browser-report/report.json baseline-m9.json candidate-m10.json base-tree.txt
+          git commit -m 'Preserve tested M10 candidate and reports [skip ci]'
+          git push origin HEAD:refs/heads/transfer/222-M10
