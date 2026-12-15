@@ -1,0 +1,50 @@
+name: Verify M9 candidate (no deployment)
+on:
+  push:
+    branches: ['transfer/222-M9']
+    paths: ['.github/workflows/verify-m9.yml', 'build_m9.py', 'browser_smoke.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fight-camp-m9-verify
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build exact locally tested candidate
+        run: |
+          git show e47d20247041e49fa2d2a383b8df8d7d619515fe:index.html > /tmp/fc-base.html
+          python3 build_m9.py /tmp/fc-base.html mma-career-v222-M9.html
+          echo 'ad406c4b629f4c11a0d2fe068d54d34fc285d49770a3b30a05d27d33afc58786  mma-career-v222-M9.html' | sha256sum -c -
+          test "$(git hash-object mma-career-v222-M9.html)" = 0a54028e6418ca366d14a095e6cc4ab26a86793e
+      - name: Install test browser
+        run: |
+          python3 -m pip install playwright==1.51.0
+          python3 -m playwright install --with-deps chromium
+      - name: Real Chromium registration save restoration and sparring
+        run: python3 browser_smoke.py mma-career-v222-M9.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M9-candidate-and-browser-report
+          path: |
+            mma-career-v222-M9.html
+            browser-report/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Preserve only successful candidate
+        if: success() && github.ref == 'refs/heads/transfer/222-M9'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M9.html browser-report/report.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Preserve browser-tested M9 candidate and report [skip ci]'
+            git push origin HEAD:refs/heads/transfer/222-M9
+          fi
