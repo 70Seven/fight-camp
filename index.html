@@ -6,7 +6,7 @@
 <!-- V25 LIVING LEAGUE: V24 preserved; deterministic persistent class-specific rivals, 4-week training, NPC fixtures every 8 weeks, shared match roster, scouting comparisons, legacy save migration. -->
 <!-- V23 CORNER REPORT: outcome-specific result scenes, condition before/after bars, reduced motion support; V22 simulation preserved. -->
 <!doctype html>
-<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M4 — FINAL EXCHANGE</title><style>
+<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M5 — EXCHANGE FLOW</title><style>
 *{box-sizing:border-box}body{margin:0;background:#090c13;color:#f5f6fa;font:15px system-ui,'Yu Gothic',sans-serif}button,input,select{font:inherit}button{cursor:pointer;color:inherit;border:1px solid #303a4d;background:#1a2434;border-radius:10px;padding:14px;font-weight:800;transition:.2s}button:hover{transform:translateY(-2px);border-color:#d9fa59}button:disabled{opacity:.35;cursor:default;transform:none}main{max-width:1000px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #303747;padding-bottom:15px}small,.muted{color:#9ba9bd}.logo{font-size:26px;font-weight:1000;font-style:italic;letter-spacing:-1px}.lime{color:#d9fa59}.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 90% 25%,#384827 0,transparent 55%),linear-gradient(130deg,#202d40,#101622 70%);border:1px solid #344155;border-radius:18px;padding:25px;margin:20px 0;min-height:170px}.hero:after{content:'FIGHT';position:absolute;right:0;bottom:-40px;font-size:135px;font-weight:1000;font-style:italic;color:#ffffff07;pointer-events:none}.hero h1{font-size:36px;margin:6px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:#111925;border:1px solid #263246;border-radius:15px;padding:18px}.panel h3{margin:0 0 14px;font-size:14px;letter-spacing:2px}.stat{display:grid;grid-template-columns:85px 1fr 40px;gap:8px;align-items:center;margin:11px 0}.track{height:7px;background:#283245;border-radius:10px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#82b85e,#d9fa59);transition:width .5s}.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.actions button{text-align:left;min-height:76px}.actions small{display:block;font-weight:400;margin-top:4px}.primary{background:#d9fa59;color:#10160c;border:0}.danger{background:#a43841}.log{line-height:1.8;max-height:210px;overflow:auto}.tag{display:inline-block;background:#303d28;color:#d9fa59;padding:5px 10px;border-radius:5px;font-size:12px}.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:20px;z-index:10}.modal>div{width:min(520px,100%);background:#161f2e;border:1px solid #526079;padding:25px;border-radius:18px;max-height:90vh;overflow:auto;animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}input,select{width:100%;padding:13px;background:#0c121d;color:white;border:1px solid #46536b;border-radius:8px;margin:8px 0 15px}.hidden{display:none}.fightline{padding:9px;border-bottom:1px solid #344155}.big{font-size:42px;font-weight:1000;font-style:italic}.footer{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}@media(max-width:650px){main{padding:12px}.grid{grid-template-columns:1fr}.hero h1{font-size:29px}.hero{padding:18px}.logo{font-size:20px}}
 
 body{background:radial-gradient(ellipse at top right,#292c38,transparent 55%),#0b0c11;font-family:system-ui,"Yu Gothic UI",Meiryo,sans-serif}main{max-width:1180px}.hero{border-radius:5px;background:linear-gradient(110deg,#191d29 15%,#373b35 100%);border-left:5px solid #e8fa64}.hero:after{content:'CAMP';font-size:180px}.hero h1{letter-spacing:-1.5px}.panel{border-radius:6px;background:linear-gradient(145deg,#1a1e29,#11141c);box-shadow:0 7px 20px #0003}.panel h3{color:#e5edab;border-bottom:1px solid #343a48;padding-bottom:12px}button{border-radius:5px;background:linear-gradient(135deg,#303849,#1b202c)}.primary{background:linear-gradient(110deg,#e8fa64,#b8d84a)}.weightdeck{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.metric{background:#0a0d14a0;padding:14px;border:1px solid #3b4350;border-radius:5px}.metric b{font-size:26px;display:block;font-variant-numeric:tabular-nums}.metric small{font-size:11px}.diet{display:flex;gap:6px;flex-wrap:wrap}.diet button{flex:1;padding:10px;min-width:95px}.diet .active{border-color:#e8fa64;color:#e8fa64}.hero .weightdeck,.hero .diet{position:relative;z-index:1}.modal>div{border-radius:6px;border-top:4px solid #d9fa59}.notice{padding:12px;background:#252b37;border-left:3px solid #e8fa64;margin:12px 0}.panel{animation:enter .25s ease-out}@keyframes enter{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(max-width:650px){.metric{padding:8px}.metric b{font-size:19px}.hero:after{font-size:100px}}
@@ -8185,6 +8185,7 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
 </script>
 <!-- FIGHT CAMP V222-M1 / RINGSIDE · 2026-12-15
   M4 synchronizes submission contact, tap-out and release with the action clock.
+  M5 makes strike handoffs contact-aware, resolves simultaneous attacks from shared snapshots, and samples final rendered joints.
   M3 adds directional footwork and coupled movement on range changes.
   M2 adds paired ground poses, separation, mat taps and a compact technique HUD.
   Standalone presentation pass, base V222. Keep the full block when moving to a newer compatible rig.
@@ -8204,6 +8205,7 @@ const R=rig41.ref, C=(x,l=0,h=1)=>Math.min(h,Math.max(l,x)), S=v=>(v=C(v),v*v*(3
 const kinds=new Set(['jab','punch','counter','highkick','kick','knee']);
 const entry=new WeakMap(),markers=new WeakMap(),history=new WeakMap(),oldLimb=contact85.limb;
 const stats={frames:0,impact:0,guards:0,evades:0,entries:0,ground:0,finishes:0,cut:0,byMove:{}};
+const tallyM5={handoffs:0,replies:0,simultaneous:0,finalSamples:0};
 let scene=null,view=null;
 const body=(f,b,sc)=>{const s=body46(f.i,b.o),y=s.height*sc/6.35;return [s.width*y,y]};
 function loc(f,b,sc,w){const [sx,sy]=body(f,b,sc);return [256-f.p.root+(w[0]-f.x)*f.dir/sx,758+(w[1]-f.y)/sy]}
@@ -8214,7 +8216,7 @@ const head=(f,b,sc)=>contact85.head(f,b,sc);
 const limb=(f,j,b,sc,leg=false)=>contact85.limb(f,leg,j,b,sc);
 const localBones=[false,true].map(leg=>[0,1].map(j=>{const a=(leg?R.th:R.sh)[j],m=(leg?R.knee:R.el)[j],z=(leg?R.ank:R.fist)[j];return {a,m,z,l:D(a,m),r:D(m,z)}}));
 const clone=p=>({...p,arms:p.arms.map(x=>x&&{target:[...x.target],hint:[...x.hint]}),legs:p.legs.map(x=>x&&{target:[...x.target],hint:[...x.hint]})});
-function mixPose(a,b,t){if(t>=1)return b;if(t<=0)return clone(a);
+function mixPose(a,b,t){if(t>=1)return clone(b);if(t<=0)return clone(a);
  const x=pose114.blend(a,b,t);for(const k of ['turnM1','toeM1','plantM1','farM1'])x[k]=L(a[k]||0,b[k]||0,t);return x}
 function blendActor(f,q,t){f.x=L(f.x,q.x,t);f.y=L(f.y,q.y,t);f.p=mixPose(f.p,q.p,t)}
 function arm(p,j,target,k=1){let slot=pose114.slot(p,'arms',j);p.arms[j]={target:k>=1?target:P(slot.target,target,k),hint:slot.hint}}
@@ -8259,9 +8261,9 @@ function prepareExchange(b,fs,i,act,now,sc){
  if(q&&q.scene===scene)return q;
  const a=fs[i],v=fs[1-i],k=act.k,c=curves[k],m=exchange103.latest();
  const match=m&&m.w===i&&m.kind===k,guard=(!!act.contact85?.guard||!!(match&&m.guard)),blocked=guard&&(act.hit||match&&m.result==='blocked');
- const pre=scene.last,from=pre?.[i]||{...a,x:scene35.positions[i],p:neutral(i,now)},other=pre?.[1-i]||{...v,x:scene35.positions[1-i],p:neutral(1-i,now)};
+ const pre=scene.last&&now-scene.lastTime<=125?scene.last:null,from=pre?.[i]||{...a,x:scene35.positions[i],p:neutral(i,now)},other=pre?.[1-i]||{...v,x:scene35.positions[1-i],p:neutral(1-i,now)};
  q={scene,act,i,k,c,from,other,hit:!!act.hit,blocked,avoid:!act.hit&&!blocked,
-   miss:match&&m.result==='outside',late:null,goal:null,reach:0,mark:null,prevTime:-1};
+   miss:match&&m.result==='outside',late:null,goal:null,reach:0,mark:null,prevTime:-1,handoff:!!pre};
  entry.set(act,q);stats.byMove[k]=(stats.byMove[k]||0)+1;
  if(q.hit)stats.impact++;if(q.blocked)stats.guards++;if(q.avoid)stats.evades++;
  return q;
@@ -8274,6 +8276,14 @@ function timing(q,now){
  return {p,t,until,load,drive,extend,hips,snap,follow};
 }
 // Draw the receiving fighter's response only when that fighter has no independent action.
+// Blend from the last visible stance only during wind-up, never across contact.
+function handoffM5(f,prior,q,t,receiver=false){
+ if(!q.handoff)return;
+ const edge=Math.min(receiver?.20:.23,t.t*.58),alpha=1-step(t.p,0,edge);
+ if(alpha<=0)return;
+ blendActor(f,prior,alpha);
+ if(receiver)tallyM5.replies++;else tallyM5.handoffs++;
+}
 function receive(v,q,t,b,sc,end){
  const {k,blocked,avoid,other}=q,{p,until}=t,headshot=k!=='knee'&&k!=='kick',low=k==='kick',high=k==='highkick',bodyHit=k==='knee';
  const land=gate(p,.06,t.t-.038,until+.01,.88),slip=gate(p,.07,t.t-.015,t.t+.098,.92);
@@ -8312,6 +8322,7 @@ function receive(v,q,t,b,sc,end){
    const exit=step(p,until+.105,.97);
    blendActor(v,f,w*(1-exit));
  }else blendActor(v,f,w);
+ handoffM5(v,other,q,t,true);
 }
 function aim(q,v,b,sc) {
  const d=-v.dir,h=head(v,b,sc),k=q.k;
@@ -8401,7 +8412,14 @@ function strike(a,v,q,t,b,sc){
  }
  const w=gate(p,0,.119,.862,1);
  blendActor(a,f,w);
+ handoffM5(a,q.from,q,t);
+ view.struck.push({q,t});
+}
+// The last pose pass can change a wrist or ankle. Read what will actually be drawn.
+function sampleStrikeM5(a,q,t,b,sc){
+ const {k,act}=q,p=t.p,knee=k==='knee',lower=knee||k==='kick'||k==='highkick',j=lower||k==='jab'?1:0;
  const l=limb(a,j,b,sc,lower),tip=knee?l.midWorld:l.tipWorld;
+ tallyM5.finalSamples++;
  if(Math.abs(p-t.t)<.12&&q.hit&&scene42.hit&&Math.abs(scene42.hit.t-(act.t+act.d*t.t))<4){
     const err=Math.abs(p-t.t);record(scene42.hit,a,b,shift(tip,a.dir*(knee?3.8:lower?4:4.6)*sc,0),err);
  }
@@ -8589,7 +8607,11 @@ function choreograph(fs,live,b,sc,now,tr,end){
        scene.flow[j]={at:next?.t??now,d:(next?57:96)/Math.sqrt(b.speed34||1),p:prev};stats.cut++;
      }
    }
-   scene.lastKey[j]=next;const f0=scene.flow[j];
+   scene.lastKey[j]=next;
+   // Strike and receiver handoffs already use the actual action clock. A second
+   // generic blend here can delay a fast counter or pull a guard off contact.
+   if(view.handled.has(j)){scene.flow[j]=null;continue}
+   const f0=scene.flow[j];
    if(f0){const u=step(now-f0.at,0,f0.d);if(u<1&&!tr&&!end)blendActor(f,f0.p,1-u);else scene.flow[j]=null}
  }
  scene.lastTime=now;
@@ -9279,18 +9301,24 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age){
  if(!scene||scene.b!==b||scene.r!==b.r||scene.w!==w||scene.h!==h||scene.rm!==rm||now<scene.now){
   scene={b,r:b.r,w,h,rm,now,last:null,lastKey:[null,null],flow:[null,null],epoch:0,landing:null};
  }
- view={b,fs,w,h,sc,rm,now,end,tr,drawn:0,streaks:[],cam:null};scene.now=now;
+ view={b,fs,w,h,sc,rm,now,end,tr,drawn:0,streaks:[],struck:[],handled:new Set(),cam:null};scene.now=now;
  if(!rm){
    const live=fs.map(f=>{const a=pose114.activeAction(scene35.acts[f.i],now);return a&&now>=a.t&&now<a.t+a.d?a:null});
    const active=live.map((a,i)=>a&&kinds.has(a.k)&&fs[i].k===a.k&&(!end||b.cine39?.m==='KO/TKO')?prepareExchange(b,fs,i,a,now,sc):null);
    const down=tr?.kind51==='down'&&now<tr.t+tr.d*.30;
    const baseDown=down?fs.map(captureActor):null;
    if((b.range!==3&&!tr||down)&&active.some(Boolean)){
+      const beats=active.map(q=>q?timing(q,now):null);
       for(const q of active)if(q){
-        const i=q.i,j=1-i,t=timing(q,now),v=fs[j];
-        if(!active[j]&&['idle','guard','recoil'].includes(v.k))receive(v,q,t,b,sc,end);
-        strike(fs[i],v,q,t,b,sc);
+        const i=q.i,j=1-i,v=fs[j];view.handled.add(i);
+        if(!active[j]&&['idle','guard','recoil'].includes(v.k)){
+          receive(v,q,beats[i],b,sc,end);view.handled.add(j);
+        }
       }
+      // Both attacks target the same pre-strike frame, independent of draw order.
+      const targets=fs.map(captureActor);
+      if(active.every(Boolean))tallyM5.simultaneous++;
+      for(const q of active)if(q)strike(fs[q.i],targets[1-q.i],q,beats[q.i],b,sc);
    }
    if(down&&baseDown)for(let i=0;i<2;i++)blendActor(fs[i],baseDown[i],step((now-tr.t)/tr.d,.048,.30));
    choreograph(fs,live,b,sc,now,tr,end);
@@ -9299,6 +9327,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age){
    continuity(fs,b,sc,now,tr,live,end,dt);
    softenFinishM4(fs,b,sc,dt);
    matPlaneM2(fs,b,sc);
+   for(const {q,t} of view.struck)sampleStrikeM5(fs[q.i],q,t,b,sc);
    scene.last=fs.map(captureActor);
    stats.frames++;
  }
@@ -9307,7 +9336,8 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age){
 };
 window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M4';
+window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M5';
 })();
 
 </script>
