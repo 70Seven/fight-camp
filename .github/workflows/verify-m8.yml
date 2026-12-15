@@ -2,6 +2,7 @@ name: Verify M8 candidate (no deployment)
 on:
   push:
     branches: ['transfer/222-M8']
+    paths: ['.github/workflows/verify-m8.yml', 'build_m8.py', 'browser_smoke.py']
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,6 +20,7 @@ jobs:
       - name: Restore the immutable main baseline and build
         run: |
           git show e4fca219bdfb9df82dc77b86490a76516ff17779:index.html > /tmp/fc-base.html
+          rm -f mma-career-v222-M8.html
           python3 build_m8.py /tmp/fc-base.html mma-career-v222-M8.html
           echo '7855b170c413a6e398eaaa775e5a969ac5fbda7ae66c48fbf164a647c883fb43  mma-career-v222-M8.html' | sha256sum -c -
       - name: Install test-only browser
@@ -46,3 +48,18 @@ jobs:
             git commit -m 'Preserve browser-tested M8 candidate and report [skip ci]'
             git push origin HEAD:refs/heads/transfer/222-M8
           fi
+      - name: Verify exact deployed public HTML when main is M8
+        run: |
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$current" != "e47d20247041e49fa2d2a383b8df8d7d619515fe" ]; then
+            echo 'Main is not the M8 release commit; public M8 check skipped.'
+            exit 0
+          fi
+          for attempt in $(seq 1 8); do
+            if curl --fail --silent --show-error --location --max-time 20 -H 'Cache-Control: no-cache' 'https://70seven.github.io/fight-camp/?v=222-M8' -o /tmp/fc-public.html &&
+               echo '7855b170c413a6e398eaaa775e5a969ac5fbda7ae66c48fbf164a647c883fb43  /tmp/fc-public.html' | sha256sum -c -; then
+              echo 'Verified exact M8 public HTML'; exit 0
+            fi
+            sleep 5
+          done
+          echo 'Public deployment bytes could not be verified'; exit 1
