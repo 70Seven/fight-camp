@@ -1,0 +1,31 @@
+name: Preserve locally tested M11 candidate
+on:
+  push:
+    branches: ['transfer/222-M11']
+    paths: ['.github/workflows/preserve-m11.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild and verify exact locally tested bytes
+        run: |
+          git show a2fc33b7465d90587480eee65e7fdd3f2341be13:index.html > /tmp/fc-base.html
+          python3 build_m11.py /tmp/fc-base.html mma-career-v222-M11.html
+          echo 'e37b5856af05420470cfc3d2472b41da044c0fb24003354d5cfd0d6d8771f670  mma-career-v222-M11.html' | sha256sum -c -
+          test "$(git hash-object mma-career-v222-M11.html)" = 25090c44833fb8860a240c882ae19e3aaa32b1d4
+          git rev-parse 'a2fc33b7465d90587480eee65e7fdd3f2341be13^{tree}' > base-tree.txt
+      - name: Preserve verified candidate on transfer branch only
+        if: github.ref == 'refs/heads/transfer/222-M11'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M11.html base-tree.txt
+          git commit -m 'Preserve exact locally tested M11 candidate'
+          git push origin HEAD:refs/heads/transfer/222-M11
