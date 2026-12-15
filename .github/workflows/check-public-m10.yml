@@ -1,0 +1,22 @@
+name: Verify exact public M10 release
+on:
+  push:
+    branches: ['transfer/222-M10']
+    paths: ['.github/workflows/check-public-m10.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare published bytes with tested candidate
+        run: |
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent --show-error --location --max-time 15 -H 'Cache-Control: no-cache' 'https://70seven.github.io/fight-camp/?v=222-M10' -o /tmp/fc-public.html && echo '47a0936bc19b83b524f3117a9a798ae9eb4922a223ec35dc98ab4e523ec02d91  /tmp/fc-public.html' | sha256sum -c -; then
+              echo 'Exact public M10 bytes verified'; exit 0
+            fi
+            sleep 5
+          done
+          echo 'Public M10 bytes not yet verified'; exit 1
