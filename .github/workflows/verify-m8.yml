@@ -1,0 +1,48 @@
+name: Verify M8 candidate (no deployment)
+on:
+  push:
+    branches: ['transfer/222-M8']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fight-camp-m8-verify
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore the immutable main baseline and build
+        run: |
+          git show e4fca219bdfb9df82dc77b86490a76516ff17779:index.html > /tmp/fc-base.html
+          python3 build_m8.py /tmp/fc-base.html mma-career-v222-M8.html
+          echo '7855b170c413a6e398eaaa775e5a969ac5fbda7ae66c48fbf164a647c883fb43  mma-career-v222-M8.html' | sha256sum -c -
+      - name: Install test-only browser
+        run: |
+          python3 -m pip install playwright==1.51.0
+          python3 -m playwright install --with-deps chromium
+      - name: Real Chromium registration, save restoration and sparring
+        run: python3 browser_smoke.py mma-career-v222-M8.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M8-candidate-and-browser-report
+          path: |
+            mma-career-v222-M8.html
+            browser-report/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Preserve only successful candidate on transfer branch
+        if: success() && github.ref == 'refs/heads/transfer/222-M8'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M8.html browser-report/report.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Preserve browser-tested M8 candidate and report [skip ci]'
+            git push origin HEAD:refs/heads/transfer/222-M8
+          fi
