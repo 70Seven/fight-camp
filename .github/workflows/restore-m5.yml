@@ -1,0 +1,42 @@
+name: Reconstruct verified M5 candidate
+on:
+  push:
+    branches: ["transfer/222-M5"]
+    paths: [".github/workflows/restore-m5.yml"]
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore and verify candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp fight-camp-M5-edits.json /tmp/fight-camp-M5-edits.json
+          git checkout --detach 7cd2c959c311ccd8480f5600a53aa58c7110f06c
+          test "$(git hash-object index.html)" = 1264828f1666f6e0e0604a9d0321e75a02f5123f
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, hashlib
+          p=Path("index.html")
+          s=p.read_text(encoding="utf-8")
+          for a,b in json.loads(Path("/tmp/fight-camp-M5-edits.json").read_text()):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          raw=s.encode("utf-8")
+          assert len(raw)==7849813
+          assert hashlib.sha256(raw).hexdigest()=="09df258685cbd79f0e6353e77a5c707ea7c98d8895114bf96722d0f81f193f92"
+          p.write_bytes(raw)
+          p=Path("CHANGELOG.md")
+          p.write_text("## 222-M5 EXCHANGE FLOW — 2026-12-15\n\n- 連続攻撃・反撃の開始姿勢を直前の描画から引き継ぐ。接触前に補間を終了し、二重補間を排除。両者同時の打撃は共通フレームの姿勢を参照。軌跡と接触マークは最終描画の関節から取得。\n- Chromiumの実描画でM4/M5共通36条件（1/2/4倍速、左右、連撃・反撃・同時攻撃、ジャブ・ハイキック開始、60fps相当）。M5は1994フレーム、非有限座標・JS例外なし。切替70msの頭部最大移動量の条件平均6.167→4.611（描画スケール正規化）。反撃の全区間では悪化例も残る。\n- 390×844、320×568の登録、練習確認画面、テスト対戦でジャブの入力とHP/ST更新を確認。通常大会の計量、実機Safari、全試合、旧セーブ互換、怪我の回復は今回未検証。戦闘判定・セーブ構造は変更しない。\n- Ver.242原本は未回収・未統合。次は原本回収を再試行し、同時攻撃の接触誤差と反撃の動作を継続改善する。\n\n"+p.read_text(),encoding="utf-8")
+          PY
+          test "$(git hash-object index.html)" = c0c7465b0df95451fa55d279e5c406749bc2649e
+          git config user.name "fight-camp-build"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "222-M5: verified contact-aware exchange flow"
+          git push origin HEAD:refs/heads/candidate/222-M5
