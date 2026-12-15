@@ -1,0 +1,26 @@
+name: Restore tested M12 candidate
+on:
+  push:
+    branches: ['transfer/222-M12']
+    paths: ['.github/workflows/restore-m12.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: transfer/222-M12
+      - name: Reconstruct exact locally tested HTML
+        run: |
+          python3 build_m12.py index.html mma-career-v222-M12.html
+          echo 'eb78bfcbb4408928896bbcf83595b98e382e03e1dd511de2ce3ebe47abb1812f  mma-career-v222-M12.html' | sha256sum -c -
+          test "$(git hash-object mma-career-v222-M12.html)" = ff18feefd6e86cd4e1afafd3074cb7eaa95c8de6
+          test "$(wc -c < mma-career-v222-M12.html)" = 7875428
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M12.html
+          git commit -m 'Archive exact verified M12 HTML'
+          git push origin HEAD:transfer/222-M12
