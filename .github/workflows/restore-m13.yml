@@ -1,0 +1,26 @@
+name: Restore verified M13 candidate
+on:
+  push:
+    branches: ['transfer/222-M13']
+    paths: ['.github/workflows/restore-m13.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: transfer/222-M13
+      - name: Reconstruct exact locally verified HTML
+        run: |
+          python3 build_m13.py index.html mma-career-v222-M13.html
+          echo '1721520b2db60490fd8af2ceb1f7e4c68e33b1fb8c54df5c3e6e024ebf3086ba  mma-career-v222-M13.html' | sha256sum -c -
+          test "$(git hash-object mma-career-v222-M13.html)" = 7d4403e0927a9bb26c415fa461ccd18b21a6f14e
+          test "$(wc -c < mma-career-v222-M13.html)" = 7875620
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M13.html
+          git commit -m 'Archive exact verified M13 HTML'
+          git push origin HEAD:transfer/222-M13
