@@ -1,0 +1,9 @@
+# FIGHT CAMP 222-M4 FINAL EXCHANGE — 2026-12-15
+Base: d76db451e98ba18c64a08f9c77d4e7c272dc5b96 (M3), index.html Git blob 2b366917bf12cd257e4f9febf38a086a714ba78b.
+Candidate: 7,848,178 bytes; Git blob 1264828f1666f6e0e0604a9d0321e75a02f5123f; SHA-256 39673c16d75149c716030826ed67f3ed85410d9fd2ee295f9c4a1a3e1cff1aa3.
+Patch: fight-camp-M4.patch, Git blob 25eb75e9bb481728d6ac82c9f7e67921812fc700. Reconstruct from exact M3 with git apply --unidiff-zero fight-camp-M4.patch, then verify BOTH hashes before committing. Never apply blindly to a newer main.
+M4 changes final submission contact reaction, two taps, release and winner label; shared pose blending reduces sudden displacement. Existing assets, rules and save schema preserved.
+Chromium real UI tests 390x844 and 320x568: registration, successful weigh-in, match commands, victory; no horizontal overflow or page errors, reduced motion test at 320. In-memory storage shim required in local browser sandbox; M3 saved training state loaded into M4. Real Safari/localStorage, failed weigh-in, injury recovery and full campaign not tested.
+84 trials / 3400 frames per version (includes repeated miss trials): HP, stamina, score and points agree with M3 in all trials; 24 submission finishes each produce 2 taps after contact. For 18 player finishes max head jump 20.12 -> 15.69 px, max hand jump 26.92 -> 24.14 px. Nonterminal high-speed poses remain improvement target.
+Ver.242 original still not accessible in current workspace/conversation/library or transfer/archive branches; exact size/hash unknown, 0 parts transferred. Do not call this M4 candidate Ver.242 or a merged build.
+Large blob upload via UTF-8 failed (HTTP/2 read error); Library upload failed AccessDeny. This branch preserves exact patch, not the full HTML or the Ver.242 original. Main must remain unchanged unless exact tested candidate is uploaded and verified.
