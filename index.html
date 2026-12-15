@@ -6,7 +6,7 @@
 <!-- V25 LIVING LEAGUE: V24 preserved; deterministic persistent class-specific rivals, 4-week training, NPC fixtures every 8 weeks, shared match roster, scouting comparisons, legacy save migration. -->
 <!-- V23 CORNER REPORT: outcome-specific result scenes, condition before/after bars, reduced motion support; V22 simulation preserved. -->
 <!doctype html>
-<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M3 — FOOTWORK</title><style>
+<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M4 — FINAL EXCHANGE</title><style>
 *{box-sizing:border-box}body{margin:0;background:#090c13;color:#f5f6fa;font:15px system-ui,'Yu Gothic',sans-serif}button,input,select{font:inherit}button{cursor:pointer;color:inherit;border:1px solid #303a4d;background:#1a2434;border-radius:10px;padding:14px;font-weight:800;transition:.2s}button:hover{transform:translateY(-2px);border-color:#d9fa59}button:disabled{opacity:.35;cursor:default;transform:none}main{max-width:1000px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #303747;padding-bottom:15px}small,.muted{color:#9ba9bd}.logo{font-size:26px;font-weight:1000;font-style:italic;letter-spacing:-1px}.lime{color:#d9fa59}.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 90% 25%,#384827 0,transparent 55%),linear-gradient(130deg,#202d40,#101622 70%);border:1px solid #344155;border-radius:18px;padding:25px;margin:20px 0;min-height:170px}.hero:after{content:'FIGHT';position:absolute;right:0;bottom:-40px;font-size:135px;font-weight:1000;font-style:italic;color:#ffffff07;pointer-events:none}.hero h1{font-size:36px;margin:6px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:#111925;border:1px solid #263246;border-radius:15px;padding:18px}.panel h3{margin:0 0 14px;font-size:14px;letter-spacing:2px}.stat{display:grid;grid-template-columns:85px 1fr 40px;gap:8px;align-items:center;margin:11px 0}.track{height:7px;background:#283245;border-radius:10px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#82b85e,#d9fa59);transition:width .5s}.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.actions button{text-align:left;min-height:76px}.actions small{display:block;font-weight:400;margin-top:4px}.primary{background:#d9fa59;color:#10160c;border:0}.danger{background:#a43841}.log{line-height:1.8;max-height:210px;overflow:auto}.tag{display:inline-block;background:#303d28;color:#d9fa59;padding:5px 10px;border-radius:5px;font-size:12px}.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:20px;z-index:10}.modal>div{width:min(520px,100%);background:#161f2e;border:1px solid #526079;padding:25px;border-radius:18px;max-height:90vh;overflow:auto;animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}input,select{width:100%;padding:13px;background:#0c121d;color:white;border:1px solid #46536b;border-radius:8px;margin:8px 0 15px}.hidden{display:none}.fightline{padding:9px;border-bottom:1px solid #344155}.big{font-size:42px;font-weight:1000;font-style:italic}.footer{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}@media(max-width:650px){main{padding:12px}.grid{grid-template-columns:1fr}.hero h1{font-size:29px}.hero{padding:18px}.logo{font-size:20px}}
 
 body{background:radial-gradient(ellipse at top right,#292c38,transparent 55%),#0b0c11;font-family:system-ui,"Yu Gothic UI",Meiryo,sans-serif}main{max-width:1180px}.hero{border-radius:5px;background:linear-gradient(110deg,#191d29 15%,#373b35 100%);border-left:5px solid #e8fa64}.hero:after{content:'CAMP';font-size:180px}.hero h1{letter-spacing:-1.5px}.panel{border-radius:6px;background:linear-gradient(145deg,#1a1e29,#11141c);box-shadow:0 7px 20px #0003}.panel h3{color:#e5edab;border-bottom:1px solid #343a48;padding-bottom:12px}button{border-radius:5px;background:linear-gradient(135deg,#303849,#1b202c)}.primary{background:linear-gradient(110deg,#e8fa64,#b8d84a)}.weightdeck{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.metric{background:#0a0d14a0;padding:14px;border:1px solid #3b4350;border-radius:5px}.metric b{font-size:26px;display:block;font-variant-numeric:tabular-nums}.metric small{font-size:11px}.diet{display:flex;gap:6px;flex-wrap:wrap}.diet button{flex:1;padding:10px;min-width:95px}.diet .active{border-color:#e8fa64;color:#e8fa64}.hero .weightdeck,.hero .diet{position:relative;z-index:1}.modal>div{border-radius:6px;border-top:4px solid #d9fa59}.notice{padding:12px;background:#252b37;border-left:3px solid #e8fa64;margin:12px 0}.panel{animation:enter .25s ease-out}@keyframes enter{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(max-width:650px){.metric{padding:8px}.metric b{font-size:19px}.hero:after{font-size:100px}}
@@ -8184,6 +8184,7 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
 })();
 </script>
 <!-- FIGHT CAMP V222-M1 / RINGSIDE · 2026-12-15
+  M4 synchronizes submission contact, tap-out and release with the action clock.
   M3 adds directional footwork and coupled movement on range changes.
   M2 adds paired ground poses, separation, mat taps and a compact technique HUD.
   Standalone presentation pass, base V222. Keep the full block when moving to a newer compatible rig.
@@ -8982,12 +8983,13 @@ window.finishCaption44=function(ctx,b,w,h,t){
  const e=b.cine39;
  if(!view||!e||e.m==='判定')return caption.apply(this,arguments);
  const still=view.rm,u=still?1:t;
- if(u<.179||e.m==='一本'&&u<.235)return;
  const ko=e.m==='KO/TKO',won=e.r===1,settled=u>.71,cam=view.cam;
+ const phase=!ko&&view.pair?.stop&&Number.isFinite(view.pair.t)?view.pair.t:u;
+ if(ko?u<.179:!settled&&phase<.235)return;
  const pos=view.fs.map(f=>head(f,b,view.sc)[0]*cam.zoom+cam.tx+cam.shake);
- const x=C(settled?w*(won?.61:.39):ko?.5*(pos[0]+pos[1]):w*.5,w*.28,w*.72);
+ const x=C(settled?ko?w*(won?.61:.39):pos[won?0:1]:ko?.5*(pos[0]+pos[1]):w*.5,w*.28,w*.72);
  const y=h<135?5:Math.max(7,h*.044),tiny=h<140,span=settled?Math.min(w*.39,129):(ko?Math.min(w*.27,Math.abs(pos[1]-pos[0])*.69,99):Math.min(98,w*.33));
- const a=still?1:step(u,ko?.179:.235,ko?.269:.316)*(1-gate(u,ko?.65:.45,ko?.701:.535,.711,.773));
+ const a=still?1:step(phase,ko?.179:.235,ko?.269:.316)*(1-gate(u,ko?.65:.45,ko?.701:.535,.711,.773));
  const line=settled?(won?'VICTORY':'DEFEAT'):(ko?'K.O.':'TAP OUT'),color=!settled||won?'#ffe0a3':'#ffb099';
  ctx.save();ctx.translate(x,y);ctx.globalAlpha=a;
  const bh=tiny?23:34,g=ctx.createLinearGradient(-span*.62,0,span*.62,0);
@@ -9036,6 +9038,14 @@ togglePause=function(){
 const holdsM2=new WeakMap();
 const titlesM2={arm:'腕十字',back:'バックチョーク',choke:'絞め技'};
 const tallyM2={arm:0,choke:0,back:0,stops:0,misses:0,protected:0};
+// M4: map the first beat of a finish to its actual contact instant, not the
+// playback speed. Keep the hand taps and release inside the original cinema.
+const tallyM4={finishes:0,releases:0,softened:0};
+function finishPhaseM4(ct,contact){
+ // The cinema still needs enough time to move both bodies at 4x.
+ const grip=Math.max(contact,.185);
+ return ct<=grip?.19*ct/grip:.19+(.424-.19)*(ct-grip)/(.424-grip);
+}
 function pairedMat(fs,b,sc,now,tr,live,end){
  if(tr||b.range!==3)return;
  const e=b.cine39,stop=end&&e?.m==='一本'&&!!e.r;
@@ -9055,10 +9065,15 @@ function pairedMat(fs,b,sc,now,tr,live,end){
    q={scene,kind,base:prev.map(captureActor),mid:(prev[0].x+prev[1].x)/2};
    holdsM2.set(m,q);tallyM2[kind]++;if(!hit)tallyM2.misses++;
  }
- if(stop&&!q.stop){q.stop=e;tallyM2.stops++}
+ if(stop&&q.stop!==e){
+   q.stop=e;q.stopBase=(scene.last||fs).map(captureActor);
+   q.mid=(q.stopBase[0].x+q.stopBase[1].x)/2;
+   q.contactPhase=C((m.t+m.d*c-e.start)/e.duration,.035,.31);
+   q.release=null;q.releaseAt=null;tallyM2.stops++;tallyM4.finishes++;
+ }
  if(stop&&ct>.424)return separateM2(q,a,v,b,sc,ct);
- const t=stop?ct:c===.5?ph:ph<c?.5*ph/c:.5+.5*(ph-c)/(1-c);
- const engage=step(t,0,stop?.21:.46),letGo=stop?step(t,.429,.625):step(t,hit?.653:.443,hit?.99:.836),
+ const t=stop?finishPhaseM4(ct,q.contactPhase):c===.5?ph:ph<c?.5*ph/c:.5+.5*(ph-c)/(1-c);
+ const engage=step(t,0,stop?.19:.46),letGo=stop?step(t,.429,.625):step(t,hit?.653:.443,hit?.99:.836),
    load=engage*(1-letGo),lock=gate(t,stop?.064:.135,stop?.19:.465,stop?.389:hit?.636:.411,stop?.536:hit?.877:.683),
    escape=hit?0:gate(t,.351,.55,.57,.89),
    resist=hit?gate(t,stop?.17:.45,stop?.27:.55,stop?.345:.594,stop?.424:.76):0;
@@ -9092,7 +9107,7 @@ function pairedMat(fs,b,sc,now,tr,live,end){
  }
  // Start on the last painted frame. On release restore the idle pose directly, never
  // the generic submission pose that the simulation continues to supply until expiry.
- const base=q.base;
+ const base=stop?q.stopBase:q.base;
  for(const f of fs){
     const leader=f===a;
     let target=leader?A0:B0;
@@ -9110,6 +9125,11 @@ function pairedMat(fs,b,sc,now,tr,live,end){
     if(back&&leader&&top)f.p.angle+=.046*load;
  }
 
+ // The small contact reaction stays on the action clock even at fast speed.
+ if(stop){
+   const cue=gate(ct,q.contactPhase-.012,q.contactPhase+.018,q.contactPhase+.032,q.contactPhase+.072);
+   v.p.dy+=6*cue;v.p.headTurn+=.026*cue;
+ }
  const n=world(v,b,sc,rot(v.p,R.neck)),an=world(a,b,sc,rot(a.p,R.neck));
  const offset=(xy,x,y)=>shift(xy,x*d*sc,y*sc);
  if(back&&top)a.p.turnM1=78*lock;
@@ -9135,11 +9155,11 @@ function pairedMat(fs,b,sc,now,tr,live,end){
    reach(a,0,offset(an,2,20),b,sc,escape);
    reach(a,1,offset(an,10,11),b,sc,escape);
  }
- const tap=stop?gate(ct,.164,.215,.398,.467):0;
+ const tap=stop?gate(t,.19,.224,.398,.424):0;
  // A real finish gets two taps. The seated fighter taps the visible thigh.
  let pulse=0;
  if(tap>0){
-   pulse=gate(ct,.202,.247,.252,.295)+gate(ct,.303,.346,.351,.392);
+   pulse=gate(t,.224,.247,.253,.292)+gate(t,.303,.346,.352,.392);
    const root=world(v,b,sc,sh(v.p,0));
    const land=back?offset(root,-sgn*14,22):offset(root,top||bar?12:13,24);
    land[1]=Math.min(floor-4*sc,land[1]);
@@ -9191,14 +9211,19 @@ function matPlaneM2(fs,b,sc){
 // independently of who started on top, without cutting back to a mount.
 function separateM2(q,a,v,b,sc,t){
  const d=a.dir,floor=view.h*.916,w=view.w;
- if(!q.release)q.release=(scene.last||view.fs).map(captureActor);
+ if(!q.release){
+   q.release=(scene.last||view.fs).map(captureActor);
+   // A delayed animation frame starts from the last visible hold, rather than
+   // skipping part of the first release pose. Catch up safely after a long gap.
+   q.releaseAt=C(t,.424,.49);tallyM4.releases++;
+ }
  const pose=(f,x,y,angle,turn,arms,legs)=>{
     const z=captureActor(f),p=z.p;z.x=x;z.y=floor;
     Object.assign(p,{angle,dx:0,dy:373-y*6.35/body46(z.i,b.o).height,headTurn:turn,root:0,turnM1:0,toeM1:0});
     for(let k=0;k<2;k++){arm(p,k,arms[k]);leg(p,k,legs[k])}
     return z
  };
- const mid=w*.50,near=mid-d*Math.min(w*.19,38*sc),far=mid+d*Math.min(w*.20,42*sc);
+ const mid=C(q.mid,w*.32,w*.68),near=mid-d*Math.min(w*.19,38*sc),far=mid+d*Math.min(w*.20,42*sc);
  const poseAt=(f,keys)=>{
     let prev=keys[0];
     for(const next of keys.slice(1)){
@@ -9211,27 +9236,43 @@ function separateM2(q,a,v,b,sc,t){
     }
  };
  const win=q.release[a.i],def=q.release[v.i];
- const straight=captureActor(a);
+ const straight=captureActor(a);straight.x=near;
  arm(straight.p,0,[69,7]);arm(straight.p,1,[413,11]);straight.p.headTurn=-.045;
  const kneel=pose(a,near,27,.31,-.12,[[168,698],[386,499]],[[48,716],[415,701]]);
  const push=pose(a,L(near,straight.x,.51),39,.27,-.17,[[234,442],[426,401]],[[48,716],[401,709]]);
  const stand=pose(a,straight.x,58,.052,-.046,[[145,342],[372,303]],[[115,701],[377,698]]);
- poseAt(a,[[.424,win],[.579,kneel],[.672,push],[.764,stand],[.919,straight],[1,straight]]);
+ poseAt(a,[[q.releaseAt,win],[.579,kneel],[.672,push],[.764,stand],[.919,straight],[1,straight]]);
  const bend=.09*Math.sin(step(t,.645,1)*pi);
  const seated=pose(v,far,15,-.317+bend,.37,[[47,719],[439,601]],[[471,704],[618,701]]);
  const tired=pose(v,far,14,-.034,.379,[[135,706],[432,568]],[[467,704],[618,701]]);
- poseAt(v,[[.424,def],[.677,seated],[1,tired]]);
+ poseAt(v,[[q.releaseAt,def],[.677,seated],[1,tired]]);
  // The upper athlete clears the other fighter before the winner straightens up.
- const arch=gate(t,.424,.535,.549,.67);
+ const arch=gate(t,q.releaseAt,.535,.549,.67);
  a.p.dy-=arch*72;
  if(q.kind==="back"&&a.top){
-   const pass=gate(t,.424,.457,.492,.568);
+   const pass=gate(t,q.releaseAt,Math.max(.457,q.releaseAt+.018),.515,.568);
    a.p.dy-=pass*79;v.p.angle-=pass*.19;v.p.dy+=pass*12;
  }
  v.p.dy+=arch*10;
- view.pair={w:a.i,kind:q.kind,stop:true,pulse:0,layer:t<.49&&(q.kind!=='choke'||!a.top)};
+ view.pair={w:a.i,kind:q.kind,stop:true,pulse:0,t,layer:t<.49&&(q.kind!=='choke'||!a.top)};
 }
 
+// Preserve a paired silhouette if a frame arrives late or the action is fast.
+// Both fighters use the same blend weight, so the held limbs do not detach.
+function softenFinishM4(fs,b,sc,dt){
+ if(!view.pair?.stop||!scene.last||!(dt>0&&dt<=100))return;
+ const rate=C(dt/(1000/30),.15,3),headLimit=8.5*sc*rate,handLimit=11.8*sc*rate;
+ let k=1;
+ for(const f of fs){
+   const old=scene.last[f.i],hd=D(head(old,b,sc),head(f,b,sc));
+   if(hd>headLimit)k=Math.min(k,headLimit/hd);
+   for(let j=0;j<2;j++){
+     const d=D(limb(old,j,b,sc).tipWorld,limb(f,j,b,sc).tipWorld);
+     if(d>handLimit)k=Math.min(k,handLimit/d);
+   }
+ }
+ if(k<1){for(const f of fs)blendActor(f,scene.last[f.i],1-k);tallyM4.softened++}
+}
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -9256,6 +9297,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age){
    if(end)finishFall(fs,b,sc,now);
    pairedMat(fs,b,sc,now,tr,live,end);
    continuity(fs,b,sc,now,tr,live,end,dt);
+   softenFinishM4(fs,b,sc,dt);
    matPlaneM2(fs,b,sc);
    scene.last=fs.map(captureActor);
    stats.frames++;
@@ -9264,7 +9306,8 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age){
  view.cam=cam;return cam;
 };
 window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M3';
+window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M4';
 })();
 
 </script>
