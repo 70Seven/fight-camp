@@ -1,0 +1,22 @@
+name: Verify exact public M9 release
+on:
+  push:
+    branches: ['transfer/222-M9']
+    paths: ['.github/workflows/check-public-m9.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Compare published bytes with tested candidate
+        run: |
+          for attempt in $(seq 1 15); do
+            if curl --fail --silent --show-error --location --max-time 15 -H 'Cache-Control: no-cache' 'https://70seven.github.io/fight-camp/?v=222-M9' -o /tmp/fc-public.html && echo 'ad406c4b629f4c11a0d2fe068d54d34fc285d49770a3b30a05d27d33afc58786  /tmp/fc-public.html' | sha256sum -c -; then
+              echo 'Exact public M9 bytes verified'; exit 0
+            fi
+            sleep 5
+          done
+          echo 'Public M9 bytes not yet verified'; exit 1
