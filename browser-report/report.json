@@ -23,10 +23,10 @@
       },
       "M8": {
         "frames": 23,
-        "adjusted": 4,
+        "adjusted": 5,
         "rejected": 0,
-        "before": 455.64440865070526,
-        "after": 452.8628439130001
+        "before": 466.8633627939757,
+        "after": 465.085329364383
       },
       "page_errors": []
     },
@@ -51,10 +51,10 @@
       },
       "M8": {
         "frames": 23,
-        "adjusted": 5,
+        "adjusted": 4,
         "rejected": 0,
-        "before": 436.4319950467356,
-        "after": 433.1324631405512
+        "before": 448.0405140703962,
+        "after": 445.2023530574991
       },
       "page_errors": []
     }
