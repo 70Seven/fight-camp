@@ -1,0 +1,43 @@
+name: Reconstruct verified M6 candidate
+on:
+  push:
+    branches: ["transfer/222-M6"]
+    paths: [".github/workflows/restore-m6.yml"]
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore and verify candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp fight-camp-M6-edits.json /tmp/fight-camp-M6-edits.json
+          git checkout --detach 595a342388f65d03ace7f803416d19400cb24c2d
+          test "$(git hash-object index.html)" = c0c7465b0df95451fa55d279e5c406749bc2649e
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, hashlib
+          delta=json.loads(Path("/tmp/fight-camp-M6-edits.json").read_text(encoding="utf-8"))
+          p=Path("index.html")
+          s=p.read_text(encoding="utf-8")
+          for a,b in delta["edits"]:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          raw=s.encode("utf-8")
+          assert len(raw)==7851455
+          assert hashlib.sha256(raw).hexdigest()=="b53cb691b3926acb92e2c74ba729d8490a8c2c709d71b363d56343add81f0a8d"
+          p.write_bytes(raw)
+          p=Path("CHANGELOG.md")
+          p.write_text(delta["log"]+p.read_text(encoding="utf-8"),encoding="utf-8")
+          PY
+          test "$(git hash-object index.html)" = 8a99744546e2e96091f94aced0ec73d700c7f119
+          git config user.name "fight-camp-build"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "222-M6: bounded simultaneous strike contact correction"
+          git push origin HEAD:refs/heads/candidate/222-M6
