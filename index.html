@@ -6,7 +6,7 @@
 <!-- V25 LIVING LEAGUE: V24 preserved; deterministic persistent class-specific rivals, 4-week training, NPC fixtures every 8 weeks, shared match roster, scouting comparisons, legacy save migration. -->
 <!-- V23 CORNER REPORT: outcome-specific result scenes, condition before/after bars, reduced motion support; V22 simulation preserved. -->
 <!doctype html>
-<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M2 — MAT CONTROL</title><style>
+<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M3 — FOOTWORK</title><style>
 *{box-sizing:border-box}body{margin:0;background:#090c13;color:#f5f6fa;font:15px system-ui,'Yu Gothic',sans-serif}button,input,select{font:inherit}button{cursor:pointer;color:inherit;border:1px solid #303a4d;background:#1a2434;border-radius:10px;padding:14px;font-weight:800;transition:.2s}button:hover{transform:translateY(-2px);border-color:#d9fa59}button:disabled{opacity:.35;cursor:default;transform:none}main{max-width:1000px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #303747;padding-bottom:15px}small,.muted{color:#9ba9bd}.logo{font-size:26px;font-weight:1000;font-style:italic;letter-spacing:-1px}.lime{color:#d9fa59}.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 90% 25%,#384827 0,transparent 55%),linear-gradient(130deg,#202d40,#101622 70%);border:1px solid #344155;border-radius:18px;padding:25px;margin:20px 0;min-height:170px}.hero:after{content:'FIGHT';position:absolute;right:0;bottom:-40px;font-size:135px;font-weight:1000;font-style:italic;color:#ffffff07;pointer-events:none}.hero h1{font-size:36px;margin:6px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:#111925;border:1px solid #263246;border-radius:15px;padding:18px}.panel h3{margin:0 0 14px;font-size:14px;letter-spacing:2px}.stat{display:grid;grid-template-columns:85px 1fr 40px;gap:8px;align-items:center;margin:11px 0}.track{height:7px;background:#283245;border-radius:10px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#82b85e,#d9fa59);transition:width .5s}.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.actions button{text-align:left;min-height:76px}.actions small{display:block;font-weight:400;margin-top:4px}.primary{background:#d9fa59;color:#10160c;border:0}.danger{background:#a43841}.log{line-height:1.8;max-height:210px;overflow:auto}.tag{display:inline-block;background:#303d28;color:#d9fa59;padding:5px 10px;border-radius:5px;font-size:12px}.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:20px;z-index:10}.modal>div{width:min(520px,100%);background:#161f2e;border:1px solid #526079;padding:25px;border-radius:18px;max-height:90vh;overflow:auto;animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}input,select{width:100%;padding:13px;background:#0c121d;color:white;border:1px solid #46536b;border-radius:8px;margin:8px 0 15px}.hidden{display:none}.fightline{padding:9px;border-bottom:1px solid #344155}.big{font-size:42px;font-weight:1000;font-style:italic}.footer{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}@media(max-width:650px){main{padding:12px}.grid{grid-template-columns:1fr}.hero h1{font-size:29px}.hero{padding:18px}.logo{font-size:20px}}
 
 body{background:radial-gradient(ellipse at top right,#292c38,transparent 55%),#0b0c11;font-family:system-ui,"Yu Gothic UI",Meiryo,sans-serif}main{max-width:1180px}.hero{border-radius:5px;background:linear-gradient(110deg,#191d29 15%,#373b35 100%);border-left:5px solid #e8fa64}.hero:after{content:'CAMP';font-size:180px}.hero h1{letter-spacing:-1.5px}.panel{border-radius:6px;background:linear-gradient(145deg,#1a1e29,#11141c);box-shadow:0 7px 20px #0003}.panel h3{color:#e5edab;border-bottom:1px solid #343a48;padding-bottom:12px}button{border-radius:5px;background:linear-gradient(135deg,#303849,#1b202c)}.primary{background:linear-gradient(110deg,#e8fa64,#b8d84a)}.weightdeck{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.metric{background:#0a0d14a0;padding:14px;border:1px solid #3b4350;border-radius:5px}.metric b{font-size:26px;display:block;font-variant-numeric:tabular-nums}.metric small{font-size:11px}.diet{display:flex;gap:6px;flex-wrap:wrap}.diet button{flex:1;padding:10px;min-width:95px}.diet .active{border-color:#e8fa64;color:#e8fa64}.hero .weightdeck,.hero .diet{position:relative;z-index:1}.modal>div{border-radius:6px;border-top:4px solid #d9fa59}.notice{padding:12px;background:#252b37;border-left:3px solid #e8fa64;margin:12px 0}.panel{animation:enter .25s ease-out}@keyframes enter{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(max-width:650px){.metric{padding:8px}.metric b{font-size:19px}.hero:after{font-size:100px}}
@@ -1939,6 +1939,7 @@ updateBattle=function(){u0();const b=bout,a=document.querySelector('.fight16 .ar
    const wishes=[0,1].map(j=>{const a=p.legs[j]?.target||R.ank[j];return {x:toWorld(f,sx,a[0]),y:a[1],lift:R.ank[j][1]-a[1]};});
    let q=state.slots[i];const key=f.k,legStrike=kicks.has(key),walking=stepKinds.has(key),speed=Math.sqrt(b.speed34||1);
    if(!q||now<q.now||now-q.now>220||Math.abs(q.sx-sx)>sx*.12||q.round!==b.r){q=state.slots[i]={now,sx,round:b.r,feet:wishes.map(a=>({x:a.x,swing:null})),next:0,key,lastX:f.x};return;}
+   if(window.ringsideMotionM3?.stride(f,b,now,q,sx))return;
    const movement=(f.x-q.lastX)/sx;q.lastX=f.x;q.now=now;q.sx=sx;
    // The support foot remains at its last world position until a new step is necessary.
    // Airborne attack legs retain the original authored trajectory and are never IK-locked to the floor.
@@ -8183,6 +8184,7 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
 })();
 </script>
 <!-- FIGHT CAMP V222-M1 / RINGSIDE · 2026-12-15
+  M3 adds directional footwork and coupled movement on range changes.
   M2 adds paired ground poses, separation, mat taps and a compact technique HUD.
   Standalone presentation pass, base V222. Keep the full block when moving to a newer compatible rig.
   Reworked striking distance, grounded pivots, paired reactions, contact timing, grappling,
@@ -8474,7 +8476,83 @@ function mount(fs,live,b,sc,now,weight){
  }
  stats.ground++
 }
+// M3: one directional step per range command. Previous ankle anchors remain in world space.
+// The action clock is shared with the game so pauses and speed changes have no extra timers.
+const paceM3={advance:0,retreat:0,planted:0,read:0};
+function strideM3(f,b,now,q,sx){
+ const old=q.rangeM3;q.rangeM3=b.range;
+ if(f.k!=='step'||b.range>2){q.stride=null;return false}
+ const a=pose114.activeAction(scene35.acts[f.i],now);
+ if(!a||a.k!=='step'||now<a.t||now>=a.t+a.d)return false;
+ let s=q.stride;
+ if(s?.a!==a){
+   if(old==null||old===b.range||old===3||q.feet.some(z=>z.airborne))return false;
+   const forward=b.range>old;
+   s=q.stride={a,forward,first:forward?1:0,origin:q.lastX,feet:q.feet.map(z=>z.x),dest:[]};
+   paceM3[forward?'advance':'retreat']++;
+   for(const z of q.feet)z.swing=z.landing=null;
+ }
+ const t=C((now-a.t)/a.d),p=f.p,dir=f.dir,forward=s.forward,sgn=forward?1:-1;
+ const dip=gate(t,0,.15,.15,.395),drive=gate(t,.10,.36,.43,.76),
+   settle=gate(t,.386,.52,.54,.79),brake=gate(t,.665,.86,.87,1);
+ const tempo=step(t,.035,.79),travel=f.x-s.origin;
+ // The range movement follows an 80 ms exponential easing. Predict the remaining
+ // displacement at 2x/4x so an early foot plant will not trigger an extra shuffle.
+ const remainder=C(Math.exp(-t*a.d/80),0,.43);
+ const advance=travel+C(travel*remainder/(1-remainder),-33*sx,33*sx);
+ f.x=s.origin+travel*(.10+.9*tempo);
+ p.dy+=20*dip+17*settle+9*brake;
+ p.dx+=sgn*(-10*dip+9*drive+4*brake);
+ p.angle+=(forward?.08:-.085)*drive-.032*sgn*dip;
+ p.headTurn-=.049*sgn*drive;
+ p.turnM1=(forward?-15:13)*drive;
+ const n=rot(p,R.neck),cover=gate(t,0,.19,.61,1);
+ arm(p,0,shift(n,12,10+10*dip),cover*.93);
+ arm(p,1,shift(n,forward?82+26*drive:63,forward?15:5),cover*.87);
+ for(let j=0;j<2;j++){
+   const foot=q.feet[j],first=s.first===j;
+   const u=C(first?(t-.025)/.406:(t-.455)/.45),arc=Math.sin(pi*u)**2;
+   let target=s.dest[j]??(s.feet[j]+advance);
+   // Correct stance width gradually after an earlier crossover or interrupted return.
+   if(s.dest[j]==null){
+     const rest=s.origin+advance+dir*sx*(R.ank[j][0]-256+p.root);
+     target=L(target,rest,.85);
+     if(!first&&s.dest[1-j]!=null){
+       target=dir*(j?Math.max(target*dir,s.dest[0]*dir+85*sx):Math.min(target*dir,s.dest[1]*dir-85*sx));
+     }
+     if(u>=1){s.dest[j]=target;paceM3.planted++}
+   }
+   foot.x=L(s.feet[j],target,S(u));
+   const lift=(first?(forward?38:31):23)*arc;
+   leg(p,j,[256-p.root+(foot.x-f.x)*dir/sx,R.ank[j][1]-lift]);
+ }
+ // Fit the hip above both planted ankles using fixed thigh and shin lengths.
+ for(let j=0;j<2;j++){
+   const h=rot(p,R.th[j]),z=p.legs[j].target,l=localBones[1][j],r=l.l+l.r-1.5;
+   const need=z[1]-Math.sqrt(Math.max(0,r*r-(z[0]-h[0])**2))-h[1];
+   if(need>0)p.dy+=Math.min(54,need);
+ }
+ q.key=f.k;q.lastX=f.x;q.now=now;q.sx=sx;q.next=s.first;
+ return true;
+}
+function readStepM3(fs,live,b,now){
+ for(const f of fs){
+   const a=live[1-f.i];
+   if(!a||a.k!=='step'||f.k!=='idle'||live[f.i]||b.range>=2)continue;
+   const t=C((now-a.t)/a.d),react=gate(t,.14,.44,.57,.988);
+   if(!react)continue;
+   const p=f.p;
+   p.angle-=.066*react;p.headTurn+=.034*react;p.dy+=12*react;
+   const n=rot(p,R.neck);
+   arm(p,0,shift(n,11,9),react*.72);
+   arm(p,1,shift(n,86,25),react*.65);
+   paceM3.read++;
+ }
+}
+window.ringsideMotionM3={stride:strideM3,diagnostics:()=>({...paceM3})};
+
 function stance(fs,live,b,sc,now){
+ readStepM3(fs,live,b,now);
  if(b.range>1)return;
  for(const f of fs){
    if(f.k!=='idle'||live[f.i]||(f.i?b.iq43?.opGuardUntil>b.turn:b.guard>0))continue;
@@ -9186,7 +9264,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age){
  view.cam=cam;return cam;
 };
 window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M2';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M3';
 })();
 
 </script>
