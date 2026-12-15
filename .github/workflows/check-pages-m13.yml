@@ -1,0 +1,22 @@
+name: Confirm M13 Pages bytes
+on:
+  push:
+    branches: ['transfer/222-M13']
+    paths: ['.github/workflows/check-pages-m13.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check deployed HTML without caching
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?v=222-M13&check=$i" -o /tmp/published.html && echo '1721520b2db60490fd8af2ceb1f7e4c68e33b1fb8c54df5c3e6e024ebf3086ba  /tmp/published.html' | sha256sum -c -; then
+              test "$(wc -c </tmp/published.html)" = 7875620
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
