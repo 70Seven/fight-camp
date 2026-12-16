@@ -1,0 +1,29 @@
+name: Verify public M35
+on:
+  push:
+    branches: [candidate/222-M35]
+    paths: [.github/workflows/verify-public-m35.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare public Pages bytes
+        run: |
+          set -eu
+          expected=ef5e25dc6b2cc8537dd09c4d5e9beb94fa7c50703a71a991b1a985e5498edd67
+          for n in $(seq 1 24); do
+            if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?v=222-M35&check=$n" -o public.html; then
+              actual=$(sha256sum public.html | cut -d' ' -f1)
+              echo "Attempt $n: $actual"
+              if [ "$actual" = "$expected" ]; then
+                test "$(wc -c < public.html)" -eq 7903507
+                test "$(git hash-object public.html)" = 6c2fa61a1418bcea50a43e6c2da36b87351a0ea0
+                echo 'Verified exact public M35 HTML'
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          exit 1
