@@ -1,0 +1,7 @@
+# M23 supplemental browser regression — 2026-12-16
+
+Tested exact released HTML SHA-256 `6e500dccef788885d54cfac6ab0e1a499685e2170acdde518592617e99c62134` in Chromium at 390×844 and 320×568. Local HTTP navigation was blocked by the environment; used fresh page set_content and isolated in-memory storage. Native localStorage migration was separately passed by remote CI 49735421671. These supplemental tests use deliberately injected career state and deterministic randomness; they are not full career playthroughs.
+
+- Both sizes: fatigue 0 -> 1% injury probability; fatigue 100 -> 50%. Forced high-fatigue injury produced grade 2; further training rejected without advancing week; rest advanced game week 0→1 and injury elapsed weeks 0→1; injury persisted. No JS errors.
+- Both sizes, two weigh-in cases each: used actual rival selection, contract, and weigh-in UI with controlled week/weight. Failure (2 kg over cap) advanced week 3→4, cash 300000→280000, fatigue 0→12, no victory/loss or bout; clearance false. Pass (at cap) left week, cash, fatigue and record unchanged; clearance true. Proceeded via UI to tactical screen, invoked begin(3) directly, then clicked actual jab: stamina 100→93, opponent HP 100→94.94 at both sizes; no JS errors.
+- Not verified: complete official fight from gong through final result, full recovery across multiple weeks, long career/generation playthrough, real iPhone/Safari, full visual assessment. These extra checks supplement the 96-case motion and native save regression; do not treat them as comprehensive device or gameplay testing.
