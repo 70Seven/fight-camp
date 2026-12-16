@@ -1,0 +1,25 @@
+name: Preserve validated M20
+on:
+  push:
+    branches: ['candidate/222-M20']
+    paths: ['.github/workflows/preserve-m20.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recreate only from verified M19
+        run: |
+          python3 build_m20.py index.html /tmp/m20.html
+          echo 'fb71bab4ee4354cf0e7b8e43bf0d6ec60c40acd1a9730ce84c1704e65c13dd2c  /tmp/m20.html' | sha256sum -c -
+          test "$(git hash-object /tmp/m20.html)" = b7cd875b8a49ce59488c8e0bef2fe78c75a51598
+          test "$(wc -c < /tmp/m20.html)" = 7879090
+          mv /tmp/m20.html index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Preserve exact browser-tested M20 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M20
