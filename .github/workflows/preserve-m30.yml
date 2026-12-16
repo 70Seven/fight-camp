@@ -1,0 +1,38 @@
+name: Preserve verified M30
+on:
+  push:
+    branches: ['candidate/222-M30']
+    paths: ['.github/workflows/preserve-m30.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild exact locally tested candidate
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, subprocess
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='15ddc74522a89596422a70f1c5a67a0ea49b167131d9f891cb1ac84095c75877'
+          lines=raw.decode().splitlines(keepends=True)
+          ops=[[0,1,"<!-- 222-M30 MAT ENTRY: paired pre-contact ground-strike entry; retain M29 depth and simulation. -->\n"],[9,10,"<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang=\"ja\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><title>FIGHT CAMP V222-M30 — MAT ENTRY</title><style>\n"],[10071,10071,"// M30: both athletes start a ground strike from the same painted frame.\n// Use the action phase, not a new clock; release before the protected contact.\nconst tallyM30={entries:0,frames:0,released:0};\nfunction groundEntry30(fs,b,now,tr,live,end,dt){\n const i=b.pos===1?0:b.pos===-1?1:-1,a=live[i];\n if(tr||end||b.range!==3||!a||a.k!=='ground'||live[1-i]?.k==='submission'||!scene.last||!(dt>0&&dt<=100)){\n   scene.ground30=null;return;\n }\n const phase=C((now-a.t)/a.d),until=Math.min(.30,a.contact-.14);\n if(scene.ground30?.a!==a){\n   scene.ground30={a,base:phase<until?scene.last.map(captureActor):null,from:phase};\n   if(scene.ground30.base)tallyM30.entries++;\n }\n const q=scene.ground30;\n if(!q.base)return;\n if(phase>=until||until-q.from<.025){q.base=null;tallyM30.released++;return;}\n const weight=.84*(1-step(phase,q.from,until));\n for(const f of fs)blendActor(f,q.base[f.i],weight);\n tallyM30.frames++;\n}\n"],[10095,10096,"     scene.take9=null;scene.ground30=null;\n"],[10109,10109,"     groundEntry30(fs,b,now,tr,live,end,dt);\n"],[10166,10166,"window.ringsideMotionM30={diagnostics:()=>({...tallyM30})};\n"],[10172,10173,"const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M30';\n"]]
+          for i,j,v in reversed(ops):
+              lines[i:j]=[v]
+          p=Path('mma-career-v222-M30.html')
+          p.write_bytes(''.join(lines).encode())
+          assert p.stat().st_size==7896100
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='acd091f6ee93f68ecd2f183ffe8528dafaa829f1426e7bb9499b2def66ef1fd6'
+          assert subprocess.check_output(['git','hash-object',str(p)],text=True).strip()=='8353d176c93443d8770d7661aad59db161a2f4cd'
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M30.html
+          git commit -m 'Preserve exact browser-tested M30 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M30
+          git rev-parse HEAD
+          sha256sum mma-career-v222-M30.html
+          git hash-object mma-career-v222-M30.html
