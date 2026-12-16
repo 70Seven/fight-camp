@@ -1,0 +1,62 @@
+name: Preserve M32 browser-tested candidate
+on:
+  push:
+    branches: ['candidate/222-M32']
+    paths: ['.github/workflows/preserve-m32.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify candidate bytes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='0a103114c447e20fb62ea9eef0d84316ac26c3a6f655ec8fe0d5466c1f9a222a'
+          s=raw.decode('utf-8')
+          def rep(a,b):
+           global s
+           assert s.count(a)==1,(s.count(a),a[:70])
+           s=s.replace(a,b,1)
+          rep('<!-- 222-M31 MAT RELEASE:', '<!-- 222-M32 VICTORY RISE: stable upright finish, gradual separation, grounded victory gesture. -->\n<!-- 222-M31 MAT RELEASE:')
+          rep('FIGHT CAMP V222-M31 — MAT RELEASE','FIGHT CAMP V222-M32 — VICTORY RISE')
+          rep("logo.textContent='222 M31'","logo.textContent='222 M32'")
+          rep('function separateM2(q,a,v,b,sc,t){','const tallyM32={riseFrames:0,celebrationFrames:0};\nfunction separateM2(q,a,v,b,sc,t){')
+          rep(''' const straight=captureActor(a);straight.x=near;
+           arm(straight.p,0,[69,7]);arm(straight.p,1,[413,11]);straight.p.headTurn=-.045;
+           const kneel=pose(a,near,27,.31,-.12,[[168,698],[386,499]],[[48,716],[415,701]]);
+           const push=pose(a,L(near,straight.x,.51),39,.27,-.17,[[234,442],[426,401]],[[48,716],[401,709]]);
+           const stand=pose(a,straight.x,58,.052,-.046,[[145,342],[372,303]],[[115,701],[377,698]]);
+           poseAt(a,[[q.releaseAt,win],[.579,kneel],[.672,push],[.764,stand],[.919,straight],[1,straight]]);''',''' // M32: the standing target is explicit, rather than an already blended
+           // ground/cinema frame. Stand before raising the gloves; retain the same
+           // foot targets through the salute and travel only while the knees are bent.
+           const straight=captureActor(a);straight.x=near;straight.y=floor;
+           straight.p=rig41.model(0,'idle',1,false,false,null);
+           Object.assign(straight.p,{angle:0,dx:0,dy:0,root:0,headTurn:-.045,turnM1:0,toeM1:0});
+           for(let j=0;j<2;j++)leg(straight.p,j,[...R.ank[j]]);
+           arm(straight.p,0,[165,287]);arm(straight.p,1,[346,269]);
+           const salute=captureActor(straight);
+           arm(salute.p,0,[69,7]);arm(salute.p,1,[413,11]);
+           const kneel=pose(a,L(win.x,near,.42),27,.31,-.12,[[168,698],[386,499]],[[48,716],[415,701]]);
+           const push=pose(a,L(win.x,near,.78),39,.27,-.17,[[234,442],[426,401]],[[48,716],[401,709]]);
+           const stand=pose(a,near,58,.052,-.046,[[145,342],[372,303]],[[115,701],[377,698]]);
+           poseAt(a,[[q.releaseAt,win],[.579,kneel],[.672,push],[.764,stand],[.825,straight],[.965,salute],[1,salute]]);
+           tallyM32.riseFrames++;if(t>=.825)tallyM32.celebrationFrames++;''')
+          rep('window.ringsideMotionM31={diagnostics:()=>({...tallyM31})};','window.ringsideMotionM31={diagnostics:()=>({...tallyM31})};\nwindow.ringsideMotionM32={diagnostics:()=>({...tallyM32})};')
+          rep('if(scene.matReturn!=null)scene.matReturn+=dt;','if(scene.matReturn!=null)scene.matReturn+=dt;\n     if(scene.release31)scene.release31.until+=dt;')
+          data=s.encode('utf-8')
+          assert len(data)==7899313
+          assert hashlib.sha256(data).hexdigest()=='53e94605a6789acfcc6a8325990c7a9dfa4bac968fd55bd8239805eba94ea71a'
+          Path('mma-career-v222-M32.html').write_bytes(data)
+          PY
+          test "$(git hash-object mma-career-v222-M32.html)" = 728251b6133154898fe3e0db614c7b55b3bce21a
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M32.html
+          git commit -m 'Preserve exact browser-tested M32 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M32
