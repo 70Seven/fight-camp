@@ -1,0 +1,29 @@
+name: Verify public M36 bytes
+on:
+  push:
+    branches: [candidate/222-M36]
+    paths: [.github/workflows/verify-public-m36.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare public page with browser-tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 12); do
+            if curl -fLsS --max-time 15 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?v=222-M36-$i" -o /tmp/public36.html; then
+              bytes=$(wc -c </tmp/public36.html)
+              sha=$(sha256sum /tmp/public36.html | cut -d' ' -f1)
+              blob=$(git hash-object /tmp/public36.html)
+              echo "$bytes $sha $blob"
+              if [ "$bytes" = 7904592 ] && [ "$sha" = 5ef42856aecb9dbcbbbb0c4cd40db6f2230d7bd81547724d17af497fb58dfe1e ] && [ "$blob" = e3d6f88709497cec7b590f2b47371741b313c137 ]; then
+                echo "Public M36 byte-for-byte verified"
+                exit 0
+              fi
+            fi
+            sleep 8
+          done
+          exit 1
