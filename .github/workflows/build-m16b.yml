@@ -1,0 +1,26 @@
+name: Build verified M16B candidate
+on:
+  push:
+    branches: ['candidate/222-M16B']
+    paths: ['.github/workflows/build-m16b.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct locally browser-tested exact HTML
+        run: |
+          python3 build_m16b.py index.html mma-career-v222-M16B.html
+          echo '11b6e77b30626a529693952696221be03cd095aef19542cb348115a5250bc80e  mma-career-v222-M16B.html' | sha256sum -c -
+          test "$(git hash-object mma-career-v222-M16B.html)" = 67f02d362e9652d17650e85f081a8519921ec7ef
+          test "$(wc -c < mma-career-v222-M16B.html)" = 7876640
+      - name: Preserve exact verified candidate, not main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M16B.html
+          git commit -m 'Archive exact verified M16B candidate HTML'
+          git push origin HEAD:refs/heads/candidate/222-M16B
