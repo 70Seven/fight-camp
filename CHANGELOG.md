@@ -1,3 +1,14 @@
+## 222-M20 RECOIL FLOW — 2026-12-16
+Base main 3509e50f46d4703b0db9fb2369da330d9c8f78c1; base blob 196b6cedace6dfaac2822bc4cee4071c347c9311.
+Candidate 7,879,090 bytes; SHA-256 fb71bab4ee4354cf0e7b8e43bf0d6ec60c40acd1a9730ce84c1704e65c13dd2c; Git blob b7cd875b8a49ce59488c8e0bef2fe78c75a51598.
+- 被弾後の肩の回旋、膝の沈み込み、後手のガード復帰を追加。命中後に限り、接触保護区間を過ぎてから適用。戦闘判定・育成・セーブ形式は変更なし。
+- Chromium 390×844/320×568、1/4倍速、60/30/15fps相当、プレイヤー命中/空振り・相手命中/空振り/ガードの60条件、2500描画フレーム。全60条件で戦闘結果一致。空振り・ガード36条件は測定値一致。命中24条件の被弾側後足・前足首の最大移動量は全条件同一、後手グローブ最大移動量平均5.391→5.275、頭部最大移動量平均6.445→6.558（最大個別悪化0.307）。静止画新旧各11枚を目視。比較は乱数固定、AI停止、描画時計固定。最初の一括試験は時間制限で中断し残り3条件は別実行。
+- 両画面で登録・M19セーブ復元、8能力、ジャブHP100→93.5/ST100→93、AI稼働のジャブ→ストレート、打撃練習で週1→2/打撃38→46/体力100→92/疲労0→8。164スクリプト構文正常。保存はメモリ代替。公式戦、計量、怪我、長期育成、iPhone実機は未再検証。
+- Ver.242は作業領域・会話/ライブラリ検索・GitHubのarchive/ver-242・transfer/ver-242と242ブランチ検索で未発見。サイズ/ハッシュ不明、転送0パート、未保全・未統合。指定fc_delta.pyのGit blob SHA一致。原本なしで未実行。
+- 直接blob送信はHTTP/2エラー。別ブランチでハッシュ検証付き再生成。公開確認とは区別。
+
+- Actions run 49718976258: success; candidate Git blob matched exactly. Additional jab/counter tests (4 conditions, 178 frames total) had identical combat outcomes and ankle maxima, rear glove maxima decreased; head maxima increased (worst +0.610). Full native storage and all visual sequences not verified.
+
 ## 222-M19 COUNTER FLOW — 2026-12-16
 Base main 312eb0364f9f84cc9bb9f618dd36f11e20f3c9ba, base blob 9ab1f3a44d49b714b6b609a41e31114164d7eb04.
 Candidate 7,878,484 bytes, SHA-256 9bf1c824aa94387b3216b3ca5a3303bce841ed02d0439cdcd5a5a44abfb5ce94, Git blob 196b6cedace6dfaac2822bc4cee4071c347c9311.
