@@ -1,0 +1,29 @@
+name: Verify published M37 bytes
+on:
+  push:
+    branches: ['candidate/222-M37']
+    paths: ['.github/workflows/verify-m37.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare public Pages bytes
+        run: |
+          python3 - <<'PY'
+          import urllib.request, time, hashlib
+          expected='e7aa8b1f50a87138a8404a34d4bbdb20fc6baa2b026831c0b142bde88a33f98e'
+          for i in range(12):
+              try:
+                  u='https://70seven.github.io/fight-camp/?verify=M37-'+str(time.time_ns())
+                  r=urllib.request.urlopen(urllib.request.Request(u,headers={'Cache-Control':'no-cache','User-Agent':'FIGHT-CAMP-Verify'}),timeout=20)
+                  b=r.read()
+                  sha=hashlib.sha256(b).hexdigest()
+                  blob=hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()
+                  print('HTTP',r.status,'bytes',len(b),'SHA-256',sha,'git blob',blob,flush=True)
+                  if len(b)==7905605 and sha==expected and blob=='36fe660bf11653137a320c202c55a2826b9d74ac': break
+              except Exception as e: print(str(e),flush=True)
+              time.sleep(10)
+          else: raise SystemExit('Published bytes not verified')
+          PY
