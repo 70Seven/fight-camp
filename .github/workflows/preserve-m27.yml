@@ -1,0 +1,41 @@
+name: Preserve verified M27 candidate
+on:
+  push:
+    branches: ['candidate/222-M27']
+    paths: ['.github/workflows/preserve-m27.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce exact local candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='9b0f109835e059aadd5357612cae9f15e6ca6f03da557a484c786ef1d7178ab6'
+          s=raw.decode('utf-8')
+          def replace(a,b):
+              global s
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          replace('FIGHT CAMP V222-M26 — TAKEDOWN DEPTH','FIGHT CAMP V222-M27 — CORNER ACCESS')
+          replace("logo.textContent='222 M26'","logo.textContent='222 M27'")
+          insert="\n<!-- 222-M27 CORNER ACCESS: speed stays reachable in arena-first and detail views. -->\n<style>\n#dialog .fight16[data-focus117] #flow34{grid-template-columns:repeat(3,minmax(0,1fr))}\n#dialog .fight16[data-focus117] .fighttools #speed34{color:#f0d193;border-color:#a58b58;background:#28313c;font-variant-numeric:tabular-nums;touch-action:manipulation}\n#dialog .fight16[data-focus117] .fighttools #speed34[data-fast=\"yes\"]{background:#dfc184;color:#151b24;font-weight:800}\n#dialog .fight16[data-focus117] .fighttools #speed34:disabled{opacity:.45}\n#dialog .fight16[data-focus117] .fighttools #speed34:focus-visible{outline:2px solid #f4d79c;outline-offset:1px}\n#dialog .fight16[data-focus117] .fighttools:has(#speed34)>small{display:none!important}\n#dialog .fight16[data-focus117] .fighttools:has(#speed34) #auto33{letter-spacing:0}\n</style>\n<script>\n(()=>{\n function available(b,host,btn){return !!b&&bout===b&&host.isConnected&&btn.isConnected&&!host.inert&&!btn.inert&&!b.intermission&&!b.cine39&&!b.range94?.open&&!scoreDesk107.isOpen();}\n function mount(){\n   const b=bout,host=$('dialog')?.querySelector('.fight16'),btn=$('speed34');\n   const tools=host?.querySelector('.fighttools'),flow=host?.querySelector('#flow34');\n   if(!b||!host||!tools||!flow||!btn||!host.contains(btn))return;\n   if(btn.parentElement!==tools){\n     tools.insertBefore(btn,tools.querySelector('#focus117')||null);\n     btn.type='button';btn.removeAttribute('onclick');\n     btn.onclick=()=>{if(available(b,host,btn)&&!btn.disabled)changeSpeed34();};\n   }\n   const rate=b.speed34||1,label='速度 ×'+rate;\n   if(btn.textContent!==label)btn.textContent=label;\n   btn.dataset.fast=rate>1?'yes':'no';\n   btn.setAttribute('aria-label','戦闘速度 '+rate+'倍。タップで1・2・4倍を切り替え');\n   btn.title='戦闘速度を切り替え（1 / 2 / 4倍）';\n   btn.disabled=!available(b,host,btn);\n   const auto=tools.querySelector('#auto33');\n   if(auto){const mode=b.auto33?'AUTO':'手動';if(auto.textContent!==mode)auto.textContent=mode;\n     auto.setAttribute('aria-label',b.auto33?'自動戦闘中。タップで手動へ':'手動戦闘中。タップで自動へ');\n     auto.setAttribute('aria-pressed',String(!!b.auto33));auto.title=auto.getAttribute('aria-label');}\n\n }\n const update0=updateBattle;updateBattle=function(){const r=update0.apply(this,arguments);mount();return r;};\n const ui0=fightUI;fightUI=function(){const r=ui0.apply(this,arguments);mount();return r;};\n})();\n</script>\n"
+          assert s.endswith('</html>\n')
+          s=s[:-8]+insert+'</html>\n'
+          raw=s.encode('utf-8')
+          assert len(raw)==7892179
+          assert hashlib.sha256(raw).hexdigest()=='8cecd0253d480a99806dc0124124ed971e01baed6efccf3d372b340c937c09b6'
+          Path('mma-career-v222-M27.html').write_bytes(raw)
+          PY
+          test "$(git hash-object mma-career-v222-M27.html)" = e0c53ab6694a9fa8ade64f5565670be2e227eeac
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M27.html
+          git commit -m "Preserve exact browser-tested M27 HTML"
+          git push origin HEAD:refs/heads/candidate/222-M27
