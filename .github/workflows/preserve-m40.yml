@@ -1,0 +1,39 @@
+name: Preserve M40 verified candidate
+on:
+  push:
+    branches: [candidate/222-M40]
+    paths: ['.github/workflows/preserve-m40.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact tested bytes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path("index.html")
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="b002033c9c4d713db1ca4832f80499cda55084237c9fe868e6e5048532aa7e30"
+          s=raw.decode("utf-8")
+          edits=[["<!-- 222-M39 LOW CHECK:","<!-- 222-M40 COMBO FLOW: upper-body handoffs with independently preserved foot anchors. -->\n<!-- 222-M39 LOW CHECK:"],["FIGHT CAMP V222-M39 — LOW CHECK","FIGHT CAMP V222-M40 — COMBO FLOW"],["logo.textContent='222 M39'","logo.textContent='222 M40'"],["function standing7(fs,b,sc,now,live,dt,target){","// M40: interrupted punches and a defensive reply should inherit the visible\n// shoulder/glove pose, not the previous step's root or ankles. Keep the new\n// lower-body trajectory and solve both feet against its actual IK anchors.\n// Reduce the blend if the new hip cannot support those anchors naturally.\nconst tallyM40={started:0,frames:0,reduced:0,rejected:0,maxFootError:0};\nfunction comboHandoff40(f,prior,weight,b,sc){\n const raw=f.p,anchors=[0,1].map(j=>limb(f,j,b,sc,true));\n if(!(weight>0))return;\n for(let attempt=0;attempt<5;attempt++){\n   const w=weight*Math.pow(.5,attempt),p=mixPose(raw,prior.p,w);\n   for(const k of ['root','heel7','toeM1','plantM1','farM1'])p[k]=raw[k];\n   p.legs=raw.legs.map(x=>({...x,target:[...x.target],hint:[...x.hint]}));\n   f.p=p;\n   for(let j=0;j<2;j++)leg(p,j,loc(f,b,sc,anchors[j].tipWorld));\n   const solved=[0,1].map(j=>limb(f,j,b,sc,true));\n   const err=Math.max(...solved.map((x,j)=>D(x.tipWorld,anchors[j].tipWorld)))/sc;\n   const knee=Math.max(...solved.map((x,j)=>D(x.midWorld,anchors[j].midWorld)))/sc;\n   if(Number.isFinite(err)&&Number.isFinite(knee)&&err<=.5&&knee<=18){\n     tallyM40.frames++;if(attempt)tallyM40.reduced++;\n     tallyM40.maxFootError=Math.max(tallyM40.maxFootError,err);return;\n   }\n }\n f.p=raw;tallyM40.rejected++;\n}\nfunction standing7(fs,b,sc,now,live,dt,target){"],["scene.link7[i]=duration>0?{pose:scene.last[i],t:start,duration,range35:","const upper40=(combo||reply)&&b.range<2&&!view.tr&&!view.end;\n     if(upper40&&duration>0)tallyM40.started++;\n     scene.link7[i]=duration>0?{pose:scene.last[i],t:start,duration,upper40,range35:"],["         blendActor(f,link.pose,1-u);\n         if(anchors)","         if(link.upper40&&b.range<2&&!view.tr&&!view.end)comboHandoff40(f,link.pose,1-u,b,sc);\n         else blendActor(f,link.pose,1-u);\n         if(anchors)"],["window.ringsideMotionM35={diagnostics:()=>({...tallyM35})};","window.ringsideMotionM35={diagnostics:()=>({...tallyM35})};\nwindow.ringsideMotionM40={diagnostics:()=>({...tallyM40})};"]]
+          for a,b in edits:
+              assert s.count(a)==1, a[:60]
+              s=s.replace(a,b)
+          out=s.encode("utf-8")
+          assert len(out)==7908475
+          assert hashlib.sha256(out).hexdigest()=="767f1f97afdeed35758eae68f1b940f9add7877201f1b461eb33ab85d05524c3"
+          assert hashlib.sha1(("blob "+str(len(out))+"\0").encode()+out).hexdigest()=="e349a305441c9873d10cf4608693349ce612478c"
+          dest=Path("mma-career-v222-M40.html")
+          assert not dest.exists()
+          dest.write_bytes(out)
+          print("Verified exact locally browser-tested M40 bytes")
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M40.html
+          git commit -m 'Preserve exact browser-tested M40 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M40
