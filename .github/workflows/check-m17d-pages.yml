@@ -1,0 +1,22 @@
+name: Verify deployed M17D exact bytes
+on:
+  push:
+    branches: ['candidate/222-M17D']
+    paths: ['.github/workflows/check-m17d-pages.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check public HTML SHA-256
+        run: |
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent --show-error --location --max-time 12 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?v=222-M17D&verify=$attempt" -o /tmp/fc-public.html &&
+               echo 'a4f3f4ef81788066559d2b2087f1a9eeec6d3a332c4612c0c40d5a4382751bdc  /tmp/fc-public.html' | sha256sum -c -; then
+              echo 'Verified exact M17D public HTML'; exit 0
+            fi
+            sleep 5
+          done
+          echo 'Public deployment bytes could not be verified'; exit 1
