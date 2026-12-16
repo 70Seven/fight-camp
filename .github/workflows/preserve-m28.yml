@@ -1,0 +1,61 @@
+name: Preserve verified M28
+on:
+  push:
+    branches: ['candidate/222-M28']
+    paths: ['.github/workflows/preserve-m28.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild and hash-check the locally browser-tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse 1ec8d13f6923fafa07168fd9b74e4ecebd97b8b6^{tree}
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, subprocess
+          s=Path('index.html').read_bytes().decode('utf-8')
+          assert hashlib.sha256(s.encode()).hexdigest()=='8cecd0253d480a99806dc0124124ed971e01baed6efccf3d372b340c937c09b6'
+          def sub(a,b):
+           global s
+           assert s.count(a)==1,(a[:80],s.count(a))
+           s=s.replace(a,b)
+          s=s.replace('222 M27','222 M28')
+          sub('const tallyM9={entries:0,landings:0,pairedFrames:0,settleFrames:0,interrupted:0};','const tallyM9={entries:0,landings:0,pairedFrames:0,settleFrames:0,interrupted:0};\nconst tallyM28={settleSamples:0,limited:0,completed:0,expired:0,peakBefore:0,peakAfter:0};')
+          sub('if(t>=1){scene.take9=null;return false}\n for(const f of fs)blendActor(f,q.land.poses[f.i],1-t);','// M28: keep ownership through the final painted landing frame.\n if(t<1)for(const f of fs)blendActor(f,q.land.poses[f.i],1-t);')
+          sub("function limitPairM10(fs,b,sc,tr,now,dt){\n if(!tr||tr.kind56!=='takedown'||tr.kind51||!scene.last||!(dt>0&&dt<=100)||now<tr.t)return;", "function limitPairM10(fs,b,sc,tr,now,dt,settling=false){\n if(!tr||tr.kind56!=='takedown'||tr.kind51||!scene.last||!(dt>0&&dt<=100)||now<tr.t)return false;")
+          sub('const initial=jump();tallyM10.worstBefore=Math.max(tallyM10.worstBefore,initial/sc);\n if(initial<=max){tallyM10.worstAfter=Math.max(tallyM10.worstAfter,initial/sc);return}', 'const initial=jump();\n if(settling){tallyM28.settleSamples++;tallyM28.peakBefore=Math.max(tallyM28.peakBefore,initial/sc)}\n else tallyM10.worstBefore=Math.max(tallyM10.worstBefore,initial/sc);\n if(initial<=max){if(settling)tallyM28.peakAfter=Math.max(tallyM28.peakAfter,initial/sc);else tallyM10.worstAfter=Math.max(tallyM10.worstAfter,initial/sc);return false}')
+          sub('set(lo);tallyM10.limitedFrames++;tallyM10.worstAfter=Math.max(tallyM10.worstAfter,jump()/sc);','set(lo);const measured=jump()/sc;\n if(settling){tallyM28.limited++;tallyM28.peakAfter=Math.max(tallyM28.peakAfter,measured)}\n else {tallyM10.limitedFrames++;tallyM10.worstAfter=Math.max(tallyM10.worstAfter,measured)}\n return true;')
+          sub('if(paired9&&!end){gripFlowM11(fs,b,sc,tr,now);limitPairM10(fs,b,sc,tr,now,dt);}', '''if(paired9&&!end){
+                 if(tr){gripFlowM11(fs,b,sc,tr,now);limitPairM10(fs,b,sc,tr,now,dt);}
+                 else if(scene.take9?.land){
+                   const q=scene.take9,age=now-q.land.at,expired=age>q.land.d+180;
+                   const limited=!expired&&limitPairM10(fs,b,sc,q.tr,now,dt,true);
+                   if(expired||(!(dt>0&&dt<=100))||(age>=q.land.d&&!limited)){
+                     if(expired)tallyM28.expired++;else tallyM28.completed++;
+                     scene.take9=null;
+                   }
+                 }
+               }''')
+          sub('window.ringsideMotionM9={diagnostics:()=>({...tallyM9})};','window.ringsideMotionM9={diagnostics:()=>({...tallyM9})};\nwindow.ringsideMotionM28={diagnostics:()=>({...tallyM28})};')
+          sub('<!-- V34 FIGHT FLOW:', '<!-- 222-M28 LANDING FLOW: shared landing settle motion bound, no simulation or save changes. -->\n<!-- V34 FIGHT FLOW:')
+          p=Path('mma-career-v222-M28.html')
+          p.write_bytes(s.encode())
+          assert len(s.encode())==7893196
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='0d5c72e5bdf0e53b1a468e7639e43e6742848b2fe476a320d4e47bab318d28c5'
+          assert subprocess.check_output(['git','hash-object',str(p)],text=True).strip()=='347381d43ebd183023b8c1f7ffea86633aed44b0'
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M28.html
+          git commit -m 'Preserve exact browser-tested M28 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M28
+          git rev-parse HEAD
+          sha256sum mma-career-v222-M28.html
+          git hash-object mma-career-v222-M28.html
