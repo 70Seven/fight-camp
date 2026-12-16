@@ -7,6 +7,7 @@ Candidate 7,906,809 bytes / SHA-256 b002033c9c4d713db1ca4832f80499cda55084237c9f
 - Ver.242原本：作業領域・ライブラリHTML全214件・GitHub archive/transferブランチ検索で未発見。バイト数/SHA-256不明、0パート、未保全・未統合。指定差分処理は原本なしで実行せず。
 - 直接blob送信はHTTP/2エラー。candidate/222-M39 の efaef7dae79cd29f9ec9c54d89339a7b626cc144 へハッシュ一致のHTMLを保全（Actions 49922948110 成功）。公開照合は別途。
 - 次回：低キックチェックの実戦検証、打撃連続モーション、負傷復帰と長期育成、寝技ポジション争い。
+- 公開：main ea0ce4490446c5a61caf59e2964b8165a7adf34d へ非強制反映、index blob一致・.nojekyll維持。GitHub Pagesの7,906,809バイト・SHA-256・Git blob完全一致を2026-12-17 07:40 JSTに確認（Actions 49923158115 成功）。
 
 ## 222-M38 KICK RELEASE — 2026-12-17
 Base main ab0cf399c59686ce0bca32119c4b9dc4e0a9e461 / index 36fe660bf11653137a320c202c55a2826b9d74ac.
