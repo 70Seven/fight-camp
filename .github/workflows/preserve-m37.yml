@@ -1,0 +1,58 @@
+name: Preserve tested M37 candidate
+on:
+  push:
+    branches: ['candidate/222-M37']
+    paths: ['.github/workflows/preserve-m37.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact candidate
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,subprocess
+          b=Path('index.html').read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='5ef42856aecb9dbcbbbb0c4cd40db6f2230d7bd81547724d17af497fb58dfe1e'
+          s=b.decode('utf-8')
+          def sub(a,b):
+              global s
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          sub('<!-- 222-M36 STRIKE BASE:', '<!-- 222-M37 KICK PIVOT: retain the rear-foot pivot during the kick arc. -->\n<!-- 222-M36 STRIKE BASE:')
+          sub('FIGHT CAMP V222-M36 — STRIKE BASE','FIGHT CAMP V222-M37 — KICK PIVOT')
+          sub("logo.textContent='222 M36'","logo.textContent='222 M37'")
+          sub('const tallyM36={captured:0,frames:0,before:0,after:0};','const tallyM36={captured:0,frames:0,before:0,after:0};\nconst tallyM37={captured:0,frames:0,before:0,after:0};')
+          sub('   move=transfer*gate(p,.024,.275,.818,.998);', '''   // M37: keep the kick's own transfer and toe-roll arc, but do not let
+             // a concurrent pressure shuffle pull the pivot sideways at impact.
+             // Capture only a grounded rear foot at launch; never pin a late frame,
+             // clinch knee, transition, or finish. Blend out during the landing hop.
+             if(!knee&&!view.tr&&!view.end&&b.range<2){
+               if(q.pivot37===undefined){
+                 q.pivot37=p<=.18&&a.walk7?.lift[0]<.5?world(a,b,sc,rear):null;
+                 if(q.pivot37)tallyM37.captured++;
+               }
+               if(q.pivot37){
+                 const goal=loc(a,b,sc,q.pivot37)[0],dx=goal-rear[0];
+                 const w=gate(p,.024,.275,.818,.998)*Math.min(1,52/Math.max(52,Math.abs(dx)));
+                 rear=shift(rear,dx*w,0);
+                 if(w>0&&Math.abs(dx)>.05){tallyM37.frames++;tallyM37.before+=Math.abs(dx);tallyM37.after+=Math.abs(goal-rear[0]);}
+               }
+             }
+             move=transfer*gate(p,.024,.275,.818,.998);''')
+          sub('window.ringsideMotionM36={diagnostics:()=>({...tallyM36})};','window.ringsideMotionM36={diagnostics:()=>({...tallyM36})};\nwindow.ringsideMotionM37={diagnostics:()=>({...tallyM37})};')
+          b=s.encode('utf-8')
+          assert len(b)==7905605
+          assert hashlib.sha256(b).hexdigest()=='e7aa8b1f50a87138a8404a34d4bbdb20fc6baa2b026831c0b142bde88a33f98e'
+          p=Path('mma-career-v222-M37.html');p.write_bytes(b)
+          assert subprocess.check_output(['git','hash-object',str(p)],text=True).strip()=='36fe660bf11653137a320c202c55a2826b9d74ac'
+          print('Exact tested HTML verified',len(b),hashlib.sha256(b).hexdigest())
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M37.html
+          git commit -m 'Preserve exact browser-tested M37 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M37
