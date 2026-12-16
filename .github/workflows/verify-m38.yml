@@ -1,0 +1,28 @@
+name: Verify public M38 bytes
+on:
+  push:
+    branches: [candidate/222-M38]
+    paths: [.github/workflows/verify-m38.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare public URL with the tested artifact hash
+        run: |
+          python3 - <<'PY'
+          import hashlib,time,urllib.request
+          expected='bd0dd1c7158a31ad43058a59bdfc1cc870fc7bcff3eb8c8a92975aeb1b7e21b3'
+          for i in range(16):
+              try:
+                  url=f'https://70seven.github.io/fight-camp/?v=222-M38&check={time.time_ns()}'
+                  with urllib.request.urlopen(url, timeout=15) as r: b=r.read()
+                  sha=hashlib.sha256(b).hexdigest()
+                  gitsha=hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()
+                  print(len(b),sha,gitsha,flush=True)
+                  if len(b)==7905920 and sha==expected and gitsha=='612047a0389e966b370837d39e52d616ffa2b925': break
+              except Exception as e: print(e,flush=True)
+              time.sleep(8)
+          else: raise SystemExit('public bytes do not yet match M38')
+          PY
