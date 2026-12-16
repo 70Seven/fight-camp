@@ -1,0 +1,35 @@
+name: Preserve tested M39
+on:
+  push:
+    branches: ['candidate/222-M39']
+    paths: ['.github/workflows/preserve-m39.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact tested bytes
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib
+          b=pathlib.Path('index.html').read_bytes()
+          assert hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()=='612047a0389e966b370837d39e52d616ffa2b925'
+          s=b.decode()
+          edits=[["<!-- 222-M38 KICK RELEASE:","<!-- 222-M39 LOW CHECK: relative receiving-leg recoil and guard return. -->\n<!-- 222-M38 KICK RELEASE:"],["FIGHT CAMP V222-M38 — KICK RELEASE","FIGHT CAMP V222-M39 — LOW CHECK"],["logo.textContent='222 M38'","logo.textContent='222 M39'"],[" const oldN=rot(r,R.neck),headshot=!knee&&!low;"," const oldN=rot(r,R.neck),headshot=!knee&&!low;\n // M39: react from the actual gait target, not a fixed neutral ankle.\n // In a pressure step, blending to a fixed ankle dragged the planted foot\n // toward center and could send an already lifted foot back down at impact.\n const lead39=low?[...r.legs[1].target]:null;\n const lowLeg39=(dx,lift,w)=>{\n   const rise=Math.min(lift,Math.max(0,lead39[1]-(restFoot7(1,b.range)[1]-lift)));\n   leg(r,1,shift(lead39,dx,-rise),C(w));\n };"],["if(low&&!blocked)leg(r,1,[294,661],shock*.78);","if(low&&!blocked)lowLeg39(-47,34,shock*.78);"],["if(low&&blocked){leg(r,1,[284,546],brace);r.dx-=31*brace;r.angle-=.075*brace}","if(low&&blocked){lowLeg39(-57,149,brace);r.dx-=31*brace;r.angle-=.075*brace}"],[" r.turnM1-=(k==='jab'?12:20)*recover;"," // Keep the gloves up while checking or recovering from a low kick.\n // Start after contact on a hit; a check may brace in advance. This is\n // pose-only: neither guard state nor damage calculation is modified.\n const lowCover39=low&&!avoid&&!q.feint?(blocked?brace:gate(p,at+.065,at+.21,.765,.98)*C(force)):0;\n r.turnM1-=(k==='jab'?12:20)*recover;"],["     if(recover)arm(r,j,shift(n,j?102:24,j?9:5),recover*(j?.24:.58));","     if(recover)arm(r,j,shift(n,j?102:24,j?9:5),recover*(j?.24:.58));\n     if(lowCover39)arm(r,j,shift(n,j?100:27,j?-8:-18),lowCover39*(j?.62:.82));"]]
+          for a,b in edits:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          b=s.encode()
+          assert len(b)==7906809
+          assert hashlib.sha256(b).hexdigest()=='b002033c9c4d713db1ca4832f80499cda55084237c9fe868e6e5048532aa7e30'
+          assert hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()=='708ec2631d457211616b25e2fb8cb4b8c1eb378b'
+          pathlib.Path('mma-career-v222-M39.html').write_bytes(b)
+          print('Exact tested HTML verified')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M39.html
+          git commit -m 'Preserve exact browser-tested M39 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M39
