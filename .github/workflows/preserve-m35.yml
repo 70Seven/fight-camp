@@ -1,0 +1,40 @@
+name: Preserve M35 candidate
+on:
+  push:
+    branches: [candidate/222-M35]
+    paths: [.github/workflows/preserve-m35.yml]
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: candidate/222-M35
+      - name: Rebuild and verify candidate bytes
+        run: |
+          set -eu
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='f93463bb9e14dc3eb07ab97cd5e98ab243f8b8cd5309ab953326309307038aa2'
+          s=raw.decode('utf-8')
+          patch=json.loads(r'''[["<!-- 222-M34 STEP CONTINUITY: preserve the airborne foot across an interrupted stance shift. -->","<!-- 222-M35 ANCHOR HANDOFF: preserve solved ankle positions during upright range transitions. -->"],["FIGHT CAMP V222-M34 — STEP CONTINUITY","FIGHT CAMP V222-M35 — ANCHOR HANDOFF"],["logo.textContent='222 M34'","logo.textContent='222 M35'"],["function standing7(fs,b,sc,now,live,dt,target){","// M35: a range-change blend previously interpolated the feet along with the\n// torso, even though travel7 already owns the world-space ankle trajectory.\n// Keep the solved gait anchors during the upper-body handoff, without touching\n// attack, clinch, transition, finish, or reduced-motion poses.\nconst tallyM35={frames:0,accepted:0,rejected:0,before:0,after:0};\nfunction anchorHandoff35(f,anchors,b,sc){\n for(let j=0;j<2;j++){\n   const old=f.p.legs[j],prior=limb(f,j,b,sc,true),goal=anchors[j],err=D(prior.tipWorld,goal);\n   if(!(err>.05*sc))continue;\n   tallyM35.before+=err/sc;\n   leg(f.p,j,loc(f,b,sc,goal));\n   const next=limb(f,j,b,sc,true),after=D(next.tipWorld,goal);\n   // A large knee jump is worse than a small residual ankle error.\n   if(!Number.isFinite(after)||after>=err||D(next.midWorld,prior.midWorld)>18*sc){\n     f.p.legs[j]=old;tallyM35.rejected++;tallyM35.after+=err/sc;\n   }else {tallyM35.accepted++;tallyM35.after+=after/sc;}\n }\n}\nfunction standing7(fs,b,sc,now,live,dt,target){"],["scene.link7[i]=duration>0?{pose:scene.last[i],t:start,duration}:null;","scene.link7[i]=duration>0?{pose:scene.last[i],t:start,duration,range35:!!(scene.reframe7&&!view.tr&&!view.end&&!current.some(Boolean)&&!prev.some(Boolean)&&!live.some(a=>a&&a.k!=='step'))}:null;"],["if(!protectedBeat)blendActor(f,link.pose,1-u);else scene.link7[i]=null;","if(!protectedBeat){\n         const keep=link.range35&&!view.tr&&!view.end&&!current.some(Boolean)&&!prev.some(Boolean)&&!live.some(a=>a&&a.k!=='step');\n         const anchors=keep?[0,1].map(j=>limb(f,j,b,sc,true).tipWorld):null;\n         blendActor(f,link.pose,1-u);\n         if(anchors){tallyM35.frames++;anchorHandoff35(f,anchors,b,sc);}\n       }else scene.link7[i]=null;"],["window.ringsideMotionM34={diagnostics:()=>({...tallyM34})};","window.ringsideMotionM34={diagnostics:()=>({...tallyM34})};\nwindow.ringsideMotionM35={diagnostics:()=>({...tallyM35})};"]]''')
+          for a,b in patch:
+              assert s.count(a)==1,(a[:80],s.count(a))
+              s=s.replace(a,b)
+          data=s.encode('utf-8')
+          assert len(data)==7903507
+          assert hashlib.sha256(data).hexdigest()=='ef5e25dc6b2cc8537dd09c4d5e9beb94fa7c50703a71a991b1a985e5498edd67'
+          p=Path('mma-career-v222-M35.html')
+          assert not p.exists()
+          p.write_bytes(data)
+          PY
+          test "$(git hash-object mma-career-v222-M35.html)" = 6c2fa61a1418bcea50a43e6c2da36b87351a0ea0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- mma-career-v222-M35.html
+          git commit -m "Preserve exact browser-tested M35 HTML"
+          git push origin HEAD:refs/heads/candidate/222-M35
