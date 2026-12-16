@@ -1,3 +1,4 @@
+<!-- 222-M28 LANDING FLOW: shared landing settle motion bound, no simulation or save changes. -->
 <!-- V34 FIGHT FLOW: 1x/2x/4x actual timer; balanced/aggressive/defensive AI policy; no changes to save schema. -->
 <!-- V33 AUTO CORNER: live manual/auto toggle, tactical AI and automatic round recovery; V32 retained. -->
 <!-- V32 CORNER INTELLIGENCE: persistent fight reviews, recommended training plans, readiness feedback, final-hit counting fix. V31 preserved. -->
@@ -9948,6 +9949,7 @@ function separateM2(q,a,v,b,sc,t){
 // M9: one pair clock owns the takedown entry and landing. The older
 // independent hand/foot clamps could pull a grip apart during the fall.
 const tallyM9={entries:0,landings:0,pairedFrames:0,settleFrames:0,interrupted:0};
+const tallyM28={settleSamples:0,limited:0,completed:0,expired:0,peakBefore:0,peakAfter:0};
 function pairTransferM9(fs,b,sc,now,tr,live,end,dt){
  const taking=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3;
  if(end||(!taking&&(tr||b.range!==3))){scene.take9=null;return false}
@@ -9980,8 +9982,8 @@ function pairTransferM9(fs,b,sc,now,tr,live,end,dt){
    q.land={at:now,poses:scene.last.map(captureActor),d:settle};tallyM9.landings++;
  }
  const t=step(now-q.land.at,0,q.land.d);
- if(t>=1){scene.take9=null;return false}
- for(const f of fs)blendActor(f,q.land.poses[f.i],1-t);
+ // M28: keep ownership through the final painted landing frame.
+ if(t<1)for(const f of fs)blendActor(f,q.land.poses[f.i],1-t);
  scene.tr=null;scene.transitionIn=null;scene.bridge7=null;
  tallyM9.settleFrames++;
  return true;
@@ -9990,8 +9992,8 @@ function pairTransferM9(fs,b,sc,now,tr,live,end,dt){
 // never run during a strike, a new ground move, a finish or a long frame gap.
 // Select the furthest feasible blend from the previous displayed pair; the
 // underlying action clock and simulation are unchanged.
-function limitPairM10(fs,b,sc,tr,now,dt){
- if(!tr||tr.kind56!=='takedown'||tr.kind51||!scene.last||!(dt>0&&dt<=100)||now<tr.t)return;
+function limitPairM10(fs,b,sc,tr,now,dt,settling=false){
+ if(!tr||tr.kind56!=='takedown'||tr.kind51||!scene.last||!(dt>0&&dt<=100)||now<tr.t)return false;
  // M13: sublinear allowance on sparse frames. Preserve the 60 Hz
  // allowance; avoid letting a single 15 Hz frame consume four full steps.
  const ticks=C(dt/16.667,.25,5);
@@ -10002,14 +10004,19 @@ function limitPairM10(fs,b,sc,tr,now,dt){
  }))];
  const before=past.map(samples);
  const jump=()=>Math.max(...fs.flatMap((f,i)=>samples(f).map((p,j)=>D(p,before[i][j]))));
- const initial=jump();tallyM10.worstBefore=Math.max(tallyM10.worstBefore,initial/sc);
- if(initial<=max){tallyM10.worstAfter=Math.max(tallyM10.worstAfter,initial/sc);return}
+ const initial=jump();
+ if(settling){tallyM28.settleSamples++;tallyM28.peakBefore=Math.max(tallyM28.peakBefore,initial/sc)}
+ else tallyM10.worstBefore=Math.max(tallyM10.worstBefore,initial/sc);
+ if(initial<=max){if(settling)tallyM28.peakAfter=Math.max(tallyM28.peakAfter,initial/sc);else tallyM10.worstAfter=Math.max(tallyM10.worstAfter,initial/sc);return false}
  const set=k=>{for(const f of fs){const r=raw[f.i];f.x=r.x;f.y=r.y;f.p=clone(r.p);blendActor(f,past[f.i],1-k)}};
  let lo=0,hi=1;
  // A full-pair correction is capped to a small number of IK solves. If the
  // target is nonlinear, retain a known feasible candidate, not the last trial.
  for(let i=0;i<7;i++){const m=(lo+hi)/2;set(m);if(jump()<=max)lo=m;else hi=m}
- set(lo);tallyM10.limitedFrames++;tallyM10.worstAfter=Math.max(tallyM10.worstAfter,jump()/sc);
+ set(lo);const measured=jump()/sc;
+ if(settling){tallyM28.limited++;tallyM28.peakAfter=Math.max(tallyM28.peakAfter,measured)}
+ else {tallyM10.limitedFrames++;tallyM10.worstAfter=Math.max(tallyM10.worstAfter,measured)}
+ return true;
 }
 // M11: reattach the hands to the final paired silhouette, after the
 // entry blend and floor adjustment. Never move the receiving fighter or
@@ -10074,7 +10081,17 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
      }
      softenFinishM4(fs,b,sc,dt);
      matPlaneM2(fs,b,sc);
-     if(paired9&&!end){gripFlowM11(fs,b,sc,tr,now);limitPairM10(fs,b,sc,tr,now,dt);}
+     if(paired9&&!end){
+       if(tr){gripFlowM11(fs,b,sc,tr,now);limitPairM10(fs,b,sc,tr,now,dt);}
+       else if(scene.take9?.land){
+         const q=scene.take9,age=now-q.land.at,expired=age>q.land.d+180;
+         const limited=!expired&&limitPairM10(fs,b,sc,q.tr,now,dt,true);
+         if(expired||(!(dt>0&&dt<=100))||(age>=q.land.d&&!limited)){
+           if(expired)tallyM28.expired++;else tallyM28.completed++;
+           scene.take9=null;
+         }
+       }
+     }
    }
    alignM6(fs,b,sc);
    alignM8(fs,b,sc);
@@ -10118,13 +10135,14 @@ window.ringsideMotionM22={diagnostics:()=>({...tallyM22})};
 window.ringsideMotionM11={diagnostics:()=>({...tallyM11})};
 window.ringsideMotionM10={diagnostics:()=>({...tallyM10})};
 window.ringsideMotionM9={diagnostics:()=>({...tallyM9})};
+window.ringsideMotionM28={diagnostics:()=>({...tallyM28})};
 window.ringsideMotionM8={diagnostics:()=>({...tallyM8})};
 window.ringsideMotionM7={owns:isStand,diagnostics:()=>({...motion7})};
 window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M27';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M28';
 })();
 
 </script>
