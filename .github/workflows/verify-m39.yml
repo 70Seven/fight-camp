@@ -1,0 +1,28 @@
+name: Verify published M39
+on:
+  push:
+    branches: ['candidate/222-M39']
+    paths: ['.github/workflows/verify-m39.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify GitHub Pages exact HTML
+        shell: bash
+        run: |
+          set -eu
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent --show-error --location --max-time 20 "https://70seven.github.io/fight-camp/?v=222-M39&check=$attempt" -o /tmp/fc39.html; then
+              if echo 'b002033c9c4d713db1ca4832f80499cda55084237c9fe868e6e5048532aa7e30  /tmp/fc39.html' | sha256sum -c --status; then
+                test "$(wc -c < /tmp/fc39.html)" -eq 7906809
+                test "$(git hash-object /tmp/fc39.html)" = 708ec2631d457211616b25e2fb8cb4b8c1eb378b
+                echo 'Published M39: byte count, SHA-256 and Git blob match'
+                exit 0
+              fi
+            fi
+            sleep 8
+          done
+          exit 1
