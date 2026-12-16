@@ -1,0 +1,3 @@
+# 222-M23 candidate — 2026-12-16
+Base main 030eb92ff22d0431915c5259b33428031365fd05, blob cc6947293191ee0d195f78f4523d20be3febc626.
+Goal: soften the upper-body pose handoff of a surviving punch after the other fighter's strike ends, without changing ankle targets, hit timing, save data, M2 grappling or AI. Candidate only until real browser tests pass; not a release. Regression gate compares 96 conditions with M22, contact, boundary and entire-sequence joint travel, and native storage smoke. Ver.242 original absent from current working directory, title/library search (only V222), past chat attachment references and archive/transfer branches. Original byte count/SHA unknown; no parts transmitted; no integration claim.
