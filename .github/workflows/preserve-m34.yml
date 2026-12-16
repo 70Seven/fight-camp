@@ -1,0 +1,64 @@
+name: Preserve browser-tested M34
+on:
+  push:
+    branches: ['candidate/222-M34']
+    paths: ['.github/workflows/preserve-m34.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: candidate/222-M34
+      - name: Rebuild and verify candidate bytes
+        run: |
+          set -eu
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='b8776236bb9eabc9fdea8238fffa682cfffcaa67c4394c9afab5957d59fdda91'
+          s=raw.decode('utf-8')
+          def swap(a,b):
+           global s
+           assert s.count(a)==1,(a[:100],s.count(a))
+           s=s.replace(a,b)
+          swap('<!-- 222-M33 SUPPORT STEP:', '<!-- 222-M34 STEP CONTINUITY: preserve the airborne foot across an interrupted stance shift. -->\n<!-- 222-M33 SUPPORT STEP:')
+          swap('<title>FIGHT CAMP V222-M33 — SUPPORT STEP</title>','<title>FIGHT CAMP V222-M34 — STEP CONTINUITY</title>')
+          swap("logo.textContent='222 M33'","logo.textContent='222 M34'")
+          swap('function travel7(fs,b,sc,now,live,target){','''// M34: do not teleport an airborne ankle to the mat when a new range
+          // change replaces an unfinished shuffle. The current swing foot lands first.
+          const tallyM34={redirects:0,carriedFeet:0,carryFrames:0};
+          function travel7(fs,b,sc,now,live,target){''')
+          swap('scene.walk7={clock,t:begin,d:clock?.d||365/Math.sqrt(b.speed34||1),starter,from};','''const carry=from.map((f,i)=>{
+               const lift=f.lift||[0,0],active=lift[0]>lift[1]?0:1;
+               return lift[active]>.25?{j:active,h:lift[active]}:null;
+             });
+             if(carry.some(Boolean)){tallyM34.redirects++;tallyM34.carriedFeet+=carry.filter(Boolean).length;}
+             // A redirected swing already in progress must not wait for the new
+             // strike clock: it needs a landing before the second foot can travel.
+             if(carry.some(Boolean))begin=now;
+             scene.walk7={clock,t:begin,d:clock?.d||365/Math.sqrt(b.speed34||1),starter,from,carry};''')
+          swap('const first=j===(adv?1:0),speed=first?C((u-.015)/.427):C((u-.483)/.483);\n     lift[j]=Math.sin(pi*speed)**2*(first?30:22)*C(Math.abs(dx)/sx/27,.44,1);','''const carry=mv?.carry?.[i],first=j===(carry?.j??(adv?1:0)),speed=first?C((u-.015)/.427):C((u-.483)/.483);
+               const normal=Math.sin(pi*speed)**2*(first?30:22)*C(Math.abs(dx)/sx/27,.44,1);
+               // Ease from the actual height to the new arc, not from zero. The
+               // other foot stays planted until the carried foot completes its swing.
+               const blend=carry&&first?S(C(speed/.42)):1;
+               lift[j]=carry&&first?L(carry.h,normal,blend):normal;
+               if(carry&&first&&blend<1)tallyM34.carryFrames++;''')
+          swap('return {x,feet};\n });\n if(mv&&now>=mv.t+mv.d)scene.walk7=null;','return {x,feet,lift};\n });\n if(mv&&now>=mv.t+mv.d)scene.walk7=null;')
+          swap('window.ringsideMotionM33={diagnostics:()=>({...tallyM33})};','window.ringsideMotionM33={diagnostics:()=>({...tallyM33})};\nwindow.ringsideMotionM34={diagnostics:()=>({...tallyM34})};')
+          data=s.encode('utf-8')
+          assert len(data)==7902064
+          assert hashlib.sha256(data).hexdigest()=='f93463bb9e14dc3eb07ab97cd5e98ab243f8b8cd5309ab953326309307038aa2'
+          Path('mma-career-v222-M34.html').write_bytes(data)
+          PY
+          test "$(git hash-object mma-career-v222-M34.html)" = 5cd837bfc6c1c89419ff44b264642004baa4bb39
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- mma-career-v222-M34.html
+          git commit -m "Preserve exact browser-tested M34 HTML"
+          git push origin HEAD:refs/heads/candidate/222-M34
