@@ -1,0 +1,54 @@
+name: Preserve exact M36 candidate
+on:
+  push:
+    branches: [candidate/222-M36]
+    paths: [.github/workflows/preserve-m36.yml]
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify and preserve candidate, prepare release commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          test "$(git rev-parse HEAD:index.html)" = "6c2fa61a1418bcea50a43e6c2da36b87351a0ea0"
+          python3 - <<'PY'
+          import hashlib, subprocess
+          from pathlib import Path
+          p=Path("index.html")
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="ef5e25dc6b2cc8537dd09c4d5e9beb94fa7c50703a71a991b1a985e5498edd67"
+          s=raw.decode("utf-8")
+          pairs=[["const rear=r.legs[0].target,front=r.legs[1].target;","let rear=r.legs[0].target;\n const front=r.legs[1].target;\n // M36: keep the support ankle on the mat through a punch that overlaps\n // a pressure shuffle. The gait still owns the free foot and resumes\n // gradually after impact. Never capture an already airborne foot.\n if(!leggy&&!view.tr&&!view.end&&b.range<2){\n   if(q.support36===undefined){\n     q.support36=p<=.18&&a.walk7?.lift[0]<.5?world(a,b,sc,rear):null;\n     if(q.support36)tallyM36.captured++;\n   }\n   if(q.support36){\n     const w=1-step(p,Math.min(.78,t.until+.06),.94);\n     const goal=loc(a,b,sc,q.support36),dx=goal[0]-rear[0],dy=goal[1]-rear[1];\n     // Limit reach to avoid a stretched knee on unusually large range shifts.\n     const weight=w*Math.min(1,64/Math.max(64,Math.hypot(dx,dy)));\n     const raw=rear;\n     rear=P(raw,goal,weight);\n     if(weight>0&&D(raw,goal)>.05){tallyM36.frames++;tallyM36.before+=D(raw,goal);tallyM36.after+=D(rear,goal);}\n   }\n }"],["function prepareBody7(a,q,t,b,sc,receiver){","const tallyM36={captured:0,frames:0,before:0,after:0};\nfunction prepareBody7(a,q,t,b,sc,receiver){"],["window.ringsideMotionM35={","window.ringsideMotionM36={diagnostics:()=>({...tallyM36})};\nwindow.ringsideMotionM35={"],["FIGHT CAMP V222-M35 — ANCHOR HANDOFF","FIGHT CAMP V222-M36 — STRIKE BASE"],["logo.textContent='222 M35'","logo.textContent='222 M36'"]]
+          for old,new in pairs:
+              assert s.count(old)==1, old
+              s=s.replace(old,new)
+          s="<!-- 222-M36 STRIKE BASE: planted support foot during punch / pressure shuffle overlap. -->\n"+s
+          data=s.encode("utf-8")
+          assert len(data)==7904592
+          assert hashlib.sha256(data).hexdigest()=="5ef42856aecb9dbcbbbb0c4cd40db6f2230d7bd81547724d17af497fb58dfe1e"
+          assert hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()=="e3d6f88709497cec7b590f2b47371741b313c137"
+          Path("mma-career-v222-M36.html").write_bytes(data)
+          Path("/tmp/fc36-changelog").write_text("## 222-M36 STRIKE BASE — 2026-12-17\nBase main c6ad101c985a0939969ade82dd675ab23939b782 / index 6c2fa61a1418bcea50a43e6c2da36b87351a0ea0.\nCandidate 7,904,592 bytes / SHA-256 5ef42856aecb9dbcbbbb0c4cd40db6f2230d7bd81547724d17af497fb58dfe1e / Git blob e3d6f88709497cec7b590f2b47371741b313c137.\n- パンチと圧力移動の重複時、接地中の軸足の座標を記憶して打撃中の移動を抑制。接触後は元の歩行へ滑らかに戻す。既に浮いている足、キック、近距離組み、寝技・決着は対象外。補正距離に上限を設定。試合判定・育成・セーブ形式は変更なし。\n- Chromium 390×844/320×568、M35/M36で各3パンチ種（ジャブ・ストレート・カウンター）×双方、キック双方の対照、計32条件。実ゲームprepareBody7をテスト用フックで21時点サンプル。制御された軸足移動で40%時点のIK足首から逆算した支持位置の移動は390幅3.3561→ほぼ0、320幅1.7122→ほぼ0。終了時の元目標との誤差0、キック対照一致。これは全身最終描画や実機での滑りを測定したものではない。テストフックは製品に含めない。\n- フックなし実HTMLで両画面、新規登録、スパー設定関数経由で開始画面、実ボタン2倍速・ジャブ・間合い変更、通常AI・時計進行、スパー終了結果と育成状態JSON完全復元、JS例外0。390幅補正8フレーム、320幅9フレーム。320初回は攻防ログ画面が開き終了操作が遮られたが再試験で成功。165スクリプト連結構文確認。公式戦、計量、怪我、長期育成、旧セーブ読み込み、実機Safari、全打撃の実操作、低モーション再検証は未実施。\n- Ver.242原本は今回の作業領域・ライブラリHTML一覧初頁・GitHub archive/ver-242 / transfer/ver-242 の取得で未発見。サイズ/SHA-256不明、0パート、未保全・未統合。指定差分処理は原本なしで未実行。\n- 直接blob送信はHTTP/2エラーのため、候補ブランチでハッシュ検証付き再生成。公開サイト照合は別途。\n- 次回：実公式戦・計量・怪我の回帰、最終描画の足接地と打撃接触を検証。\n\n",encoding="utf-8")
+          print("Exact candidate verified",len(data))
+          PY
+          git add mma-career-v222-M36.html
+          git commit -m "Preserve exact browser-tested M36 HTML"
+          git push origin HEAD:refs/heads/candidate/222-M36
+          cp mma-career-v222-M36.html /tmp/fc36.html
+          git checkout --detach c6ad101c985a0939969ade82dd675ab23939b782
+          cp /tmp/fc36.html index.html
+          cat /tmp/fc36-changelog CHANGELOG.md > /tmp/combined36.md
+          cp /tmp/combined36.md CHANGELOG.md
+          test "$(git hash-object index.html)" = "e3d6f88709497cec7b590f2b47371741b313c137"
+          git add index.html CHANGELOG.md
+          git commit -m "M36: stabilize support foot during punch overlap"
+          git push origin HEAD:refs/heads/release/222-M36
+          git rev-parse HEAD
