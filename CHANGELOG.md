@@ -7,6 +7,8 @@ Candidate 7,900,898 bytes / SHA-256 b8776236bb9eabc9fdea8238fffa682cfffcaa67c439
 - Ver.242原本は今回の作業領域、ライブラリHTML一覧、GitHub 242ブランチ検索で未発見。サイズ/SHA-256不明、0パート、未保全・未統合。原本がないため差分スクリプトは未実行。
 - 直接blob送信はHTTP/2エラー。candidate/222-M33 の eacdece96d0c89dd85476d049a212ee62419c3b9 に Actions 49847029870 成功で同一SHA-256・Git blobのHTML保全。公開照合は別。
 - 次回：通常AI公式戦・相手勝利・低モーション回帰、足の実移動量と両者の接触の同期比較。
+- 追加：390幅2倍速を実ボタンで選び（bout.speed34=2確認）、同条件で一本→結果画面、HP100/相手0/ST81、育成復元、JS例外0。補正採用74、拒否0、同フレームの足目標距離481.23→101.54。
+- 公開GitHub Pagesの7,900,898バイト・SHA-256・Git blob一致、Actions 49847331290成功（2026-12-17）。
 
 ## 222-M32 VICTORY RISE — 2026-12-17
 Base main e6ad6aaf8bbeed7702791476026a5769044fe50f / index da3ed45ceb242e255d142d910d142b53876559b6.
