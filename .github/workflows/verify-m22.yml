@@ -1,0 +1,54 @@
+name: Verify M22 exchange bridge (candidate only)
+on:
+  push:
+    branches: ['candidate/222-M22']
+    paths: ['.github/workflows/verify-m22.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild exact candidate from M21
+        run: |
+          test "$(git hash-object index.html)" = fc26e058fcdd1dca998bb37c41fda60cf7b0b50d
+          python3 build_m22.py index.html mma-career-v222-M22.html
+          sha256sum mma-career-v222-M22.html
+          git hash-object mma-career-v222-M22.html
+          git rev-parse 'b0118bdd5de959b52bd2141dd210fc6c6b0e58b6^{tree}' > base-tree.txt
+          python3 - <<'PY'
+          import pathlib,re,subprocess
+          s=pathlib.Path('mma-career-v222-M22.html').read_text()
+          blocks=re.findall(r'<script(?:\s[^>]*)?>(.*?)</script\s*>',s,re.S|re.I)
+          for i,b in enumerate(blocks):
+              p=pathlib.Path('/tmp/fc-check.js');p.write_text(b)
+              subprocess.run(['node','--check',str(p)],check=True,stdout=subprocess.DEVNULL)
+          print('Checked',len(blocks),'script blocks')
+          PY
+      - name: Install Chromium
+        run: |
+          python3 -m pip install playwright==1.51.0
+          python3 -m playwright install --with-deps chromium
+      - name: Native save migration and actual canvas comparison
+        run: python3 test_m22.py index.html mma-career-v222-M22.html m22-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M22-candidate-and-report
+          path: |
+            mma-career-v222-M22.html
+            m22-report.json
+            base-tree.txt
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Preserve candidate only after verification
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M22.html m22-report.json base-tree.txt
+          git commit -m 'Preserve browser-tested M22 candidate and report'
+          git push origin HEAD:refs/heads/candidate/222-M22
