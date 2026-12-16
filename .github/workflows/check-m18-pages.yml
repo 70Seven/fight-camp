@@ -1,0 +1,22 @@
+name: Verify deployed M18 exact bytes
+on:
+  push:
+    branches: ['candidate/222-M18']
+    paths: ['.github/workflows/check-m18-pages.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check public HTML SHA-256
+        run: |
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent --show-error --location --max-time 12 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?v=222-M18&verify=$attempt" -o /tmp/fc-public.html &&
+               echo 'e2517ef9de2647f73d2a26214c0a9fe30f52e114ab52d3073a97b53fddbda5d0  /tmp/fc-public.html' | sha256sum -c -; then
+              echo 'Verified exact M18 public HTML'; exit 0
+            fi
+            sleep 5
+          done
+          echo 'Public deployment bytes could not be verified'; exit 1
