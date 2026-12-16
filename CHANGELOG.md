@@ -7,6 +7,7 @@ Candidate 7,908,475 bytes / SHA-256 767f1f97afdeed35758eae68f1b940f9add7877201f1
 - Ver.242原本は作業領域・会話/ライブラリのタイトル検索・GitHub 242ブランチ検索で未発見。バイト数/SHA-256不明、0パート、未保全・未統合。指定差分処理は原本なしで実行せず。
 - 直接blob送信はHTTP/2エラー。candidate/222-M40 の 9a881d89d50031cc01c691f337fb53bbcd78e5a2 に Actions 49933648282 成功でハッシュ一致のHTMLを保全。公開サイト照合は別途。
 - 次回：連続打撃で実際に新しい補間分岐が起きる入力条件の回帰、公式戦・負傷からの復帰、寝技ポジション争い。
+- 公開：main f7957ca0ca94ab6cb491c122993b6121e23069a4 へ非強制反映、index blob一致・.nojekyll維持。2026-12-17、GitHub Pagesの7,908,475バイト・SHA-256・Git blobの完全一致を確認（Actions 49933850399 成功）。
 
 ## 222-M39 LOW CHECK — 2026-12-17
 Base main e227d3aa31ba3a45a9204831e3a4f06cfc21f858 / index 612047a0389e966b370837d39e52d616ffa2b925.
