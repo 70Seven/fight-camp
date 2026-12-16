@@ -1,0 +1,87 @@
+name: Preserve exact M31 candidate
+on:
+  push:
+    branches: ['candidate/222-M31']
+    paths: ['.github/workflows/preserve-m31.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild exact locally tested candidate
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,subprocess
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='acd091f6ee93f68ecd2f183ffe8528dafaa829f1426e7bb9499b2def66ef1fd6'
+          s=raw.decode()
+          def rep(a,b):
+           global s
+           assert s.count(a)==1,(a[:80],s.count(a))
+           s=s.replace(a,b,1)
+          rep('<!-- 222-M30 MAT ENTRY:','<!-- 222-M31 MAT RELEASE: paired submission release to current settled ground pose. -->\n<!-- 222-M30 MAT ENTRY:')
+          rep('FIGHT CAMP V222-M30 — MAT ENTRY','FIGHT CAMP V222-M31 — MAT RELEASE')
+          rep("logo.textContent='222 M30'","logo.textContent='222 M31'")
+          rep('const holdsM2=new WeakMap();','''const holdsM2=new WeakMap();
+          const tallyM31={releaseFrames:0,settled:0,handoffs:0};
+          // Never return to a captured entry pose: it may be a raised striking arm or
+          // the recoil of the previous hit. Build the ordinary settled ground pair
+          // from the current roles and camera-independent mat anchors instead.
+          function settledPair31(fs,b,sc,now){
+           const pair=fs.map(f=>{
+             const t=now/1000+f.i*.7,anchor=window.matTransitions199?.anchor(b,null,f.i,1,1)??{x:f.top?8:-3,y:f.top?4:0};
+             let p=rig41.model(t,'idle',1,true,f.top,null);
+             p=matPose57(p,t,'idle',1,f.top,null);
+             if(window.combatPose43)p=combatPose43(p,b,f.i,t,true,f.top);
+             return {...f,k:'idle',ph:1,p,x:scene35.positions[f.i]+f.dir*anchor.x*sc,y:view.h*.916-anchor.y*sc};
+           });
+           mount(pair,[null,null],b,sc,now,1);
+           return pair;
+          }''')
+          rep('const base=stop?q.stopBase:q.base;\n for(const f of fs){','''const base=stop?q.stopBase:q.base;
+           const release=stop?0:step(t,hit?.653:.443,hit?.93:.836),settled=release>0?settledPair31(fs,b,sc,now):null;
+           if(settled){tallyM31.releaseFrames++;if(release>=1)tallyM31.settled++;scene.matReturn=now-120*release;scene.release31={a:m,pos:b.pos,until:m.t+m.d+160};}
+           for(const f of fs){''')
+          rep('const start=captureActor(base[f.i]);\n\n    f.x=start.x;', '''const start=captureActor(base[f.i]);
+              if(settled)blendActor(start,settled[f.i],release);
+          
+              f.x=start.x;''')
+          rep('function softenFinishM4(fs,b,sc,dt){','''// The first idle frame can still carry the legacy pose mixer. Limit the
+          // whole pair together until it settles; never delay a new move or decision.
+          function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
+           const q=scene.release31;
+           if(!q)return;
+           if(tr||end||b.range!==3||b.pos!==q.pos||now>q.until||!(dt>0&&dt<=100)||live.some(a=>a&&a!==q.a)){scene.release31=null;return;}
+           if(live.some(Boolean)||!scene.last)return;
+           const limit=6.8*sc*C(dt/16.667,.25,3)*Math.sqrt(Math.sqrt(b.speed34||1));
+           const points=f=>[head(f,b,sc),...[false,true].flatMap(lower=>[0,1].flatMap(j=>{const l=limb(f,j,b,sc,lower);return [l.midWorld,l.tipWorld]}))];
+           const prior=scene.last.map(points),dest=fs.map(captureActor);
+           const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
+           const d=delta();if(d<=limit){scene.release31=null;return;}
+           let u=C(limit/d);
+           for(let k=0;k<6;k++){
+             for(const f of fs){f.x=dest[f.i].x;f.y=dest[f.i].y;f.p=clone(dest[f.i].p);blendActor(f,scene.last[f.i],1-u);}
+             if(delta()<=limit)break;u*=.7;
+           }
+           tallyM31.handoffs++;
+          }
+          function softenFinishM4(fs,b,sc,dt){''')
+          rep('     matPlaneM2(fs,b,sc);','     matPlaneM2(fs,b,sc);\n     releaseHandoff31(fs,b,sc,now,tr,live,end,dt);')
+          rep('     scene.take9=null;scene.ground30=null;','     scene.take9=null;scene.ground30=null;scene.release31=null;')
+          rep('window.ringsideMotionM30={diagnostics:()=>({...tallyM30})};','window.ringsideMotionM30={diagnostics:()=>({...tallyM30})};\nwindow.ringsideMotionM31={diagnostics:()=>({...tallyM31})};')
+          out=Path('mma-career-v222-M31.html')
+          out.write_bytes(s.encode())
+          assert len(out.read_bytes())==7898469
+          assert hashlib.sha256(out.read_bytes()).hexdigest()=='0a103114c447e20fb62ea9eef0d84316ac26c3a6f655ec8fe0d5466c1f9a222a'
+          assert subprocess.check_output(['git','hash-object',str(out)]).decode().strip()=='da3ed45ceb242e255d142d910d142b53876559b6'
+          print('Exact candidate verified')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M31.html
+          git commit -m 'Preserve exact browser-tested M31 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M31
