@@ -8,6 +8,10 @@ Candidate 7,904,592 bytes / SHA-256 5ef42856aecb9dbcbbbb0c4cd40db6f2230d7bd81547
 - 直接blob送信はHTTP/2エラーのため、候補ブランチでハッシュ検証付き再生成。公開サイト照合は別途。
 - 次回：実公式戦・計量・怪我の回帰、最終描画の足接地と打撃接触を検証。
 
+- 追加回帰：M35で新規登録し実際に生成したメモリ代替localStorageをM36の新しいページに読み込み、390×844/320×568双方で全56トップレベル項目（入れ子を含む）完全一致、JS例外0。HTTP仮想オリジンでのネイティブlocalStorageテストはブラウザ管理ポリシーで拒否。
+- 追加公式戦：390×844、能力180・第4週・階級規定内の検証選手を用い、実ボタンで対戦カード→契約→公式計量成功→打撃重視→入場→ゴング→4倍速・AUTO切替。通常AI・試合時計進行でKO/TKO勝利、命中4/4・戦績1勝0敗・第5週・寿命959・履歴記録、JS例外0。計量失敗・怪我・長期育成は未再検証。
+- candidate/222-M36 の 74746c1cb6d4dec9e98e0d9040e10025efa5f0b9 に同一HTML保全（Actions 49892814736 成功）。main 7900a2d715c1a5310992f6cc47afbe346d7a57b3 に非強制更新、index blob一致。公開GitHub Pagesで7,904,592バイト・SHA-256・Git blobの完全一致（Actions 49892998388 成功、2026-12-17）。
+
 ## 222-M35 ANCHOR HANDOFF — 2026-12-17
 Base main 0caa23eca98229a7964802711a7403641f386bf6 / index 5cd837bfc6c1c89419ff44b264642004baa4bb39.
 Candidate 7,903,507 bytes / SHA-256 ef5e25dc6b2cc8537dd09c4d5e9beb94fa7c50703a71a991b1a985e5498edd67 / Git blob 6c2fa61a1418bcea50a43e6c2da36b87351a0ea0.
