@@ -1,0 +1,29 @@
+name: Verify M31 public Pages bytes
+on:
+  push:
+    branches: ['candidate/222-M31']
+    paths: ['.github/workflows/verify-public-m31.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Check deployed file against tested candidate
+        shell: bash
+        run: |
+          expected=0a103114c447e20fb62ea9eef0d84316ac26c3a6f655ec8fe0d5466c1f9a222a
+          for i in $(seq 1 18); do
+            if curl -fsSL --max-time 12 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?verify=m31-$i" -o /tmp/fc-public.html; then
+              actual=$(sha256sum /tmp/fc-public.html | cut -d' ' -f1)
+              size=$(wc -c < /tmp/fc-public.html)
+              echo "attempt=$i size=$size sha256=$actual"
+              if [ "$actual" = "$expected" ] && [ "$size" = 7898469 ]; then
+                echo "Public M31 exact match"
+                exit 0
+              fi
+            fi
+            sleep 8
+          done
+          exit 1
