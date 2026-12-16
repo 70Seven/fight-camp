@@ -1,0 +1,25 @@
+name: Rebuild verified M17D candidate
+on:
+  push:
+    branches: ['candidate/222-M17D']
+    paths: ['.github/workflows/rebuild-m17d.yml']
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce exact local candidate
+        run: |
+          test "$(git hash-object index.html)" = 67f02d362e9652d17650e85f081a8519921ec7ef
+          python3 build_m17d.py index.html /tmp/m17d.html
+          echo 'a4f3f4ef81788066559d2b2087f1a9eeec6d3a332c4612c0c40d5a4382751bdc  /tmp/m17d.html' | sha256sum -c -
+          test "$(git hash-object /tmp/m17d.html)" = 2bcee1a004ea8a1c744a9dc4a4a675e3b861488f
+          mv /tmp/m17d.html index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Preserve exact verified M17D HTML'
+          git push origin HEAD:refs/heads/candidate/222-M17D
