@@ -1,0 +1,66 @@
+name: Preserve verified M25 candidate
+on:
+  push:
+    branches: ['candidate/222-M25']
+    paths: ['.github/workflows/preserve-m25.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce exact local candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='6f644ae4201fc2327c7be8ba4524d8d5cd53dbc0fd89378e9989fa1a27e57670'
+          s=raw.decode('utf-8')
+          def replace(a,b):
+              global s
+              assert s.count(a)==1,(a[:60],s.count(a))
+              s=s.replace(a,b)
+          replace('FIGHT CAMP V222-M24 — EXCHANGE DEPTH','FIGHT CAMP V222-M25 — CONTACT LAYER')
+          replace("logo.textContent='222 M24'","logo.textContent='222 M25'")
+          replace(' if(layer===3){lower(0);ctx.restore();return}', ''' if(layer===3){lower(0);ctx.restore();return}
+           // M25: isolated lower-arm pass. The normal full actor pass remains unchanged.
+           if(layer===4||layer===5){lower(layer-4);ctx.restore();return}''')
+          replace('const drawBase=rig41.draw;\nrig41.draw=function', '''// M25: retain the stable M24 whole-body order, but locally reveal a rear
+          // striker's glove at a real, unguarded punch contact. Do not change IK,
+          // simulation or depth for kicks, misses, guards, mat, finishes or reduced motion.
+          const tallyM25={frames:0,applied:0,peakAlpha:0};
+          function contactLayer25(ctx,front,sc){
+           if(!scene.inStand7||view.tr||view.end||view.rm||!view.duel21||view.b.range!==1)return;
+           const rear=1-front,q=scene.current7?.[rear];
+           if(!q||q.leggy||q.feint||q.blocked||!q.hit)return;
+           tallyM25.frames++;
+           const t=timing(q,view.now),a=view.fs[rear],v=view.fs[front],b=view.b;
+           const l=limb(a,q.hand,b,sc),goal=target7(q,v,b,sc);
+           const gap=D(l.tipWorld,goal)/sc;
+           const opacity=gate(t.p,t.t-.12,t.t-.045,t.until+.045,t.until+.16)*(1-step(gap,3.5,11));
+           if(!(opacity>.015))return;
+           const asset=art(rear,b.o);if(!asset)return;
+           // Limit the overlay to the distal arm only: no upper arm, chest or face is
+           // ever repainted. A feathered time envelope avoids actor-depth flips.
+           ctx.save();ctx.beginPath();ctx.ellipse(l.tipWorld[0],l.tipWorld[1],11*sc,10*sc,0,0,pi*2);ctx.clip();
+           ctx.globalAlpha*=opacity;renderSkin(ctx,a,asset,b,sc,4+q.hand);ctx.restore();
+           tallyM25.applied++;tallyM25.peakAlpha=Math.max(tallyM25.peakAlpha,opacity);
+          }
+          window.ringsideMotionM25={diagnostics:()=>({...tallyM25})};
+          const drawBase=rig41.draw;
+          rig41.draw=function''')
+          replace(' if(++view.drawn===2&&!view.rm)afterActors(ctx,view)',' if(++view.drawn===2&&!view.rm){contactLayer25(ctx,i,sc);afterActors(ctx,view)}')
+          raw=s.encode('utf-8')
+          assert len(raw)==7887767
+          assert hashlib.sha256(raw).hexdigest()=='d292f47c0bf5d8e173b0c9618d81ef82c9ef46fea262173c4923534e5f4058e0'
+          Path('mma-career-v222-M25.html').write_bytes(raw)
+          PY
+          test "$(git hash-object mma-career-v222-M25.html)" = a58b60518c5af8d1246fd4ec2ae69432528fb097
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M25.html
+          git commit -m "Preserve exact browser-tested M25 HTML"
+          git push origin HEAD:refs/heads/candidate/222-M25
