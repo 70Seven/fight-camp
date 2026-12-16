@@ -1,0 +1,29 @@
+name: Reproduce verified M18
+on:
+  push:
+    branches: ['candidate/222-M18']
+    paths: ['.github/workflows/build-m18.yml']
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reproduce and verify exact local candidate
+        run: |
+          set -eu
+          git show 3f829942df37d0dfc80c9278ab99de34e5cbc602:index.html > /tmp/fc-base.html
+          python3 build_m18.py /tmp/fc-base.html /tmp/fc-new.html
+          echo 'e2517ef9de2647f73d2a26214c0a9fe30f52e114ab52d3073a97b53fddbda5d0  /tmp/fc-new.html' | sha256sum -c -
+          test "$(wc -c </tmp/fc-new.html)" -eq 7878104
+          test "$(git hash-object /tmp/fc-new.html)" = 9ab1f3a44d49b714b6b609a41e31114164d7eb04
+          mv /tmp/fc-new.html index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Preserve byte-verified M18 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M18
