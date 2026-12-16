@@ -1,0 +1,93 @@
+name: Archive verified M24
+on:
+  push:
+    branches: ['candidate/222-M24']
+    paths: ['.github/workflows/m24-archive.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact local browser-tested HTML
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, subprocess
+          src=Path('index.html').read_bytes()
+          assert len(src)==7884873
+          assert hashlib.sha256(src).hexdigest()=='6e500dccef788885d54cfac6ab0e1a499685e2170acdde518592617e99c62134'
+          s=src.decode('utf-8')
+          pairs=[
+          ("const order=drawTop===null?[0,1]:[1-drawTop,drawTop];","const top24=stand7&&window.ringsideMotionM24?window.ringsideMotionM24.depthOrder(drawTop):drawTop;const order=top24===null?[0,1]:[1-top24,top24];"),
+          ("window.ringsideMotionM23={diagnostics:()=>({...tallyM23})};", """// M24: keep a coherent actor-depth order during continuous upright exchanges.
+          // The visual action list also includes strikes retained through a recoil event.
+          // A recovering punch must not bring the entire actor forward again just because
+          // its normalized phase is closer to the nominal impact phase. A fresh or still
+          // pre-contact survivor gets priority. Mat/KO/reduced-motion order is unchanged.
+          const tallyM24={paired:0,held:0,retained:0};
+          function standingDepth24(fallback){
+           if(!scene?.inStand7||view.end||view.tr||view.rm)return fallback;
+           const qs=scene.current7||[null,null],n=qs.filter(Boolean).length;
+           if(!n){scene.depth24=null;return fallback;}
+           const d=scene.depth24??={top:null,prior:[null,null],paired:false};
+           if(n===2){
+             tallyM24.paired++;
+             if(!d.paired||!qs.some((q,i)=>q===d.prior[i])){
+               const same=d.prior.findIndex((q,i)=>q&&q===qs[i]);
+               d.top=same>=0?same:qs[0].act.t<=qs[1].act.t?0:1;
+             }
+             d.paired=true;
+           }else{
+             const i=qs.findIndex(Boolean),q=qs[i];
+             if(!d.paired||d.prior[i]!==q||phase7(q.act,view.now)<q.act.contact+.08){d.top=i;d.paired=false;}
+             else tallyM24.retained++;
+           }
+           d.prior=qs.slice();
+           if(d.top!==fallback)tallyM24.held++;
+           return d.top??fallback;
+          }
+          window.ringsideMotionM24={depthOrder:standingDepth24,diagnostics:()=>({...tallyM24})};
+          window.ringsideMotionM23={diagnostics:()=>({...tallyM23})};"""),
+          ("scene.inStand7=false;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;","scene.inStand7=false;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;"),
+          ("V222-M23 — RECOVERY BRIDGE","V222-M24 — EXCHANGE DEPTH"),
+          ("logo.textContent='222 M23'","logo.textContent='222 M24'")]
+          for a,b in pairs:
+              assert s.count(a)==1, a
+              s=s.replace(a,b)
+          data=s.encode('utf-8')
+          assert len(data)==7886285
+          assert hashlib.sha256(data).hexdigest()=='6f644ae4201fc2327c7be8ba4524d8d5cd53dbc0fd89378e9989fa1a27e57670'
+          out=Path('mma-career-v222-M24.html')
+          out.write_bytes(data)
+          assert subprocess.check_output(['git','hash-object',str(out)],text=True).strip()=='6fb79b3129628f9e4c913368b83977525981185a'
+          print('Exact tested HTML reconstructed and both hashes verified.')
+          PY
+      - name: Check all JavaScript blocks
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),vm=require('vm');
+          const s=fs.readFileSync('mma-career-v222-M24.html','utf8');
+          const scripts=[...s.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
+          if(scripts.length!==164)throw Error('Unexpected script count');
+          scripts.forEach((x,i)=>new vm.Script(x[1],{filename:'script-'+i+'.js'}));
+          console.log(scripts.length+' scripts parsed');
+          JS
+      - name: Archive exact bytes and development record
+        run: |
+          cat > m24-report.md <<'REPORT'
+          # 222-M24 EXCHANGE DEPTH — 2026-12-16
+          Base main 59c4927d76b78902d6ccdfcc083d119e8ff44175; index blob f0dcc2f04e01af4626a5914343909401a9a5efb0.
+          Candidate 7,886,285 bytes; SHA-256 6f644ae4201fc2327c7be8ba4524d8d5cd53dbc0fd89378e9989fa1a27e57670; blob 6fb79b3129628f9e4c913368b83977525981185a.
+          - Local Chromium comparison 390x844 and 320x568, six strike combinations x left/right x 1/2/4 speeds x two lags x 60/30 fps equivalent; 288 cases, 21,784 actual canvas frames across both versions. Controlled direct-action rendering, fixed randomness, AI clock disabled. Dual-to-dual depth flips 384 to 0; while any strike remained active 384 to 48 (240 improved, 48 equal, 0 worse); total depth flips 672 to 336. All joint/ankle/contact arrays and final simulation states identical. Two combinations sampled at 17 frames per version visually inspected. Stable depth can obscure part of the later striker's glove in overlaps; not a per-limb depth model. All visual motions and real device performance not verified.
+          - Smoke: both dimensions M23 save -> M24 restore (8 stats unchanged), UI registration, sparring, actual jab (ST 100 to 93, opponent HP 100 to 94.5), result by exit button; no page errors. Local navigation blocked by administrator so isolated in-memory storage, not native localStorage. Randomness controlled on jab. Full official match, weigh-in/injury, long career, real iPhone and native storage not re-tested.
+          - Rejected initial inertial recovery experiment: four conditions had higher maximum joint movement, worst +2.0259; not incorporated.
+          - Original V242 not present in working directory, conversation/library filename search, or archive/transfer branch search. Size/hash unknown; 0 parts transferred; not archived/merged. fc_delta.py at specified commit located at repository root, blob matched; source absent so not executed. Main M23 used, no false original reconstruction.
+          - Direct large create_blob returned HTTP/2 connection error. Candidate branch regenerates exact verified local bytes; main update separate.
+          REPORT
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mma-career-v222-M24.html m24-report.md
+          git commit -m "Archive exact browser-tested M24 HTML and report"
+          git push origin HEAD:refs/heads/candidate/222-M24
