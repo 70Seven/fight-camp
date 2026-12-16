@@ -1,3 +1,14 @@
+## 222-M19 COUNTER FLOW — 2026-12-16
+Base main 312eb0364f9f84cc9bb9f618dd36f11e20f3c9ba, base blob 9ab1f3a44d49b714b6b609a41e31114164d7eb04.
+Candidate 7,878,484 bytes, SHA-256 9bf1c824aa94387b3216b3ca5a3303bce841ed02d0439cdcd5a5a44abfb5ce94, Git blob 196b6cedace6dfaac2822bc4cee4071c347c9311.
+- 相手の打撃が命中した後の反撃開始時に、直前の防御姿勢を引き継ぎ、次の接触前に補間を終了。初案は4倍速や空振りからの反撃で悪化したため通常速度の命中・ガード後に限定。戦闘判定、育成、セーブ形式は維持。
+- Chromium 390×844/320×568、敵打撃→自反撃の24条件（1/4倍速、60/15fps相当、命中/ミス/ガード）と逆方向30fps相当6条件、新旧計3000フレーム。通常速度60fps命中後の最大関節移動量平均10.474→8.523（18.6%減）。逆方向30fps相当では切替区間最大が4条件で微増（最大約1.63%）、その4条件の区間総移動量は減少。全30条件戦闘結果一致。描画時計・乱数固定、AI停止、待機制限解除。新旧各11枚の描画画像を目視確認。全面的な自然さ改善とはいえない。
+- 両画面で新規登録、M18セーブ復元、ジャブHP100→93.5/ST100→93、AI稼働中のジャブ→ストレート、打撃練習で週1→2、打撃38→46、体力100→92、疲労0→8。構文164ブロック正常、実行時例外なし。メモリ保存代替。公式戦・計量・怪我・長期育成・iPhone実機未再検証。
+- Ver.242は現在の作業領域、会話/ライブラリタイトル検索、GitHub archive/ver-242・transfer/ver-242 ブランチ検索で未発見。正確な容量・SHA-256不明、転送0パート、未保全・未統合。指定fc_delta.pyとTRANSFER.md取得（スクリプトのGit blob SHA一致）、原本なしのため実行しない。
+- 大容量直接blob転送はHTTP/2エラー。候補ブランチでローカル検証済みHTMLと同じハッシュを条件に再生成。公開確認とは区別。
+
+- Actions run 49711154816 succeeded; exact Git blob preserved on candidate/222-M19. Native localStorage navigation blocked (ERR_BLOCKED_BY_ADMINISTRATOR); no claim of native storage validation.
+
 ## 222-M18 SHOULDER FLOW — 2026-12-16
 Base main 3f829942df37d0dfc80c9278ab99de34e5cbc602; base blob 2bcee1a004ea8a1c744a9dc4a4a675e3b861488f.
 Candidate 7,878,104 bytes, SHA-256 e2517ef9de2647f73d2a26214c0a9fe30f52e114ab52d3073a97b53fddbda5d0, Git blob 9ab1f3a44d49b714b6b609a41e31114164d7eb04.
