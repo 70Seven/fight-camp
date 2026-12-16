@@ -1,0 +1,36 @@
+name: Preserve M38 tested HTML
+on:
+  push:
+    branches: [candidate/222-M38]
+    paths: [.github/workflows/preserve-m38.yml]
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact tested bytes
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib
+          p=pathlib.Path('index.html')
+          b=p.read_bytes()
+          assert hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()=='36fe660bf11653137a320c202c55a2826b9d74ac'
+          s=b.decode()
+          edits=[["<!-- 222-M37 KICK PIVOT:","<!-- 222-M38 KICK RELEASE: sample-independent high kick recovery in world space. -->\n<!-- 222-M37 KICK PIVOT:"],["FIGHT CAMP V222-M37 — KICK PIVOT","FIGHT CAMP V222-M38 — KICK RELEASE"],["logo.textContent='222 M37'","logo.textContent='222 M38'"],["     // Two coordinated paths: extend by rotating the thigh and shin, then\n     // drive the ankle down and back through a recocked knee. Ease into the landing.\n     if(p>=t.t&&!q.retract21)q.retract21=zt;\n     if(p>t.t){\n       const u=step(p,t.t+.006,.843),back=u*(.45+.55*u);\n       const held=q.retract21;\n       foot=[L(held[0],from[0],back),L(held[1],from[1],u)];\n     }","     // M38: derive the recovery from the frozen world-space contact mark,\n     // not the first sampled post-impact local ankle. A moving root used to\n     // drag that cached ankle, and missed frames changed the recovery path.\n     // Keep the angular impact pose, then blend into the descent while the\n     // current IK solution respects reach. No change to the contact clock.\n     if(p>t.t){\n       const u=step(p,t.until,.843),back=u*(.45+.55*u);\n       const descent=[L(zt[0],from[0],back),L(zt[1],from[1],u)];\n       const handoff=step(p,t.t,t.t+.038);\n       foot=P(foot,descent,handoff);\n     }"]]
+          for a,b in edits:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          b=s.encode()
+          assert len(b)==7905920
+          assert hashlib.sha256(b).hexdigest()=='bd0dd1c7158a31ad43058a59bdfc1cc870fc7bcff3eb8c8a92975aeb1b7e21b3'
+          assert hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()=='612047a0389e966b370837d39e52d616ffa2b925'
+          pathlib.Path('mma-career-v222-M38.html').write_bytes(b)
+          print('Exact tested HTML verified')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M38.html
+          git commit -m 'Preserve exact browser-tested M38 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M38
