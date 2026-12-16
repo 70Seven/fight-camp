@@ -7,6 +7,9 @@ Candidate 7,905,605 bytes / SHA-256 e7aa8b1f50a87138a8404a34d4bbdb20fc6baa2b0268
 - Ver.242原本は今回の作業領域・会話/ライブラリのファイル名検索・GitHub archive/ver-242 / transfer/ver-242 ブランチ検索で未発見。サイズ/SHA-256不明、0パート、未保全・未統合。指定差分処理は原本なしで未実行。
 - 直接blob送信はHTTP/2エラー。candidate/222-M37 の Actions 49899365529 成功、同一Git blobでHTML保全。公開照合は別途。
 - 次回：キック接触と被弾姿勢、計量失敗/怪我/公式戦の回帰、ネイティブ保存検証。
+- 追加回帰：390×844で速度ボタンから4倍速選択、離れる→ローキックを実ボタン操作、通常AI/時計6秒進行、結果画面。通常モーション補正8フレーム、prefers-reduced-motion: reduce では補正0、両ケースJS例外0。
+- candidate/222-M37 の edc34b371d431713707c9f19704207b645501c78 に同一HTML保全。main 763e719ee7fa292b9f0dfaaee6c6610d20c8c92f へ非強制反映、index blob一致、.nojekyll 維持。公開GitHub Pagesで7,905,605バイト・SHA-256・Git blobの完全一致を確認（Actions 49899654656 成功、2026-12-17）。
+
 
 ## 222-M36 STRIKE BASE — 2026-12-17
 Base main c6ad101c985a0939969ade82dd675ab23939b782 / index 6c2fa61a1418bcea50a43e6c2da36b87351a0ea0.
