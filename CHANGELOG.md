@@ -8,6 +8,9 @@ Candidate 7,902,064 bytes / SHA-256 f93463bb9e14dc3eb07ab97cd5e98ab243f8b8cd5309
 - candidate/222-M34 の 49279cdbce660e54e1acd039a2ba4127f2dd9092 にActions 49859840573成功で同一SHA-256/Git blobのHTML保全。公開照合は別途確認。
 - 次回：通常AI公式戦、セーブ回帰、足首の目標だけでなく実際の描画座標と接触の同期比較。
  
+- 追加検証：M33で実際に新規登録し生成したメモリ代替localStorageをM34の別ページに読み込み、390×844 / 320×568双方で自動復元。保存された56個のトップレベル項目（入れ子を含む）と復元後の実ゲーム状態が全項目一致、JS例外0。最初のクリック試験は自動復元済みのためボタンが表示されず中断、再試験で確認。実端末のネイティブ保存は未検証。
+- 公開GitHub Pagesの7,902,064バイト・SHA-256・Git blob一致、Actions 49860081325 成功（2026-12-17）。
+
 ## 222-M33 SUPPORT STEP — 2026-12-17
 Base main 5181cc8be16daf09de63cdc77df74c3984615d13 / index 728251b6133154898fe3e0db614c7b55b3bce21a.
 Candidate 7,900,898 bytes / SHA-256 b8776236bb9eabc9fdea8238fffa682cfffcaa67c4394c9afab5957d59fdda91 / Git blob 5a2812acb2d34c8fe07c2c0dd5a1474dfaa65f73.
