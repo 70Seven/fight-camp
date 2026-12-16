@@ -1,0 +1,27 @@
+name: Verify published M26
+on:
+  push:
+    branches: ['candidate/222-M26']
+    paths: ['.github/workflows/verify-published-m26.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check public GitHub Pages bytes
+        shell: bash
+        run: |
+          expected=9b0f109835e059aadd5357612cae9f15e6ca6f03da557a484c786ef1d7178ab6
+          for i in $(seq 1 18); do
+            if curl -fsSL --connect-timeout 10 --max-time 30 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?v=222-M26&check=$i" -o /tmp/published.html; then
+              actual=$(sha256sum /tmp/published.html | cut -d ' ' -f1)
+              echo "Public SHA256: $actual"
+              if [ "$actual" = "$expected" ]; then
+                grep -o 'FIGHT CAMP V222-M26 — TAKEDOWN DEPTH' /tmp/published.html | head -1
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          exit 1
