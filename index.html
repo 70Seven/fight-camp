@@ -6,7 +6,7 @@
 <!-- V25 LIVING LEAGUE: V24 preserved; deterministic persistent class-specific rivals, 4-week training, NPC fixtures every 8 weeks, shared match roster, scouting comparisons, legacy save migration. -->
 <!-- V23 CORNER REPORT: outcome-specific result scenes, condition before/after bars, reduced motion support; V22 simulation preserved. -->
 <!doctype html>
-<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M20 — RECOIL FLOW</title><style>
+<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M21 — STRIKE RHYTHM</title><style>
 *{box-sizing:border-box}body{margin:0;background:#090c13;color:#f5f6fa;font:15px system-ui,'Yu Gothic',sans-serif}button,input,select{font:inherit}button{cursor:pointer;color:inherit;border:1px solid #303a4d;background:#1a2434;border-radius:10px;padding:14px;font-weight:800;transition:.2s}button:hover{transform:translateY(-2px);border-color:#d9fa59}button:disabled{opacity:.35;cursor:default;transform:none}main{max-width:1000px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #303747;padding-bottom:15px}small,.muted{color:#9ba9bd}.logo{font-size:26px;font-weight:1000;font-style:italic;letter-spacing:-1px}.lime{color:#d9fa59}.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 90% 25%,#384827 0,transparent 55%),linear-gradient(130deg,#202d40,#101622 70%);border:1px solid #344155;border-radius:18px;padding:25px;margin:20px 0;min-height:170px}.hero:after{content:'FIGHT';position:absolute;right:0;bottom:-40px;font-size:135px;font-weight:1000;font-style:italic;color:#ffffff07;pointer-events:none}.hero h1{font-size:36px;margin:6px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:#111925;border:1px solid #263246;border-radius:15px;padding:18px}.panel h3{margin:0 0 14px;font-size:14px;letter-spacing:2px}.stat{display:grid;grid-template-columns:85px 1fr 40px;gap:8px;align-items:center;margin:11px 0}.track{height:7px;background:#283245;border-radius:10px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#82b85e,#d9fa59);transition:width .5s}.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.actions button{text-align:left;min-height:76px}.actions small{display:block;font-weight:400;margin-top:4px}.primary{background:#d9fa59;color:#10160c;border:0}.danger{background:#a43841}.log{line-height:1.8;max-height:210px;overflow:auto}.tag{display:inline-block;background:#303d28;color:#d9fa59;padding:5px 10px;border-radius:5px;font-size:12px}.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:20px;z-index:10}.modal>div{width:min(520px,100%);background:#161f2e;border:1px solid #526079;padding:25px;border-radius:18px;max-height:90vh;overflow:auto;animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}input,select{width:100%;padding:13px;background:#0c121d;color:white;border:1px solid #46536b;border-radius:8px;margin:8px 0 15px}.hidden{display:none}.fightline{padding:9px;border-bottom:1px solid #344155}.big{font-size:42px;font-weight:1000;font-style:italic}.footer{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}@media(max-width:650px){main{padding:12px}.grid{grid-template-columns:1fr}.hero h1{font-size:29px}.hero{padding:18px}.logo{font-size:20px}}
 
 body{background:radial-gradient(ellipse at top right,#292c38,transparent 55%),#0b0c11;font-family:system-ui,"Yu Gothic UI",Meiryo,sans-serif}main{max-width:1180px}.hero{border-radius:5px;background:linear-gradient(110deg,#191d29 15%,#373b35 100%);border-left:5px solid #e8fa64}.hero:after{content:'CAMP';font-size:180px}.hero h1{letter-spacing:-1.5px}.panel{border-radius:6px;background:linear-gradient(145deg,#1a1e29,#11141c);box-shadow:0 7px 20px #0003}.panel h3{color:#e5edab;border-bottom:1px solid #343a48;padding-bottom:12px}button{border-radius:5px;background:linear-gradient(135deg,#303849,#1b202c)}.primary{background:linear-gradient(110deg,#e8fa64,#b8d84a)}.weightdeck{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.metric{background:#0a0d14a0;padding:14px;border:1px solid #3b4350;border-radius:5px}.metric b{font-size:26px;display:block;font-variant-numeric:tabular-nums}.metric small{font-size:11px}.diet{display:flex;gap:6px;flex-wrap:wrap}.diet button{flex:1;padding:10px;min-width:95px}.diet .active{border-color:#e8fa64;color:#e8fa64}.hero .weightdeck,.hero .diet{position:relative;z-index:1}.modal>div{border-radius:6px;border-top:4px solid #d9fa59}.notice{padding:12px;background:#252b37;border-left:3px solid #e8fa64;margin:12px 0}.panel{animation:enter .25s ease-out}@keyframes enter{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(max-width:650px){.metric{padding:8px}.metric b{font-size:19px}.hero:after{font-size:100px}}
@@ -8233,7 +8233,10 @@ const body=(f,b,sc)=>{const s=body46(f.i,b.o),y=s.height*sc/6.35;return [s.width
 function loc(f,b,sc,w){const [sx,sy]=body(f,b,sc);return [256-f.p.root+(w[0]-f.x)*f.dir/sx,758+(w[1]-f.y)/sy]}
 function world(f,b,sc,m){const [sx,sy]=body(f,b,sc);return [f.x+f.dir*sx*(m[0]-256+f.p.root),f.y+sy*(m[1]-758)]}
 const rot=(p,q)=>rig41.rot(q,R.hip,p.angle,p.dx,p.dy);
-const sh=(p,j)=>rot(p,[R.sh[j][0]+(p.turnM1||0)*(j?-.27:1),R.sh[j][1]-(j?0:(p.turnM1||0)*.07)]);
+const sh=(p,j)=>{
+ const turn=p.turnM1||0;
+ return rot(p,[R.sh[j][0]+turn*(j?-.27:turn<0?.35:1),R.sh[j][1]-(j?0:turn*.07)])
+};
 const head=(f,b,sc)=>contact85.head(f,b,sc);
 const limb=(f,j,b,sc,leg=false)=>contact85.limb(f,leg,j,b,sc);
 const localBones=[false,true].map(leg=>[0,1].map(j=>{const a=(leg?R.th:R.sh)[j],m=(leg?R.knee:R.el)[j],z=(leg?R.ank:R.fist)[j];return {a,m,z,l:D(a,m),r:D(m,z)}}));
@@ -8270,12 +8273,12 @@ const isStand=(b,tr,rm)=>!rm&&((!tr&&b.range!==3)||
  (tr?.kind51==='down'&&tr.from<3&&scene35.lastTime<=tr.t+tr.d*.045))&&(!b.cine39||
  (b.cine39.m==='KO/TKO'&&b.cine39.r&&kinds.has(scene42.hit?.k)&&scene42.hit.t>=b.cine39.start-40));
 const styles7={ // apex lean, shoulder advance, hip height, chamber, dwell in ms, recoil
- jab:     [.138, -25, 12,.079, 18,.105],
- punch:   [.217,  74, 17,.157, 31,.199],
- counter: [.193,  68, 22,.190, 27,.212],
- kick:    [-.202,-12,  6,.178, 21,.061],
- highkick:[-.574,-17,-26,.198, 32,.226],
- knee:    [-.092, 21,  0,.142, 26,.141]
+ jab:     [.166, -21, 13,.070, 12,.109],
+ punch:   [.249,  71, 20,.138, 21,.207],
+ counter: [.212,  70, 22,.161, 19,.217],
+ kick:    [-.208,-15,  3,.148, 15,.062],
+ highkick:[-.513,-22,-20,.177, 18,.231],
+ knee:    [-.078, 18, -1,.147, 22,.147]
 };
 const cycle7=(v,start,end)=>Math.sin(pi*C((v-start)/(end-start)))**2;
 const phase7=(a,now)=>C((now-a.t)/a.d);
@@ -8294,13 +8297,15 @@ function prepareExchange(b,i,act){
  return q
 }
 function timing(q,now){
- const {act:a,k,style:c,leggy}=q,p=phase7(a,now),t=a.contact,
-  until=t+(q.avoid?6:c[4])/(a.d*Math.sqrt(view.b.speed34||1)),
-  load=gate(p,0,c[3],c[3],t-.04),
-  hip=gate(p,c[3]*.45,t-.05,until+.045,leggy?.927:.916),
-  shoulder=gate(p,c[3]*.69,t-.023,until+.018,leggy?.884:.818),
-  extension=gate(p,leggy?t-(q.low?.205:.179):c[3],t,until,leggy?.771:k==='jab'?.762:.808),
-  returning=gate(p,until,until+.13,until+.16,.98);
+ const {act:a,k,style:c,leggy}=q,p=phase7(a,now),t=a.contact,jab=k==='jab',
+  until=t+(q.avoid?3:c[4])/(a.d*Math.sqrt(view.b.speed34||1)),
+  load=gate(p,0,c[3],c[3],t-.061),
+  hip=gate(p,c[3]*.47,t-.048,until+.056,leggy?.917:.93),
+  shoulder=gate(p,c[3]*.87,t-.012,until+.044,leggy?.881:.859),
+  // The elbow follows the hip. The glove reaches the cheek before the base settles.
+  extension=gate(p,leggy?t-(q.knee?.195:q.low?.177:.167):jab?.09:c[3]+.025,t,until,
+    leggy?q.knee?.751:.729:jab?.72:.762),
+  returning=gate(p,until+.027,until+.163,until+.212,.998);
  return {p,t,until,load,hip,shoulder,extension,returning};
 }
 // Ankle anchors remain fixed in the arena until their own swing phase. Changes
@@ -8362,18 +8367,19 @@ function base7(f,b,now,live,dt){
  const act=live[i],guard=(act?.k==='guard'||(i?b.iq43?.opGuardUntil>b.turn:b.guard>0))&&!kinds.has(act?.k);
  const hold=scene.guard7[i]=L(scene.guard7[i],+guard,1-Math.exp(-dt/(guard?44:67)));
  const shell=near?.25:hold;
- p.angle=.082+rolling*.018+.037*tired+(near?.072:0)+(m.adv?.06:-.035)*shiftWeight-.055*shell;
- p.headTurn=-p.angle*.62+.038+.015*deep;
- p.dx=2+9*rolling+(near?8:0)+(m.adv?7:-8)*shiftWeight;
- p.dy=17+4.4*deep+5*rolling+12*tired+11*dip+9*shell+(near?16:0)+(style===1?7:0);
- p.root=0;p.plantM1=1;p.turnM1=0;p.toeM1=0;
+ // A planted stance with independent breathing, weight shift and probing lead hand.
+ const pulse=Math.sin(phase*1.65+.55),sway=Math.sin(phase*.64+i*1.31),
+   probe=step(Math.sin(phase*.82+1.6),-.15,1)*(1-.57*tired)*(1-shell)*(near?0:1);
+ p.angle=.105+rolling*.019+.016*sway+.034*tired+(near?.057:0)+(m.adv?.067:-.035)*shiftWeight-.046*shell;
+ p.headTurn=-p.angle*.68+.081+.022*deep+.043*shell-.021*probe;
+ p.dx=1+11*rolling-5*sway+(near?8:0)+(m.adv?8:-9)*shiftWeight;
+ p.dy=22+5.7*deep+4.2*pulse+4*rolling+13*tired+13*dip+11*shell+(near?12:0)+(style===1?7:0);
+ p.root=0;p.plantM1=1;p.turnM1=-7*probe+5*sway;p.toeM1=0;
  for(let j=0;j<2;j++)leg(p,j,[...m.feet[j]]);
- sit7(p);gloves7(f,shell,tired,near,rolling);
-}
-function gloves7(f,shell,tired,near,wave){
- const p=f.p,neck=rot(p,R.neck),v=near?1:0;
- arm(p,0,shift(neck,17+3*wave+shell*10+v*32,12+4*wave+22*tired-34*shell+v*41));
- arm(p,1,shift(neck,116+12*wave-18*shell+v*9,14-5*wave+27*tired-31*shell+v*38));
+ sit7(p);
+ const n=rot(p,R.neck);
+ arm(p,0,shift(n,29+4*pulse+shell*6,4+5*sway+23*tired-31*shell));
+ arm(p,1,shift(n,114+7*rolling+35*probe-23*shell,17-16*probe-5*deep+28*tired-29*shell));
 }
 // The receiver braces before a block. A hit moves the head first and the torso
 // second. There is only one recoil envelope, including the return to the guard.
@@ -8392,6 +8398,10 @@ function receive7(v,q,t,b,sc){
    if(low)leg(r,1,[260,594],avoidWeight);
  }else{
    if(high){r.dy+=13*brace;r.angle+=.042*brace}
+   if(knee&&!blocked){
+     const tie=gate(p,.052,at-.015,until+.036,.86);
+     r.angle+=.108*tie;r.headTurn+=.074*tie;r.dy+=21*tie;r.dx-=9*tie;
+   }
    if(blocked){r.dy+=10*brace;r.angle+=.039*brace}
    if(q.hit){
      r.headTurn+=(headshot?-.236:knee?.099:-.034)*shock;
@@ -8454,39 +8464,39 @@ function prepareBody7(a,q,t,b,sc,receiver){
    if(q.avoid)q.push*=q.miss?.08:.59;
    if(q.blocked)q.push*=.89;
  }
- const push=q.push;
- r.dx=L(r.dx,push,hip)-(counter?21:leggy?13:jab?5:17)*load;
- r.dy=L(r.dy,c[2],hip)+(counter?31:leggy?20:10)*load+returning*(leggy?13:7);
- r.angle=L(r.angle,c[0],shoulder)-(counter?.145:leggy?-.074:jab?.017:.066)*load;
- r.turnM1=c[1]*shoulder+(counter?-14:0)*load;
- // M18: pre-rotate the rear shoulder into the load, then drive through.
- // The extra rotation ends before extension; impact and foot clocks stay intact.
- if(k==='punch')r.turnM1-=10*cycle7(p,0,c[3]);
- r.headTurn=-r.angle*(leggy?.78:.60)+.041+.033*load;
+ const push=q.push,brake=cycle7(p,t.until+.05,.963);
+ r.dx=L(r.dx,push,hip)-(counter?26:leggy?11:jab?4:17)*load-(jab?4:9)*brake;
+ r.dy=L(r.dy,c[2],hip)+(counter?37:leggy?24:jab?5:15)*load+(leggy?17:jab?5:9)*brake;
+ r.angle=L(r.angle,c[0],shoulder)-(counter?.178:leggy?-.088:jab?.022:.088)*load;
+ r.turnM1=L(r.turnM1,c[1],shoulder)+(jab?6:leggy?11:counter?-15:-19)*load;
+ r.headTurn=L(r.headTurn,-r.angle*(leggy?.83:.73)+.063,1-(1-hip)*(1-load))+.041*load;
+ const rear=r.legs[0].target,front=r.legs[1].target;
+ let move=0,lift=0;
  if(!leggy){
-   const advance=C(push*.67,0,65),move=gate(p,.04,t.t-.083,t.until+.102,.963);
-   const lift=cycle7(p,.04,t.t-.083)+cycle7(p,t.until+.102,.963);
-   const front=r.legs[1].target,back=r.legs[0].target,heel=C((push+12)/77)*hip;
-   leg(r,1,shift(front,advance*move,-lift*(advance*.26+3)));
-   leg(r,0,shift(back,27*heel,-4*heel));r.heel7=heel;
+   const advance=C(push*.66,0,65),stepOut=gate(p,.030,t.t-.089,t.until+.139,.953);
+   const rise=cycle7(p,.03,t.t-.089)+cycle7(p,t.until+.139,.953);
+   leg(r,1,shift(front,advance*stepOut,-rise*(advance*.28+4)*S(advance/13)));
+   r.heel7=hip*C((push+(jab?8:34))/85,.15,1);
  }else{
-   // A switch step: sole down, supporting foot replaces it, striking leg
-   // chambers, then the front foot returns before the support foot moves.
-   const rear=r.legs[0].target,transfer=knee?C(push+43,28,83):C(push+84,46,189);
-   const pivot=gate(p,0,.184,.847,.998),raise=cycle7(p,0,.184)+cycle7(p,.847,.998);
-   r.heel7=hip*(high?.83:.38);
-   leg(r,0,shift(rear,transfer*pivot+21*r.heel7,-raise*28-4*r.heel7));
+   // Place the base before the snap. Delay the second hop until the lead foot lands.
+   const transfer=knee?C(push*.62+29,18,67):C(push*.67+(high?51:43),32,141);
+   move=transfer*gate(p,.024,.275,.818,.998);
+   lift=(cycle7(p,.024,.275)+cycle7(p,.818,.998))*C(transfer*.27,14,30);
+   r.heel7=gate(p,.176,t.t-.04,t.until+.052,.815)*(high?.914:knee?.45:.58);
  }
+ // Place the ankle on an arc around the actual toe, in the same basis as shin().
+ const theta=.396*r.heel7,cs=1-Math.cos(theta),sn=Math.sin(theta);
+ leg(r,0,shift(rear,move+17*cs+61*sn,-lift+61*cs-17*sn));
  sit7(r,leggy);
- const n=rot(r,R.neck);
+ const n=rot(r,R.neck),cover=1-q.hand,engage=1-(1-load)*(1-hip)*(1-shoulder);
  if(leggy){
-   arm(r,0,shift(n,23,6-21*shoulder),Math.max(hip,shoulder));
-   arm(r,1,shift(n,109+54*shoulder,32+(high?120:82)*shoulder),Math.max(hip,shoulder));
+   const sweep=gate(p,.143,t.t+.012,t.until+.037,.894);
+   arm(r,0,shift(n,38+10*sweep,-3-19*sweep),engage);
+   arm(r,1,shift(n,126+44*sweep,10+(high?59:92)*sweep),engage);
  }else{
-   const cover=1-q.hand;
-   arm(r,cover,shift(n,cover?81:21,cover?6:-6),Math.max(load,shoulder));
-   const start=shift(n,jab?116:19,jab?10:12);
-   arm(r,q.hand,shift(start,-(jab?11:25)*load,(counter?9:13)*load),Math.max(load,hip));
+   arm(r,cover,shift(n,cover?102-32*shoulder:32,cover?7-24*shoulder:-14),engage);
+   const ready=shift(n,jab?117:36,jab?7:0);
+   arm(r,q.hand,shift(ready,-(jab?7:19)*load,(counter?4:11)*load),engage);
  }
 }
 // Close the range once, before either limb is extended. Work from the same
@@ -8504,13 +8514,14 @@ function plan7(a,v,q,t,b,sc){
     q.goal=mark;
     if(t.p>=t.t-.001){q.fixed=true;motion7.contacts++;if(q.blocked)motion7.checks++}
  }
- const local=loc(a,b,sc,q.goal),base=leggy?rot(r,R.th[1]):sh(r,q.hand),
+ const solo=!view.duel21,apex=solo?{angle:q.style[0],dx:q.push,dy:q.style[2],turnM1:q.style[1]}:r;
+ const local=loc(a,b,sc,q.goal),base=leggy?rot(apex,R.th[1]):sh(apex,q.hand),
    l=localBones[+leggy][leggy?1:q.hand],radius=knee?l.l:(l.l+l.r)*(leggy?.985:.991),
    dy=local[1]-base[1],span=Math.sqrt(Math.max(.035*radius*radius,radius*radius-dy*dy));
- const bias=knee?local[0]-base[0]-span:Math.max(0,local[0]-base[0]-span);
+ const bias=local[0]-base[0]-span;
  // Root adjustments are bounded and only made while driving into the target.
  // Misses must fall short even if the other fighter is moving towards us.
- const correction=q.avoid?0:C(bias,knee?-33:0,high?51:leggy?32:36)*t.extension;
+ const correction=q.avoid?0:C(bias,knee?-33:leggy?0:q.blocked?-7:-26,high?51:leggy?32:36)*(solo?t.hip:t.extension);
  q.adjust=correction;
 }
 function applyPlan7(f,q){
@@ -8528,32 +8539,43 @@ function strike7(a,v,q,t,b,sc){
    target[0]=Math.min(target[0],edge-28);
  }
  if(!leggy){
-   const o=sh(r,hand),ready=r.arms[hand].target;
-   // Move out along the line of sight. The elbow follows from a stable bend
-   // branch. A shallow, different return arc keeps the guard off the chin.
-   const z=P(ready,target,ext);
-   z[1]-=(p<t.t?12:22)*4*ext*(1-ext);
-   z[0]=Math.max(z[0],o[0]+29);
+   const o=sh(r,hand),ready=r.arms[hand].target,jab=q.k==='jab';
+   // A changing elbow bend rather than a locked straight arm through the return.
+   const follow=ext+.35*ext*ext*(1-ext);
+   const z=P(ready,target,follow),curve=4*follow*(1-follow);
+   z[1]+=(p<t.t?(jab?-6:-10):(jab?9:17))*curve;
+   z[0]=Math.max(z[0],o[0]+18);
    arm(r,hand,z);
  }else{
    const o=rot(r,R.th[1]),l=localBones[1][1],from=r.legs[1].target,
-    // M15I: begin chambering before the snap; keep impact and retraction beats.
-    lift=gate(p,q.low?.13:.184,t.t-.088,t.until+.075,.841),
-    turn=gate(p,q.low?.155:.193,t.t-.027,t.until+.002,.793);
+    lift=gate(p,.108,t.t-.122,t.until+.051,.849),
+    turn=gate(p,.194,t.t-.021,t.until+.019,.794);
    const [k0,z0]=rig41.solve(o,from,l.l,l.r,R.knee[1]),a0=A(o,k0),b0=A(k0,z0);
    const [kt,zt]=rig41.solve(o,target,l.l,l.r,R.knee[1]);
    const alpha=knee?C(A(o,target),-1.24,.31):A(o,kt);
-   const beta=knee?alpha+2.40:A(kt,zt);
-   // Interpolating the two angles separately keeps the heel behind the knee
-   // during the chamber. A straight-line ankle tween can flip through the hip.
-   const upper=L(L(a0,high?-.38:knee?-.27:.145,lift),alpha,turn),
-    bottom=L(L(b0,high?1.17:knee?1.94:1.64,lift),beta,ext);
-   const bend=C(bottom-upper,.096,2.53);
-   leg(r,1,polar(polar(o,l.l,upper),l.r,upper+bend));
-   r.toeM1=(knee?.53:1.24)*ext+.25*lift*(1-ext);
+   const beta=knee?alpha+2.32:A(kt,zt);
+   // Recover with a folded knee. The lower leg decelerates before the hips turn back.
+   const fold=step(p,t.t,t.until+.148);
+   const chamber=(high?-.43:knee?-.32:.086)+fold*(high?.23:.11);
+   const upper=L(L(a0,chamber,lift),alpha,turn)-(q.low?.11:0)*cycle7(p,t.t,t.until+.19),
+    bottom=L(L(b0,(high?1.36:knee?1.95:1.62)+fold*.31,lift),beta,ext);
+   const bend=C(bottom-upper,.111,2.49);
+   let foot=polar(polar(o,l.l,upper),l.r,upper+bend);
+   if(high){
+     // Two coordinated paths: extend by rotating the thigh and shin, then
+     // drive the ankle down and back through a recocked knee. Ease into the landing.
+     if(p>=t.t&&!q.retract21)q.retract21=zt;
+     if(p>t.t){
+       const u=step(p,t.t+.006,.843),back=u*(.45+.55*u);
+       const held=q.retract21;
+       foot=[L(held[0],from[0],back),L(held[1],from[1],u)];
+     }
+   }
+   leg(r,1,foot);
+   r.toeM1=(knee?.49:1.42)*ext+.24*lift*(1-ext);
    if(knee){
-     const neck=contact56(v,R.neck,sc,b);
-     for(let j=0;j<2;j++)reach(a,j,shift(neck,-a.dir*(j?6:11)*sc,(j?1:11)*sc),b,sc,hip*(q.avoid?.32:.85));
+     const neck=contact56(v,R.neck,sc,b),[sx,sy]=body(v,b,sc);
+     for(let j=0;j<2;j++)reach(a,j,shift(neck,-a.dir*(j?38:115)*sx,(j?39:82)*sy),b,sc,hip*(q.avoid?.28:j?.93:.74));
    }
  }
  view.struck.push({q,t});
@@ -8597,7 +8619,8 @@ function standing7(fs,b,sc,now,live,dt,target){
    if(old&&now<old.act.t+old.act.d&&(!a||a.k==='recoil'))return old;
    return null
  });
- if(current.every(Boolean)){motion7.simultaneous++;tallyM5.simultaneous++}
+ view.duel21=current.every(Boolean);
+ if(view.duel21){motion7.simultaneous++;tallyM5.simultaneous++}
  const beats=current.map(q=>q&&timing(q,now));
  for(const f of fs){
    const i=f.i,o=1-i,k=live[i]?.k,clinch=b.clinch58,near=b.range===2;
@@ -8634,16 +8657,6 @@ function standing7(fs,b,sc,now,live,dt,target){
  for(const q of current)if(q)plan7(fs[q.i],fs[1-q.i],q,beats[q.i],b,sc);
  for(const f of fs)applyPlan7(f,current[f.i]);
  for(const q of current)if(q)strike7(fs[q.i],fs[1-q.i],q,beats[q.i],b,sc);
- // M16B: refine the planted foot after torso and strike planning, without
- // changing shoulder reach, weight transfer, or the existing impact clock.
- for(const q of current)if(q&&!q.leggy&&!q.feint){
-   const r=fs[q.i].p,t=beats[q.i],heel=r.heel7||0,theta=heel*.396,
-     advance=C(q.push*.67,0,65),lift=cycle7(t.p,.04,t.t-.083)+cycle7(t.p,t.until+.102,.963);
-   const toeX=55,toeY=54,dx=toeX*(1-Math.cos(theta))+toeY*Math.sin(theta)-27*heel,
-     dy=toeY*(1-Math.cos(theta))-toeX*Math.sin(theta)+4*heel;
-   leg(r,0,shift(r.legs[0].target,dx,dy));
-   leg(r,1,shift(r.legs[1].target,0,3*lift*(1-S(advance/12))));
- }
  // Use a short transition only when the previous motion really was interrupted.
  // Applying two independent blends to every new move makes the first frames stall.
  scene.link7??=[null,null];
@@ -8745,7 +8758,7 @@ function alignM6(fs,b,sc){
  for(const {q,t} of view.struck){
    if(!q.hit||q.blocked||!['jab','punch','counter','highkick'].includes(q.k))continue;
    const a=fs[q.i],v=snapshot[1-q.i],lower=q.k==='highkick',j=lower||q.k==='jab'?1:0;
-   const weight=gate(t.p,t.t-.135,t.t-.025,t.until+.015,Math.min(.995,t.until+.16));
+   const weight=gate(t.p,t.t-.092,t.t-.008,t.t+.012,t.t+.088);
    if(weight<=0)continue;
    // The correction is based on both completed body poses, not render order.
    const goal=target7(q,v,b,sc),old=limb(a,j,b,sc,lower).tipWorld,err=D(old,goal);
@@ -8778,7 +8791,10 @@ function alignM6(fs,b,sc){
    for(const {q,t} of hits){
      // M6 already owns clean simultaneous hand and high-kick contacts.
      if(view.struck.length===2&&q.hit&&!q.blocked&&['jab','punch','counter','highkick'].includes(q.k))continue;
-     const weight=gate(t.p,t.t-.12,t.t-.015,t.until+.012,Math.min(.995,t.until+.14));
+     // With a frozen single target the analytic arc already reaches the exact mark.
+     // Re-aiming after contact tracked the retreating face and straightened the elbow twice.
+     if(!view.duel21&&!q.knee)continue;
+     const weight=gate(t.p,t.t-.076,t.t-.006,t.t+.004,t.t+.057);
      if(!(weight>0))continue;
      const {a,j,lower,l,tip,goal}=sample(q,snapshot),err=D(tip,goal);
      if(!Number.isFinite(err)||err<.35*sc)continue;
@@ -9050,9 +9066,9 @@ function finishFall(fs,b,sc,now){
     for(let j=0;j<2;j++){arm(q,j,hands[j]);leg(q,j,ankles[j])}return q
    };
    const body=hit.k==='knee',low=hit.k==='kick';
-   const recoil=pose(body?.19:low?.05:-.216,-22,body?55:low?46:18,body?.07:low?-.06:-.22,
-      body?[[262,260],[320,253]]:[[221,157],[318,194]],[[108,701],[325,695]]);
-   const hinge=pose(-.32,-22,75,-.074,[[173,290],[295,255]],[[93,701],[337,695]]);
+   const recoil=pose(body?.32:low?.05:-.216,-22,body?81:low?46:18,body?.104:low?-.06:-.22,
+      body?[[291,268],[435,266]]:[[221,157],[333,183]],[[108,701],[325,695]]);
+   const hinge=pose(-.32,-22,75,-.074,[[173,290],[332,260]],[[93,701],[337,695]]);
    const knee=pose(-.593,-24,161,-.042,[[129,468],[319,385]],[[121,713],[399,712]]);
    const hip=pose(-1.015,-17,266,-.02,[[99,579],[208,536]],[[392,710],[462,694]]);
    const back=pose(-1.626,-12,295,.025,[[148,615],[122,643]],[[514,675],[465,686]]);
@@ -9160,7 +9176,35 @@ function surface(im,i){
    g.fillStyle=edge;g.fillRect(x,y,w,h)
  }
  g.restore();
- const o={im:c,colors:[color(.57),color(.85),color(1.09),color(.75),color(.52)]};
+ // M21. Give the elbows and shoulders soft overlapping edges in the atlas itself.
+ // These masks are generated once for each equipped kit. No frame readback.
+ g.save();g.globalCompositeOperation='destination-out';
+ const fade=(x,y,r,s)=>{
+   const m=g.createRadialGradient(x,y,0,x,y,r);
+   m.addColorStop(0,'rgba(0,0,0,'+s+')');m.addColorStop(.58,'rgba(0,0,0,'+s*.79+')');m.addColorStop(1,'#0000');
+   g.fillStyle=m;g.fillRect(x-r,y-r,2*r,2*r)
+ };
+ g.save();g.beginPath();g.rect(341,2,70,154);g.clip();
+ fade(357,86,38,.81);fade(382,15,46,.26);
+ g.restore();
+ g.save();g.beginPath();g.rect(415,2,142,144);g.rect(649,2,75,157);g.clip();
+ fade(431,118,34,.70);fade(696,129,32,.63);g.restore();
+ g.restore();
+ // Reuse the unused lower right atlas for feathered ankle overlaps.
+ for(let j=0;j<2;j++){
+   const m=pieces['shin'+j],x=245+j*136,z=R.ank[j][1]-m[5],h=m[3]-z+12;
+   g.drawImage(c,m[0],m[1]+z-12,m[2],h,x,400,m[2],h);
+   g.drawImage(c,m[0],m[1]+z-25,m[2],32,x,500,m[2],32);
+   g.save();g.globalCompositeOperation='destination-out';
+   for(const [start,end] of [[400,419],[532,510]]){
+     const mask=g.createLinearGradient(0,start,0,end);
+     mask.addColorStop(0,'#000');mask.addColorStop(1,'#0000');g.fillStyle=mask;
+     g.fillRect(x,Math.min(start,end),m[2],Math.abs(start-end))
+   }
+   g.restore()
+ }
+ const o={im:c,colors:[color(.58),color(.86),color(1.08),color(.81),color(.55)],
+   flesh:[color(.76),color(1.00),color(1.07),color(.92),color(.70)]};
  surfaces.set(im,o);if(surfaces.size>4)surfaces.delete(surfaces.keys().next().value);return o;
 }
 function art(i,o){
@@ -9183,9 +9227,9 @@ function renderSkin(ctx,f,asset,b,sc,layer=0){
  }
  function cut(key){const m=pieces[key];ctx.drawImage(im,m[0],m[1],m[2],m[3],m[4],m[5],m[2],m[3])}
  function part(key,a,z,from,to,w,skew){ctx.save();orient(a,z,from,to,w,skew);cut(key);ctx.restore()}
- function joint(q,x,y,angle=0){
+ function joint(q,x,y,angle=0,colors=asset.colors){
    ctx.save();ctx.translate(...q);ctx.rotate(angle);const g=ctx.createLinearGradient(-x,0,x,0);
-   asset.colors.forEach((s,i)=>g.addColorStop([0,.21,.54,.81,1][i],s));ctx.fillStyle=g;
+   colors.forEach((s,i)=>g.addColorStop([0,.21,.54,.81,1][i],s));ctx.fillStyle=g;
    ctx.beginPath();ctx.ellipse(0,0,x,y,0,0,pi*2);ctx.fill();ctx.restore()
  }
  function shorts(j,l){
@@ -9205,12 +9249,14 @@ function renderSkin(ctx,f,asset,b,sc,layer=0){
     const toe=j?(p.toeM1||0):(p.heel7||0)*.396;
     const twist=toe-(planted?1:.94*floor)*C(rel,-.83,.83)+settled*(j?-.65-rel:-.73);
     if(Math.abs(twist)<.012){part(key,b0,b1,a,z,1+(lv-1)*.51);return}
-    joint(z,j?17:19,j?20:19,rel);
+    joint(z,j?19:20,21,rel,asset.flesh);
     const split=b1[1]-m[5];
     ctx.save();orient(b0,b1,a,z,1+(lv-1)*.51);
-    ctx.drawImage(im,m[0],m[1],m[2],split+7,m[4],m[5],m[2],split+7);ctx.restore();
+    const strip=245+j*136;
+    ctx.drawImage(im,m[0],m[1],m[2],split-25,m[4],m[5],m[2],split-25);
+    ctx.drawImage(im,strip,500,m[2],32,m[4],m[5]+split-25,m[2],32);ctx.restore();
     ctx.save();ctx.translate(...z);ctx.rotate(rel+twist);ctx.translate(-b1[0],-b1[1]);
-    ctx.drawImage(im,m[0],m[1]+split-11,m[2],m[3]-split+11,m[4],m[5]+split-11,m[2],m[3]-split+11);ctx.restore()
+    ctx.drawImage(im,strip,400,m[2],m[3]-split+12,m[4],m[5]+split-12,m[2],m[3]-split+12);ctx.restore()
  }
  function legLayer(j){
    const l=legs[j],v=P(l.origin,l.mid,.37),al=A(l.origin,l.mid)-pi/2;
@@ -9220,13 +9266,23 @@ function renderSkin(ctx,f,asset,b,sc,layer=0){
  }
  function upper(j){
    const l=arms[j];
-   const shoulder=A(l.origin,l.mid);
-   joint(shift(l.origin,3*Math.cos(shoulder),3*Math.sin(shoulder)),22*mv,21,shoulder);
-   joint(l.mid,19*mv,20);
-   part('arm',R.sh[0],R.el[0],l.origin,l.mid,mv*(j?.93:1));
+   const shoulder=A(l.origin,l.mid),dir=shoulder-pi*.5;
+   if(scene.inStand7){
+     // The deltoid follows the clavicle while the arm rotates under it.
+     const inside=rot(p,[j?292:197,R.sh[j][1]+8]);
+     const anchor=P(inside,l.origin,.54),r=D(inside,l.origin);
+     if(j)joint(anchor,23*mv,19+r*.44,A(inside,l.origin)-pi*.5,asset.flesh);
+     else joint(l.origin,23*mv,24,dir,asset.flesh);
+     joint(P(l.origin,l.mid,.27),24*mv,44,dir,asset.flesh);
+     joint(P(l.origin,l.mid,.73),19*mv,37,dir,asset.flesh);
+   }else joint(shift(l.origin,3*Math.cos(shoulder),3*Math.sin(shoulder)),22*mv,21,shoulder);
+   joint(l.mid,19*mv,20,dir,asset.flesh);
+   part('arm',R.sh[0],R.el[0],l.origin,l.mid,mv*(j?.95:1));
  }
  function lower(j){
-   const l=arms[j];part('glove'+j,R.el[j],R.fist[j],l.mid,l.tip,1+(mv-1)*.58);
+   const l=arms[j];
+   if(scene.inStand7)joint(P(l.mid,l.tip,.14),18*mv,31,A(l.mid,l.tip)-pi*.5,asset.flesh);
+   part('glove'+j,R.el[j],R.fist[j],l.mid,l.tip,1+(mv-1)*.58);
  }
  function torso(){
    ctx.save();orient(R.hip,R.neck,pivot,n,1);
@@ -9247,7 +9303,13 @@ function renderSkin(ctx,f,asset,b,sc,layer=0){
      shape(ctx,[[103,48],[405,48],[405,515-92*u],[257,515-102*u],[103,515-128*u]]);
      ctx.clip()
    }
-   if(roll>.001){
+   if(scene.inStand7&&(!view.end||view.impactFloor?.v!==f)){
+     // Each thigh already has its own cuff. Keep the belt and centre folds
+     // and mask the duplicate outer edges of the rigid torso at the hip seam.
+     const raise=step(A(legs[1].origin,legs[1].mid)-p.angle,1.22,.39);
+     shape(ctx,[[110,55],[396,55],[396,372-10*raise],[320,435-39*raise],
+       [269,455-23*raise],[245,446-19*raise],[226,454],[168,391],[110,381]]);ctx.clip()
+   }else if(roll>.001){
      shape(ctx,[[110,50],[396,50],[396,510-113*roll],[333,505-66*roll],[272,508-50*roll],[235,507],[110,507]]);ctx.clip();
    }
    cut('chest');ctx.restore()
@@ -9334,10 +9396,11 @@ window.footShadows43=function(ctx,f,sc,draw){
    const l=limb(f,j,view.b,sc,true),height=Math.max(0,R.ank[j][1]-l.tip[1]);
    const opacity=1-step(height,0,86);
    if(opacity<.005)continue;
-   const x=l.tipWorld[0]+f.dir*sx*(j?26:1),y=f.y-(j?19:3)*sy;
+   const heel=j?0:(f.p.heel7||0),x=l.tipWorld[0]+f.dir*sx*(j?30:5-heel*8),y=f.y+(j?-16:4)*sy;
    ctx.save();ctx.globalAlpha*=opacity;
    draw(ctx,x,y,sx*(j?74:51),sy*13);
-   ctx.globalAlpha*=.71;draw(ctx,x,y,sx*(j?53:36),sy*7);
+   ctx.globalAlpha*=.92;draw(ctx,x,y,sx*(j?55:35),sy*7);
+   if(height<25)draw(ctx,x+f.dir*sx*(j?6:0),y+sy,sx*(j?42:24),sy*4);
    ctx.restore()
  }
 };
@@ -9352,6 +9415,10 @@ matPresence198.shadows=function(ctx,...params){
      const {v,weight}=view.impactFloor,[sx,sy]=body(v,view.b,view.sc),shade=params[9];
      const hip=world(v,view.b,view.sc,rot(v.p,R.hip)),face=head(v,view.b,view.sc);
      ctx.save();ctx.globalAlpha*=weight;const y=view.h*.936;
+     const back=world(v,view.b,view.sc,rot(v.p,R.sh[0]));
+     shade(ctx,back[0],Math.min(y,back[1]+22*sy),118*sx,19*sy);
+     shade(ctx,face[0],Math.min(y,face[1]+44*sy),84*sx,15*sy);
+     shade(ctx,hip[0],Math.min(y,hip[1]+72*sy),122*sx,19*sy);
      shade(ctx,(hip[0]+face[0])*.5,y-4*sy,268*sx,35*sy);
      shade(ctx,face[0],y-4*sy,67*sx,17*sy);
      for(let j=0;j<2;j++)shade(ctx,limb(v,j,view.b,view.sc,true).tipWorld[0],y-sy*(j?23:4),72*sx,15*sy);
@@ -9370,26 +9437,25 @@ function afterActors(ctx,v){
  const color=guard?'152,226,246':'255,226,179';
  ctx.save();ctx.translate(...mark.point);ctx.scale(d*v.sc,v.sc);ctx.rotate(down?.89:hit.k==='highkick'?-.53:leg?.28:-.10);
  ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
- const u=C(age/(guard?132:113));
+ const u=C(age/(guard?103:82));
  if(u<1){
-   const r=(guard?12:10+6*power)*(1+u*.44);
+   const r=(guard?9:6+4*power)*(1+u*.44);
    const glow=ctx.createRadialGradient(0,0,0,0,0,r);glow.addColorStop(0,'rgba('+color+',.55)');glow.addColorStop(.23,'rgba('+color+',.23)');glow.addColorStop(1,'rgba('+color+',0)');
    ctx.fillStyle=glow;ctx.globalAlpha=(1-u)**2;ctx.fillRect(-r,-r,2*r,2*r);
-   ctx.globalAlpha=.77*(1-u);ctx.strokeStyle='rgba('+color+',.77)';ctx.lineWidth=guard?1.35:.63;
-   ctx.beginPath();ctx.arc(guard?5:2,0,(guard?6.8:3)+u*8,pi*.64,pi*1.34);ctx.stroke();
-   if(!guard&&power>.56)for(let i=0;i<4;i++){
-     const t=(i-1.6)*1.7,r0=2.4+8*u,r1=r0+(1-u)*(5+i*1.2)*power;
-     ctx.beginPath();ctx.moveTo(Math.cos(t)*r0,Math.sin(t)*r0);ctx.lineTo(Math.cos(t)*r1,Math.sin(t)*r1);ctx.stroke()
+   if(guard){
+     ctx.globalAlpha=.48*(1-u);ctx.strokeStyle='rgba('+color+',.68)';ctx.lineWidth=.77;
+     ctx.beginPath();ctx.arc(4,0,5+u*6,pi*.64,pi*1.34);ctx.stroke()
    }
  }
  // Small droplets decelerate outwards and fall under gravity, originating only at a real contact.
- const count=guard?5:leg?6:Math.round(6+9*power);
+ ctx.globalCompositeOperation='source-over';
+ const count=guard?5:leg?6:Math.round(6+7*power);
  for(let j=0;j<count;j++){
-    const t=age/(guard?155:238+(j%5)*34);if(t>=1)continue;
+    const t=(age-j%4*5)/(guard?155:238+(j%5)*34);if(t<0||t>=1)continue;
     const theta=-1.46+(j*2.396%2.25),energy=(.46+power*.61)*(guard?.53:1),
       vx=(14+(j*31)%27)*Math.cos(theta)*energy,vy=(23+(j*19)%29)*Math.sin(theta)*energy,
       px=2+vx*t,py=vy*t+19*t*t,dx=vx*(.10-.075*t),dy=(vy+38*t)*(.10-.075*t);
-    ctx.strokeStyle=guard?'#a1e8fc':'#fff7dc';ctx.globalAlpha=(1-t)**1.3*.76;ctx.lineWidth=.32+.24*(j%3);
+    ctx.strokeStyle=guard?'#a1e8fc':'#fff7dc';ctx.globalAlpha=step(t,0,.075)*(1-t)**1.3*.78;ctx.lineWidth=.30+.19*(j%3);
     ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+dx,py+dy);ctx.stroke();
  }
  ctx.restore()
@@ -9470,11 +9536,13 @@ matPresence198.banner=function(ctx,b,w,h,now,tr,t,rm){
 const official=window.official44;
 window.official44=function(ctx,b,w,h,sc,t){
  if(!view||view.rm)return official.apply(this,arguments);
- const show=b.cine39?step(t,.12,.50):0;
- ctx.save();ctx.globalAlpha=.95+.05*show;
- const off=view.now-(scene.paused7||0),bias=.016*Math.sin(off*.00074)-.168;
- ctx.translate(w*(bias*(1-show)-(b.cine39?0:.048*Math.sin(view.now/3100))),h*.032*(1-show));
- official(ctx,b,w,h,sc*(.846+.154*show),t);ctx.restore()
+ // M21. Keep the two silhouettes clear until the official actually intervenes.
+ if(!b.cine39)return;
+ const enter=b.cine39.m==='判定'?0:.096,u=step(t,enter,enter+.29);
+ if(!u)return;
+ ctx.save();ctx.globalAlpha*=u;
+ ctx.translate(w*(b.cine39.r===1?1:-1)*.055*(1-u),-h*.025*(1-u));
+ official(ctx,b,w,h,sc*(.84+.16*u),t);ctx.restore()
 };
 const caption=window.finishCaption44;
 window.finishCaption44=function(ctx,b,w,h,t){
@@ -9916,7 +9984,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M20';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M21';
 })();
 
 </script>
