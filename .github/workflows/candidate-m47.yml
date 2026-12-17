@@ -1,0 +1,36 @@
+name: Preserve M47 candidate
+on:
+  push:
+    branches: ['candidate/222-M47']
+    paths: ['.github/workflows/candidate-m47.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce exact locally tested candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='3a331bea3a0a0992d3fe7f659a0ee782d32b525bde9cfecad95b71f6cdc3b1d5'
+          s=raw.decode('utf-8')
+          changes=[["<!-- 222-M46 MAT ANCHOR: preserve the non-striking hand contact during ground strikes. -->","<!-- 222-M47 REVERSAL LINK: preserve paired shoulder contact after sweep pose mixing. -->"],["FIGHT CAMP V222-M46 — MAT ANCHOR","FIGHT CAMP V222-M47 — REVERSAL LINK"],["function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){","// M47: a true ground reversal changes which athlete is on top. The legacy\n// grip is applied before several pose mixers; reacquire it on the final pair.\n// Never steer the torso or the receiving athlete, nor touch a strike/finish.\nconst tallyM47={frames:0,accepted:0,rejected:0,before:0,after:0,maxShift:0,player:0,enemy:0};\n// Legacy position commands emit a submission/takedown pose token. Associate\n// the exact token with its reversal so real overlapping attacks remain protected.\nconst reversalTokens47=new WeakMap();\nfunction trackReversal47(fn,i){return function(...args){\n const b=bout,prev=scene42.transition,old=scene35.acts[i],pos=b?.pos;\n const out=fn.apply(this,args),tr=scene42.transition,m=scene35.acts[i];\n if(b&&bout===b&&tr&&tr!==prev&&tr.from===3&&tr.to===3&&pos*tr.toPos===-1&&tr.toPos===(i?-1:1)&&m&&m!==old&&m.k===(i?'takedown':'submission')&&!m.sub88)reversalTokens47.set(tr,m);\n return out;\n};}\nground16=trackReversal47(ground16,0);enemy16=trackReversal47(enemy16,1);\nfunction reversalLink47(fs,b,sc,now,tr,live,end){\n if(!tr||end||view.pair||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||b.pos!==tr.toPos||!(sc>0)||!(tr.d>0))return;\n if(live.some(m=>m&&m!==reversalTokens47.get(tr)&&['ground','submission','takedown','jab','punch','counter','kick','highkick','knee'].includes(m.k)))return;\n const i=tr.toPos===1?0:1,a=fs[i],v=fs[1-i];\n const phase=C((now-tr.t)/tr.d),weight=gate(phase,.16,.34,.67,.88);\n if(!(weight>0)||!a||!v)return;\n const goal=shift(contact56(v,R.sh[1],sc,b),0,3*sc);\n const from=limb(a,1,b,sc).tipWorld,err=D(from,goal);\n if(!Number.isFinite(err)||err<.25*sc)return;\n const old=a.p.arms[1];let accepted=false;\n for(const factor of [1,.5,.25]){\n   reach(a,1,P(from,goal,weight*factor*Math.min(.85,7*sc/err)),b,sc,1);\n   const tip=limb(a,1,b,sc).tipWorld,after=D(tip,goal),delta=D(tip,from);\n   if(Number.isFinite(after)&&after<err&&delta<=7*sc){\n     tallyM47.after+=after/sc;tallyM47.maxShift=Math.max(tallyM47.maxShift,delta/sc);accepted=true;break;\n   }\n   a.p.arms[1]=old;\n }\n tallyM47.frames++;tallyM47.before+=err/sc;tallyM47[i?'enemy':'player']++;\n if(accepted)tallyM47.accepted++;else{tallyM47.rejected++;tallyM47.after+=err/sc;}\n}\nfunction releaseHandoff31(fs,b,sc,now,tr,live,end,dt){"],["   alignM6(fs,b,sc);","   reversalLink47(fs,b,sc,now,tr,live,end);\n   alignM6(fs,b,sc);"],["window.ringsideMotionM46={diagnostics:()=>({...tallyM46})};","window.ringsideMotionM46={diagnostics:()=>({...tallyM46})};\nwindow.ringsideMotionM47={diagnostics:()=>({...tallyM47})};"],["logo.textContent='222 M46'","logo.textContent='222 M47'"]]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          out=s.encode('utf-8')
+          assert len(out)==7918925
+          assert hashlib.sha256(out).hexdigest()=='9ee2f853a97d8539f2e6fd06a37758c7f6adaf2471d27112a201f9df2a1e243b'
+          Path('mma-career-v222-M47.html').write_bytes(out)
+          PY
+          test "$(git hash-object mma-career-v222-M47.html)" = 164bdaa9518a5b4ba1eef522df6433eea43d0b3e
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M47.html
+          git commit -m 'Preserve exact browser-tested M47 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M47
