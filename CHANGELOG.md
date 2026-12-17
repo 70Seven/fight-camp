@@ -7,6 +7,7 @@ Candidate 7,909,036 bytes / SHA-256 7c0d0e0ba1c8d1bc877ba838590e8713a1a6df11f0be
 - Ver.242原本は作業領域・ライブラリHTML全214件・GitHub archive/ver-242 / transfer/ver-242 検索で未発見。サイズ/SHA-256不明、0パート、未保全・未統合。原本なしで差分処理未実行。
 - 直接blob送信はHTTP/2エラー。candidate/222-M41 の 22321beddf67abb70092f397143e8e6a417d41e0 に Actions 49942497404 成功で完全一致のHTML保全。公開照合は別途。
 - 次回：打撃から組み技への動作連結、実戦での新補間分岐、長期育成・負傷復帰の回帰。
+- 公開：main 33501628dc65f689db9c7e8b4f737a730a2d5612 に非強制反映、index blob一致・.nojekyll維持。2026-12-17 GitHub Pagesの7,909,036バイト、SHA-256、Git blob完全一致（Actions 49942782249成功）。
 
 ## 222-M40 COMBO FLOW — 2026-12-17
 Base main bcd9dc05ca1706a1cfba6a71e33c029d5ab8bca6 / index 708ec2631d457211616b25e2fb8cb4b8c1eb378b.
