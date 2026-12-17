@@ -1,0 +1,28 @@
+name: Verify published M63
+on:
+  push:
+    branches: ['candidate/222-M63']
+    paths: ['.github/workflows/verify-pages-m63.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare deployed HTML to tested M63
+        run: |
+          set -eu
+          for attempt in $(seq 1 9); do
+            if curl --fail --silent --show-error --location --max-time 15 "https://70seven.github.io/fight-camp/?v=222-M63&verify=$attempt" -o /tmp/published.html; then
+              bytes=$(wc -c < /tmp/published.html)
+              hash=$(sha256sum /tmp/published.html | cut -d' ' -f1)
+              blob=$(git hash-object /tmp/published.html)
+              echo "attempt=$attempt bytes=$bytes sha256=$hash blob=$blob"
+              if [ "$bytes" = 7944756 ] && [ "$hash" = b4f87d64f467fef173870daea52c4e5632ee16ab0bdb6890e08287e959d973c4 ] && [ "$blob" = 0f904fb254040b098a0ae35efab5c517295b1127 ]; then
+                echo 'Published M63 is byte-for-byte identical.'
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          exit 1
