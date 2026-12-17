@@ -1,0 +1,54 @@
+--- a/index.html
++++ b/index.html
+@@ -1,2 +1,3 @@
++<!-- 222-M61 MOUNT BASE: authored kneeling support and opaque far-leg occlusion. -->
+ <!-- 222-M60 MAT EVASION: independent missed-strike aim and bounded defensive roll. -->
+ <!-- 222-M59 MAT DEFENSE: differentiated ground-strike reactions. -->
+@@ -9260,4 +9261,9 @@
+ const tallyM59={clean:0,blocked:0,miss:0,frames:0};
+ const tallyM60={missFrames:0,rollFrames:0,floorRejected:0,aimShift:0,clearanceBefore:0,clearanceAfter:0};
++// M61: ground-and-pound uses a staggered kneeling base. Move the far knee
++// back toward the hip rather than laying it across the receiving fighter's chest.
++// The far leg belongs behind the lower fighter; render it once, fully opaque.
++const tallyM61={mount:0,layer:0,player:0,enemy:0};
++window.ringsideMotionM61={diagnostics:()=>({...tallyM61})};
+ function mount(fs,live,b,sc,now,weight){
+  if(weight<=0)return;
+@@ -9273,5 +9279,10 @@
+  r.dy=191+3*breathe-21*near+18*ext;
+  r.dx=2-7*near+12*ext;r.root=0;r.headTurn=-.118+.032*ext;r.turnM1=37*ext;
+- leg(r,0,[82,705]);leg(r,1,[280,703]);
++ // The two fixed ankle anchors are deliberately staggered. Both remain
++ // near the floor during wind-up, contact and recovery, not on the chest.
++ leg(r,0,[95,712]);leg(r,1,[220,710]);
++ if(!view.tr&&!view.end&&weight>.99){
++   view.mount61=a.i;tallyM61.mount++;tallyM61[a.i?'enemy':'player']++;
++ }
+  const d=a.dir;
+  const receipt=hit?exchange103.receipt45(b,act):null,impact=scene42.hit;
+@@ -9839,4 +9850,18 @@
+    }
+  }
++ // Opaque mount depth: the controlling athlete straddles the lower one.
++ // Preserve the near leg and the entire upper body in the foreground. Do not
++ // use alpha crossfades (double-painted limbs) or change the attack geometry.
++ if(view.mount61!=null&&!view.tr&&!view.end&&!view.rm&&!view.pair){
++   const a=view.mount61,v=1-a,b=view.b,artA=art(a,b.o),artV=art(v,b.o);
++   if(artA&&artV){
++     if(++view.drawn===1)return;
++     renderSkin(ctx,view.fs[a],artA,b,sc,7);
++     renderSkin(ctx,view.fs[v],artV,b,sc);
++     renderSkin(ctx,view.fs[a],artA,b,sc,0,1,0);
++     tallyM61.layer++;
++     afterActors(ctx,view);return;
++   }
++ }
+  const asset=art(i,view.b.o);
+  if(asset)renderSkin(ctx,view.fs[i],asset,view.b,sc);else drawBase.apply(this,arguments);
+@@ -10914,5 +10939,5 @@
+ window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
+ window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
+-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M60';document.title='FIGHT CAMP — Ver.222-M60';
++const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M61';document.title='FIGHT CAMP — Ver.222-M61';
+ })();
+ 
