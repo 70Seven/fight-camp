@@ -1,0 +1,28 @@
+name: Verify M48 published bytes
+on:
+  push:
+    branches: ['candidate/222-M48']
+    paths: ['.github/workflows/verify-m48.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check published HTML
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if curl -fsSL --max-time 20 "https://70seven.github.io/fight-camp/?v=222-M48-$attempt" -o /tmp/fc.html; then
+              bytes=$(wc -c </tmp/fc.html)
+              sha=$(sha256sum /tmp/fc.html | cut -d' ' -f1)
+              blob=$(git hash-object /tmp/fc.html)
+              echo "bytes=$bytes SHA256=$sha blob=$blob"
+              if [ "$bytes" = 7921538 ] && [ "$sha" = 29e0d0296e8052006ad527244c860dae890aa5bd4e95dc6bcb9e50dcb698a02a ] && [ "$blob" = d9ba60ca34060e8b1b4190bb460a5df01a81023d ]; then
+                echo 'M48 PUBLIC BYTE MATCH'
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          exit 1
