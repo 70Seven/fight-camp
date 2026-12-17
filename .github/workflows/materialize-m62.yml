@@ -1,0 +1,27 @@
+name: Materialize M62 candidate
+on:
+  push:
+    branches: ['candidate/222-M62']
+    paths: ['.github/workflows/materialize-m62.yml']
+permissions:
+  contents: write
+jobs:
+  materialize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify exact bytes
+        run: |
+          set -eu
+          test "$(git hash-object index.html)" = 1309c5bf95d85aa05988cb7d4f7af504f53c4b06
+          git apply --check m62.patch
+          git apply m62.patch
+          test "$(git hash-object index.html)" = 3904a7a4f28ff4ddbec4d6dc3081ad721697da71
+          echo '82446416d0c49abc142da93d96e732beeb18f538f0e5be4f82fc670f472db7e6  index.html' | sha256sum -c -
+          test "$(wc -c < index.html)" -eq 7944310
+          cp index.html mma-career-v222-M62.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html mma-career-v222-M62.html
+          git commit -m 'Archive exact M62 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M62
