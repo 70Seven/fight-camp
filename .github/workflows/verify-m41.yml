@@ -1,0 +1,26 @@
+name: Verify M41 Pages publication
+on:
+  push:
+    branches: [candidate/222-M41]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify public site bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 24); do
+            if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?v=222-M41&attempt=$i" -o /tmp/fc.html; then
+              if echo '7c0d0e0ba1c8d1bc877ba838590e8713a1a6df11f0be17bffd62ae3312ecf689  /tmp/fc.html' | sha256sum -c -; then
+                test "$(wc -c </tmp/fc.html)" = 7909036
+                test "$(git hash-object /tmp/fc.html)" = 8c304ea77b9c44c67c7f1e1dd567fe627e03a30d
+                echo 'Public M41 bytes, SHA256 and git blob verified'
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          exit 1
