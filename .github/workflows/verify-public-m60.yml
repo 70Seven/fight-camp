@@ -1,0 +1,30 @@
+name: Verify M60 public HTML
+on:
+  push:
+    branches: ['candidate/222-M60']
+    paths: ['.github/workflows/verify-public-m60.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Compare public HTTPS response to exact tested HTML
+        run: |
+          set -eu
+          for attempt in $(seq 1 24); do
+            if curl --fail --silent --show-error --location --max-time 15 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?v=222-M60&check=$attempt" -o public.html; then
+              if [ "$(sha256sum public.html | cut -d ' ' -f 1)" = eef0562dc7a18c2b9bc41c0f64da897de14f866f338b4d4de5410e731bb55fb2 ]; then
+                test "$(wc -c < public.html)" -eq 7941144
+                test "$(git hash-object public.html)" = 87e7591c5274493545d5882e2b6f964cea5402b6
+                wc -c public.html
+                sha256sum public.html
+                git hash-object public.html
+                head -n 1 public.html
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          exit 1
