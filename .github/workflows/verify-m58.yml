@@ -1,0 +1,33 @@
+name: Verify M58 Pages bytes
+on:
+  push:
+    branches: [candidate/222-M58]
+    paths: ['.github/workflows/verify-m58.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check public HTTPS response
+        run: |
+          python3 - <<'PY'
+          import urllib.request,time,hashlib
+          expected='ebf0eb0495b317a20387fa5825db69f0a4527f7658588ad9f8a85ad54be1d561'
+          for attempt in range(12):
+              try:
+                  url='https://70seven.github.io/fight-camp/?v=222-M58&check='+str(attempt)
+                  with urllib.request.urlopen(url,timeout=12) as r:
+                      b=r.read()
+                  h=hashlib.sha256(b).hexdigest()
+                  print(len(b),h,flush=True)
+                  if h==expected:
+                      assert len(b)==7938558
+                      assert hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()=='fb182a03de8b2642384bdd73c1cc6248e8189710'
+                      break
+              except Exception as e:
+                  print(type(e).__name__,str(e),flush=True)
+              time.sleep(5)
+          else:
+              raise SystemExit('Pages not yet matching M58')
+          PY
