@@ -1,3 +1,4 @@
+<!-- 222-M62 MAT FRAME: planted defensive hip bridge and staggered mount support. -->
 <!-- 222-M61 MOUNT BASE: authored kneeling support and opaque far-leg occlusion. -->
 <!-- 222-M60 MAT EVASION: independent missed-strike aim and bounded defensive roll. -->
 <!-- 222-M59 MAT DEFENSE: differentiated ground-strike reactions. -->
@@ -9264,6 +9265,35 @@ const tallyM60={missFrames:0,rollFrames:0,floorRejected:0,aimShift:0,clearanceBe
 // back toward the hip rather than laying it across the receiving fighter's chest.
 // The far leg belongs behind the lower fighter; render it once, fully opaque.
 const tallyM61={mount:0,layer:0,player:0,enemy:0};
+// M62: visible lower-body reaction is distinct from head/arm recoil. Keep
+// both existing ankle targets, solve the new hip pose, reject excessive
+// joint reach or floorward movement. No combat RNG or game state writes.
+const tallyM62={frames:0,accepted:0,blocked:0,miss:0,rejected:0,peakLift:0,maxFootDrift:0};
+window.ringsideMotionM62={diagnostics:()=>({...tallyM62})};
+function matFrame62(v,b,sc,weight,absorbed,missed,pulse,slip){
+ if(view.tr||view.end||view.rm||weight<.999||(!absorbed&&!missed))return;
+ const phase=absorbed?pulse:slip;
+ if(phase<=.001)return;
+ tallyM62.frames++;
+ const base=captureActor(v),hip0=world(base,b,sc,rot(base.p,R.hip)),face0=head(base,b,sc);
+ const feet=[0,1].map(j=>limb(base,j,b,sc,true).tipWorld);
+ // A compact brace when a strike is blocked, a small hip turn when it misses.
+ // The ease envelope is inherited from the actual contact/recovery clock.
+ for(const strength of [1,.6,.3]){
+   const q=captureActor(base),amp=phase*strength;
+   q.p.dy-=(absorbed?26:18)*amp;
+   q.p.dx+=(absorbed?0:8)*amp;
+   q.p.angle+=(absorbed?.042:-.045)*amp;
+   const hip=world(q,b,sc,rot(q.p,R.hip)),face=head(q,b,sc);
+   const legs=[0,1].map(j=>limb(q,j,b,sc,true));
+   const drift=Math.max(...legs.map((l,j)=>D(l.tipWorld,feet[j])/sc));
+   if(![...hip,...face,drift].every(Number.isFinite)||hip[1]>=hip0[1]||face[1]>face0[1]+.35*sc||drift>.65||legs.some((l,j)=>l.midWorld[1]>Math.max(l.tipWorld[1],feet[j][1])+1.8*sc))continue;
+   v.p=q.p;tallyM62.accepted++;tallyM62[absorbed?'blocked':'miss']++;
+   tallyM62.peakLift=Math.max(tallyM62.peakLift,(hip0[1]-hip[1])/sc);
+   tallyM62.maxFootDrift=Math.max(tallyM62.maxFootDrift,drift);return;
+ }
+ tallyM62.rejected++;
+}
 window.ringsideMotionM61={diagnostics:()=>({...tallyM61})};
 function mount(fs,live,b,sc,now,weight){
  if(weight<=0)return;
@@ -9280,7 +9310,7 @@ function mount(fs,live,b,sc,now,weight){
  r.dx=2-7*near+12*ext;r.root=0;r.headTurn=-.118+.032*ext;r.turnM1=37*ext;
  // The two fixed ankle anchors are deliberately staggered. Both remain
  // near the floor during wind-up, contact and recovery, not on the chest.
- leg(r,0,[95,712]);leg(r,1,[220,710]);
+ leg(r,0,[95,712]);leg(r,1,[245,710]);
  if(!view.tr&&!view.end&&weight>.99){
    view.mount61=a.i;tallyM61.mount++;tallyM61[a.i?'enemy':'player']++;
  }
@@ -9323,6 +9353,7 @@ function mount(fs,live,b,sc,now,weight){
      }
    }
  }
+ if(defend&&hit)matFrame62(v,b,sc,weight,absorbed,missed,pulse,slip);
  // Sample the defender's updated head/torso, then solve both arms in world space.
  const hip=contact56(v,R.hip,sc,b),neck=contact56(v,R.neck,sc,b),face=head(v,b,sc);
  if(defend){
@@ -10938,7 +10969,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M61';document.title='FIGHT CAMP — Ver.222-M61';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M62';document.title='FIGHT CAMP — Ver.222-M62';
 })();
 
 </script>
