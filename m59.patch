@@ -1,0 +1,67 @@
+--- a/index.html
++++ b/index.html
+@@ -1,3 +1,4 @@
++<!-- 222-M59 MAT DEFENSE: differentiated ground-strike reactions. -->
+ <!-- 222-M58 CONTACT BRIDGE: clearance-aware paired interpolation and tapered release. -->
+ <!-- 222-M57 COUNTER ROLL BRIDGE: bounded paired pose handoff in chained sweeps. -->
+ <!-- 222-M56 COUNTER ROLL: carry painted depth into a chained reversal and distinguish prior position tokens. -->
+@@ -9255,6 +9256,7 @@
+ }
+ const matPoint=matStrike195.point;
+ matStrike195.point=h=>markers.get(h)?.point||matPoint(h);
++const tallyM59={clean:0,blocked:0,miss:0,frames:0};
+ function mount(fs,live,b,sc,now,weight){
+  if(weight<=0)return;
+  const a=fs[b.pos===-1?1:0],v=fs[1-a.i],act=live[a.i];
+@@ -9269,15 +9271,29 @@
+  r.dy=191+3*breathe-21*near+18*ext;
+  r.dx=2-7*near+12*ext;r.root=0;r.headTurn=-.118+.032*ext;r.turnM1=37*ext;
+  leg(r,0,[82,705]);leg(r,1,[280,703]);
+- const hip=contact56(v,R.hip,sc,b),neck=contact56(v,R.neck,sc,b),face=head(v,b,sc),d=a.dir;
++ const d=a.dir;
+  const receipt=hit?exchange103.receipt45(b,act):null,impact=scene42.hit;
+  const matched=hit&&impact?.w===a.i&&impact.k==='ground'&&Math.abs(impact.t-(act.t+act.d*c))<3;
+  const block=!!(hit&&(receipt?.guard??act.contact85?.guard??(matched?impact.exchange103?.guard:false)));
+  const guard=hit?gate(p,.027,.29,.66,.982):0;
+- if(hit&&act.hit){v.p.headTurn+=.148*response*weight;v.p.dy+=3.8*response*weight;}
+- if(['idle','guard','recoil'].includes(v.k)){
+-   reach(v,0,shift(face,-d*(block?11:16)*sc,-(block?7:5)*sc),b,sc,weight*(.51+(block?.45:.08)*guard));
+-   reach(v,1,shift(neck,-d*9*sc,-10*sc),b,sc,weight*.74);
++ // M59: distinguish an absorbed blow from a clean hit or a dodge.
++ // Use the existing receipt and impact phase; never change damage or timing.
++ const defend=['idle','guard','recoil'].includes(v.k);
++ const clean=hit&&act.hit&&!block,absorbed=hit&&act.hit&&block,missed=hit&&!act.hit;
++ const pulse=hit?gate(p,c,Math.min(.92,c+.11),Math.min(.95,c+.19),.97):0;
++ const slip=missed?gate(p,.17,c,Math.min(.9,c+.12),.96):0;
++ if(defend&&hit){
++   tallyM59.frames++;
++   if(clean){tallyM59.clean++;v.p.headTurn+=.148*response*weight;v.p.dy+=3.8*response*weight;}
++   else if(absorbed){tallyM59.blocked++;v.p.headTurn+=.032*pulse*weight;v.p.dy+=1.8*pulse*weight;}
++   else {tallyM59.miss++;v.p.headTurn-=.075*slip*weight;}
++ }
++ // Sample the defender's updated head/torso, then solve both arms in world space.
++ const hip=contact56(v,R.hip,sc,b),neck=contact56(v,R.neck,sc,b),face=head(v,b,sc);
++ if(defend){
++   const shield=absorbed?pulse:0;
++   reach(v,0,shift(face,-d*(block?11-3*shield:16+3*slip)*sc,-(block?7-2*shield:5)*sc),b,sc,weight*(.51+(block?.45:.08)*guard));
++   reach(v,1,shift(neck,-d*(9-3*shield)*sc,-(10+4*shield)*sc),b,sc,weight*(.74+.18*shield));
+  }
+  const anchor=P(hip,neck,.48),def=limb(v,0,b,sc).tipWorld;
+  reach(leader,1,shift(anchor,d*4*sc,-6*sc),b,sc,1);
+@@ -10707,6 +10723,7 @@
+ }
+ window.ringsideMotionM57={diagnostics:()=>({...tallyM57})};
+ window.ringsideMotionM58={diagnostics:()=>({...tallyM58})};
++window.ringsideMotionM59={diagnostics:()=>({...tallyM59})};
+ const previous=director101.frame;
+ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
+  const now=scene35.lastTime,tr=scene42.transition;
+@@ -10869,7 +10886,7 @@
+ window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
+ window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
+ window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
+-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M58';
++const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M59';document.title='FIGHT CAMP — Ver.222-M59';
+ })();
+ 
+ </script>
