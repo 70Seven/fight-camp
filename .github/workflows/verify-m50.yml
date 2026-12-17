@@ -1,0 +1,21 @@
+name: Verify published M50
+on:
+  push:
+    branches: ['candidate/222-M50']
+    paths: ['.github/workflows/verify-m50.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare live Pages bytes with tested candidate
+        run: |
+          set -eu
+          for n in $(seq 1 12); do
+            if curl -fLsS --max-time 25 "https://70seven.github.io/fight-camp/?verify=m50-$n" -o /tmp/m50.html; then
+              if python3 -c 'import hashlib; d=open("/tmp/m50.html","rb").read(); h=hashlib.sha256(d).hexdigest(); g=hashlib.sha1(b"blob "+str(len(d)).encode()+b"\0"+d).hexdigest(); print(len(d),h,g); assert len(d)==7925889 and h=="8a2abb45782c9b8b033b77fa0ee905e183fcbb6655be31a0f54b340c4bd5751c" and g=="2e3b46ac1952c8e8e164b61de4d1983d922032df"'; then exit 0; fi
+            fi
+            sleep 10
+          done
+          exit 1
