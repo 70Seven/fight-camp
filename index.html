@@ -1,3 +1,4 @@
+<!-- 222-M60 MAT EVASION: independent missed-strike aim and bounded defensive roll. -->
 <!-- 222-M59 MAT DEFENSE: differentiated ground-strike reactions. -->
 <!-- 222-M58 CONTACT BRIDGE: clearance-aware paired interpolation and tapered release. -->
 <!-- 222-M57 COUNTER ROLL BRIDGE: bounded paired pose handoff in chained sweeps. -->
@@ -9257,6 +9258,7 @@ function takedown(fs,b,tr,sc,now){
 const matPoint=matStrike195.point;
 matStrike195.point=h=>markers.get(h)?.point||matPoint(h);
 const tallyM59={clean:0,blocked:0,miss:0,frames:0};
+const tallyM60={missFrames:0,rollFrames:0,floorRejected:0,aimShift:0,clearanceBefore:0,clearanceAfter:0};
 function mount(fs,live,b,sc,now,weight){
  if(weight<=0)return;
  const a=fs[b.pos===-1?1:0],v=fs[1-a.i],act=live[a.i];
@@ -9280,13 +9282,35 @@ function mount(fs,live,b,sc,now,weight){
  // Use the existing receipt and impact phase; never change damage or timing.
  const defend=['idle','guard','recoil'].includes(v.k);
  const clean=hit&&act.hit&&!block,absorbed=hit&&act.hit&&block,missed=hit&&!act.hit;
+ // Preserve the pre-reaction aim: a failed strike must not track the dodging head.
+ const originalFace=head(v,b,sc),originalGuard=limb(v,0,b,sc).tipWorld;
  const pulse=hit?gate(p,c,Math.min(.92,c+.11),Math.min(.95,c+.19),.97):0;
  const slip=missed?gate(p,.17,c,Math.min(.9,c+.12),.96):0;
  if(defend&&hit){
    tallyM59.frames++;
    if(clean){tallyM59.clean++;v.p.headTurn+=.148*response*weight;v.p.dy+=3.8*response*weight;}
    else if(absorbed){tallyM59.blocked++;v.p.headTurn+=.032*pulse*weight;v.p.dy+=1.8*pulse*weight;}
-   else {tallyM59.miss++;v.p.headTurn-=.075*slip*weight;}
+   else {
+     tallyM59.miss++;v.p.headTurn-=.075*slip*weight;
+     // Roll the upper body around its existing hip without moving ankle targets.
+     // Choose a bounded roll only if it increases separation from the missed aim
+     // and does not move the head further toward the mat than the base pose.
+     if(slip>0){
+       const baseAngle=v.p.angle,baseFace=head(v,b,sc);
+       const aim=shift(block?originalGuard:originalFace,-d*(block?16:17.6)*sc,-(block?17:19.6)*sc);
+       let best=baseAngle,bestGap=D(baseFace,aim);
+       for(const sign of [-1,1]){
+         v.p.angle=baseAngle+sign*.085*slip*weight;
+         const candidate=head(v,b,sc);
+         if(candidate[1]>baseFace[1]+.75*sc){tallyM60.floorRejected++;continue;}
+         const gap=D(candidate,aim);
+         if(Number.isFinite(gap)&&gap>bestGap+.025*sc){best=v.p.angle;bestGap=gap;}
+       }
+       v.p.angle=best;tallyM60.missFrames++;
+       if(best!==baseAngle)tallyM60.rollFrames++;
+       tallyM60.clearanceBefore+=D(baseFace,aim)/sc;tallyM60.clearanceAfter+=bestGap/sc;
+     }
+   }
  }
  // Sample the defender's updated head/torso, then solve both arms in world space.
  const hip=contact56(v,R.hip,sc,b),neck=contact56(v,R.neck,sc,b),face=head(v,b,sc);
@@ -9300,7 +9324,9 @@ function mount(fs,live,b,sc,now,weight){
  const shoulder=world(leader,b,sc,sh(r,0));
  const ready=shift(neck,-d*10*sc,-16*sc),raised=shift(shoulder,d*16*sc,-9*sc);
  const point=block?shift(def,-d*2*sc,-4*sc):shift(face,-d*3.6*sc,-6.6*sc);
- const goal=act?.hit?point:shift(point,-d*14*sc,-13*sc);
+ const fixedPoint=block?shift(originalGuard,-d*2*sc,-4*sc):shift(originalFace,-d*3.6*sc,-6.6*sc);
+ const goal=act?.hit?point:shift(fixedPoint,-d*14*sc,-13*sc);
+ if(missed&&defend)tallyM60.aimShift+=D(fixedPoint,point)/sc;
  reach(leader,0,P(P(ready,raised,near),goal,ext),b,sc,1);
  blendActor(a,leader,weight);
  if(hit){
@@ -10724,6 +10750,7 @@ function counterBridge57(fs,b,sc,now,tr,live,end,dt){
 window.ringsideMotionM57={diagnostics:()=>({...tallyM57})};
 window.ringsideMotionM58={diagnostics:()=>({...tallyM58})};
 window.ringsideMotionM59={diagnostics:()=>({...tallyM59})};
+window.ringsideMotionM60={diagnostics:()=>({...tallyM60})};
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -10886,7 +10913,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M59';document.title='FIGHT CAMP — Ver.222-M59';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M60';document.title='FIGHT CAMP — Ver.222-M60';
 })();
 
 </script>
