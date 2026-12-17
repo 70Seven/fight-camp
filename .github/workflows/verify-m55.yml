@@ -1,0 +1,25 @@
+name: Verify public M55 bytes
+on:
+  push:
+    branches: [candidate/222-M55]
+    paths: [.github/workflows/verify-m55.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for the exact verified build
+        shell: bash
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsSL --max-time 20 "https://70seven.github.io/fight-camp/?v=222-M55&verify=$i" -o /tmp/public.html; then
+              if python3 -c "import hashlib,pathlib; b=pathlib.Path('/tmp/public.html').read_bytes(); print(len(b),hashlib.sha256(b).hexdigest()); assert len(b)==7933001 and hashlib.sha256(b).hexdigest()=='cbdb96cfa4be334c96e030151d4d791007ee5c801a380198399346c44e205610'"; then
+                test "$(git hash-object /tmp/public.html)" = eaaab51e669b20f3128eacfa75a55e44828cfb89
+                echo 'Public M55 exact byte verification successful'
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          exit 1
