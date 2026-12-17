@@ -1,0 +1,33 @@
+name: Verify M57 Pages bytes
+on:
+  push:
+    branches: [candidate/222-M57]
+    paths: ['.github/workflows/verify-m57.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check public HTTPS response
+        run: |
+          python3 - <<'PY'
+          import urllib.request,time,hashlib
+          expected='3308fa33eaa173b0ee9f14170aa55eb91416cad5a035b651224b3350aad6ed78'
+          for attempt in range(12):
+              try:
+                  url='https://70seven.github.io/fight-camp/?v=222-M57&check='+str(attempt)
+                  with urllib.request.urlopen(url,timeout=12) as r:
+                      b=r.read()
+                  h=hashlib.sha256(b).hexdigest()
+                  print(len(b),h,flush=True)
+                  if h==expected:
+                      assert len(b)==7936449
+                      assert hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()=='1ccb3b93078ba839bcafd0438a0f55302ea1a480'
+                      break
+              except Exception as e:
+                  print(type(e).__name__,str(e),flush=True)
+              time.sleep(5)
+          else:
+              raise SystemExit('Pages not yet matching M57')
+          PY
