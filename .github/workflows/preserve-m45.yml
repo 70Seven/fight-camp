@@ -1,0 +1,46 @@
+name: Preserve M45 verified candidate
+on:
+  push:
+    branches: ['candidate/222-M45']
+    paths: ['.github/workflows/preserve-m45.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce and verify exact candidate
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          src=Path('index.html'); raw=src.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='265303ffbd3dd7956c22108d2b61d74982607a810f3528a44bf9a44c34f93ddf'
+          s=raw.decode('utf-8')
+          def replace(a,b):
+           global s
+           assert s.count(a)==1,(a[:80],s.count(a));s=s.replace(a,b,1)
+          replace('<!-- 222-M44 SHOT WINDOW:', '<!-- 222-M45 CONTACT MEMORY: bind visual hit, miss and guard poses to the actual resolved action. -->\n<!-- 222-M44 SHOT WINDOW:')
+          replace('FIGHT CAMP V222-M44 — SHOT WINDOW','FIGHT CAMP V222-M45 — CONTACT MEMORY')
+          replace("logo.textContent='222 M44'","logo.textContent='222 M45'")
+          replace(' let latest=null,heard=null;',' let latest=null,heard=null;\n const receipts45=new WeakMap();\n const tally45={recorded:0,matched:0,unmatched:0};\n function receipt45(b,a){\n   const e=a&&receipts45.get(a);\n   if(!e||e.b!==b){tally45.unmatched++;return null;}\n   tally45.matched++;return {w:e.w,kind:e.kind,result:e.result,damage:e.damage,guard:e.guard,range:e.range};\n }')
+          replace('  latest=e;stats.recorded++;stats[result]++;','  latest=e;receipts45.set(a,e);tally45.recorded++;stats.recorded++;stats[result]++;')
+          replace('window.exchange103={drawHit,drawMiss,visible,latest:', 'window.exchange103={drawHit,drawMiss,visible,receipt45,diagnostics45:()=>({...tally45}),latest:')
+          replace(' const k=act.k,m=exchange103.latest(),receipt=m?.a===act?m:null;',' const k=act.k,receipt=exchange103.receipt45(b,act);')
+          replace('blocked=!!(act.contact85?.guard||receipt?.guard);','blocked=!!(receipt?.guard??act.contact85?.guard);')
+          replace('force:C((receipt?.damage||((scene42.hit?.w===i&&scene42.hit.damage)||12))/20,.48,1.22)', 'force:C((receipt?.damage??((scene42.hit?.w===i&&scene42.hit?.k===k&&Math.abs(scene42.hit.t-(act.t+act.d*act.contact))<3?scene42.hit.damage:12)))/20,.48,1.22)')
+          replace(" const block=!!(hit&&(act.contact85?.guard||scene42.hit?.w===a.i&&scene42.hit?.k==='ground'&&scene42.hit?.exchange103?.guard||exchange103.latest()?.kind==='ground'&&exchange103.latest()?.guard));", " const receipt=hit?exchange103.receipt45(b,act):null,impact=scene42.hit;\n const matched=hit&&impact?.w===a.i&&impact.k==='ground'&&Math.abs(impact.t-(act.t+act.d*c))<3;\n const block=!!(hit&&(receipt?.guard??act.contact85?.guard??(matched?impact.exchange103?.guard:false)));")
+          replace(" const sub=scene42.hit,blocked=!!(sub?.k==='submission'&&sub.w===i&&sub.exchange103?.guard);", " const sub=scene42.hit,receipt=exchange103.receipt45(b,m);\n const matched=sub?.k==='submission'&&sub.w===i&&Math.abs(sub.t-(m.t+m.d*c))<3;\n const blocked=!!(receipt?.guard??(matched?sub.exchange103?.guard:false));")
+          out=s.encode('utf-8')
+          assert len(out)==7915286
+          assert hashlib.sha256(out).hexdigest()=='234a1299ec754fc0a6d00d395b9b168c32187fae098c431a96d5377c6da0b950'
+          assert hashlib.sha1(b'blob '+str(len(out)).encode()+b'\0'+out).hexdigest()=='a7c74f53e9e5631418cf6d9d5f83f77ef8a08b73'
+          Path('mma-career-v222-M45.html').write_bytes(out)
+          print('M45 byte and hash verification passed')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M45.html
+          git commit -m 'Preserve exact browser-tested M45 HTML'
+          git push origin HEAD:candidate/222-M45
