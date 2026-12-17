@@ -1,3 +1,4 @@
+<!-- 222-M56 COUNTER ROLL: carry painted depth into a chained reversal and distinguish prior position tokens. -->
 <!-- 222-M55 REVERSAL CONTINUITY: keep the foreground latch across genuine attack interruptions. -->
 <!-- 222-M54 REVERSAL DEPTH: pose-aware, single occlusion handoff on ground reversals. -->
 <!-- 222-M53 REVERSAL BALANCE: independent hip and trunk release with continuity-first rescue. -->
@@ -10488,16 +10489,24 @@ const tallyM47={frames:0,accepted:0,rejected:0,before:0,after:0,maxShift:0,playe
 // Legacy position commands emit a submission/takedown pose token. Associate
 // the exact token with its reversal so real overlapping attacks remain protected.
 const reversalTokens47=new WeakMap();
+// M56: identity-only marker survives an immediate second reversal; never classify a genuine attack by name alone.
+const reversalPoseTokens56=new WeakSet();
+const tallyM56={tokens:0,priorTokensIgnored:0,chainStarts:0,chainCarried:0,chainAlreadyFront:0};
+function realReversalAttack56(m,tr){
+ if(!m)return false;
+ if(reversalPoseTokens56.has(m)){if(m!==reversalTokens47.get(tr))tallyM56.priorTokensIgnored++;return false;}
+ return ['ground','submission','takedown','jab','punch','counter','kick','highkick','knee'].includes(m.k);
+}
 function trackReversal47(fn,i){return function(...args){
  const b=bout,prev=scene42.transition,old=scene35.acts[i],pos=b?.pos;
  const out=fn.apply(this,args),tr=scene42.transition,m=scene35.acts[i];
- if(b&&bout===b&&tr&&tr!==prev&&tr.from===3&&tr.to===3&&pos*tr.toPos===-1&&tr.toPos===(i?-1:1)&&m&&m!==old&&m.k===(i?'takedown':'submission')&&!m.sub88)reversalTokens47.set(tr,m);
+ if(b&&bout===b&&tr&&tr!==prev&&tr.from===3&&tr.to===3&&pos*tr.toPos===-1&&tr.toPos===(i?-1:1)&&m&&m!==old&&m.k===(i?'takedown':'submission')&&!m.sub88){reversalTokens47.set(tr,m);reversalPoseTokens56.add(m);tallyM56.tokens++;}
  return out;
 };}
 ground16=trackReversal47(ground16,0);enemy16=trackReversal47(enemy16,1);
 function reversalLink47(fs,b,sc,now,tr,live,end){
  if(!tr||end||view.pair||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||b.pos!==tr.toPos||!(sc>0)||!(tr.d>0))return;
- if(live.some(m=>m&&m!==reversalTokens47.get(tr)&&['ground','submission','takedown','jab','punch','counter','kick','highkick','knee'].includes(m.k)))return;
+ if(live.some(m=>realReversalAttack56(m,tr)))return;
  const i=tr.toPos===1?0:1,a=fs[i],v=fs[1-i];
  const phase=C((now-tr.t)/tr.d),weight=gate(phase,.16,.34,.67,.88);
  if(!(weight>0)||!a||!v)return;
@@ -10525,7 +10534,7 @@ const tallyM51={frames:0,accepted:0,forcedRelease:0,peakLiftStep:0,peakTurnStep:
 const tallyM53={rescues:0,attempts:0,stepBefore:0,stepAfter:0,clearanceTrade:0};
 function reversalClear50(fs,b,sc,now,tr,live,end){
  if(!tr||end||view.pair||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||b.pos!==tr.toPos||!(sc>0)||!(tr.d>0))return;
- if(live.some(m=>m&&m!==reversalTokens47.get(tr)&&['ground','submission','takedown','jab','punch','counter','kick','highkick','knee'].includes(m.k)))return;
+ if(live.some(m=>realReversalAttack56(m,tr)))return;
  const t=C((now-tr.t)/tr.d),w=gate(t,.20,.42,.64,.90);if(w<=0)return;
  // Preserve the chosen trunk direction and rate-limit the correction itself,
  // not the underlying roll. Reset per transition or after a suspended frame.
@@ -10718,17 +10727,26 @@ function standingDepth24(fallback){
 // M54: hand off whole-actor occlusion at the actual torso crossing, not
 // the midpoint of the eased timeline. Keep exactly one handoff per reversal.
 // The draw order does not affect contact, damage, AI, or saved state.
+const depthLatch56=new WeakMap();
 const tallyM55={attackFrames:0,interruptions:0,attackHandoffs:0,staleFallbacks:0,recoveryFrames:0};
 const tallyM54={frames:0,transfers:0,poseTransfers:0,deadlineTransfers:0,different:0,wrongBefore:0,wrongAfter:0,firstPhase:null,lastPhase:null,lastGap:null};
 function reversalDepth54(fs,b,sc,now,tr,t,rm,end,fallback){
- if(rm||end||!tr||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||b.range!==3||b.pos!==tr.toPos||!(sc>0)||!(tr.d>0)||!scene||scene.b!==b)return fallback;
- const active=fs.some(f=>{const m=pose114.activeAction(scene35.acts[f.i],now);return m&&now>=m.t&&now<m.t+m.d&&m!==reversalTokens47.get(tr)&&['ground','submission','takedown','jab','punch','counter','kick','highkick','knee'].includes(m.k);});
+ if(rm||end||!tr||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||b.range!==3||b.pos!==tr.toPos||!(sc>0)||!(tr.d>0)||!scene||scene.b!==b){depthLatch56.delete(b);return fallback;}
+ const active=fs.some(f=>{const m=pose114.activeAction(scene35.acts[f.i],now);return m&&now>=m.t&&now<m.t+m.d&&realReversalAttack56(m,tr);});
  const next=tr.toPos===1?0:1,old=1-next;
  const chest=f=>{const hip=contact56(f,R.hip,sc,b),neck=contact56(f,R.neck,sc,b);return P(hip,neck,.68);};
  const a=chest(fs[old]),z=chest(fs[next]),gap=(a[1]-z[1])/sc;
  if(!Number.isFinite(gap))return fallback;
- let q=scene.depth54;
- if(!q||q.tr!==tr||now<q.now){q=scene.depth54={tr,now,front:t>=.79?next:old,interrupted:false};if(q.front===next)tallyM54.deadlineTransfers++;}
+ let q=depthLatch56.get(b);
+ if(!q||q.tr!==tr||now<q.now){
+   // A counter-sweep may start before the first roll is visually complete.
+   // Preserve the last painted foreground, not the already-updated game role.
+   const chain=!!q&&q.tr!==tr&&q.round===b.r&&now>=q.now&&tr.t>=q.tr.t&&tr.t<q.tr.t+q.tr.d&&q.tr.toPos===tr.fromPos;
+   const initial=t>=.79?next:chain?q.front:old;
+   if(chain){tallyM56.chainStarts++;if(initial===q.front)tallyM56.chainCarried++;if(initial===next)tallyM56.chainAlreadyFront++;}
+   q={tr,now,round:b.r,front:initial,interrupted:false};depthLatch56.set(b,q);
+   if(q.front===next&&t>=.79)tallyM54.deadlineTransfers++;
+ }
  q.now=now;
  // M55: an actual attack no longer destroys the occlusion latch. A strike
  // from the new controlling position owns the foreground after the handoff;
@@ -10749,6 +10767,7 @@ function reversalDepth54(fs,b,sc,now,tr,t,rm,end,fallback){
  if(Math.abs(gap)>=3.5&&t>=.28&&t<.79){const elevated=gap>0?next:old;if(fallback!==elevated)tallyM54.wrongBefore++;if(q.front!==elevated)tallyM54.wrongAfter++;}
  return q.front;
 }
+window.ringsideMotionM56={diagnostics:()=>({...tallyM56})};
 window.ringsideMotionM55={diagnostics:()=>({...tallyM55})};
 window.ringsideMotionM54={depthOrder:reversalDepth54,diagnostics:()=>({...tallyM54})};
 window.ringsideMotionM24={depthOrder:standingDepth24,diagnostics:()=>({...tallyM24})};
@@ -10785,7 +10804,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M55';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M56';
 })();
 
 </script>
