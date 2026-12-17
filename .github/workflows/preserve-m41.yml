@@ -1,0 +1,54 @@
+name: Preserve M41 verified candidate
+on:
+  push:
+    branches: [candidate/222-M41]
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact tested bytes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          s=p.read_text()
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='767f1f97afdeed35758eae68f1b940f9add7877201f1b461eb33ab85d05524c3'
+          def rep(a,b):
+              global s
+              assert s.count(a)==1,a
+              s=s.replace(a,b)
+          s='<!-- 222-M41 RECOVERY BALANCE: anchor-preserving recovery after paired exchanges. -->\n'+s
+          rep('FIGHT CAMP V222-M40 — COMBO FLOW','FIGHT CAMP V222-M41 — RECOVERY BALANCE')
+          rep('const tallyM23={started:0,frames:0};','const tallyM23={started:0,frames:0};\n const tallyM41={started:0,frames:0,reduced:0,rejected:0,maxFootError:0,overlap:0};')
+          rep(' const f=fs[i],raw=f.p;\n const p=mixPose(raw,m.from,.48*(1-u));',''' const f=fs[i],raw=f.p;
+           // M41: recovery must not overwrite the foot IK or stack with an active handoff.
+           if(b.range<2){
+             if(scene.link7?.[i]){scene.recovery23=null;tallyM41.overlap++;return;}
+             if(now===m.at)tallyM41.started++;
+             if(comboHandoff40(f,{p:m.from},.48*(1-u),b,sc,tallyM41))tallyM23.frames++;
+             return;
+           }
+           const p=mixPose(raw,m.from,.48*(1-u));''')
+          rep('function comboHandoff40(f,prior,weight,b,sc){','function comboHandoff40(f,prior,weight,b,sc,tally=tallyM40){')
+          rep(' if(!(weight>0))return;\n for(let attempt=0;attempt<5;attempt++){',' if(!(weight>0))return false;\n for(let attempt=0;attempt<5;attempt++){')
+          rep('     tallyM40.frames++;if(attempt)tallyM40.reduced++;\n     tallyM40.maxFootError=Math.max(tallyM40.maxFootError,err);return;','     tally.frames++;if(attempt)tally.reduced++;\n     tally.maxFootError=Math.max(tally.maxFootError,err);return true;')
+          rep(' f.p=raw;tallyM40.rejected++;',' f.p=raw;tally.rejected++;return false;')
+          rep('window.ringsideMotionM40={diagnostics:()=>({...tallyM40})};','window.ringsideMotionM40={diagnostics:()=>({...tallyM40})};\nwindow.ringsideMotionM41={diagnostics:()=>({...tallyM41})};')
+          rep("logo.textContent='222 M40'","logo.textContent='222 M41'")
+          data=s.encode()
+          assert len(data)==7909036
+          assert hashlib.sha256(data).hexdigest()=='7c0d0e0ba1c8d1bc877ba838590e8713a1a6df11f0be17bffd62ae3312ecf689'
+          assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()=='8c304ea77b9c44c67c7f1e1dd567fe627e03a30d'
+          out=Path('mma-career-v222-M41.html')
+          assert not out.exists() or out.read_bytes()==data
+          out.write_bytes(data)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M41.html
+          if ! git diff --cached --quiet; then git commit -m 'Preserve exact browser-tested M41 HTML'; git push origin HEAD:candidate/222-M41; fi
