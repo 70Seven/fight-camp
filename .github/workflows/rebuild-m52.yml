@@ -1,0 +1,70 @@
+name: Rebuild tested M52
+on:
+  push:
+    branches: ['candidate/222-M52']
+    paths: ['.github/workflows/rebuild-m52.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce and verify exact tested artifact
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html'); raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='4d9a979a32475d1adddb1c47cfb00fdc825a64179d05ad26290d4093265f09d2'
+          s=raw.decode()
+          s='<!-- 222-M52 REVERSAL RELEASE: bounded release candidates preserve sweep continuity. -->\n'+s
+          s=s.replace('FIGHT CAMP V222-M51 — REVERSAL FLOW','FIGHT CAMP V222-M52 — REVERSAL RELEASE').replace("logo.textContent='222 M51'","logo.textContent='222 M52'")
+          start=s.index('const tallyM51='); end=s.index('function releaseHandoff31',start)
+          old=s[start:end]
+          new=old.replace('turnFlips:0,raw:0,final:0','turnFlips:0,raw:0,final:0,releaseCandidates:0,releaseAccepted:0,lowClearance:0')
+          new=new.replace('if(!Number.isFinite(raw)||raw<.2){q.lift=0;q.turn=0;return;}','if(!Number.isFinite(raw)){q.lift=0;q.turn=0;return;}\n if(raw<.2&&prevLift<.001&&Math.abs(prevTurn)<.001)return;')
+          a=new.index(' let best=null,bestScore=raw;');b=new.index(' a.p=best?best.p:base;',a)
+          new=new[:a]+''' let best=null,bestScore=raw,bestRank=Infinity;
+           // Evaluate the original clearance proposals and explicit release paths.
+           // A bounded, nearly neutral correction may be retained while the old one
+           // fades, but never at the expense of clearance or the planted-foot limits.
+           const candidates=[];
+           const add=(lift,turn,release=false)=>{
+             const liftCmd=Math.min(C(lift,Math.max(0,prevLift-liftStep),prevLift+liftStep),40*w);
+             const turnCmd=C(C(turn,prevTurn-turnStep,prevTurn+turnStep),-.07*w,.07*w);
+             if(!candidates.some(c=>Math.abs(c.liftCmd-liftCmd)<1e-5&&Math.abs(c.turnCmd-turnCmd)<1e-6))candidates.push({liftCmd,turnCmd,release});
+           };
+           for(const turn of q.dir===null?[0,-.07,.07]:[0,q.dir*.07])for(const factor of [1,.75,.55,.30])add(40*w*factor,turn*w*factor);
+           for(const f of [0,.25,.5,.75,1])add(prevLift*f,prevTurn*f,true);
+           for(const {liftCmd,turnCmd,release} of candidates){
+             if(release)tallyM51.releaseCandidates++;
+             a.p=clone(base);a.p.dy-=liftCmd;a.p.angle+=turnCmd;
+             for(let j=0;j<2;j++)leg(a.p,j,loc(a,b,sc,feet[j].tipWorld));
+             const after=pts(a),cost=score(after),sol=[0,1].map(j=>limb(a,j,b,sc,true));
+             const foot=Math.max(...sol.map((q,j)=>D(q.tipWorld,feet[j].tipWorld)/sc));
+             const knee=Math.max(...sol.map((q,j)=>D(q.midWorld,feet[j].midWorld)/sc));
+             const lift=(before[3][1]-after[3][1])/sc;
+             if(!Number.isFinite(cost+foot+knee+lift)||foot>1.5||knee>8||lift<-.001||lift>7||cost>raw+1e-7)continue;
+             // Smoothness is a tie-breaker in the same units as the clearance score.
+             // With no meaningful obstruction, favour a monotonic return to neutral.
+             const motion=Math.abs(liftCmd-prevLift)/Math.max(1,liftStep)+Math.abs(turnCmd-prevTurn)/Math.max(.001,turnStep);
+             const rank=cost+.12*motion+(raw<.2?.2*(liftCmd/40+Math.abs(turnCmd)/.07):0);
+             if(rank>=bestRank)continue;
+             bestRank=rank;bestScore=cost;best={p:clone(a.p),foot,knee,lift,liftCmd,turnCmd,release};
+           }
+          ''' +new[b:]
+          new=new.replace('if(best)tallyM51.accepted++;','if(best){tallyM51.accepted++;if(best.release)tallyM51.releaseAccepted++;if(raw<.2)tallyM51.lowClearance++;}')
+          s=s[:start]+new+s[end:]
+          s=s.replace('window.ringsideMotionM51={diagnostics:()=>({...tallyM51})};','window.ringsideMotionM51={diagnostics:()=>({...tallyM51})};\nwindow.ringsideMotionM52={diagnostics:()=>({...tallyM51})};')
+          d=s.encode()
+          assert len(d)==7928505
+          assert hashlib.sha256(d).hexdigest()=='5f29d712900c306b50def9fc5b9e91d73d02f50520f382e255aab7469dadadd4'
+          assert hashlib.sha1(b'blob '+str(len(d)).encode()+b'\0'+d).hexdigest()=='3d1591b0d4a3b4ae31847c08ea42c21ede5dce57'
+          Path('mma-career-v222-M52.html').write_bytes(d)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mma-career-v222-M52.html
+          git commit -m "Archive byte-verified M52 candidate"
+          git push origin HEAD:candidate/222-M52
