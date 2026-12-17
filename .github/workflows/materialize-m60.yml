@@ -1,0 +1,27 @@
+name: Materialize tested M60 candidate
+on:
+  push:
+    branches: ['candidate/222-M60']
+    paths: ['.github/workflows/materialize-m60.yml']
+permissions:
+  contents: write
+jobs:
+  materialize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify exact bytes
+        run: |
+          set -eu
+          test "$(git hash-object index.html)" = 6084471699ea87c3547720f7291b56c054c0f385
+          git apply --check m60.patch
+          git apply m60.patch
+          test "$(git hash-object index.html)" = 87e7591c5274493545d5882e2b6f964cea5402b6
+          echo 'eef0562dc7a18c2b9bc41c0f64da897de14f866f338b4d4de5410e731bb55fb2  index.html' | sha256sum -c -
+          test "$(wc -c < index.html)" -eq 7941144
+          cp index.html mma-career-v222-M60.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html mma-career-v222-M60.html
+          git commit -m 'Archive exact tested M60 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M60
