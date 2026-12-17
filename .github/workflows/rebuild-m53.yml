@@ -1,0 +1,69 @@
+name: Rebuild tested M53
+on:
+  push:
+    branches: ['candidate/222-M53']
+    paths: ['.github/workflows/rebuild-m53.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce and verify exact tested artifact
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html'); raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='5f29d712900c306b50def9fc5b9e91d73d02f50520f382e255aab7469dadadd4'
+          s=raw.decode()
+          def rep(a,b):
+           global s
+           assert s.count(a)==1,(a,s.count(a)); s=s.replace(a,b)
+          rep('<!-- 222-M52 REVERSAL RELEASE:', '<!-- 222-M53 REVERSAL BALANCE: independent hip and trunk release with continuity-first rescue. -->\n<!-- 222-M52 REVERSAL RELEASE:')
+          rep('FIGHT CAMP V222-M52 — REVERSAL RELEASE','FIGHT CAMP V222-M53 — REVERSAL BALANCE')
+          rep("logo.textContent='222 M52'","logo.textContent='222 M53'")
+          rep('function reversalClear50(fs,b,sc,now,tr,live,end){','const tallyM53={rescues:0,attempts:0,stepBefore:0,stepAfter:0,clearanceTrade:0};\nfunction reversalClear50(fs,b,sc,now,tr,live,end){')
+          rep(' for(const {liftCmd,turnCmd,release} of candidates){',' const evaluate=({liftCmd,turnCmd,release},rescue=false)=>{')
+          rep('if(!Number.isFinite(cost+foot+knee+lift)||foot>1.5||knee>8||lift<-.001||lift>7||cost>raw+1e-7)continue;','if(!Number.isFinite(cost+foot+knee+lift)||foot>1.5||knee>8||lift<-.001||lift>7||cost>raw+1e-7)return;')
+          rep('   if(rank>=bestRank)continue;\n   bestRank=rank;bestScore=cost;best={p:clone(a.p),foot,knee,lift,liftCmd,turnCmd,release};\n }','''   if(rescue){
+               // Only choose a rescue if both commands remain inside their per-frame
+               // rate limits, and clearance is no worse than the uncorrected pose.
+               if(Math.abs(liftCmd-prevLift)>liftStep+1e-6||Math.abs(turnCmd-prevTurn)>turnStep+1e-6)return;
+               if(q.dir!==null&&turnCmd*q.dir<-1e-7)return;
+             }
+             if(rank>=bestRank)return;
+             bestRank=rank;bestScore=cost;best={p:clone(a.p),foot,knee,lift,liftCmd,turnCmd,release};
+           };
+           for(const c of candidates)evaluate(c);
+           const jump=c=>Math.max(Math.abs((c?.liftCmd||0)-prevLift)/liftStep,Math.abs((c?.turnCmd||0)-prevTurn)/turnStep);
+           const oldJump=jump(best);
+           if(oldJump>1.00001){
+             tallyM53.attempts++;tallyM53.stepBefore+=oldJump;
+             const old=best,oldScore=bestScore,oldRank=bestRank;
+             best=null;bestScore=raw;bestRank=Infinity;
+             // Previous releases scaled both axes together. Independently sample the
+             // feasible interval so the pelvis can settle before the chest (or vice versa).
+             const loL=Math.max(0,prevLift-liftStep),hiL=Math.min(40*w,prevLift+liftStep);
+             const loT=Math.max(-.07*w,prevTurn-turnStep,q.dir===1?0:-Infinity),hiT=Math.min(.07*w,prevTurn+turnStep,q.dir===-1?0:Infinity);
+             if(loL<=hiL&&loT<=hiT){
+               for(const u of [0,.25,.5,.75,1])for(const v of [0,.25,.5,.75,1])evaluate({liftCmd:loL+(hiL-loL)*u,turnCmd:loT+(hiT-loT)*v,release:true},true);
+             }
+             if(best){tallyM53.rescues++;tallyM53.clearanceTrade+=bestScore-oldScore;}
+             else{best=old;bestScore=oldScore;bestRank=oldRank;}
+             tallyM53.stepAfter+=jump(best);
+           }''')
+          rep('window.ringsideMotionM52={diagnostics:()=>({...tallyM51})};','window.ringsideMotionM52={diagnostics:()=>({...tallyM51})};\nwindow.ringsideMotionM53={diagnostics:()=>({...tallyM53})};')
+          d=s.encode()
+          assert len(d)==7930146
+          assert hashlib.sha256(d).hexdigest()=='9f59f469b3e0635751959c0269d1f001293b5f6946abb285a3cb181c1bd603cb'
+          assert hashlib.sha1(b'blob '+str(len(d)).encode()+b'\0'+d).hexdigest()=='d5b915e5f1a5e2b0a89274432acd8189d5ef8b0a'
+          Path('mma-career-v222-M53.html').write_bytes(d)
+          PY
+          git show -s --format=%T 2002034359981e401490b26d1e0f314fbe30ca6a
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mma-career-v222-M53.html
+          git commit -m "Archive byte-verified M53 candidate"
+          git push origin HEAD:candidate/222-M53
