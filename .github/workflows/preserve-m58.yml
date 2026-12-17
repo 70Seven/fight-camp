@@ -1,0 +1,103 @@
+name: Preserve tested M58
+on:
+  push:
+    branches: [candidate/222-M58]
+    paths: ['.github/workflows/preserve-m58.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct verified HTML
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='3308fa33eaa173b0ee9f14170aa55eb91416cad5a035b651224b3350aad6ed78'
+          s=raw.decode('utf-8')
+          def rep(a,b):
+           global s
+           assert s.count(a)==1,(a[:80],s.count(a));s=s.replace(a,b)
+          s='<!-- 222-M58 CONTACT BRIDGE: clearance-aware paired interpolation and tapered release. -->\n'+s
+          rep('FIGHT CAMP V222-M57 — COUNTER ROLL BRIDGE','FIGHT CAMP V222-M58 — CONTACT BRIDGE')
+          rep("logo.textContent='222 M57'","logo.textContent='222 M58'")
+          start=s.index('// M57: retain the last actually painted pair')
+          end=s.index('const previous=director101.frame;',start)
+          s=s[:start]+'''// M58: jointly evaluate the swept pair, not just its individual endpoint
+          // speed. Retain the prior rendered pose only while it improves motion without
+          // increasing head/chest penetration or opening established hand contact.
+          const tallyM57={chains:0,frames:0,accepted:0,before:0,after:0,peakBefore:0,peakAfter:0};
+          const tallyM58={candidates:0,clearanceRejected:0,contactRejected:0,footRejected:0,accepted:0,clearanceBefore:0,clearanceAfter:0,releaseFrames:0,maxWeight:0};
+          const counterState57=new WeakMap();
+          function bridgeSample58(fs,b,sc){
+           const rows=fs.map(f=>{
+             const hip=contact56(f,R.hip,sc,b),neck=contact56(f,R.neck,sc,b),h=head(f,b,sc);
+             const arms=[0,1].map(j=>limb(f,j,b,sc)),legs=[0,1].map(j=>limb(f,j,b,sc,true));
+             return {core:[h,P(hip,neck,.70),P(hip,neck,.35),hip],shoulders:[0,1].map(j=>contact56(f,R.sh[j],sc,b)),hands:arms.map(a=>a.tipWorld),feet:legs.map(a=>a.tipWorld),points:[h,hip,neck,...arms.flatMap(a=>[a.midWorld,a.tipWorld]),...legs.flatMap(a=>[a.midWorld,a.tipWorld])]};
+           });
+           const dist=(a,b)=>D(a,b)/sc;
+           let clearance=0;
+           for(const [i,j,r,k] of [[0,0,27,1],[0,1,24,.8],[1,0,24,.8],[1,1,22,.65],[2,2,15,.3]]){
+             const gap=Math.max(0,r-dist(rows[0].core[i],rows[1].core[j]));clearance+=gap*gap*k;
+           }
+           const contacts=rows.flatMap((r,i)=>r.hands.map(h=>Math.min(...rows[1-i].shoulders.map(p=>dist(h,p)))));
+           return {rows,clearance,contacts};
+          }
+          function counterBridge57(fs,b,sc,now,tr,live,end,dt){
+           let state=counterState57.get(b);if(!state||state.round!==b.r||now<state.now){state={round:b.r,now,prev:null,bridge:null};counterState57.set(b,state);}
+           const prev=state.prev;state.prev=tr;state.now=now;
+           const reversal=q=>q&&q.from===3&&q.to===3&&q.fromPos*q.toPos===-1&&!q.kind51;
+           if(!reversal(tr)||end||view.pair||live.some(m=>realReversalAttack56(m,tr))||!(sc>0)){state.bridge=null;return;}
+           if(prev!==tr){
+             state.bridge=null;
+             if(reversal(prev)&&prev.toPos===tr.fromPos&&tr.t>=prev.t&&tr.t<prev.t+prev.d){
+               state.bridge={tr,until:tr.t+Math.min(300,tr.d*.60)};tallyM57.chains++;
+             }
+           }
+           const q=state.bridge;if(!q||q.tr!==tr||now>=q.until){state.bridge=null;return;}
+           if(!(dt>0&&dt<=100)||!scene.last||!fs.every(f=>scene.last[f.i]?.dir===f.dir))return;
+           const prior=bridgeSample58(scene.last,b,sc),dest=fs.map(captureActor),rawPose=bridgeSample58(fs,b,sc);
+           const delta=x=>Math.max(...x.rows.flatMap((r,i)=>r.points.map((p,j)=>D(p,prior.rows[i].points[j])/sc)));
+           const raw=delta(rawPose);if(!Number.isFinite(raw+rawPose.clearance))return;
+           const rate=C(dt/16.667,.25,3.4)*Math.sqrt(b.speed34||1),phase=C((now-tr.t)/(q.until-tr.t));
+           const limit=(6+14*step(phase,.45,1))*rate,fade=1-step(phase,.35,1);
+           tallyM57.frames++;tallyM57.before+=raw;tallyM57.peakBefore=Math.max(tallyM57.peakBefore,raw);
+           tallyM58.clearanceBefore+=rawPose.clearance;if(phase>.35)tallyM58.releaseFrames++;
+           let result=raw,best=null,bestSample=rawPose,bestWeight=0;
+           const restore=()=>{for(const f of fs){const d=dest[f.i];f.x=d.x;f.y=d.y;f.p=clone(d.p);}};
+           if(raw>limit&&fade>0){
+             const cap=Math.min(.88,1-limit/raw)*fade;
+             for(const factor of [1,.75,.5,.25]){
+               const amount=cap*factor;restore();
+               for(const f of fs)blendActor(f,scene.last[f.i],amount);
+               const sample=bridgeSample58(fs,b,sc),v=delta(sample);tallyM58.candidates++;
+               if(!Number.isFinite(v+sample.clearance)||sample.clearance>rawPose.clearance+1e-6){tallyM58.clearanceRejected++;continue;}
+               // Only protect contacts already established in the authored trajectory.
+               if(sample.contacts.some((d,j)=>rawPose.contacts[j]<12&&d>rawPose.contacts[j]+2.5)){tallyM58.contactRejected++;continue;}
+               // A corrective pose must not introduce a large extra foot displacement.
+               if(sample.rows.some((r,i)=>r.feet.some((p,j)=>D(p,rawPose.rows[i].feet[j])/sc>8*fade+1))){tallyM58.footRejected++;continue;}
+               if(v<result-1e-5){result=v;best=fs.map(captureActor);bestSample=sample;bestWeight=amount;}
+             }
+             restore();if(best){for(const f of fs){const d=best[f.i];f.x=d.x;f.y=d.y;f.p=d.p;}tallyM57.accepted++;tallyM58.accepted++;tallyM58.maxWeight=Math.max(tallyM58.maxWeight,bestWeight);}
+           }
+           tallyM58.clearanceAfter+=bestSample.clearance;
+           tallyM57.after+=result;tallyM57.peakAfter=Math.max(tallyM57.peakAfter,result);
+          }
+          window.ringsideMotionM57={diagnostics:()=>({...tallyM57})};
+          window.ringsideMotionM58={diagnostics:()=>({...tallyM58})};
+          '''+s[end:]
+          out=s.encode('utf-8')
+          assert len(out)==7938558
+          assert hashlib.sha256(out).hexdigest()=='ebf0eb0495b317a20387fa5825db69f0a4527f7658588ad9f8a85ad54be1d561'
+          assert hashlib.sha1(('blob '+str(len(out))+'\0').encode()+out).hexdigest()=='fb182a03de8b2642384bdd73c1cc6248e8189710'
+          Path('mma-career-v222-M58.html').write_bytes(out)
+          PY
+          git hash-object mma-career-v222-M58.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M58.html
+          git commit -m 'Preserve exact tested M58 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M58
