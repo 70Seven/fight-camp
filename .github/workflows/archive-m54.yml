@@ -1,0 +1,69 @@
+name: Archive verified M54
+on:
+  push:
+    branches: ['candidate/222-M54']
+    paths: ['.github/workflows/archive-m54.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact locally tested HTML
+        shell: bash
+        run: |
+          git show e60991a3eb376c2cbddecdfb8c91a53314934e37:index.html > /tmp/base.html
+          test "$(git hash-object /tmp/base.html)" = d5b915e5f1a5e2b0a89274432acd8189d5ef8b0a
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          s=Path('/tmp/base.html').read_text()
+          def rep(a,b):
+              global s
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          rep('<!-- 222-M53 REVERSAL BALANCE:', '<!-- 222-M54 REVERSAL DEPTH: pose-aware, single occlusion handoff on ground reversals. -->\n<!-- 222-M53 REVERSAL BALANCE:')
+          rep('FIGHT CAMP V222-M53 — REVERSAL BALANCE','FIGHT CAMP V222-M54 — REVERSAL DEPTH')
+          rep('const order=top24===null?[0,1]:[1-top24,top24];','const top54=window.ringsideMotionM54?.depthOrder(fighters,b,sc,elapsed,tr,blendT,rm,!!end,top24)??top24;const order=top54===null?[0,1]:[1-top54,top54];')
+          rep('window.ringsideMotionM24={depthOrder:standingDepth24,diagnostics:()=>({...tallyM24})};', '''// M54: hand off whole-actor occlusion at the actual torso crossing, not
+          // the midpoint of the eased timeline. Keep exactly one handoff per reversal.
+          // The draw order does not affect contact, damage, AI, or saved state.
+          const tallyM54={frames:0,transfers:0,poseTransfers:0,deadlineTransfers:0,different:0,wrongBefore:0,wrongAfter:0,firstPhase:null,lastPhase:null,lastGap:null};
+          function reversalDepth54(fs,b,sc,now,tr,t,rm,end,fallback){
+           if(rm||end||!tr||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||b.range!==3||b.pos!==tr.toPos||!(sc>0)||!(tr.d>0)||!scene||scene.b!==b)return fallback;
+           const active=fs.some(f=>{const m=pose114.activeAction(scene35.acts[f.i],now);return m&&now>=m.t&&now<m.t+m.d&&m!==reversalTokens47.get(tr)&&['ground','submission','takedown','jab','punch','counter','kick','highkick','knee'].includes(m.k);});
+           if(active){scene.depth54=null;return fallback;}
+           const next=tr.toPos===1?0:1,old=1-next;
+           const chest=f=>{const hip=contact56(f,R.hip,sc,b),neck=contact56(f,R.neck,sc,b);return P(hip,neck,.68);};
+           const a=chest(fs[old]),z=chest(fs[next]),gap=(a[1]-z[1])/sc;
+           if(!Number.isFinite(gap))return fallback;
+           let q=scene.depth54;
+           if(!q||q.tr!==tr||now<q.now){q=scene.depth54={tr,now,front:t>=.79?next:old};if(q.front===next)tallyM54.deadlineTransfers++;}
+           q.now=now;
+           if(q.front===old&&t>=.28&&(gap>=3.5||t>=.79)){
+             q.front=next;tallyM54.transfers++;if(gap>=3.5)tallyM54.poseTransfers++;else tallyM54.deadlineTransfers++;
+             tallyM54.lastPhase=t;tallyM54.lastGap=gap;if(tallyM54.firstPhase===null)tallyM54.firstPhase=t;
+           }
+           tallyM54.frames++;if(q.front!==fallback)tallyM54.different++;
+           if(Math.abs(gap)>=3.5&&t>=.28&&t<.79){const elevated=gap>0?next:old;if(fallback!==elevated)tallyM54.wrongBefore++;if(q.front!==elevated)tallyM54.wrongAfter++;}
+           return q.front;
+          }
+          window.ringsideMotionM54={depthOrder:reversalDepth54,diagnostics:()=>({...tallyM54})};
+          window.ringsideMotionM24={depthOrder:standingDepth24,diagnostics:()=>({...tallyM24})};''')
+          rep("logo.textContent='222 M53'","logo.textContent='222 M54'")
+          b=s.encode('utf-8')
+          assert len(b)==7932239
+          assert hashlib.sha256(b).hexdigest()=='df0a051ed79972c480db3309fd099610bd791e01ea94063c38f1e41b35810b7d'
+          p=Path('mma-career-v222-M54.html')
+          assert not p.exists()
+          p.write_bytes(b)
+          PY
+          test "$(git hash-object mma-career-v222-M54.html)" = 2e2b2b84c8f7d97325aaa3359598743d28fd728d
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M54.html
+          git commit -m 'Archive byte-verified M54 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M54
