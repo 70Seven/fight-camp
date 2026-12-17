@@ -1,0 +1,35 @@
+name: Preserve M42 verified candidate
+on:
+  push:
+    branches: [candidate/222-M42]
+    paths: [.github/workflows/preserve-m42.yml]
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce exact browser-tested bytes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          p=Path("index.html")
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="7c0d0e0ba1c8d1bc877ba838590e8713a1a6df11f0be17bffd62ae3312ecf689"
+          s=raw.decode("utf-8")
+          for a,b in json.loads(r'''[["<!-- 222-M41 RECOVERY BALANCE:","<!-- 222-M42 SHOT HANDOFF: shared pre-contact entry clock and planted-foot IK for failed takedowns. -->\n<!-- 222-M41 RECOVERY BALANCE:"],["function standing7(fs,b,sc,now,live,dt,target){","// M42: a failed shot previously entered the generic per-actor pose mixer.\n// It could blend past the shot's contact, especially at 4x, and drag the\n// planted ankles backward. Both athletes now share a short entry clock.\n// A successful takedown stays exclusively with the paired mat director.\nconst tallyM42={started:0,frames:0,reduced:0,rejected:0,maxFootError:0,released:0};\nfunction shotHandoff42(fs,b,sc,now,live,current,dt){\n const shots=live.filter(a=>a?.k==='takedown'&&!a.hit);\n const a=shots[0],valid=shots.length===1&&b.range===2&&!view.tr&&!view.end&&\n   !current.some(Boolean)&&live.every(x=>!x||x===a||x.k==='guard'||x.k==='recoil')&&dt>0&&dt<=100;\n if(!valid){scene.shot42=null;return false;}\n const phase=phase7(a,now),until=Math.min(.30,a.contact-.08);\n if(scene.shot42?.a!==a){\n   // Even when sampled late, prevent the generic link from crossing impact.\n   const source=scene.last&&scene.inStand7&&phase<until-.025?scene.last.map(captureActor):null;\n   scene.shot42={a,source,phase};scene.link7=[null,null];scene.recovery23=null;\n   if(source)tallyM42.started++;\n }\n const q=scene.shot42;\n if(q.source&&phase<until){\n   const weight=.82*(1-step(phase,q.phase,until));\n   for(const f of fs)comboHandoff40(f,q.source[f.i],weight,b,sc,tallyM42);\n }else if(q.source){q.source=null;tallyM42.released++;}\n // No second legacy handoff on either actor during the shot.\n scene.link7=[null,null];return true;\n}\nfunction standing7(fs,b,sc,now,live,dt,target){"],[" scene.link7??=[null,null];\n for(const f of fs){"," scene.link7??=[null,null];\n const shot42=shotHandoff42(fs,b,sc,now,live,current,dt);\n for(const f of fs){"],["   if(scene.last&&(reply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||","   if(!shot42&&scene.last&&(reply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||"],["scene.inStand7=false;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;","scene.inStand7=false;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;scene.shot42=null;"],["window.ringsideMotionM41={diagnostics:()=>({...tallyM41})};","window.ringsideMotionM41={diagnostics:()=>({...tallyM41})};\nwindow.ringsideMotionM42={diagnostics:()=>({...tallyM42})};"],["logo.textContent='222 M41'","logo.textContent='222 M42'"]]'''):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          out=s.encode("utf-8")
+          assert len(out)==7910706
+          assert hashlib.sha256(out).hexdigest()=="9088eaf8c31bde9f30035ff9daff4a48a5cc61f959148460e9c4d8650f0f5a57"
+          assert hashlib.sha1(b"blob "+str(len(out)).encode()+b"\0"+out).hexdigest()=="c1c688186dc12eca66c0220ad6bfdb8b9c3fab7c"
+          Path("mma-career-v222-M42.html").write_bytes(out)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mma-career-v222-M42.html
+          git commit -m "Preserve exact browser-tested M42 HTML"
+          git push origin HEAD:candidate/222-M42
