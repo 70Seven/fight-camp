@@ -1,0 +1,78 @@
+name: Preserve tested M57
+on:
+  push:
+    branches: [candidate/222-M57]
+    paths: ['.github/workflows/preserve-m57.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct verified HTML
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='631ba03415096ffc6e6b3d2f08f5aafbde396b0e991afc964bfd1c81d97a0b38'
+          s=raw.decode('utf-8')
+          def rep(a,b):
+           global s
+           assert s.count(a)==1,(a[:80],s.count(a));s=s.replace(a,b)
+          rep('<!-- 222-M56 COUNTER ROLL:', '<!-- 222-M57 COUNTER ROLL BRIDGE: bounded paired pose handoff in chained sweeps. -->\n<!-- 222-M56 COUNTER ROLL:')
+          rep('FIGHT CAMP V222-M55 — REVERSAL CONTINUITY','FIGHT CAMP V222-M57 — COUNTER ROLL BRIDGE')
+          rep("logo.textContent='222 M56'","logo.textContent='222 M57'")
+          rep('const previous=director101.frame;', '''// M57: retain the last actually painted pair through the beginning of a
+          // counter-sweep, after the other pose mixers have run. One shared interpolation
+          // weight prevents the athletes from taking independent paths through the roll.
+          const tallyM57={chains:0,frames:0,accepted:0,before:0,after:0,peakBefore:0,peakAfter:0};
+          const counterState57=new WeakMap();
+          function counterBridge57(fs,b,sc,now,tr,live,end,dt){
+           let state=counterState57.get(b);if(!state||state.round!==b.r||now<state.now){state={round:b.r,now,prev:null,bridge:null};counterState57.set(b,state);}
+           const prev=state.prev;state.prev=tr;state.now=now;
+           const reversal=q=>q&&q.from===3&&q.to===3&&q.fromPos*q.toPos===-1&&!q.kind51;
+           if(!reversal(tr)||end||view.pair||live.some(m=>realReversalAttack56(m,tr))||!(sc>0)){state.bridge=null;return;}
+           if(prev!==tr){
+             state.bridge=null;
+             if(reversal(prev)&&prev.toPos===tr.fromPos&&tr.t>=prev.t&&tr.t<prev.t+prev.d){
+               state.bridge={tr,until:tr.t+Math.min(300,tr.d*.60)};tallyM57.chains++;
+             }
+           }
+           const q=state.bridge;if(!q||q.tr!==tr||now>=q.until){state.bridge=null;return;}
+           if(!(dt>0&&dt<=100)||!scene.last||!fs.every(f=>scene.last[f.i]?.dir===f.dir))return;
+           const points=f=>[head(f,b,sc),...([true,false].flatMap(lower=>[0,1].map(j=>limb(f,j,b,sc,lower).tipWorld)))];
+           const prior=scene.last.map(points),dest=fs.map(captureActor);
+           const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))))/sc;
+           const raw=delta();if(!Number.isFinite(raw))return;
+           const rate=C(dt/16.667,.25,3.4)*Math.sqrt(b.speed34||1);
+           // Relax the cap toward the unmodified trajectory before the bridge ends.
+           const phase=C((now-tr.t)/(q.until-tr.t)),limit=(6+14*step(phase,.45,1))*rate;
+           tallyM57.frames++;tallyM57.before+=raw;tallyM57.peakBefore=Math.max(tallyM57.peakBefore,raw);
+           let result=raw;
+           if(raw>limit){
+             for(const amount of [Math.min(.88,1-limit/raw),.5,.25]){
+               for(const f of fs){const d=dest[f.i];f.x=d.x;f.y=d.y;f.p=clone(d.p);blendActor(f,scene.last[f.i],amount);}
+               const v=delta();if(Number.isFinite(v)&&v<raw){result=v;tallyM57.accepted++;break;}
+             }
+             if(result===raw)for(const f of fs){const d=dest[f.i];f.x=d.x;f.y=d.y;f.p=d.p;}
+           }
+           tallyM57.after+=result;tallyM57.peakAfter=Math.max(tallyM57.peakAfter,result);
+          }
+          window.ringsideMotionM57={diagnostics:()=>({...tallyM57})};
+          const previous=director101.frame;''')
+          rep('   alignM8(fs,b,sc);\n   for(const {q,t} of view.struck)', '   alignM8(fs,b,sc);\n   counterBridge57(fs,b,sc,now,tr,live,end,dt);\n   for(const {q,t} of view.struck)')
+          out=s.encode('utf-8')
+          assert len(out)==7936449
+          assert hashlib.sha256(out).hexdigest()=='3308fa33eaa173b0ee9f14170aa55eb91416cad5a035b651224b3350aad6ed78'
+          assert hashlib.sha1(('blob '+str(len(out))+'\0').encode()+out).hexdigest()=='1ccb3b93078ba839bcafd0438a0f55302ea1a480'
+          Path('mma-career-v222-M57.html').write_bytes(out)
+          
+          PY
+          git hash-object mma-career-v222-M57.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M57.html
+          git commit -m 'Preserve exact tested M57 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M57
