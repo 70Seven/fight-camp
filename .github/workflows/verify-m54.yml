@@ -1,0 +1,24 @@
+name: Verify M54 public Pages bytes
+on:
+  push:
+    branches: ['candidate/222-M54']
+    paths: ['.github/workflows/verify-m54.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deployed bytes
+        shell: bash
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsSL --max-time 30 "https://70seven.github.io/fight-camp/?verify=M54-$i-$(date +%s)" -o /tmp/live.html && test "$(wc -c < /tmp/live.html)" = 7932239 && test "$(sha256sum /tmp/live.html | cut -d' ' -f1)" = df0a051ed79972c480db3309fd099610bd791e01ea94063c38f1e41b35810b7d && test "$(git hash-object /tmp/live.html)" = 2e2b2b84c8f7d97325aaa3359598743d28fd728d; then
+              wc -c /tmp/live.html
+              sha256sum /tmp/live.html
+              git hash-object /tmp/live.html
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
