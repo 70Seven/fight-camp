@@ -1,0 +1,31 @@
+name: Verify M45 public Pages bytes
+on:
+  push:
+    branches: ['verify/222-M45']
+    paths: ['.github/workflows/verify-m45.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deployed HTML
+        run: |
+          python3 - <<'PY'
+          import hashlib, time, urllib.request
+          expected='234a1299ec754fc0a6d00d395b9b168c32187fae098c431a96d5377c6da0b950'
+          for i in range(18):
+              try:
+                  url='https://70seven.github.io/fight-camp/?v=222-M45&verify='+str(time.time_ns())
+                  req=urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'FightCampReleaseVerification/1'})
+                  with urllib.request.urlopen(req,timeout=20) as r:
+                      data=r.read()
+                  sha=hashlib.sha256(data).hexdigest()
+                  blob=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+                  print('attempt',i+1,'bytes',len(data),'sha256',sha,'blob',blob,flush=True)
+                  if sha==expected and len(data)==7915286 and blob=='a7c74f53e9e5631418cf6d9d5f83f77ef8a08b73':
+                      print('M45 public HTML exact match');break
+              except Exception as e: print(type(e).__name__,str(e),flush=True)
+              time.sleep(10)
+          else: raise SystemExit('Public HTML did not match M45')
+          PY
