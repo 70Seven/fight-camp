@@ -1,3 +1,4 @@
+<!-- 222-M63 MOUNT POSTURE: upright load and recovery with preserved contact geometry. -->
 <!-- 222-M62 MAT FRAME: planted defensive hip bridge and staggered mount support. -->
 <!-- 222-M61 MOUNT BASE: authored kneeling support and opaque far-leg occlusion. -->
 <!-- 222-M60 MAT EVASION: independent missed-strike aim and bounded defensive roll. -->
@@ -9305,8 +9306,12 @@ function mount(fs,live,b,sc,now,weight){
  if(!bothIdle||(!hit&&!['idle','guard','recoil','takedown'].includes(a.k)))return;
  const leader=captureActor(a),r=leader.p;
  const breathe=Math.sin(now*.0046);
- r.angle=.788+.016*breathe-.305*near+.355*ext;
- r.dy=191+3*breathe-21*near+18*ext;
+ // M63: sit back over the knees in the reset and wind-up. Ease into the
+ // established striking pose at full extension so the contact target and
+ // the original contact silhouette are preserved, not retimed.
+ const reset=1-ext;
+ r.angle=.788+.016*breathe-.305*near+.355*ext-.20*reset;
+ r.dy=191+3*breathe-21*near+18*ext+13*reset;
  r.dx=2-7*near+12*ext;r.root=0;r.headTurn=-.118+.032*ext;r.turnM1=37*ext;
  // The two fixed ankle anchors are deliberately staggered. Both remain
  // near the floor during wind-up, contact and recovery, not on the chest.
@@ -9364,7 +9369,8 @@ function mount(fs,live,b,sc,now,weight){
  const anchor=P(hip,neck,.48),def=limb(v,0,b,sc).tipWorld;
  reach(leader,1,shift(anchor,d*4*sc,-6*sc),b,sc,1);
  const shoulder=world(leader,b,sc,sh(r,0));
- const ready=shift(neck,-d*10*sc,-16*sc),raised=shift(shoulder,d*16*sc,-9*sc);
+ // M63: keep the punching hand chambered during the neutral reset;
+ const ready=P(shift(neck,-d*10*sc,-16*sc),shift(shoulder,d*11*sc,19*sc),.78),raised=shift(shoulder,d*16*sc,-9*sc);
  const point=block?shift(def,-d*2*sc,-4*sc):shift(face,-d*3.6*sc,-6.6*sc);
  const fixedPoint=block?shift(originalGuard,-d*2*sc,-4*sc):shift(originalFace,-d*3.6*sc,-6.6*sc);
  const goal=act?.hit?point:shift(fixedPoint,-d*14*sc,-13*sc);
@@ -10969,7 +10975,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M62';document.title='FIGHT CAMP — Ver.222-M62';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M63';document.title='FIGHT CAMP — Ver.222-M63';
 })();
 
 </script>
