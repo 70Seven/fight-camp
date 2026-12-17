@@ -1,0 +1,63 @@
+name: Preserve M46 candidate
+on:
+  push:
+    branches: ['candidate/222-M46']
+    paths: ['.github/workflows/candidate-m46.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce exact locally tested candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='234a1299ec754fc0a6d00d395b9b168c32187fae098c431a96d5377c6da0b950'
+          s=raw.decode('utf-8')
+          changes=[
+            ('<!-- 222-M45 CONTACT MEMORY:', '<!-- 222-M46 MAT ANCHOR: preserve the non-striking hand contact during ground strikes. -->\n<!-- 222-M45 CONTACT MEMORY:'),
+            ('FIGHT CAMP V222-M45 — CONTACT MEMORY','FIGHT CAMP V222-M46 — MAT ANCHOR'),
+            ("logo.textContent='222 M45'","logo.textContent='222 M46'"),
+            ('function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){', '''// M46: after the legacy pose mixers, restore the support-hand contact on the
+          // defender's current torso. The striking hand, feet and fight result stay intact.
+          const tallyM46={frames:0,accepted:0,rejected:0,before:0,after:0};
+          function matAnchor46(fs,b,sc,now,tr,live,end){
+           if(tr||end||b.range!==3||!b.pos||!(sc>0)||view.pair)return;
+           const i=b.pos===1?0:1,a=fs[i],v=fs[1-i],m=live[i];
+           if(!a?.top||!v||m?.k!=='ground'||live[1-i]?.k==='submission'||!['idle','guard','recoil'].includes(v.k))return;
+           const phase=C((now-m.t)/m.d),weight=gate(phase,.15,.34,.74,.96);
+           if(!(weight>0))return;
+           const hip=contact56(v,R.hip,sc,b),neck=contact56(v,R.neck,sc,b);
+           const goal=shift(P(hip,neck,.48),a.dir*4*sc,-6*sc);
+           const from=limb(a,1,b,sc).tipWorld,err=D(from,goal);
+           if(!Number.isFinite(err)||err<.25*sc)return;
+           const old=a.p.arms[1];
+           reach(a,1,P(from,goal,weight*Math.min(.90,8*sc/err)),b,sc,1);
+           const after=D(limb(a,1,b,sc).tipWorld,goal);
+           tallyM46.frames++;tallyM46.before+=err/sc;
+           if(!Number.isFinite(after)||after>=err){a.p.arms[1]=old;tallyM46.rejected++;tallyM46.after+=err/sc;}
+           else{tallyM46.accepted++;tallyM46.after+=after/sc;}
+          }
+          function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){'''),
+            ('     groundEntry30(fs,b,now,tr,live,end,dt);','     groundEntry30(fs,b,now,tr,live,end,dt);\n     matAnchor46(fs,b,sc,now,tr,live,end);'),
+            ('window.ringsideMotionM43={diagnostics:', 'window.ringsideMotionM46={diagnostics:()=>({...tallyM46})};\nwindow.ringsideMotionM43={diagnostics:')]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          out=s.encode('utf-8')
+          assert len(out)==7916618
+          assert hashlib.sha256(out).hexdigest()=='3a331bea3a0a0992d3fe7f659a0ee782d32b525bde9cfecad95b71f6cdc3b1d5'
+          Path('mma-career-v222-M46.html').write_bytes(out)
+          PY
+          test "$(git hash-object mma-career-v222-M46.html)" = 5c47185913250e319622c3b2eafe184cf2dc19d2
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M46.html
+          git commit -m 'Preserve exact browser-tested M46 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M46
