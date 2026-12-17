@@ -1,3 +1,4 @@
+<!-- 222-M42 SHOT HANDOFF: shared pre-contact entry clock and planted-foot IK for failed takedowns. -->
 <!-- 222-M41 RECOVERY BALANCE: anchor-preserving recovery after paired exchanges. -->
 <!-- 222-M40 COMBO FLOW: upper-body handoffs with independently preserved foot anchors. -->
 <!-- 222-M39 LOW CHECK: relative receiving-leg recoil and guard return. -->
@@ -8782,6 +8783,31 @@ function comboHandoff40(f,prior,weight,b,sc,tally=tallyM40){
  }
  f.p=raw;tally.rejected++;return false;
 }
+// M42: a failed shot previously entered the generic per-actor pose mixer.
+// It could blend past the shot's contact, especially at 4x, and drag the
+// planted ankles backward. Both athletes now share a short entry clock.
+// A successful takedown stays exclusively with the paired mat director.
+const tallyM42={started:0,frames:0,reduced:0,rejected:0,maxFootError:0,released:0};
+function shotHandoff42(fs,b,sc,now,live,current,dt){
+ const shots=live.filter(a=>a?.k==='takedown'&&!a.hit);
+ const a=shots[0],valid=shots.length===1&&b.range===2&&!view.tr&&!view.end&&
+   !current.some(Boolean)&&live.every(x=>!x||x===a||x.k==='guard'||x.k==='recoil')&&dt>0&&dt<=100;
+ if(!valid){scene.shot42=null;return false;}
+ const phase=phase7(a,now),until=Math.min(.30,a.contact-.08);
+ if(scene.shot42?.a!==a){
+   // Even when sampled late, prevent the generic link from crossing impact.
+   const source=scene.last&&scene.inStand7&&phase<until-.025?scene.last.map(captureActor):null;
+   scene.shot42={a,source,phase};scene.link7=[null,null];scene.recovery23=null;
+   if(source)tallyM42.started++;
+ }
+ const q=scene.shot42;
+ if(q.source&&phase<until){
+   const weight=.82*(1-step(phase,q.phase,until));
+   for(const f of fs)comboHandoff40(f,q.source[f.i],weight,b,sc,tallyM42);
+ }else if(q.source){q.source=null;tallyM42.released++;}
+ // No second legacy handoff on either actor during the shot.
+ scene.link7=[null,null];return true;
+}
 function standing7(fs,b,sc,now,live,dt,target){
  motion7.frames++;
  if(view.tr?.kind51==='down'){
@@ -8840,6 +8866,7 @@ function standing7(fs,b,sc,now,live,dt,target){
  // Use a short transition only when the previous motion really was interrupted.
  // Applying two independent blends to every new move makes the first frames stall.
  scene.link7??=[null,null];
+ const shot42=shotHandoff42(fs,b,sc,now,live,current,dt);
  for(const f of fs){
    const i=f.i,q=current[i],old=prev[i],a=live[i],other=current[1-i];
    const enter=scene.last&&(!scene.inStand7||scene.reframe7);
@@ -8850,7 +8877,7 @@ function standing7(fs,b,sc,now,live,dt,target){
    // retain the pre-contact pose when there is time to finish the handoff.
    const reply=(b.speed34||1)===1&&q&&!old&&other&&other.hit&&other===otherOld&&!q.leggy&&!q.feint&&!other.feint&&!enter&&
      phase7(other.act,now)>=other.act.contact+.065&&phase7(other.act,now)<.86;
-   if(scene.last&&(reply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
+   if(!shot42&&scene.last&&(reply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
       !q&&a!==scene.lastKey[i]&&(a?.k==='takedown'||a?.k==='guard'))){
      // M17: finish a pose handoff before either striker's protected contact.
      const priorPhase=old?phase7(old.act,now):0;
@@ -10329,7 +10356,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
      standing7(fs,b,sc,now,live,dt,target||scene35.positions);
    }else{
      if(scene.inStand7&&tr&&scene.last)scene.bridge7={at:tr.t,pose:scene.last,d:Math.min(162,.24*tr.d)};
-     scene.inStand7=false;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;
+     scene.inStand7=false;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;scene.shot42=null;
      choreograph(fs,live,b,sc,now,tr,end);
      pairedMat(fs,b,sc,now,tr,live,end);
      const paired9=pairTransferM9(fs,b,sc,now,tr,live,end,dt);
@@ -10409,13 +10436,14 @@ window.ringsideMotionM37={diagnostics:()=>({...tallyM37})};
 window.ringsideMotionM35={diagnostics:()=>({...tallyM35})};
 window.ringsideMotionM40={diagnostics:()=>({...tallyM40})};
 window.ringsideMotionM41={diagnostics:()=>({...tallyM41})};
+window.ringsideMotionM42={diagnostics:()=>({...tallyM42})};
 window.ringsideMotionM8={diagnostics:()=>({...tallyM8})};
 window.ringsideMotionM7={owns:isStand,diagnostics:()=>({...motion7})};
 window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M41';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M42';
 })();
 
 </script>
