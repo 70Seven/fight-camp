@@ -1,0 +1,58 @@
+name: Reconstruct verified M55 candidate
+on:
+  push:
+    branches: [candidate/222-M55]
+    paths: [.github/workflows/reconstruct-m55.yml]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify exact tested bytes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='df0a051ed79972c480db3309fd099610bd791e01ea94063c38f1e41b35810b7d'
+          s=raw.decode('utf-8')
+          a=""" if(active){scene.depth54=null;return fallback;}
+          """
+          c=""" if(!q||q.tr!==tr||now<q.now){q=scene.depth54={tr,now,front:t>=.79?next:old};if(q.front===next)tallyM54.deadlineTransfers++;}
+           q.now=now;
+           if(q.front===old&&t>=.28&&(gap>=3.5||t>=.79)){"""
+          d=""" if(!q||q.tr!==tr||now<q.now){q=scene.depth54={tr,now,front:t>=.79?next:old,interrupted:false};if(q.front===next)tallyM54.deadlineTransfers++;}
+           q.now=now;
+           // M55: an actual attack no longer destroys the occlusion latch. A strike
+           // from the new controlling position owns the foreground after the handoff;
+           // when it expires, the same reversal cannot roll visually back underneath.
+           if(active){
+             tallyM55.attackFrames++;
+             if(!q.interrupted){q.interrupted=true;tallyM55.interruptions++;}
+             if(q.front===old){q.front=next;tallyM55.attackHandoffs++;}
+             if(fallback!==next)tallyM55.staleFallbacks++;
+             return next;
+           }
+           if(q.interrupted){tallyM55.recoveryFrames++;return next;}
+           if(q.front===old&&t>=.28&&(gap>=3.5||t>=.79)){"""
+          pairs=[(a,''),(c,d),('const tallyM54={frames:','const tallyM55={attackFrames:0,interruptions:0,attackHandoffs:0,staleFallbacks:0,recoveryFrames:0};\nconst tallyM54={frames:'),('window.ringsideMotionM54={depthOrder:','window.ringsideMotionM55={diagnostics:()=>({...tallyM55})};\nwindow.ringsideMotionM54={depthOrder:'),("logo.textContent='222 M54'","logo.textContent='222 M55'"),('<title>FIGHT CAMP V222-M54 — REVERSAL DEPTH</title>','<title>FIGHT CAMP V222-M55 — REVERSAL CONTINUITY</title>')]
+          for a,b in pairs:
+              assert s.count(a)==1, a
+              s=s.replace(a,b)
+          s='<!-- 222-M55 REVERSAL CONTINUITY: keep the foreground latch across genuine attack interruptions. -->\n'+s
+          data=s.encode('utf-8')
+          assert len(data)==7933001
+          assert hashlib.sha256(data).hexdigest()=='cbdb96cfa4be334c96e030151d4d791007ee5c801a380198399346c44e205610'
+          Path('mma-career-v222-M55.html').write_bytes(data)
+          PY
+          test "$(git hash-object mma-career-v222-M55.html)" = eaaab51e669b20f3128eacfa75a55e44828cfb89
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M55.html
+          git commit -m 'Archive byte-verified M55 candidate'
+          git push origin HEAD:candidate/222-M55
