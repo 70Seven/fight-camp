@@ -1,0 +1,21 @@
+name: Verify published M53
+on:
+  push:
+    branches: ['candidate/222-M53']
+    paths: ['.github/workflows/verify-m53.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare live Pages bytes with tested candidate
+        run: |
+          set -eu
+          for n in $(seq 1 12); do
+            if curl -fLsS --max-time 25 "https://70seven.github.io/fight-camp/?verify=m53-$n" -o /tmp/m53.html; then
+              if python3 -c 'import hashlib; d=open("/tmp/m53.html","rb").read(); h=hashlib.sha256(d).hexdigest(); g=hashlib.sha1(b"blob "+str(len(d)).encode()+b"\0"+d).hexdigest(); print(len(d),h,g); assert len(d)==7930146 and h=="9f59f469b3e0635751959c0269d1f001293b5f6946abb285a3cb181c1bd603cb" and g=="d5b915e5f1a5e2b0a89274432acd8189d5ef8b0a"'; then exit 0; fi
+            fi
+            sleep 10
+          done
+          exit 1
