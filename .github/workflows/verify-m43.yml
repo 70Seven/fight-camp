@@ -1,0 +1,20 @@
+name: Verify published M43 bytes
+on:
+  push:
+    branches: [candidate/222-M43]
+    paths: [.github/workflows/verify-m43.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check actual GitHub Pages response
+        run: |
+          for n in $(seq 1 24); do
+            if curl --fail --silent --show-error --location --max-time 20 "https://70seven.github.io/fight-camp/?verify=222-M43-$n" -o /tmp/published.html && python3 -c 'from pathlib import Path; import hashlib; a=Path("/tmp/published.html").read_bytes(); print(len(a),hashlib.sha256(a).hexdigest()); assert len(a)==7912762; assert hashlib.sha256(a).hexdigest()=="4945d88e0381c44fa17a8fac8df9a055d3dddab5217677793ebb6910970083d9"; assert hashlib.sha1(b"blob "+str(len(a)).encode()+b"\0"+a).hexdigest()=="d29c2ea28ea5ce9105345cb413a0f02bcc674f93"'; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
