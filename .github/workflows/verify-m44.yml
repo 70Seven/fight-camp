@@ -1,0 +1,25 @@
+name: Verify published M44 bytes
+on:
+  push:
+    branches: ['verify/222-M44']
+    paths: ['.github/workflows/verify-m44.yml']
+permissions:
+  contents: read
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check public HTML against tested candidate
+        run: |
+          set -eu
+          for i in $(seq 1 24); do
+            if curl --fail --silent --show-error --max-time 25 "https://70seven.github.io/fight-camp/?v=222-M44&verify=$i" -o /tmp/fc.html; then
+              size=$(wc -c < /tmp/fc.html)
+              sha=$(sha256sum /tmp/fc.html | cut -d' ' -f1)
+              blob=$(git hash-object /tmp/fc.html)
+              echo "Attempt $i: $size $sha $blob"
+              if [ "$size" = 7914533 ] && [ "$sha" = 265303ffbd3dd7956c22108d2b61d74982607a810f3528a44bf9a44c34f93ddf ] && [ "$blob" = 08b6170ac6cca94569a2e7ced39b6f54e07e4ee9 ]; then exit 0; fi
+            fi
+            sleep 10
+          done
+          exit 1
