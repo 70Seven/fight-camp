@@ -1,0 +1,46 @@
+--- a/index.html
++++ b/index.html
+@@ -0,0 +1 @@
++<!-- 222-M50 REVERSAL ARC: bounded pelvis lift and head/chest clearance in sweeps. -->
+@@ -27 +28 @@
+-<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M49 — RISE TO GUARD</title><style>
++<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M50 — REVERSAL ARC</title><style>
+@@ -10512,0 +10514,31 @@
++// M50: a sweep has a loaded hip, a lifted transfer, and a settled mount.
++// Keep the original roll spline and support endpoints. Correct only the actual
++// reversal, and only where the new upper fighter would intersect the other head
++// or chest. The render-only correction yields to a real strike or submission.
++const tallyM50={frames:0,accepted:0,rejected:0,before:0,after:0,maxHipLift:0,maxFootShift:0,maxKneeShift:0};
++function reversalClear50(fs,b,sc,now,tr,live,end){
++ if(!tr||end||view.pair||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||b.pos!==tr.toPos||!(sc>0)||!(tr.d>0))return;
++ if(live.some(m=>m&&m!==reversalTokens47.get(tr)&&['ground','submission','takedown','jab','punch','counter','kick','highkick','knee'].includes(m.k)))return;
++ const t=C((now-tr.t)/tr.d),w=gate(t,.20,.42,.64,.90);if(w<=0)return;
++ const a=fs[tr.toPos===1?0:1],v=fs[1-a.i];
++ const pts=f=>{const hip=contact56(f,R.hip,sc,b),neck=contact56(f,R.neck,sc,b);return [head(f,b,sc),P(hip,neck,.70),P(hip,neck,.35),hip]};
++ const fixed=pts(v),before=pts(a);
++ const score=p=>{let n=0;for(const [i,j,r,k] of [[0,0,27,1],[0,1,24,.8],[1,0,24,.8],[1,1,22,.65],[2,2,15,.3]]){const gap=Math.max(0,r-D(p[i],fixed[j])/sc);n+=gap*gap*k;}return n;};
++ const raw=score(before);if(!Number.isFinite(raw)||raw<.2)return;
++ const base=clone(a.p),feet=[0,1].map(j=>limb(a,j,b,sc,true));
++ let best=null,bestScore=raw;
++ // Lift the pelvis rather than translating the entire fighter. Test two
++ // directions of trunk rotation: the less obstructed path is selected.
++ for(const turn of [0,-.07,.07])for(const factor of [1,.55]){
++   a.p=clone(base);a.p.dy-=40*w*factor;a.p.angle+=turn*w*factor;
++   for(let j=0;j<2;j++)leg(a.p,j,loc(a,b,sc,feet[j].tipWorld));
++   const after=pts(a),cost=score(after),sol=[0,1].map(j=>limb(a,j,b,sc,true));
++   const foot=Math.max(...sol.map((q,j)=>D(q.tipWorld,feet[j].tipWorld)/sc));
++   const knee=Math.max(...sol.map((q,j)=>D(q.midWorld,feet[j].midWorld)/sc));
++   const lift=(before[3][1]-after[3][1])/sc;
++   if(!Number.isFinite(cost+foot+knee+lift)||foot>1.5||knee>8||lift<0||lift>7||cost>=bestScore-.02)continue;
++   bestScore=cost;best={p:clone(a.p),foot,knee,lift};
++ }
++ a.p=best?best.p:base;tallyM50.frames++;tallyM50.before+=raw;tallyM50.after+=bestScore;
++ if(best){tallyM50.accepted++;tallyM50.maxHipLift=Math.max(tallyM50.maxHipLift,best.lift);tallyM50.maxFootShift=Math.max(tallyM50.maxFootShift,best.foot);tallyM50.maxKneeShift=Math.max(tallyM50.maxKneeShift,best.knee);}else tallyM50.rejected++;
++}
+@@ -10586,0 +10619 @@
++   reversalClear50(fs,b,sc,now,tr,live,end);
+@@ -10646,0 +10680 @@
++window.ringsideMotionM50={diagnostics:()=>({...tallyM50})};
+@@ -10654 +10688 @@
+-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M49';
++const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M50';
