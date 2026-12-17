@@ -1,0 +1,18 @@
+name: Verify published M42
+on:
+  push:
+    branches: [candidate/222-M42]
+    paths: [.github/workflows/verify-m42.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check live Pages bytes and hash
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsSL --max-time 30 "https://70seven.github.io/fight-camp/?v=222-M42&check=$attempt" -o /tmp/published.html && python3 -c 'from pathlib import Path; import hashlib; b=Path("/tmp/published.html").read_bytes(); print(len(b),hashlib.sha256(b).hexdigest()); assert len(b)==7910706 and hashlib.sha256(b).hexdigest()=="9088eaf8c31bde9f30035ff9daff4a48a5cc61f959148460e9c4d8650f0f5a57" and hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()=="c1c688186dc12eca66c0220ad6bfdb8b9c3fab7c"'; then exit 0; fi
+            sleep 10
+          done
+          exit 1
