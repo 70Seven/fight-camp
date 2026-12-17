@@ -1,0 +1,24 @@
+name: Preserve M50 exact candidate
+on:
+  push:
+    branches: ['candidate/222-M50']
+    paths: ['.github/workflows/preserve-m50.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          test "$(git hash-object index.html)" = 1e7164d5239c6a89bf6530c6c168b2d3db86f457
+          git apply --unidiff-zero M50.patch
+          test "$(git hash-object index.html)" = 2e3b46ac1952c8e8e164b61de4d1983d922032df
+          echo '8a2abb45782c9b8b033b77fa0ee905e183fcbb6655be31a0f54b340c4bd5751c  index.html' | sha256sum -c -
+          cp index.html mma-career-v222-M50.html
+          git restore index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M50.html
+          git commit -m 'Preserve exact browser-tested M50 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M50
