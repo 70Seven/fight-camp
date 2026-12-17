@@ -1,0 +1,22 @@
+name: Reconstruct tested M51
+on:
+  push:
+    branches: ['candidate/222-M51']
+    paths: ['.github/workflows/reconstruct-m51.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild exact tested HTML
+        run: |
+          set -eu
+          python3 patch_m51.py
+          git hash-object mma-career-v222-M51.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mma-career-v222-M51.html
+          git commit -m "Archive byte-identical M51 tested HTML"
+          git push origin HEAD:refs/heads/candidate/222-M51
