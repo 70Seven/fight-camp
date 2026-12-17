@@ -1,0 +1,30 @@
+name: Verify public M61 HTML
+on:
+  push:
+    branches: ['candidate/222-M61']
+    paths: ['.github/workflows/verify-m61.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Compare HTTPS response with the tested candidate
+        run: |
+          set -eu
+          for n in $(seq 1 12); do
+            if curl --fail --silent --show-error --location --max-time 15 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?v=222-M61&verify=$n" -o "$RUNNER_TEMP/public.html"; then
+              size=$(wc -c < "$RUNNER_TEMP/public.html")
+              hash=$(sha256sum "$RUNNER_TEMP/public.html" | cut -d' ' -f1)
+              blob=$(git hash-object "$RUNNER_TEMP/public.html")
+              printf 'bytes=%s sha256=%s blob=%s\n' "$size" "$hash" "$blob"
+              if [ "$size" = 7942461 ] && [ "$hash" = 8f317f0c43f4b228c0f905f45fcda862db52a0a6bc334e05b1abf1344d7affe3 ] && [ "$blob" = 1309c5bf95d85aa05988cb7d4f7af504f53c4b06 ]; then
+                echo 'Public M61 exact match'
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          echo 'Public M61 exact match not observed'
+          exit 1
