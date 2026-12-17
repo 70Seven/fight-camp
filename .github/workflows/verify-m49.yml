@@ -1,0 +1,21 @@
+name: Verify published M49
+on:
+  push:
+    branches: ['candidate/222-M49']
+    paths: ['.github/workflows/verify-m49.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare live Pages bytes with tested candidate
+        run: |
+          set -eu
+          for n in $(seq 1 12); do
+            if curl -fLsS --max-time 25 "https://70seven.github.io/fight-camp/?verify=m49-$n" -o /tmp/m49.html; then
+              if python3 -c 'import hashlib; d=open("/tmp/m49.html","rb").read(); h=hashlib.sha256(d).hexdigest(); g=hashlib.sha1(b"blob "+str(len(d)).encode()+b"\0"+d).hexdigest(); print(len(d),h,g); assert len(d)==7923192 and h=="9f667884df32f0151fbb98c2f80715cc08bcdcc64d3ef18cc47aae1698b33fb1" and g=="1e7164d5239c6a89bf6530c6c168b2d3db86f457"'; then exit 0; fi
+            fi
+            sleep 10
+          done
+          exit 1
