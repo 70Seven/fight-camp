@@ -1,0 +1,34 @@
+name: Preserve M43 verified candidate
+on:
+  push:
+    branches: [candidate/222-M43]
+    paths: [.github/workflows/preserve-m43.yml]
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce exact browser-tested bytes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          raw=Path("index.html").read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="9088eaf8c31bde9f30035ff9daff4a48a5cc61f959148460e9c4d8650f0f5a57"
+          s=raw.decode("utf-8")
+          for a,b in json.loads(r'''[["<title>FIGHT CAMP V222-M41 — RECOVERY BALANCE</title>","<title>FIGHT CAMP V222-M43 — SPRAWL CONTACT</title>"],["<!-- 222-M42 SHOT HANDOFF:","<!-- 222-M43 SPRAWL CONTACT: shoulder-tracked defensive frames on failed shots. -->\n<!-- 222-M42 SHOT HANDOFF:"],["function standing7(fs,b,sc,now,live,dt,target){","// M43: failed-shot defence should follow the shooter's actual shoulders,\n// rather than a fixed glove target in the defender's local rig. Only the\n// defender's arms change. A committed strike or successful shot is excluded.\nconst tallyM43={frames:0,arms:0,improved:0,maxBefore:0,maxAfter:0};\nfunction sprawlContact43(fs,b,sc,now,live,current){\n const i=live.findIndex(a=>a?.k==='takedown'&&!a.hit);\n if(i<0||b.range!==2||view.tr||view.end||current.some(Boolean))return;\n const a=live[i],o=live[1-i];\n if(o&&o.k!=='guard'&&o.k!=='recoil')return;\n const p=phase7(a,now),w=gate(p,.30,.43,.59,.84);\n if(w<=0)return;\n const shooter=fs[i],def=fs[1-i];\n const [sx,sy]=body(shooter,b,sc);\n // The two hands frame opposite sides of the upper torso, not the head.\n const goals=[0,1].map(j=>shift(world(shooter,b,sc,sh(shooter.p,j)),\n   -shooter.dir*(j?12:16)*sx,-9*sy));\n const tips=[0,1].map(j=>limb(def,j,b,sc).tipWorld);\n const direct=D(tips[0],goals[0])+D(tips[1],goals[1]);\n const crossed=D(tips[0],goals[1])+D(tips[1],goals[0]);\n // Freeze assignment for the whole contact window, avoiding mid-shot swaps.\n const state=scene.shot42;\n if(!state||state.a!==a)return;\n state.frame43??=direct<=crossed?[0,1]:[1,0];\n for(let j=0;j<2;j++){\n   const goal=goals[state.frame43[j]],old=def.p.arms[j];\n   const before=D(tips[j],goal),[dx,dy]=body(def,b,sc);\n   const cap=100*Math.min(dx,dy);\n   if(!(before>.03*sc&&Number.isFinite(before)))continue;\n   const blend=Math.min(.82*w,cap/before);\n   reach(def,j,goal,b,sc,blend);\n   const solved=limb(def,j,b,sc),after=D(solved.tipWorld,goal);\n   if(!Number.isFinite(after)||after>before){def.p.arms[j]=old;continue;}\n   tallyM43.arms++;if(after<before-.01*sc)tallyM43.improved++;\n   tallyM43.maxBefore=Math.max(tallyM43.maxBefore,before/sc);\n   tallyM43.maxAfter=Math.max(tallyM43.maxAfter,after/sc);\n }\n tallyM43.frames++;\n}\nfunction standing7(fs,b,sc,now,live,dt,target){"],["const shot42=shotHandoff42(fs,b,sc,now,live,current,dt);","const shot42=shotHandoff42(fs,b,sc,now,live,current,dt);\n if(shot42)sprawlContact43(fs,b,sc,now,live,current);"],["window.ringsideMotionM42={diagnostics:()=>({...tallyM42})};","window.ringsideMotionM42={diagnostics:()=>({...tallyM42})};\nwindow.ringsideMotionM43={diagnostics:()=>({...tallyM43})};"],["logo.textContent='222 M42'","logo.textContent='222 M43'"]]'''):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          out=s.encode("utf-8")
+          assert len(out)==7912762
+          assert hashlib.sha256(out).hexdigest()=="4945d88e0381c44fa17a8fac8df9a055d3dddab5217677793ebb6910970083d9"
+          assert hashlib.sha1(b"blob "+str(len(out)).encode()+b"\0"+out).hexdigest()=="d29c2ea28ea5ce9105345cb413a0f02bcc674f93"
+          Path("mma-career-v222-M43.html").write_bytes(out)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mma-career-v222-M43.html
+          git commit -m "Preserve exact browser-tested M43 HTML"
+          git push origin HEAD:candidate/222-M43
