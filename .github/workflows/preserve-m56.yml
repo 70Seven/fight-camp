@@ -1,0 +1,64 @@
+name: Preserve tested M56
+on:
+  push:
+    branches: [candidate/222-M56]
+    paths: ['.github/workflows/preserve-m56.yml']
+permissions:
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact tested bytes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html'); raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='cbdb96cfa4be334c96e030151d4d791007ee5c801a380198399346c44e205610'
+          s=raw.decode('utf-8')
+          def rep(a,b):
+           global s
+           assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
+          rep('const reversalTokens47=new WeakMap();','''const reversalTokens47=new WeakMap();
+          // M56: identity-only marker survives an immediate second reversal; never classify a genuine attack by name alone.
+          const reversalPoseTokens56=new WeakSet();
+          const tallyM56={tokens:0,priorTokensIgnored:0,chainStarts:0,chainCarried:0,chainAlreadyFront:0};
+          function realReversalAttack56(m,tr){
+           if(!m)return false;
+           if(reversalPoseTokens56.has(m)){if(m!==reversalTokens47.get(tr))tallyM56.priorTokensIgnored++;return false;}
+           return ['ground','submission','takedown','jab','punch','counter','kick','highkick','knee'].includes(m.k);
+          }''')
+          rep("&&!m.sub88)reversalTokens47.set(tr,m);","&&!m.sub88){reversalTokens47.set(tr,m);reversalPoseTokens56.add(m);tallyM56.tokens++;}")
+          a="m&&m!==reversalTokens47.get(tr)&&['ground','submission','takedown','jab','punch','counter','kick','highkick','knee'].includes(m.k)";assert s.count(a)==2;s=s.replace(a,'realReversalAttack56(m,tr)')
+          rep("m&&now>=m.t&&now<m.t+m.d&&m!==reversalTokens47.get(tr)&&['ground','submission','takedown','jab','punch','counter','kick','highkick','knee'].includes(m.k)","m&&now>=m.t&&now<m.t+m.d&&realReversalAttack56(m,tr)")
+          rep("if(!q||q.tr!==tr||now<q.now){q=scene.depth54={tr,now,front:t>=.79?next:old,interrupted:false};if(q.front===next)tallyM54.deadlineTransfers++;}","""if(!q||q.tr!==tr||now<q.now){
+             // A counter-sweep may start before the first roll is visually complete.
+             // Preserve the last painted foreground, not the already-updated game role.
+             const chain=!!q&&q.tr!==tr&&q.round===b.r&&now>=q.now&&tr.t>=q.tr.t&&tr.t<q.tr.t+q.tr.d&&q.tr.toPos===tr.fromPos;
+             const initial=t>=.79?next:chain?q.front:old;
+             if(chain){tallyM56.chainStarts++;if(initial===q.front)tallyM56.chainCarried++;if(initial===next)tallyM56.chainAlreadyFront++;}
+             q=scene.depth54={tr,now,front:initial,interrupted:false};
+             if(q.front===next&&t>=.79)tallyM54.deadlineTransfers++;
+           }""")
+          rep('const tallyM55={', 'const depthLatch56=new WeakMap();\nconst tallyM55={')
+          rep('||!scene||scene.b!==b)return fallback;', '||!scene||scene.b!==b){depthLatch56.delete(b);return fallback;}')
+          rep('let q=scene.depth54;', 'let q=depthLatch56.get(b);')
+          rep('q=scene.depth54={tr,now,front:initial,interrupted:false};', 'q={tr,now,round:b.r,front:initial,interrupted:false};depthLatch56.set(b,q);')
+          rep('window.ringsideMotionM55={diagnostics:()=>({...tallyM55})};','window.ringsideMotionM56={diagnostics:()=>({...tallyM56})};\nwindow.ringsideMotionM55={diagnostics:()=>({...tallyM55})};')
+          rep("logo.textContent='222 M55'","logo.textContent='222 M56'")
+          s='<!-- 222-M56 COUNTER ROLL: carry painted depth into a chained reversal and distinguish prior position tokens. -->\n'+s
+          out=s.encode('utf-8')
+          assert len(out)==7933988
+          assert hashlib.sha256(out).hexdigest()=='631ba03415096ffc6e6b3d2f08f5aafbde396b0e991afc964bfd1c81d97a0b38'
+          assert hashlib.sha1(('blob '+str(len(out))+'\0').encode()+out).hexdigest()=='74d08d88bc4c4b2ec6952e394378d610f77feec0'
+          Path('mma-career-v222-M56.html').write_bytes(out)
+          
+          PY
+          git hash-object mma-career-v222-M56.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M56.html
+          git commit -m 'Preserve exact verified M56 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M56
