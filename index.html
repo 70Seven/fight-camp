@@ -1,3 +1,4 @@
+<!-- 222-M64 MAT GUARD: anticipatory defensive frame with smooth release. -->
 <!-- 222-M63 MOUNT POSTURE: upright load and recovery with preserved contact geometry. -->
 <!-- 222-M62 MAT FRAME: planted defensive hip bridge and staggered mount support. -->
 <!-- 222-M61 MOUNT BASE: authored kneeling support and opaque far-leg occlusion. -->
@@ -9296,6 +9297,18 @@ function matFrame62(v,b,sc,weight,absorbed,missed,pulse,slip){
  tallyM62.rejected++;
 }
 window.ringsideMotionM61={diagnostics:()=>({...tallyM61})};
+// M64: a real guard command must read as a different pose before contact.
+// The clock is the animation clock, not a timer; reset by scene or position.
+const tallyM64={braced:0,player:0,enemy:0,release:0,peak:0};
+window.ringsideMotionM64={diagnostics:()=>({...tallyM64})};
+function matBrace64(v,b,now){
+ const active=v.i?!!(b.iq43?.opGuardUntil>b.turn):b.guard>0;
+ let q=scene.brace64;
+ if(!q||q.i!==v.i||now<q.now||now-q.now>180){q=scene.brace64={i:v.i,now,value:0};}
+ const dt=Math.min(50,Math.max(0,now-q.now));q.now=now;
+ q.value=L(q.value,active?1:0,1-Math.exp(-dt/(active?75:110)));
+ return {value:q.value,active};
+}
 function mount(fs,live,b,sc,now,weight){
  if(weight<=0)return;
  const a=fs[b.pos===-1?1:0],v=fs[1-a.i],act=live[a.i];
@@ -9363,8 +9376,15 @@ function mount(fs,live,b,sc,now,weight){
  const hip=contact56(v,R.hip,sc,b),neck=contact56(v,R.neck,sc,b),face=head(v,b,sc);
  if(defend){
    const shield=absorbed?pulse:0;
-   reach(v,0,shift(face,-d*(block?11-3*shield:16+3*slip)*sc,-(block?7-2*shield:5)*sc),b,sc,weight*(.51+(block?.45:.08)*guard));
-   reach(v,1,shift(neck,-d*(9-3*shield)*sc,-(10+4*shield)*sc),b,sc,weight*(.74+.18*shield));
+   const brace=matBrace64(v,b,now),pre=brace.value*(hit?1-step(p,0,.15):1);
+   // Both gloves frame the head, with separate near/far targets. As an
+   // actual strike extends, the M59/M62 receipt-driven reaction takes over.
+   const front=shift(face,-d*(block?11-3*shield:16+3*slip)*sc,-(block?7-2*shield:5)*sc);
+   const rear=shift(neck,-d*(9-3*shield)*sc,-(10+4*shield)*sc);
+   const raisedFront=shift(face,-d*8*sc,-13*sc),raisedRear=shift(face,d*5*sc,-8*sc);
+   reach(v,0,P(front,raisedFront,pre),b,sc,weight*L(.51+(block?.45:.08)*guard,.92,pre));
+   reach(v,1,P(rear,raisedRear,pre),b,sc,weight*L(.74+.18*shield,.92,pre));
+   if(pre>.025){tallyM64.braced++;tallyM64[v.i?'enemy':'player']++;if(!brace.active)tallyM64.release++;tallyM64.peak=Math.max(tallyM64.peak,pre);}
  }
  const anchor=P(hip,neck,.48),def=limb(v,0,b,sc).tipWorld;
  reach(leader,1,shift(anchor,d*4*sc,-6*sc),b,sc,1);
@@ -9487,6 +9507,7 @@ function choreograph(fs,live,b,sc,now,tr,end){
    const blend=scene.matReturn==null?1:step(now-scene.matReturn,0,120);
    mount(fs,live,b,sc,now,k*blend)
  }
+ if(end||tr||b.range!==3||live.some(x=>x?.k==='submission'))scene.brace64=null;
  if(!end&&!tr&&b.range<3&&!live.some(a=>a&&kinds.has(a.k)))stance(fs,live,b,sc,now);
  // Blend a superseding move from the previous painted pose, including quick AI responses.
  for(const f of fs){
@@ -10975,7 +10996,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M63';document.title='FIGHT CAMP — Ver.222-M63';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M64';document.title='FIGHT CAMP — Ver.222-M64';
 })();
 
 </script>
