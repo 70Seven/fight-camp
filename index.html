@@ -1,3 +1,4 @@
+<!-- 222-M69 MOUNT BALANCE: projected paired pelvis and support-base alignment. -->
 <!-- 222-M68 SEAM FLOW: continuous belt/cuff clipping through mat transitions. -->
 <!-- 222-M67 MAT SEAMS: separate moving shorts cuffs from the rigid belt on stable mount. -->
 <!-- 222-M66 MAT SUPPORT: staggered grounded support and independent foot articulation. -->
@@ -9297,6 +9298,31 @@ window.ringsideMotionM67={diagnostics:()=>({...tallyM67})};
 // of the receiving fighter. These targets are independent of damage/RNG.
 const tallyM66={frames:0,accepted:0,rejected:0,player:0,enemy:0,footFrames:0};
 window.ringsideMotionM66={diagnostics:()=>({...tallyM66})};
+// M69: align the rider over the receiver's lower abdomen, not the near
+// knee. Shift the complete support base with the pelvis before solving
+// the posting and striking hands. This is projected 2D choreography only.
+// Use the existing stable pose as a fallback on extreme body proportions.
+const tallyM69={frames:0,accepted:0,rejected:0,clearanceBefore:0,clearanceAfter:0,maxShift:0};
+function mountBase69(top,bottom,b,sc){
+ const t=captureActor(top),v=captureActor(bottom);
+ const hip=f=>world(f,b,sc,rot(f.p,R.hip));
+ const neck=world(v,b,sc,rot(v.p,R.neck));
+ const goal=P(hip(v),neck,.235),shiftX=C(goal[0]-hip(t)[0],-8*sc,8*sc);
+ const gap=(a,z)=>{const A=limb(a,0,b,sc,true),B=limb(z,0,b,sc,true);return Math.min(D(A.tipWorld,B.midWorld),D(A.tipWorld,B.tipWorld),D(A.midWorld,B.midWorld))/sc;};
+ const before=gap(top,bottom);
+ tallyM69.frames++;
+ t.x+=shiftX;
+ // Slightly extend the receiving fighter's near shin, and settle both
+ // rider ankles toward the mat. Do not change the skeleton lengths.
+ leg(t.p,0,[112,732]);leg(t.p,1,[251,727]);
+ leg(v.p,0,[475,724]);
+ const valid=f=>[0,1].every(j=>{const l=limb(f,j,b,sc,true);return [...l.mid,...l.tip].every(Number.isFinite)&&D(l.tip,f.p.legs[j].target)<=12&&l.mid[1]<=764&&l.tip[1]<=744;});
+ const after=gap(t,v);
+ if(!valid(t)||!valid(v)||!Number.isFinite(after)||after<before+.2){tallyM69.rejected++;return;}
+ top.x=t.x;top.p=t.p;bottom.p=v.p;
+ tallyM69.accepted++;tallyM69.clearanceBefore+=before;tallyM69.clearanceAfter+=after;tallyM69.maxShift=Math.max(tallyM69.maxShift,Math.abs(shiftX)/sc);
+}
+window.ringsideMotionM69={diagnostics:()=>({...tallyM69})};
 function matSupport66(a,v,b,sc,weight){
  if(view.tr||view.end||view.rm||weight<.999||!['idle','guard','recoil'].includes(v.k))return;
  tallyM66.frames++;
@@ -9309,7 +9335,7 @@ function matSupport66(a,v,b,sc,weight){
  };
  const top=stable(a,[[112,721],[251,716]]),bottom=stable(v,[[455,724],[540,718]]);
  if(!top||!bottom){tallyM66.rejected++;return;}
- a.p=top.p;v.p=bottom.p;
+ mountBase69(top,bottom,b,sc);a.x=top.x;a.p=top.p;v.p=bottom.p;
  view.support66={top:a.i,bottom:v.i};tallyM66.accepted++;tallyM66[a.i?'enemy':'player']++;
 }
 // M62: visible lower-body reaction is distinct from head/arm recoil. Keep
@@ -11072,7 +11098,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M68';document.title='FIGHT CAMP — Ver.222-M68';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M69';document.title='FIGHT CAMP — Ver.222-M69';
 })();
 
 </script>
