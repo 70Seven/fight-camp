@@ -1,0 +1,66 @@
+name: Archive exact tested M82
+on:
+  push:
+    branches: ['candidate/222-M82']
+    paths: ['.github/workflows/archive-m82.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 8a485d0dd97ce2da915dbc862e771be4eaab8737
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='00dcb54a0977d0691130d7622849389b8699d253192595c906becc6841c296c6'
+          s=raw.decode()
+          for a,b in json.loads("[[\"<!-- 222-M81 POST SPACE:\",\"<!-- 222-M82 FINAL CONTACT: resolve the posting hand on the final paired pose. -->\\n<!-- 222-M81 POST SPACE:\"],[\"if(defend&&weight>.99)postClearance81(leader,v,b,sc,now,hip,neck,face,preview);\",\"if(preview&&defend&&weight>.99)postClearance81(leader,v,b,sc,now,hip,neck,face,true);\"],[\"window.ringsideMotionM81={diagnostics:()=>({...tallyM81})};\",\"window.ringsideMotionM81={diagnostics:()=>({...tallyM81})};\\n// M82: solve the support contact after every live paired pose mixer. M46,\\n// per-actor continuity and floor placement can otherwise erase M81's choice.\\n// A sweep/attack handoff owns its own pose; never rewrite it mid-bridge.\\nconst tallyM82={frames:0,accepted:0,protected:0,before:0,after:0,reset:0,maxHandShift:0};\\nfunction finalPost82(fs,b,sc,now,tr,live,end){\\n const i=b.pos===1?0:b.pos===-1?1:-1,a=fs[i],v=fs[1-i];\\n if(tr||end||b.range!==3||i<0||view.pair||live.some(m=>m?.k==='submission')){\\n   if(scene.post81)tallyM82.reset++;scene.post81=null;return;\\n }\\n if(scene.settle73||scene.attack74||scene.recovery76||scene.take9?.land||scene.ground30?.base||scene.release31){tallyM82.protected++;return;}\\n if(view.mount61!==i||!a?.top||!v||!['idle','guard','recoil'].includes(v.k)||!(sc>0))return;\\n const before=tallyM81.before,after=tallyM81.after,accepted=tallyM81.accepted,frames=tallyM81.frames;\\n const hand=limb(a,1,b,sc).tipWorld;\\n postClearance81(a,v,b,sc,now,contact56(v,R.hip,sc,b),contact56(v,R.neck,sc,b),head(v,b,sc),false);\\n if(tallyM81.frames===frames)return;\\n tallyM82.frames++;tallyM82.accepted+=tallyM81.accepted-accepted;\\n tallyM82.before+=tallyM81.before-before;tallyM82.after+=tallyM81.after-after;\\n tallyM82.maxHandShift=Math.max(tallyM82.maxHandShift,D(hand,limb(a,1,b,sc).tipWorld)/sc);\\n}\\nwindow.ringsideMotionM82={diagnostics:()=>({...tallyM82})};\"],[\"   settleRecovery76(fs,b,sc,now);\\n   for(const {q,t} of view.struck)\",\"   settleRecovery76(fs,b,sc,now);\\n   finalPost82(fs,b,sc,now,tr,live,end);\\n   for(const {q,t} of view.struck)\"],[\"logo.textContent='222 M81';document.title='FIGHT CAMP — Ver.222-M81'\",\"logo.textContent='222 M82';document.title='FIGHT CAMP — Ver.222-M82'\"]]"):
+              assert s.count(a)==1,a
+              s=s.replace(a,b)
+          raw=s.encode()
+          assert len(raw)==7978371
+          assert hashlib.sha256(raw).hexdigest()=='f7c630f4cc19462ca3fc27b802d2e195ee3ae4f4864442287d7740939ab23e18'
+          p.write_bytes(raw)
+          PY
+          test "$(git hash-object index.html)" = b83640991b714b997803f2effc1a2a04415ab657
+          cp index.html mma-career-v222-M82.html
+          cp index.html /tmp/m82-tested.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html mma-career-v222-M82.html
+          git commit -m "Archive exact tested M82 HTML"
+          git push origin HEAD:refs/heads/candidate/222-M82
+      - name: Prepare release commit without updating main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = c3cb5a4cf516c9c8987c73b3a51db70329e87862
+          git checkout --detach origin/main
+          cp /tmp/m82-tested.html index.html
+          cat > /tmp/m82-record <<'FC_RECORD'
+          ## 222-M82 FINAL CONTACT — 2026-12-19 JST
+          Base main c3cb5a4cf516c9c8987c73b3a51db70329e87862 / index 8a485d0dd97ce2da915dbc862e771be4eaab8737.
+          Candidate 7,978,371 bytes / SHA-256 f7c630f4cc19462ca3fc27b802d2e195ee3ae4f4864442287d7740939ab23e18 / Git blob b83640991b714b997803f2effc1a2a04415ab657.
+          - M81の支持腕選択が後続のM46・姿勢ミキサーで上書きされる構造を修正。最終描画姿勢で8候補を再評価し、パウンドの打撃腕、胴体、両脚、判定・セーブを変更しない。スイープ/連続技の補間は保護してこの補正を適用しない。寝技から離れた際は支持点キャッシュを破棄。
+          - Chromium 390×844の実パウンドと320×568の実ガード（戦闘時計停止）で最終姿勢の支持拳近接ペナルティ同一フレーム補正前後18839.95→3566.17 / 8141.30→769.56。採用108/121・54/119、保護9フレーム。全身衝突解消率でも旧版の比較でもない。M81の新規登録セーブ読込2/2完全一致、途中終了後復元2/2完全一致。新規登録から通常4倍AUTO自由戦無調整KO/TKO26秒、HP82・ST70・7/9命中、育成状態完全復元。JS実行例外0、165スクリプト構文正常、埋込画像76件一致。file URL管理制限のためメモリ代替保存。公式戦・計量・負傷発生・世代交代・iPhone実機は未検証。
+          - Ver.242原本：作業領域・ライブラリHTML214件・指定保管ブランチ検索で未発見。サイズ/SHA-256不明、転送0パート、未保全・未統合。原本不在でfc_delta.py未実行。M82直接blob送信HTTP/2エラー、ハッシュ固定の小差分で復元。
+          - 次回：全身ポーズ、支持と重心移動、実セーブ・公式戦の回帰を優先。
+          
+          
+          FC_RECORD
+          cat CHANGELOG.md >> /tmp/m82-record
+          mv /tmp/m82-record CHANGELOG.md
+          git add index.html CHANGELOG.md
+          git commit -m "222-M82 FINAL CONTACT: preserve live support contact after pose mixers"
+          git push origin HEAD:refs/heads/release/222-M82
