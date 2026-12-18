@@ -1,3 +1,11 @@
+## 222-M84 CLINCH GUARD — 2026-12-19 JST
+Base main 3b97631be3e151fb240888407684c5b3f819b6e9 / index 9d94bd77f129f25b2cd36e47453499f1bf2898a3.
+Candidate 7,978,812 bytes / SHA-256 4d334b132799f1aada9b2b11f951c25125b8adefd0b0816bec402b1f89d705d0 / Git blob b13cc92b1f3c56dfaeda497fcae03f3ea14bf3f6.
+- Neutral clinch guard targets compacted while preserving authored contact at full beat. No changes to combat rules, saves or assets.
+- Previous M84 test record: 390x844 and 320x568 minimum fist gap mean 2.81 to 18.52 and 4.98 to 16.78; knee and takedown 2/2 each with controlled conditions, unmodified AUTO sparring finished 15s, HP98/ST74, 5/5 hits, save restoration 3/3 (memory substitute), JS errors 0. Not a full collision test.
+- Current recovery run: verified M83 base and M84 local file hashes; re-opened M84 in Chromium at 390x844, new registration and weight management UI worked; official tournament test timed out, native localStorage blocked; real iPhone, weigh-in, injury and generation transition not verified.
+- V242 original not found in mounted files, targeted library search or ver-242 branch search; no hash/size, 0 parts, not archived or merged. Direct M84 blob upload failed HTTP/2; exact small-diff reconstruction used instead.
+
 ## 222-M83 CLINCH BASE — 2026-12-19 JST
 Base main e40c174ff0dfac9e4b02bff64e72652fd61d1ebd / index b83640991b714b997803f2effc1a2a04415ab657.
 Candidate 7,978,479 bytes / SHA-256 afb92c4cf1f63344b0503d3221ee2908f2b84d5f1f1ef38c90ae300ab73f5b54 / Git blob 9d94bd77f129f25b2cd36e47453499f1bf2898a3.

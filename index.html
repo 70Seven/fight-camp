@@ -1,3 +1,4 @@
+<!-- 222-M84 CLINCH GUARD: compact staggered neutral guard, preserve authored contact beats. -->
 <!-- 222-M83 CLINCH BASE: separate standing knee lines with a wider stable base; preserve action clocks. -->
 <!-- 222-M82 FINAL CONTACT: resolve the posting hand on the final paired pose. -->
 <!-- 222-M81 POST SPACE: reachable support hand separation from live guard and striking hand. -->
@@ -8991,8 +8992,11 @@ function standing7(fs,b,sc,now,live,dt,target){
      const u=beat?cycle7(phase7(beat,now),0,1):0;
      f.p.angle+=.02*control+.05*u;
      const n=rot(f.p,R.neck);
-     arm(f.p,1,shift(n,151+13*control,28+17*f.dir-31*u));
-     arm(f.p,0,shift(n,78+9*control,66-15*f.dir+11*u));
+     // M84: compact staggered guard only in the neutral close-range stance.
+     // Actual clinch beats retain their authored contact targets.
+     const neutralGuard=1-u;
+     arm(f.p,1,shift(n,151+13*control-75*neutralGuard,28+17*f.dir-31*u-24*neutralGuard));
+     arm(f.p,0,shift(n,78+9*control-32*neutralGuard,66-15*f.dir+11*u+8*neutralGuard));
    }
    if(k==='takedown'&&!live[i].hit){
      const u=phase7(live[i],now),drive=gate(u,.025,.399,.48,.94);
@@ -11494,7 +11498,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M83';document.title='FIGHT CAMP — Ver.222-M83';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M84';document.title='FIGHT CAMP — Ver.222-M84';
 })();
 
 </script>
