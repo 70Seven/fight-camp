@@ -1,0 +1,68 @@
+name: Archive exact tested M80
+on:
+  push:
+    branches: ['candidate/222-M80']
+    paths: ['.github/workflows/archive-m80.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 9c5dacd442a877a17f96bcfb2cfcd89d285c0187
+          python3 - <<'PY'
+          import base64,gzip,hashlib
+          from pathlib import Path
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='508b2fbbebeace82d8129a439a0b3de496f324797d5570acbc1cb29392217d77'
+          s=raw.decode()
+          a=s.index('const tallyM79=')
+          b=s.index('function matSupport66',a)
+          block=gzip.decompress(base64.b64decode('H4sIAAAAAAAC/31XS3PiOBC+51doLilrEIphSEJwRGp2snvL1tTuVu2B4qDIApQY27HlEAb479t6+AFJ9gJyq9WPrx9qiSwtNdI8SbYP1zdst86qVJeTkCwKvpZmwYWQuZYxLAv5JIVbPspFVkizvdCygP81f/uePify75VaaPgWq0wJOfleFHwbDEaYLlSSBCE+RGfC6swWi1LqEpTOZrOQhHNif+Fv1h+OSH9wBcv+YEz6Y0cchUAcGqLd9qyDK9Ifjg0VOIdDR/w2tGviV551NLbHiBf1jtoRYIjDUa1r3FplNfldS7y8qk01qsYd/Q3ruOVsiXDGUsdHxGHr6rfGVdifz6Oziwv0MA4n6FnKHOmV9AiiV4hJViBAVau0yqoSNousWq7QYyG5Xql0SVAhRaYSxNMYLStexNSI+0v25StPKq5BWIo4KpNsg0SSiWe0UXqFVtsSoitLVUYola+yQLrgsbS6uNBoYfQmkhc8FZL6wLpkGods1+RQITUvltImVs4LrXgCK7mWQEzF1qVPnTlZEv/ISrNK5catIGkWVSq0AitLzZdLWTyYRL2+CTh5JY+kFCTNNiQv5KuSG7w7Q2oRfAlKMQ3xfv/lleY0kcuSGh+2wW9ZBkanGINdVZFGZ8hZbljYgk0hEQdzuuZ58MSmiVo/Bgvy5LToopIYE53lzHAHHJNHXkr38YobUaWA8mBJyaa7BGIkwA0WRoBX4EGC6CGQglvSL0NKSmM8Qi25MmSwiF6CUR32zRHdHkJe+ZLn7D74GWi6VvG/WZHERFOtcresMPkZ/Gq3frVbG4wvShF1ZcVyoYTS7AEyCSB5C0Iy/NYHDTgyTvWYZ/ha/wd01KPfvgZVD6RZUYczdHBIWxyiQ4OS6yLMghUYHHFk4vZntX6UBVXlHypVGnYs27twCchmFUPyMigBAPqsMfqFCZ4Dr/xuSsPEBTgoCPmdi1UQzN7Idk6eMJzx0WAvPkNmT3PqcjWCzwDIEPmZnoXz3hvRs8G8t53j6OAc81njgv+CSVxABrdIUUoTm0XBL6vsPuhAbby1yjzBAO/x+ggCKxpS2f5Pb+jlfp/QMlvLE+HkvSN4Ohju93YX7J9ej0bmC8Jvv67g676bDrVhNcEYNh2ENfoorZKk473pH3UEExx5plPzLRc+P7f/t8wFtEfDwd0unxiQ7YYD8DDxKrp5Uuof9kJhAdQjpGNze4Cz6VKvcF1ojstcUFBxTo8tO7Op2CBSt1ZApHo97KMvWJNJQSN3puY2GcX5uaDObCOyTy/xzsr21MhrVNGhTvKdI1kTDp1sX6s3FkDqQZmx6Vs3M6AeyRZAJ65kjK0raIPM97M7A8ikFDKV1Le/65vI9TjDt9+bX6q+MMap2u+hFd5aCizsV7/+mg6uQtwpFG/qgbUIBziyundqAsL8PU6yQi1VCm27w3iFqd+F6pq0yDni3HZksZLiGSYGWB+a5G7a9IlLzCiO6mGEulmk12spTnKtAHZMa6nhjY+alFuqNLgMSRcBaN55obLC6qJguMd7mfHkwzywfF4j9qB7B87PG8nezykbjD4C2OXCEcrE3glG7Z3LpLs7n64eJncSYtqx4PzciLg1R/uNs0M/jX2l4egS11dB5xRzf9GnPjbu1Xc3bW5sANn38Eak9ZSB65FFHwaJ78giArNHsjUdQcXIHTc9GqpXQKNCVQrjiFjxx0QiXtoJZqXyEhVZklD0T7G1ovIiW8LEUapXCbLKNRgEY4c31U4lWQXXa8rzHAYbFCuYbDRw6gwmlArGk4S6gMYwthRgp0X443B2cjac+9Aadrw7vWbp9aW5aOnwcl53DXPnQEUHXRnkYz1Q1raVNMjDWYhTbaFJQjOqPUMLabK5XGeZXjUdYDAZuIDLtzzox/riJqw7RW2ITWvihRJ3HrKMHattpy624EkpvdvidOzwfo/B6etT11/eOw6iwUuibWdsFL5Yvw0R74yZL5Fg5qtxt+4Iwu0fxaM11AxdR6Ved6PjBvlp9dbsdf0KDAMhNPD8uJwdBE0JuOm1aT9A8ZNpj9UCTyu34fSTa4+Jj4q7Yaun3rZxvdsiMEWY4eV4jnA9DG4M3M4MDV64EdKQfBW7++zeJMLn2Qo7uOd4Bp/ywMg5hauw0eSneq+nbra2SdSN1uZ508pP0AWKHwrYEZZAty/MT5A8vaDNRh/GCrxrj/v3a1fV0WP1FPzTfSKom76ig4SCaR7LtH4OW6cPZ4ezjUrjbEMLaEyliuVDZh4s9lkdK75MISGUKCcBhDDYQVhrQfVbedah1UAfzIP5Y7nmhfU/csehPfsfmTOna+EPAAA=')).decode()
+          s='<!-- 222-M80 LEG FLOW: adaptive continuous mount leg clearance. -->\n'+s[:a]+block+s[b:]
+          s=s.replace("logo.textContent='222 M79';document.title='FIGHT CAMP — Ver.222-M79'","logo.textContent='222 M80';document.title='FIGHT CAMP — Ver.222-M80'")
+          raw=s.encode()
+          assert len(raw)==7973280
+          assert hashlib.sha256(raw).hexdigest()=='99c068eeff9e83a505f8bd4dc9d76c205ad25df1ea5b596e41ad0a0c8eea56db'
+          p.write_bytes(raw)
+          PY
+          test "$(git hash-object index.html)" = af13cf085762e8ce0eeba1d16bb50388ee44fea5
+          cp index.html mma-career-v222-M80.html
+          cp index.html /tmp/m80-tested.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html mma-career-v222-M80.html
+          git commit -m "Archive exact tested M80 HTML"
+          git push origin HEAD:refs/heads/candidate/222-M80
+      - name: Prepare release commit without updating main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = fe6dc501c1c35d0a4f97e0acf140865152f5cfaa
+          git checkout --detach origin/main
+          cp /tmp/m80-tested.html index.html
+          cat > /tmp/m80-record <<'FC_RECORD'
+          ## 222-M80 LEG FLOW — 2026-12-19 JST
+          Base main fe6dc501c1c35d0a4f97e0acf140865152f5cfaa / index 9c5dacd442a877a17f96bcfb2cfcd89d285c0187.
+          Candidate 7,973,280 bytes / SHA-256 99c068eeff9e83a505f8bd4dc9d76c205ad25df1ea5b596e41ad0a0c8eea56db / Git blob af13cf085762e8ce0eeba1d16bb50388ee44fea5.
+          - マウント下側の左右非対称の脚ポーズ候補を5から13へ。140msごとに再評価、閾値と90ms時定数の連続補間を導入し、届かない場合は段階的に縮小。既存上側支持・IK制約・戦闘判定・育成・保存形式を維持。
+          - Chromium 390×844自分上でパウンド、320×568相手上でガードを実ボタン操作、時計停止。投影脛近接ペナルティの旧M79選択再評価との同一フレーム比較 8907.75→7782.26（140フレーム）、5780.90→4745.92（131フレーム）。全身衝突ではない。初期設計では効果ゼロを確認し候補拡張。再選択・段階縮小は今回実試験中未発生。M79保存読込はメモリ代替、途中終了後育成状態一致2/2。新規登録から通常自由戦4倍AUTO無調整完走 KO/TKO20秒 HP93 ST81 5/7命中、育成状態一致、実行例外0。165スクリプト構文正常、長い埋込データ同一。ネイティブ保存はfile URL管理制限、公式戦・計量・怪我・世代交代・実機未検証。
+          - Ver.242原本は作業領域・ライブラリHTML214件・GitHub 242ブランチ検索で未発見。サイズ/SHA-256不明、転送0パート、未保全・未統合。指定fc_delta.py取得、原本不在のため未実行。M80直接blob送信HTTP/2エラー、ハッシュ固定の圧縮差分による再生成。
+          - 次回：体格差・動的再選択・連続技と全身の重なり、長期育成の回帰を優先。
+
+
+          FC_RECORD
+          cat CHANGELOG.md >> /tmp/m80-record
+          mv /tmp/m80-record CHANGELOG.md
+          git add index.html CHANGELOG.md
+          git commit -m "222-M80 LEG FLOW: adaptive paired mount leg clearance"
+          git push origin HEAD:refs/heads/release/222-M80
