@@ -1,3 +1,4 @@
+<!-- 222-M65 GUARD RECOVERY: continuous guard handoff after a ground strike. -->
 <!-- 222-M64 MAT GUARD: anticipatory defensive frame with smooth release. -->
 <!-- 222-M63 MOUNT POSTURE: upright load and recovery with preserved contact geometry. -->
 <!-- 222-M62 MAT FRAME: planted defensive hip bridge and staggered mount support. -->
@@ -9301,6 +9302,15 @@ window.ringsideMotionM61={diagnostics:()=>({...tallyM61})};
 // The clock is the animation clock, not a timer; reset by scene or position.
 const tallyM64={braced:0,player:0,enemy:0,release:0,peak:0};
 window.ringsideMotionM64={diagnostics:()=>({...tallyM64})};
+// M65: preserve the contact pose, then return to the live guard before the
+// attack clock ends. The old envelope stayed at zero until the action expired.
+// Scale the approach/recovery windows to the actual contact phase.
+const tallyM65={windup:0,contact:0,recovery:0,peakReturn:0};
+function braceEnvelope65(p,c){
+ const contact=C(c,.25,.72);
+ return Math.max(1-step(p,.035,contact-.10),step(p,Math.min(.87,contact+.16),.97));
+}
+window.ringsideMotionM65={diagnostics:()=>({...tallyM65}),envelope:braceEnvelope65};
 function matBrace64(v,b,now){
  const active=v.i?!!(b.iq43?.opGuardUntil>b.turn):b.guard>0;
  let q=scene.brace64;
@@ -9376,7 +9386,12 @@ function mount(fs,live,b,sc,now,weight){
  const hip=contact56(v,R.hip,sc,b),neck=contact56(v,R.neck,sc,b),face=head(v,b,sc);
  if(defend){
    const shield=absorbed?pulse:0;
-   const brace=matBrace64(v,b,now),pre=brace.value*(hit?1-step(p,0,.15):1);
+   const brace=matBrace64(v,b,now),pre=brace.value*(hit?braceEnvelope65(p,c):1);
+   if(hit&&brace.value>.025){
+     if(p<c-.10)tallyM65.windup++;
+     else if(p<=c+.16)tallyM65.contact++;
+     else {tallyM65.recovery++;tallyM65.peakReturn=Math.max(tallyM65.peakReturn,pre);}
+   }
    // Both gloves frame the head, with separate near/far targets. As an
    // actual strike extends, the M59/M62 receipt-driven reaction takes over.
    const front=shift(face,-d*(block?11-3*shield:16+3*slip)*sc,-(block?7-2*shield:5)*sc);
@@ -10996,7 +11011,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M64';document.title='FIGHT CAMP — Ver.222-M64';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M65';document.title='FIGHT CAMP — Ver.222-M65';
 })();
 
 </script>
