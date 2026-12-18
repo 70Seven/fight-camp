@@ -1,0 +1,27 @@
+name: Verify public M77
+on:
+  push:
+    branches: ['candidate/222-M77']
+    paths: ['.github/workflows/verify-m77.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare deployed HTML to tested candidate
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 18); do
+            if curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?verify=222-M77-$n" -o /tmp/live.html; then
+              if echo 'fe64c3260f2aff83b35f7459d13c4671a763a618ccc5e524190376c81b212d71  /tmp/live.html' | sha256sum -c; then
+                test "$(git hash-object /tmp/live.html)" = c3596c9b0d09490063b2b3359ea74ffda65883b7
+                test "$(wc -c < /tmp/live.html)" -eq 7967548
+                echo "M77 public SHA256, Git blob, bytes verified"
+                date -u
+                exit 0
+              fi
+            fi
+            sleep 8
+          done
+          exit 1
