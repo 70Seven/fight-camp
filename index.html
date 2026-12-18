@@ -1,3 +1,4 @@
+<!-- 222-M76 PAIRED RECOVERY: synchronized mount strike recovery with contact and support checks. -->
 <!-- 222-M75 CONTACT ARMS: preserve the actual striking and supporting limbs in sweep-to-pound handoffs. -->
 <!-- 222-M74 ATTACK HANDOFF: bounded, contact-safe pre-impact landing interruption. -->
 <!-- 222-M73 SWEEP LANDING: synchronized paired settlement from the last painted reversal frame. -->
@@ -9648,7 +9649,7 @@ function choreograph(fs,live,b,sc,now,tr,end){
  for(const f of fs){
    const j=f.i,prev=scene.last?.[j],last=scene.lastKey[j],next=live[j];
    if(prev&&last!==next&&!tr&&!end&&now-scene.lastTime<125){
-     if((last&&now<last.t+last.d-24&&kinds.has(last.k))||(next&&kinds.has(next.k))||last?.k==='ground'){
+     if((last&&now<last.t+last.d-24&&kinds.has(last.k))||(next&&kinds.has(next.k))||(last?.k==='ground'&&!scene.recovery76)){
        scene.flow[j]={at:next?.t??now,d:(next?57:96)/Math.sqrt(b.speed34||1),p:prev};stats.cut++;
      }
    }
@@ -11110,6 +11111,49 @@ function settleSweep73(fs,b,sc,now){
  if(u>=1){scene.settle73=null;tallyM73.completed++;}
 }
 window.ringsideMotionM73={diagnostics:()=>({...tallyM73})};
+// M76: settle both athletes together after a completed mount strike. The
+// former per-actor flow only carried the striker across expiry, allowing
+// the receiver to snap independently. Do not interfere with another attack.
+const tallyM76={starts:0,frames:0,accepted:0,completed:0,cancelled:0,peakRaw:0,peakShown:0};
+function prepareRecovery76(b,tr,live,end,now,dt){
+ const i=b.pos===1?0:1;
+ const safe=!tr&&!end&&b.range===3&&Math.abs(b.pos)===1&&scene.last&&dt>0&&dt<=90&&!scene.settle73&&!scene.attack74&&!live.some(m=>m&&m.k!=='guard'&&m.k!=='idle');
+ let q=scene.recovery76;
+ if(q&&(!safe||q.pos!==b.pos||now-q.now>90||now<q.now)){scene.recovery76=null;tallyM76.cancelled++;q=null;}
+ if(q){q.now=now;return;}
+ const old=scene35.acts[i],last=scene.lastKey[i],reply=scene.lastKey[1-i];
+ const expired=last?.k==='ground'?last:reply?.k==='recoil'?reply:null;
+ if(!safe||old?.k!=='ground'||!expired||now<old.t+old.d||now-old.t-old.d>250||now<expired.t+expired.d||now-expired.t-expired.d>90)return;
+ scene.recovery76={pos:b.pos,i,at:now,now,d:Math.max(100,Math.min(150,dt*3)),source:scene.last.map(captureActor)};
+ scene.flow=[null,null];tallyM76.starts++;
+}
+function settleRecovery76(fs,b,sc,now){
+ const q=scene.recovery76;if(!q||!(sc>0))return;
+ if(!fs.every(f=>f.dir===q.source[f.i].dir)){scene.recovery76=null;tallyM76.cancelled++;return;}
+ const u=step(now-q.at,0,q.d);
+ if(u>=1){scene.recovery76=null;tallyM76.completed++;return;}
+ const raw=fs.map(captureActor),base=bridgeSample58(fs,b,sc),prev=bridgeSample58(scene.last,b,sc);
+ const delta=z=>Math.max(...z.rows.flatMap((r,i)=>r.points.map((p,j)=>D(p,prev.rows[i].points[j])/sc)));
+ const before=delta(base);if(!Number.isFinite(before+base.clearance))return;
+ const restore=()=>{for(const f of fs){const r=raw[f.i];f.x=r.x;f.y=r.y;f.p=clone(r.p);}};
+ let best=null,value=before;
+ // Re-anchor the supporting hand to the live receiver rather than dragging
+ // it behind the moving chest. Keep both ankles on their authored paths.
+ const postAim=limb(fs[q.i],1,b,sc).tipWorld;
+ for(const factor of [1,.5,.25]){
+   restore();const w=(1-u)*.85*factor;
+   for(const f of fs)blendActor(f,q.source[f.i],w);
+   const striker=fs[q.i];reach(striker,1,postAim,b,sc,1);
+   const z=bridgeSample58(fs,b,sc),d=delta(z);
+   if(!Number.isFinite(d+z.clearance)||z.clearance>base.clearance+.01)continue;
+   if(D(limb(striker,1,b,sc).tipWorld,postAim)/sc>2.5)continue;
+   if(z.rows.some((r,i)=>r.feet.some((p,j)=>D(p,base.rows[i].feet[j])/sc>5)))continue;
+   if(d<value-1e-5){value=d;best=fs.map(captureActor);}
+ }
+ restore();if(best){for(const f of fs){const r=best[f.i];f.x=r.x;f.y=r.y;f.p=r.p;}tallyM76.accepted++;}
+ tallyM76.frames++;tallyM76.peakRaw=Math.max(tallyM76.peakRaw,before);tallyM76.peakShown=Math.max(tallyM76.peakShown,value);
+}
+window.ringsideMotionM76={diagnostics:()=>({...tallyM76})};
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -11118,12 +11162,13 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  }
  view={b,fs,w,h,sc,rm,now,end,tr,drawn:0,streaks:[],struck:[],cam:null};scene.now=now;
  if(rm||tr||end||b.range!==3)scene.depth72=null;
- if(rm){scene.settle73=null;scene.attack74=null;}
+ if(rm){scene.settle73=null;scene.attack74=null;scene.recovery76=null;}
  if(!rm){
    const live=fs.map(f=>{const a=pose114.activeAction(scene35.acts[f.i],now);return a&&now>=a.t&&now<a.t+a.d?a:null});
    if(tr||end||b.range!==3||live.some(m=>m?.k==='submission'))scene.support70=null;
    prepareAttack74(b,tr,live,end,now,dt);
    prepareSweep73(b,tr,live,end,now,dt);
+   prepareRecovery76(b,tr,live,end,now,dt);
    if(isStand(b,tr,rm)){
      scene.take9=null;scene.ground30=null;scene.release31=null;
      standing7(fs,b,sc,now,live,dt,target||scene35.positions);
@@ -11165,6 +11210,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    counterBridge57(fs,b,sc,now,tr,live,end,dt);
    settleSweep73(fs,b,sc,now);
    attackHandoff74(fs,b,sc,now);
+   settleRecovery76(fs,b,sc,now);
    for(const {q,t} of view.struck)sampleStrikeM5(fs[q.i],q,t,b,sc);
    scene.last=fs.map(captureActor);
    stats.frames++;
@@ -11280,7 +11326,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M75';document.title='FIGHT CAMP — Ver.222-M75';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M76';document.title='FIGHT CAMP — Ver.222-M76';
 })();
 
 </script>
