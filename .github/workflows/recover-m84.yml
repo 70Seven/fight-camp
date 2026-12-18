@@ -1,0 +1,83 @@
+name: M84 exact candidate recovery
+on:
+  push:
+    branches: ['candidate/222-M84']
+    paths: ['.github/workflows/recover-m84.yml']
+permissions:
+  contents: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify exact tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "3b97631be3e151fb240888407684c5b3f819b6e9"
+          git show origin/main:index.html > /tmp/fc-base.html
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          raw=Path('/tmp/fc-base.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='afb92c4cf1f63344b0503d3221ee2908f2b84d5f1f1ef38c90ae300ab73f5b54'
+          s=raw.decode('utf-8')
+          changes=[
+            ("<!-- 222-M83 CLINCH BASE:", "<!-- 222-M84 CLINCH GUARD: compact staggered neutral guard, preserve authored contact beats. -->\n<!-- 222-M83 CLINCH BASE:"),
+            ("     arm(f.p,1,shift(n,151+13*control,28+17*f.dir-31*u));\n     arm(f.p,0,shift(n,78+9*control,66-15*f.dir+11*u));","     // M84: compact staggered guard only in the neutral close-range stance.\n     // Actual clinch beats retain their authored contact targets.\n     const neutralGuard=1-u;\n     arm(f.p,1,shift(n,151+13*control-75*neutralGuard,28+17*f.dir-31*u-24*neutralGuard));\n     arm(f.p,0,shift(n,78+9*control-32*neutralGuard,66-15*f.dir+11*u+8*neutralGuard));"),
+            ("logo.textContent='222 M83';document.title='FIGHT CAMP — Ver.222-M83';","logo.textContent='222 M84';document.title='FIGHT CAMP — Ver.222-M84';")]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          out=s.encode('utf-8')
+          assert len(out)==7978812
+          assert hashlib.sha256(out).hexdigest()=='4d334b132799f1aada9b2b11f951c25125b8adefd0b0816bec402b1f89d705d0'
+          assert hashlib.sha1(('blob %d\0'%len(out)).encode()+out).hexdigest()=='b13cc92b1f3c56dfaeda497fcae03f3ea14bf3f6'
+          Path('/tmp/fc-M84.html').write_bytes(out)
+          PY
+          test "$(git hash-object /tmp/fc-M84.html)" = "b13cc92b1f3c56dfaeda497fcae03f3ea14bf3f6"
+      - name: Archive verified candidate without overwriting
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if test -e mma-career-v222-M84.html; then
+            cmp mma-career-v222-M84.html /tmp/fc-M84.html
+          else
+            cp /tmp/fc-M84.html mma-career-v222-M84.html
+            git add mma-career-v222-M84.html
+            git commit -m "Archive exact tested M84 HTML"
+            git push origin HEAD:refs/heads/candidate/222-M84
+          fi
+      - name: Publish only exact verified game and changelog
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "3b97631be3e151fb240888407684c5b3f819b6e9"
+          git worktree add --detach /tmp/fc-publish origin/main
+          cd /tmp/fc-publish
+          cp /tmp/fc-M84.html index.html
+          test "$(git hash-object index.html)" = "b13cc92b1f3c56dfaeda497fcae03f3ea14bf3f6"
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('CHANGELOG.md')
+          entry="""## 222-M84 CLINCH GUARD — 2026-12-19 JST
+          Base main 3b97631be3e151fb240888407684c5b3f819b6e9 / index 9d94bd77f129f25b2cd36e47453499f1bf2898a3.
+          Candidate 7,978,812 bytes / SHA-256 4d334b132799f1aada9b2b11f951c25125b8adefd0b0816bec402b1f89d705d0 / Git blob b13cc92b1f3c56dfaeda497fcae03f3ea14bf3f6.
+          - Neutral clinch guard targets compacted while preserving authored contact at full beat. No changes to combat rules, saves or assets.
+          - Previous M84 test record: 390x844 and 320x568 minimum fist gap mean 2.81 to 18.52 and 4.98 to 16.78; knee and takedown 2/2 each with controlled conditions, unmodified AUTO sparring finished 15s, HP98/ST74, 5/5 hits, save restoration 3/3 (memory substitute), JS errors 0. Not a full collision test.
+          - Current recovery run: verified M83 base and M84 local file hashes; re-opened M84 in Chromium at 390x844, new registration and weight management UI worked; official tournament test timed out, native localStorage blocked; real iPhone, weigh-in, injury and generation transition not verified.
+          - V242 original not found in mounted files, targeted library search or ver-242 branch search; no hash/size, 0 parts, not archived or merged. Direct M84 blob upload failed HTTP/2; exact small-diff reconstruction used instead.
+          
+          """
+          p.write_bytes(entry.encode('utf-8')+p.read_bytes())
+          PY
+          git add index.html CHANGELOG.md
+          git commit -m "222-M84 CLINCH GUARD: publish exact tested candidate"
+          git push origin HEAD:refs/heads/main
+          git ls-remote origin refs/heads/main
