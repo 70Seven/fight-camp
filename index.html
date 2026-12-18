@@ -1,3 +1,4 @@
+<!-- 222-M78 CONTACT CHAIN: preserve paired continuity during immediate post-contact follow-ups. -->
 <!-- 222-M77 COMBO FLOW: paired recovery-to-strike handoff; preserve authored impact. -->
 <!-- 222-M76 PAIRED RECOVERY: synchronized mount strike recovery with contact and support checks. -->
 <!-- 222-M75 CONTACT ARMS: preserve the actual striking and supporting limbs in sweep-to-pound handoffs. -->
@@ -9649,7 +9650,7 @@ function choreograph(fs,live,b,sc,now,tr,end){
  // Blend a superseding move from the previous painted pose, including quick AI responses.
  for(const f of fs){
    const j=f.i,prev=scene.last?.[j],last=scene.lastKey[j],next=live[j];
-   if(prev&&last!==next&&!tr&&!end&&now-scene.lastTime<125&&!scene.attack74?.recovery){
+   if(prev&&last!==next&&!tr&&!end&&now-scene.lastTime<125&&!scene.attack74?.recovery&&!scene.attack74?.direct){
      if((last&&now<last.t+last.d-24&&kinds.has(last.k))||(next&&kinds.has(next.k))||(last?.k==='ground'&&!scene.recovery76)){
        scene.flow[j]={at:next?.t??now,d:(next?57:96)/Math.sqrt(b.speed34||1),p:prev};stats.cut++;
      }
@@ -11025,6 +11026,7 @@ const tallyM74={starts:0,frames:0,accepted:0,rejected:0,contactRejected:0,ended:
 // Treat them as distinct paths, not interchangeable fists. Only the pre-impact
 // visual bridge may adjust them; the authored contact phase is untouched.
 const tallyM77={starts:0,frames:0,accepted:0,player:0,enemy:0,completed:0};
+const tallyM78={starts:0,frames:0,accepted:0,player:0,enemy:0,recoil:0,completed:0};
 const tallyM75={frames:0,accepted:0,player:0,enemy:0,strikeRejected:0,postRejected:0,footRejected:0,peakStrikeError:0,peakPostError:0};
 function prepareAttack74(b,tr,live,end,now,dt){
  const real=live.filter(m=>m&&realReversalAttack56(m,tr));
@@ -11033,7 +11035,7 @@ function prepareAttack74(b,tr,live,end,now,dt){
  const safe=!tr&&!end&&b.range===3&&Math.abs(b.pos)===1&&scene.last&&dt>0&&dt<=100&&a&&now>=a.t&&now<deadline;
  const i=b.pos===1?0:1;
  const q=scene.attack74;
- if(q&&(!safe||q.a!==a||q.pos!==b.pos||now<q.at||now-q.now>100)){if(q.recovery)tallyM77.completed++;scene.attack74=null;tallyM74.ended++;}
+ if(q&&(!safe||q.a!==a||q.pos!==b.pos||now<q.at||now-q.now>100)){if(q.recovery)tallyM77.completed++;if(q.direct)tallyM78.completed++;scene.attack74=null;tallyM74.ended++;}
  if(scene.attack74){scene.attack74.now=now;return;}
  if(!safe||live[i]!==a)return;
  const prev=scene.tr;
@@ -11041,9 +11043,18 @@ function prepareAttack74(b,tr,live,end,now,dt){
  // M77: take ownership BEFORE prepareRecovery76 cancels its paired pose.
  const recovery=scene.recovery76;
  const fromRecovery=!!recovery&&recovery.pos===b.pos&&now>=recovery.now&&now-recovery.now<=90&&now-recovery.at<recovery.d;
- if(!scene.settle73&&!fromSweep&&!fromRecovery)return;
+ // M78: the next real strike can arrive BEFORE the first recovery envelope
+ // even exists. A previous landed/attempted ground strike must have passed
+ // its contact phase, belong to the same mount and be the last painted action.
+ const prior=scene.lastKey[i],priorPhase=prior?.d>0?(scene.lastTime-prior.t)/prior.d:-1;
+ const fromDirect=!fromRecovery&&!fromSweep&&!scene.settle73&&scene.lastPos===b.pos&&
+   prior?.k==='ground'&&prior!==a&&!reversalPoseTokens56.has(prior)&&
+   priorPhase>=(prior.contact??.47)&&priorPhase<1&&a.t>=prior.t+prior.d*(prior.contact??.47)&&
+   now-scene.lastTime>=0&&now-scene.lastTime<=75;
+ if(!scene.settle73&&!fromSweep&&!fromRecovery&&!fromDirect)return;
  const until=Math.min(deadline,now+85);if(until-now<20)return;
- scene.attack74={a,i,pos:b.pos,at:now,now,until,source:scene.last.map(captureActor),recovery:fromRecovery};
+ scene.attack74={a,i,pos:b.pos,at:now,now,until,source:scene.last.map(captureActor),recovery:fromRecovery,direct:fromDirect};
+ if(fromDirect){scene.flow=[null,null];tallyM78.starts++;tallyM78[i?'enemy':'player']++;if(live[1-i]?.k==='recoil'||scene.lastKey[1-i]?.k==='recoil')tallyM78.recoil++;}
  if(fromRecovery){scene.recovery76=null;scene.flow=[null,null];tallyM77.starts++;tallyM77[i?'enemy':'player']++;}
  // A landing interrupted by an attack must not restart the old support ramp.
  scene.tr=null;scene.transitionIn=null;scene.matReturn=now-120;
@@ -11063,7 +11074,7 @@ function attackHandoff74(fs,b,sc,now){
  // Restore the active fist's authored path progressively as contact approaches.
  const striker=fs[q.i],strikeAim=limb(striker,0,b,sc).tipWorld,postAim=limb(striker,1,b,sc).tipWorld;
  const strikeMix=.72+.28*u,postMix=.45+.55*u;
- tallyM75.frames++;if(q.recovery)tallyM77.frames++;
+ tallyM75.frames++;if(q.recovery)tallyM77.frames++;if(q.direct)tallyM78.frames++;
  for(const factor of [1,.67,.33]){
    restore();const w=weight*factor;
    for(const f of fs)blendActor(f,q.source[f.i],w);
@@ -11081,7 +11092,7 @@ function attackHandoff74(fs,b,sc,now){
    if(z.rows.some((r,i)=>r.feet.some((p,j)=>D(p,base.rows[i].feet[j])/sc>9*weight+2))){tallyM75.footRejected++;continue;}
    if(d<value-1e-5){best=fs.map(captureActor);value=d;}
  }
- restore();if(best){for(const f of fs){const d=best[f.i];f.x=d.x;f.y=d.y;f.p=d.p;}tallyM74.accepted++;tallyM75.accepted++;tallyM75[q.i?'enemy':'player']++;if(q.recovery)tallyM77.accepted++;}
+ restore();if(best){for(const f of fs){const d=best[f.i];f.x=d.x;f.y=d.y;f.p=d.p;}tallyM74.accepted++;tallyM75.accepted++;tallyM75[q.i?'enemy':'player']++;if(q.recovery)tallyM77.accepted++;if(q.direct)tallyM78.accepted++;}
  tallyM75.peakStrikeError=Math.max(tallyM75.peakStrikeError,D(limb(fs[q.i],0,b,sc).tipWorld,strikeAim)/sc);
  tallyM75.peakPostError=Math.max(tallyM75.peakPostError,D(limb(fs[q.i],1,b,sc).tipWorld,postAim)/sc);
  tallyM74.frames++;tallyM74.peakRaw=Math.max(tallyM74.peakRaw,before);tallyM74.peakShown=Math.max(tallyM74.peakShown,value);
@@ -11089,6 +11100,7 @@ function attackHandoff74(fs,b,sc,now){
 window.ringsideMotionM74={diagnostics:()=>({...tallyM74})};
 window.ringsideMotionM75={diagnostics:()=>({...tallyM75})};
 window.ringsideMotionM77={diagnostics:()=>({...tallyM77})};
+window.ringsideMotionM78={diagnostics:()=>({...tallyM78})};
 function prepareSweep73(b,tr,live,end,now,dt){
  const active=live.some(m=>m&&!reversalPoseTokens56.has(m)&&['ground','submission','takedown','jab','punch','counter','kick','highkick','knee'].includes(m.k));
  const safe=!tr&&!end&&b.range===3&&Math.abs(b.pos)===1&&scene.last&&dt>0&&dt<=100&&!active;
@@ -11219,7 +11231,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    attackHandoff74(fs,b,sc,now);
    settleRecovery76(fs,b,sc,now);
    for(const {q,t} of view.struck)sampleStrikeM5(fs[q.i],q,t,b,sc);
-   scene.last=fs.map(captureActor);
+   scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;
    stats.frames++;
  }
  seamFlow68(now,dt);
@@ -11333,7 +11345,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M77';document.title='FIGHT CAMP — Ver.222-M77';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M78';document.title='FIGHT CAMP — Ver.222-M78';
 })();
 
 </script>
