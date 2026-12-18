@@ -1,3 +1,4 @@
+<!-- 222-M68 SEAM FLOW: continuous belt/cuff clipping through mat transitions. -->
 <!-- 222-M67 MAT SEAMS: separate moving shorts cuffs from the rigid belt on stable mount. -->
 <!-- 222-M66 MAT SUPPORT: staggered grounded support and independent foot articulation. -->
 <!-- 222-M65 GUARD RECOVERY: continuous guard handoff after a ground strike. -->
@@ -9271,6 +9272,23 @@ const tallyM60={missFrames:0,rollFrames:0,floorRejected:0,aimShift:0,clearanceBe
 // The far leg belongs behind the lower fighter; render it once, fully opaque.
 const tallyM61={mount:0,layer:0,player:0,enemy:0};
 const tallyM67={top:0,bottom:0};
+// M68: interpolate the actual opaque clip polygon rather than cross-fading
+// textures. Carry the seam through a sweep/rise/entry; no double painting.
+// Update once per animation frame, not per render pass or partial body layer.
+const tallyM68={frames:0,transition:0,intermediate:0,maxStep:0};
+function seamFlow68(now,dt){
+ const old=scene.seam68;
+ const active=!view.rm&&!view.end;
+ const goal=active&&(scene.inStand7||view.support66&&view.mount61!=null)?1:0;
+ const w=old&&active?L(old.w,goal,1-Math.exp(-Math.min(50,Math.max(0,now-old.now))/85)):goal;
+ const value=Math.abs(w-goal)<.005?goal:w;
+ if(old&&active)tallyM68.maxStep=Math.max(tallyM68.maxStep,Math.abs(value-old.w));
+ scene.seam68={w:value,now};view.seam68=value;
+ tallyM68.frames++;
+ if(view.tr)tallyM68.transition++;
+ if(value>.005&&value<.995)tallyM68.intermediate++;
+}
+window.ringsideMotionM68={diagnostics:()=>({...tallyM68}),weight:()=>view?.seam68??null};
 window.ringsideMotionM67={diagnostics:()=>({...tallyM67})};
 // M66: authored, staggered support points for both athletes. Preserve the
 // same IK bone lengths; feet and knees must not be pushed through the mat.
@@ -9828,22 +9846,22 @@ function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1){
      shape(ctx,[[103,48],[405,48],[405,515-92*u],[257,515-102*u],[103,515-128*u]]);
      ctx.clip()
    }
-   if(scene.inStand7&&(!view.end||view.impactFloor?.v!==f)){
+   if(scene.inStand7&&(!view.end||view.impactFloor?.v!==f)&&(view.end||view.rm||view.seam68>=.995)){
      // Each thigh already has its own cuff. Keep the belt and centre folds
      // and mask the duplicate outer edges of the rigid torso at the hip seam.
      const raise=step(A(legs[1].origin,legs[1].mid)-p.angle,1.22,.39);
      shape(ctx,[[110,55],[396,55],[396,372-10*raise],[320,435-39*raise],
        [269,455-23*raise],[245,446-19*raise],[226,454],[168,391],[110,381]]);ctx.clip()
-   }else if(view.support66&&!view.tr&&!view.end&&!view.rm&&view.mount61!=null){
-     // Both moving thighs already carry their own textured cuffs. Keep the
-     // waistband and central fabric in the torso atlas, not a second pair
-     // of rigid standing shorts painted across the other athlete's legs.
-     // The cut follows the same source-space hip seam as the standing rig.
-     const top=view.support66.top===f.i;
+   }else if(!view.end&&!view.rm&&(view.seam68||0)>.005){
+     // Corresponding vertices on the old roll mask and the shaped seam.
+     // A single opaque clip morphs with the posture, including reversals.
      const lift=step(A(legs[1].origin,legs[1].mid)-p.angle,1.22,.39);
-     shape(ctx,[[110,50],[396,50],[396,372-10*lift],[320,435-39*lift],
-       [269,455-23*lift],[245,446-19*lift],[226,454],[168,391],[110,381]]);
-     ctx.clip();tallyM67[top?'top':'bottom']++;
+     const legacy=[[110,50],[396,50],[396,510-113*roll],[333,505-66*roll],
+       [272,508-50*roll],[235,507],[226,507],[168,507],[110,507]];
+     const seam=[[110,50],[396,50],[396,372-10*lift],[320,435-39*lift],
+       [269,455-23*lift],[245,446-19*lift],[226,454],[168,391],[110,381]];
+     shape(ctx,legacy.map((pt,i)=>P(pt,seam[i],view.seam68)));ctx.clip();
+     if(view.support66&&view.mount61!=null)tallyM67[view.support66.top===f.i?'top':'bottom']++;
    }else if(roll>.001){
      shape(ctx,[[110,50],[396,50],[396,510-113*roll],[333,505-66*roll],[272,508-50*roll],[235,507],[110,507]]);ctx.clip();
    }
@@ -10943,6 +10961,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    scene.last=fs.map(captureActor);
    stats.frames++;
  }
+ seamFlow68(now,dt);
  const cam=previous.apply(this,arguments);
  view.cam=cam;return cam;
 };
@@ -11053,7 +11072,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M67';document.title='FIGHT CAMP — Ver.222-M67';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M68';document.title='FIGHT CAMP — Ver.222-M68';
 })();
 
 </script>
