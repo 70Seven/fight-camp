@@ -1,0 +1,52 @@
+name: Archive verified M67
+on:
+  push:
+    branches: ['candidate/222-M67']
+    paths: ['.github/workflows/archive-m67.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact tested candidate
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='714632f60efc20198545c46797edb330f9db9affd3deb7406d6e6165e2d84b0d'
+          s=raw.decode('utf8')
+          def replace(a,b):
+           global s
+           assert s.count(a)==1,(a,s.count(a))
+           s=s.replace(a,b)
+          replace('<!-- 222-M66 MAT SUPPORT:', '<!-- 222-M67 MAT SEAMS: separate moving shorts cuffs from the rigid belt on stable mount. -->\n<!-- 222-M66 MAT SUPPORT:')
+          replace('const tallyM61={mount:0,layer:0,player:0,enemy:0};','const tallyM61={mount:0,layer:0,player:0,enemy:0};\nconst tallyM67={top:0,bottom:0};\nwindow.ringsideMotionM67={diagnostics:()=>({...tallyM67})};')
+          replace('   }else if(roll>.001){\n     shape(ctx,[[110,50]', '''   }else if(view.support66&&!view.tr&&!view.end&&!view.rm&&view.mount61!=null){
+               // Both moving thighs already carry their own textured cuffs. Keep the
+               // waistband and central fabric in the torso atlas, not a second pair
+               // of rigid standing shorts painted across the other athlete's legs.
+               // The cut follows the same source-space hip seam as the standing rig.
+               const top=view.support66.top===f.i;
+               const lift=step(A(legs[1].origin,legs[1].mid)-p.angle,1.22,.39);
+               shape(ctx,[[110,50],[396,50],[396,372-10*lift],[320,435-39*lift],
+                 [269,455-23*lift],[245,446-19*lift],[226,454],[168,391],[110,381]]);
+               ctx.clip();tallyM67[top?'top':'bottom']++;
+             }else if(roll>.001){
+               shape(ctx,[[110,50]''')
+          replace("logo.textContent='222 M66';document.title='FIGHT CAMP — Ver.222-M66'","logo.textContent='222 M67';document.title='FIGHT CAMP — Ver.222-M67'")
+          out=s.encode('utf8')
+          assert len(out)==7949446
+          assert hashlib.sha256(out).hexdigest()=='4c6b1724391998f1eaac96e717765221564fdf3a465a57299dc5cc44f3adc3e2'
+          p.write_bytes(out)
+          Path('mma-career-v222-M67.html').write_bytes(out)
+          PY
+          test "$(git hash-object index.html)" = 44baf1f3092fe6ee0877fca9fe1b0cfd7c328bb1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html mma-career-v222-M67.html
+          git commit -m 'Archive exact M67 tested candidate'
+          git push origin HEAD:refs/heads/candidate/222-M67
