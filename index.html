@@ -1,3 +1,4 @@
+<!-- 222-M73 SWEEP LANDING: synchronized paired settlement from the last painted reversal frame. -->
 <!-- 222-M72 FRAME CONTINUITY: articulated forearm depth with hysteresis and safe reset. -->
 <!-- 222-M71 MOUNT FRAME: opaque near-arm layering for the receiving fighter. -->
 <!-- 222-M70 MOUNT HANDOFF: common support envelope and live shoulder target. -->
@@ -9692,7 +9693,7 @@ function finishFall(fs,b,sc,now){
 // The position engine may swap the whole canvas or both targets on a single tick.
 // Interpolate the displayed pose, keeping actual strike apexes at their original time.
 function continuity(fs,b,sc,now,tr,live,end,dt){
- if(!scene.last||dt<=0||dt>120)return;
+ if(!scene.last||dt<=0||dt>120||scene.settle73)return;
  if(scene.tr!==tr){
    const prev=scene.tr;scene.tr=tr;
    if(tr&&!tr.kind51&&tr.kind56!=='takedown')scene.transitionIn={poses:scene.last,at:tr.t,d:Math.min(tr.d*.23,151)};
@@ -11005,6 +11006,42 @@ window.ringsideMotionM57={diagnostics:()=>({...tallyM57})};
 window.ringsideMotionM58={diagnostics:()=>({...tallyM58})};
 window.ringsideMotionM59={diagnostics:()=>({...tallyM59})};
 window.ringsideMotionM60={diagnostics:()=>({...tallyM60})};
+// M73: a sweep previously armed matReturn AFTER mount() had already
+// evaluated its first stable frame. That enabled a full pose for one frame,
+// then dropped the mount weight to zero, then started a second support ramp.
+// Establish the new authored mount first and bridge from the last painted
+// pair, with one common clock. Yield to a real attack, another transition,
+// an interrupted frame, or a finish; never delay a combat action.
+const tallyM73={starts:0,frames:0,completed:0,interrupted:0,peakRaw:0,peakShown:0};
+function prepareSweep73(b,tr,live,end,now,dt){
+ const active=live.some(m=>m&&!reversalPoseTokens56.has(m)&&['ground','submission','takedown','jab','punch','counter','kick','highkick','knee'].includes(m.k));
+ const safe=!tr&&!end&&b.range===3&&Math.abs(b.pos)===1&&scene.last&&dt>0&&dt<=100&&!active;
+ let q=scene.settle73;
+ if(q&&(!safe||q.pos!==b.pos||now<q.at||now-q.now>100)){
+   scene.settle73=null;tallyM73.interrupted++;q=null;
+ }
+ if(q){q.now=now;return;}
+ const prev=scene.tr;
+ if(!safe||!prev||prev.kind51||prev.from!==3||prev.to!==3||prev.fromPos*prev.toPos!==-1||prev.toPos!==b.pos||!(prev.d>0)||now<prev.t||now-prev.t-prev.d>120)return;
+ scene.settle73={pos:b.pos,at:now,now,source:scene.last.map(captureActor),d:Math.max(160,Math.min(220,3*dt))};
+ // The paired bridge owns the landing: don't arm two independent ramps.
+ scene.tr=null;scene.transitionIn=null;scene.matReturn=now-120;
+ scene.support70={i:b.pos===1?0:1,at:now-140,now,w:1};
+ tallyM73.starts++;
+}
+function settleSweep73(fs,b,sc,now){
+ const q=scene.settle73;if(!q)return;
+ const u=step(now-q.at,0,q.d);
+ const sample=f=>[head(f,b,sc),...[true,false].flatMap(lo=>[0,1].flatMap(j=>{const l=limb(f,j,b,sc,lo);return [l.midWorld,l.tipWorld]}))];
+ const past=scene.last.map(sample);
+ const jump=()=>Math.max(...fs.flatMap((f,i)=>sample(f).map((p,j)=>D(p,past[i][j])/sc)));
+ const raw=jump();if(Number.isFinite(raw))tallyM73.peakRaw=Math.max(tallyM73.peakRaw,raw);
+ if(u<1)for(const f of fs)blendActor(f,q.source[f.i],1-u);
+ const shown=jump();if(Number.isFinite(shown))tallyM73.peakShown=Math.max(tallyM73.peakShown,shown);
+ tallyM73.frames++;
+ if(u>=1){scene.settle73=null;tallyM73.completed++;}
+}
+window.ringsideMotionM73={diagnostics:()=>({...tallyM73})};
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -11013,9 +11050,11 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  }
  view={b,fs,w,h,sc,rm,now,end,tr,drawn:0,streaks:[],struck:[],cam:null};scene.now=now;
  if(rm||tr||end||b.range!==3)scene.depth72=null;
+ if(rm)scene.settle73=null;
  if(!rm){
    const live=fs.map(f=>{const a=pose114.activeAction(scene35.acts[f.i],now);return a&&now>=a.t&&now<a.t+a.d?a:null});
    if(tr||end||b.range!==3||live.some(m=>m?.k==='submission'))scene.support70=null;
+   prepareSweep73(b,tr,live,end,now,dt);
    if(isStand(b,tr,rm)){
      scene.take9=null;scene.ground30=null;scene.release31=null;
      standing7(fs,b,sc,now,live,dt,target||scene35.positions);
@@ -11055,6 +11094,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    alignM6(fs,b,sc);
    alignM8(fs,b,sc);
    counterBridge57(fs,b,sc,now,tr,live,end,dt);
+   settleSweep73(fs,b,sc,now);
    for(const {q,t} of view.struck)sampleStrikeM5(fs[q.i],q,t,b,sc);
    scene.last=fs.map(captureActor);
    stats.frames++;
@@ -11170,7 +11210,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M72';document.title='FIGHT CAMP — Ver.222-M72';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M73';document.title='FIGHT CAMP — Ver.222-M73';
 })();
 
 </script>
