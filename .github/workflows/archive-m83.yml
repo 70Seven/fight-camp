@@ -1,0 +1,45 @@
+name: Archive tested M83
+on:
+  push:
+    branches: [candidate/222-M83]
+    paths: [.github/workflows/archive-m83.yml]
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify exact candidate
+        shell: bash
+        run: |
+          git show e40c174ff0dfac9e4b02bff64e72652fd61d1ebd:index.html > /tmp/base.html
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          raw=Path('/tmp/base.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='f7c630f4cc19462ca3fc27b802d2e195ee3ae4f4864442287d7740939ab23e18'
+          s=raw.decode('utf-8')
+          pairs=[
+              ('[.53,.36,.25][b.range]*view.w,[506,389,294][b.range]','[.53,.36,.30][b.range]*view.w,[506,389,360][b.range]'),
+              ('r===2?317:341','r===2?285:341'),
+              ('+(near?12:0)+(style===1?7:0)','+(near?3:0)+(style===1?7:0)'),
+              ("logo.textContent='222 M82';document.title='FIGHT CAMP — Ver.222-M82'","logo.textContent='222 M83';document.title='FIGHT CAMP — Ver.222-M83'")
+          ]
+          for old,new in pairs:
+              assert s.count(old)==1
+              s=s.replace(old,new)
+          s='<!-- 222-M83 CLINCH BASE: separate standing knee lines with a wider stable base; preserve action clocks. -->\n'+s
+          raw=s.encode('utf-8')
+          assert len(raw)==7978479
+          assert hashlib.sha256(raw).hexdigest()=='afb92c4cf1f63344b0503d3221ee2908f2b84d5f1f1ef38c90ae300ab73f5b54'
+          assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()=='9d94bd77f129f25b2cd36e47453499f1bf2898a3'
+          Path('mma-career-v222-M83.html').write_bytes(raw)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mma-career-v222-M83.html
+          git commit -m "Archive exact tested M83 HTML"
+          git push origin HEAD:refs/heads/candidate/222-M83
