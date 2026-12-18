@@ -1,0 +1,27 @@
+name: Archive tested M70
+on:
+  push:
+    branches: ['candidate/222-M70']
+    paths: ['.github/workflows/archive-m70.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact tested candidate
+        run: |
+          test "$(git hash-object index.html)" = 1359e62149bc828314a9c77d9ddf95df4ce0caf6
+          printf '%s' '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' | base64 -d | gzip -d > /tmp/m70.patch
+          git apply --check /tmp/m70.patch
+          git apply /tmp/m70.patch
+          test "$(wc -c < index.html)" = 7954140
+          echo '1e3a301dfccd36de29a14702711636dbc67b2fa14cb2c17bf91252117f5351e2  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 9cbf0cc66d165b8f958c90f329892a895cae3c05
+          cp index.html mma-career-v222-M70.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html mma-career-v222-M70.html
+          git commit -m 'Archive exact M70 tested candidate'
+          git push origin HEAD:refs/heads/candidate/222-M70
