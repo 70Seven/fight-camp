@@ -1,0 +1,29 @@
+name: Verify public Pages M80
+on:
+  push:
+    branches: ['candidate/222-M80']
+    paths: ['.github/workflows/verify-pages-m80.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Compare actual public HTML with tested M80
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error --location --max-time 10 "https://70seven.github.io/fight-camp/?verify-m80=$(date +%s)" -o /tmp/public.html; then
+              if [ "$(sha256sum /tmp/public.html | cut -d' ' -f1)" = 99c068eeff9e83a505f8bd4dc9d76c205ad25df1ea5b596e41ad0a0c8eea56db ] && [ "$(git hash-object /tmp/public.html)" = af13cf085762e8ce0eeba1d16bb50388ee44fea5 ] && [ "$(wc -c < /tmp/public.html)" -eq 7973280 ]; then
+                date -u
+                sha256sum /tmp/public.html
+                git hash-object /tmp/public.html
+                wc -c /tmp/public.html
+                exit 0
+              fi
+            fi
+            sleep 8
+          done
+          exit 1
