@@ -1,3 +1,4 @@
+<!-- 222-M80 LEG FLOW: adaptive continuous mount leg clearance. -->
 <!-- 222-M79 SHIN SPACE: paired mount lower-body silhouette with stable support. -->
 <!-- 222-M78 CONTACT CHAIN: preserve paired continuity during immediate post-contact follow-ups. -->
 <!-- 222-M77 COMBO FLOW: paired recovery-to-strike handoff; preserve authored impact. -->
@@ -9365,13 +9366,14 @@ window.ringsideMotionM70={diagnostics:()=>({...tallyM70}),weight:()=>scene?.supp
 // M79: stagger the receiver's two shins as a paired mount pose, rather than
 // correcting only one rider/receiver joint. Choose once per stable mount;
 // keep the authored rider's support points and both torsos unchanged.
-const tallyM79={mounts:0,frames:0,accepted:0,rejected:0,before:0,after:0,maxAnkleShift:0,choice:[0,0,0,0,0,0]};
-const offsets79=[[[0,0],[0,0]],[[-24,-16],[-18,-8]],[[-40,-12],[-24,-10]],[[-16,-28],[-8,-22]],[[-32,-22],[-32,-20]],[[-48,-10],[-40,-10]]];
+const tallyM79={mounts:0,frames:0,accepted:0,rejected:0,before:0,after:0,maxAnkleShift:0,choice:Array(14).fill(0)};
+const offsets79=[[[0,0],[0,0]],[[-24,-16],[-18,-8]],[[-40,-12],[-24,-10]],[[-16,-28],[-8,-22]],[[-32,-22],[-32,-20]],[[-48,-10],[-40,-10]],[[-48,-10],[-8,-22]],[[-48,-24],[-24,-8]],[[-24,-8],[-48,-24]],[[-56,-16],[-32,-8]],[[-32,-28],[-48,-8]],[[-56,-28],[-48,-16]],[[-8,-28],[-48,-12]],[[-40,-32],[-24,-28]]];
+// M80: keep the offset vector continuous through breathing, recoil and guard.
+// Re-evaluate on a slow clock with hysteresis; never trade contact for clearance.
+const tallyM80={frames:0,retargets:0,partial:0,emergency:0,maxShift:0,oldCost:0,newCost:0};
 function staggerMount79(a,v,b,sc,now,preview){
  if(!(sc>0)||!v.p.legs.every(Boolean))return;
  const legs=f=>[0,1].map(j=>limb(f,j,b,sc,true)),top=legs(a),base=legs(v);
- // Projected clearance of both shins, sampled at knee, shin midpoint, ankle.
- // Close knees can be intentional in a mount; distal overlap gets more weight.
  const score=ls=>{let cost=0;for(const t of top)for(const z of ls){
    for(const u of [0,.5,1])for(const w of [0,.5,1]){
      const gap=D(P(t.midWorld,t.tipWorld,u),P(z.midWorld,z.tipWorld,w))/sc;
@@ -9379,26 +9381,51 @@ function staggerMount79(a,v,b,sc,now,preview){
    }
  }return cost;};
  const before=score(base);if(!Number.isFinite(before))return;
- const candidate=i=>{
-   const q=captureActor(v);offsets79[i].forEach(([x,y],j)=>{const t=q.p.legs[j].target;leg(q.p,j,[t[0]+x,t[1]+y]);});
+ const candidate=vec=>{
+   const q=captureActor(v);vec.forEach(([x,y],j)=>{const t=q.p.legs[j].target;leg(q.p,j,[t[0]+x,t[1]+y]);});
    const l=legs(q),drift=Math.max(...l.map((z,j)=>D(z.tipWorld,base[j].tipWorld)/sc));
-   // Do not flatten the legs into the mat, force an unreachable ankle or
-   // change the knee bend branch. Reject a candidate that crosses the floor.
    if(!Number.isFinite(drift)||drift>9.5||l.some((z,j)=>D(z.tip,q.p.legs[j].target)>12||z.tip[1]>744||z.mid[1]>764||D(z.midWorld,base[j].midWorld)/sc>10))return null;
-   const value=score(l);return Number.isFinite(value)?{p:q.p,value,drift}:null;
+   const value=score(l);return Number.isFinite(value)&&value<=before+.01?{p:q.p,value,drift}:null;
  };
+ const bestChoice=(limit=offsets79.length)=>{let choice=0,best=before;for(let i=1;i<limit;i++){const c=candidate(offsets79[i]);if(c&&c.value<best-.5){best=c.value;choice=i;}}return {choice,best};};
+ const mix=(x,y,w)=>x.map((z,j)=>P(z,y[j],w));
  let hold=preview?null:scene.stagger79;
  if(!hold||hold.i!==a.i||now<hold.now||now-hold.now>160){
-   let choice=0,best=before;for(let i=1;i<offsets79.length;i++){const c=candidate(i);if(c&&c.value<best-.5){best=c.value;choice=i;}}
-   hold={i:a.i,choice,now};if(!preview){scene.stagger79=hold;tallyM79.mounts++;tallyM79.choice[choice]++;}
+   const {choice}=bestChoice();hold={i:a.i,choice,original:bestChoice(6).choice,vec:offsets79[choice],now,checked:now};
+   if(!preview){scene.stagger79=hold;tallyM79.mounts++;tallyM79.choice[choice]++;}
  }
- if(!preview)hold.now=now;
- const c=hold.choice?candidate(hold.choice):null;
- if(!preview){tallyM79.frames++;tallyM79.before+=before;}
- if(c&&c.value<=before+.01){v.p=c.p;if(!preview){tallyM79.accepted++;tallyM79.after+=c.value;tallyM79.maxAnkleShift=Math.max(tallyM79.maxAnkleShift,c.drift);}}
- else if(!preview){tallyM79.rejected++;tallyM79.after+=before;}
+ const dt=Math.max(0,Math.min(50,now-hold.now)),prior=hold.vec;
+ let goal=candidate(offsets79[hold.choice]);
+ if(!preview&&now-hold.checked>=140){
+   const {choice,best}=bestChoice(),cost=goal?.value??before;
+   if(choice!==hold.choice&&best<cost-Math.max(2,before*.045)){
+     hold.choice=choice;goal=candidate(offsets79[choice]);tallyM80.retargets++;
+   }
+   hold.checked=now;
+ }
+ // A previously valid target can become unreachable as the hips roll. Try
+ // progressively smaller offsets without snapping directly to neutral.
+ let desired=goal?offsets79[hold.choice]:offsets79[0];
+ if(!goal){for(const w of [.75,.5,.25]){const vec=mix(offsets79[0],offsets79[hold.choice],w);if(candidate(vec)){desired=vec;break;}}}
+ const smooth=preview?1:1-Math.exp(-dt/90);
+ let vec=mix(prior,desired,smooth),c=candidate(vec),emergency=false;
+ if(!c){
+   for(const w of [.85,.7,.5,.25]){const q=mix(offsets79[0],vec,w),test=candidate(q);if(test){vec=q;c=test;break;}}
+   if(!c){vec=offsets79[0];emergency=true;}
+ }
+ const original=preview?null:candidate(offsets79[hold.original]);
+ if(c)v.p=c.p;
+ if(!preview){
+   tallyM80.frames++;tallyM80.oldCost+=original?.value??before;tallyM80.newCost+=c?.value??before;
+   tallyM80.maxShift=Math.max(tallyM80.maxShift,...vec.map((z,j)=>D(z,prior[j])));
+   if(emergency)tallyM80.emergency++;
+   if(c&&D(vec[0],offsets79[hold.choice][0])+D(vec[1],offsets79[hold.choice][1])>.5)tallyM80.partial++;
+   hold.now=now;hold.vec=vec;tallyM79.frames++;tallyM79.before+=before;tallyM79.after+=c?.value??before;
+   if(c&&c.value<before-.01){tallyM79.accepted++;tallyM79.maxAnkleShift=Math.max(tallyM79.maxAnkleShift,c.drift);}else tallyM79.rejected++;
+ }
 }
 window.ringsideMotionM79={diagnostics:()=>({...tallyM79,choice:[...tallyM79.choice]})};
+window.ringsideMotionM80={diagnostics:()=>({...tallyM80})};
 function matSupport66(a,v,b,sc,weight,now,preview){
  if(view.tr||view.end||view.rm||weight<.999||!['idle','guard','recoil'].includes(v.k)){
    if(!preview)scene.support70=null;return;
@@ -11384,7 +11411,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M79';document.title='FIGHT CAMP — Ver.222-M79';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M80';document.title='FIGHT CAMP — Ver.222-M80';
 })();
 
 </script>
