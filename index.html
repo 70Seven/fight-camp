@@ -1,3 +1,4 @@
+<!-- 222-M82 FINAL CONTACT: resolve the posting hand on the final paired pose. -->
 <!-- 222-M81 POST SPACE: reachable support hand separation from live guard and striking hand. -->
 <!-- 222-M80 LEG FLOW: adaptive continuous mount leg clearance. -->
 <!-- 222-M79 SHIN SPACE: paired mount lower-body silhouette with stable support. -->
@@ -9566,6 +9567,26 @@ function postClearance81(a,v,b,sc,now,hip,neck,face,preview){
  }
 }
 window.ringsideMotionM81={diagnostics:()=>({...tallyM81})};
+// M82: solve the support contact after every live paired pose mixer. M46,
+// per-actor continuity and floor placement can otherwise erase M81's choice.
+// A sweep/attack handoff owns its own pose; never rewrite it mid-bridge.
+const tallyM82={frames:0,accepted:0,protected:0,before:0,after:0,reset:0,maxHandShift:0};
+function finalPost82(fs,b,sc,now,tr,live,end){
+ const i=b.pos===1?0:b.pos===-1?1:-1,a=fs[i],v=fs[1-i];
+ if(tr||end||b.range!==3||i<0||view.pair||live.some(m=>m?.k==='submission')){
+   if(scene.post81)tallyM82.reset++;scene.post81=null;return;
+ }
+ if(scene.settle73||scene.attack74||scene.recovery76||scene.take9?.land||scene.ground30?.base||scene.release31){tallyM82.protected++;return;}
+ if(view.mount61!==i||!a?.top||!v||!['idle','guard','recoil'].includes(v.k)||!(sc>0))return;
+ const before=tallyM81.before,after=tallyM81.after,accepted=tallyM81.accepted,frames=tallyM81.frames;
+ const hand=limb(a,1,b,sc).tipWorld;
+ postClearance81(a,v,b,sc,now,contact56(v,R.hip,sc,b),contact56(v,R.neck,sc,b),head(v,b,sc),false);
+ if(tallyM81.frames===frames)return;
+ tallyM82.frames++;tallyM82.accepted+=tallyM81.accepted-accepted;
+ tallyM82.before+=tallyM81.before-before;tallyM82.after+=tallyM81.after-after;
+ tallyM82.maxHandShift=Math.max(tallyM82.maxHandShift,D(hand,limb(a,1,b,sc).tipWorld)/sc);
+}
+window.ringsideMotionM82={diagnostics:()=>({...tallyM82})};
 function mount(fs,live,b,sc,now,weight,preview=false){
  if(weight<=0)return;
  const a=fs[b.pos===-1?1:0],v=fs[1-a.i],act=live[a.i];
@@ -9659,7 +9680,7 @@ function mount(fs,live,b,sc,now,weight,preview=false){
  const goal=act?.hit?point:shift(fixedPoint,-d*14*sc,-13*sc);
  if(missed&&defend)tallyM60.aimShift+=D(fixedPoint,point)/sc;
  reach(leader,0,P(P(ready,raised,near),goal,ext),b,sc,1);
- if(defend&&weight>.99)postClearance81(leader,v,b,sc,now,hip,neck,face,preview);
+ if(preview&&defend&&weight>.99)postClearance81(leader,v,b,sc,now,hip,neck,face,true);
  blendActor(a,leader,weight);
  if(hit){
    const l=limb(a,0,b,sc),h=scene42.hit;
@@ -11356,6 +11377,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    settleSweep73(fs,b,sc,now);
    attackHandoff74(fs,b,sc,now);
    settleRecovery76(fs,b,sc,now);
+   finalPost82(fs,b,sc,now,tr,live,end);
    for(const {q,t} of view.struck)sampleStrikeM5(fs[q.i],q,t,b,sc);
    scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;
    stats.frames++;
@@ -11471,7 +11493,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M81';document.title='FIGHT CAMP — Ver.222-M81';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M82';document.title='FIGHT CAMP — Ver.222-M82';
 })();
 
 </script>
