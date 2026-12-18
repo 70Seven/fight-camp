@@ -1,0 +1,29 @@
+name: M84 public Pages verification
+on:
+  push:
+    branches: ['candidate/222-M84']
+    paths: ['.github/workflows/verify-m84.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify actual public HTML bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error --location --max-time 15 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?verify=M84-$attempt-$(date +%s)" -o /tmp/fc-public.html; then
+              size=$(wc -c < /tmp/fc-public.html)
+              sha=$(sha256sum /tmp/fc-public.html | cut -d ' ' -f1)
+              blob=$(git hash-object /tmp/fc-public.html)
+              echo "Attempt $attempt: bytes=$size sha256=$sha git_blob=$blob"
+              if [ "$size" = 7978812 ] && [ "$sha" = 4d334b132799f1aada9b2b11f951c25125b8adefd0b0816bec402b1f89d705d0 ] && [ "$blob" = b13cc92b1f3c56dfaeda497fcae03f3ea14bf3f6 ]; then
+                echo "M84 public exact match"
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          exit 1
