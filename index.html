@@ -1,3 +1,4 @@
+<!-- 222-M75 CONTACT ARMS: preserve the actual striking and supporting limbs in sweep-to-pound handoffs. -->
 <!-- 222-M74 ATTACK HANDOFF: bounded, contact-safe pre-impact landing interruption. -->
 <!-- 222-M73 SWEEP LANDING: synchronized paired settlement from the last painted reversal frame. -->
 <!-- 222-M72 FRAME CONTINUITY: articulated forearm depth with hysteresis and safe reset. -->
@@ -11018,6 +11019,10 @@ const tallyM73={starts:0,frames:0,completed:0,interrupted:0,peakRaw:0,peakShown:
 // its wind-up, never contact/recovery; test both fighters against the authored
 // trajectory. The combat/action clocks are read-only.
 const tallyM74={starts:0,frames:0,accepted:0,rejected:0,contactRejected:0,ended:0,peakRaw:0,peakShown:0};
+// M75: mount() strikes with arm 0; arm 1 posts on the receiver's torso.
+// Treat them as distinct paths, not interchangeable fists. Only the pre-impact
+// visual bridge may adjust them; the authored contact phase is untouched.
+const tallyM75={frames:0,accepted:0,player:0,enemy:0,strikeRejected:0,postRejected:0,footRejected:0,peakStrikeError:0,peakPostError:0};
 function prepareAttack74(b,tr,live,end,now,dt){
  const real=live.filter(m=>m&&realReversalAttack56(m,tr));
  const a=real.length===1&&real[0].k==='ground'?real[0]:null;
@@ -11039,7 +11044,7 @@ function prepareAttack74(b,tr,live,end,now,dt){
  tallyM74.starts++;
 }
 function attackHandoff74(fs,b,sc,now){
- const q=scene.attack74;if(!q||!(sc>0)||!scene.last)return;
+ const q=scene.attack74;if(!q||!(sc>0)||!scene.last||!fs.every(f=>q.source[f.i]?.dir===f.dir))return;
  const u=step(now-q.at,0,q.until-q.at),weight=.86*(1-u);
  if(weight<=0)return;
  const raw=fs.map(captureActor),base=bridgeSample58(fs,b,sc),prior=bridgeSample58(scene.last,b,sc);
@@ -11049,21 +11054,33 @@ function attackHandoff74(fs,b,sc,now){
  let best=null,value=before;
  // A single shared coefficient maintains the paired body relationship.
  // Restore the active fist's authored path progressively as contact approaches.
- const aim=limb(fs[q.i],1,b,sc).tipWorld;
+ const striker=fs[q.i],strikeAim=limb(striker,0,b,sc).tipWorld,postAim=limb(striker,1,b,sc).tipWorld;
+ const strikeMix=.72+.28*u,postMix=.45+.55*u;
+ tallyM75.frames++;
  for(const factor of [1,.67,.33]){
    restore();const w=weight*factor;
    for(const f of fs)blendActor(f,q.source[f.i],w);
-   const a=fs[q.i],tip=limb(a,1,b,sc).tipWorld;
-   reach(a,1,P(tip,aim,.45+.55*u),b,sc,1);
+   const a=fs[q.i],tip=limb(a,0,b,sc).tipWorld,post=limb(a,1,b,sc).tipWorld;
+   reach(a,0,P(tip,strikeAim,strikeMix),b,sc,1);
+   reach(a,1,P(post,postAim,postMix),b,sc,1);
    const z=bridgeSample58(fs,b,sc),d=delta(z);
    if(!Number.isFinite(d+z.clearance)||z.clearance>base.clearance+1e-6){tallyM74.rejected++;continue;}
-   if(z.contacts.some((v,j)=>base.contacts[j]<12&&v>base.contacts[j]+2.5)||D(limb(a,1,b,sc).tipWorld,aim)/sc>8*weight+1){tallyM74.contactRejected++;continue;}
+   const strikeError=D(limb(a,0,b,sc).tipWorld,strikeAim)/sc,postError=D(limb(a,1,b,sc).tipWorld,postAim)/sc;
+   if(!Number.isFinite(strikeError+postError)||strikeError>5*weight+1){tallyM75.strikeRejected++;tallyM74.contactRejected++;continue;}
+   if(postError>8*weight+1){tallyM75.postRejected++;tallyM74.contactRejected++;continue;}
+   if(z.contacts.some((v,j)=>base.contacts[j]<12&&v>base.contacts[j]+2.5)){tallyM74.contactRejected++;continue;}
+   // Do not move either athlete's established ankle support excessively just
+   // to fix the handoff. Use the unmodified authored frame if no pose qualifies.
+   if(z.rows.some((r,i)=>r.feet.some((p,j)=>D(p,base.rows[i].feet[j])/sc>9*weight+2))){tallyM75.footRejected++;continue;}
    if(d<value-1e-5){best=fs.map(captureActor);value=d;}
  }
- restore();if(best){for(const f of fs){const d=best[f.i];f.x=d.x;f.y=d.y;f.p=d.p;}tallyM74.accepted++;}
+ restore();if(best){for(const f of fs){const d=best[f.i];f.x=d.x;f.y=d.y;f.p=d.p;}tallyM74.accepted++;tallyM75.accepted++;tallyM75[q.i?'enemy':'player']++;}
+ tallyM75.peakStrikeError=Math.max(tallyM75.peakStrikeError,D(limb(fs[q.i],0,b,sc).tipWorld,strikeAim)/sc);
+ tallyM75.peakPostError=Math.max(tallyM75.peakPostError,D(limb(fs[q.i],1,b,sc).tipWorld,postAim)/sc);
  tallyM74.frames++;tallyM74.peakRaw=Math.max(tallyM74.peakRaw,before);tallyM74.peakShown=Math.max(tallyM74.peakShown,value);
 }
 window.ringsideMotionM74={diagnostics:()=>({...tallyM74})};
+window.ringsideMotionM75={diagnostics:()=>({...tallyM75})};
 function prepareSweep73(b,tr,live,end,now,dt){
  const active=live.some(m=>m&&!reversalPoseTokens56.has(m)&&['ground','submission','takedown','jab','punch','counter','kick','highkick','knee'].includes(m.k));
  const safe=!tr&&!end&&b.range===3&&Math.abs(b.pos)===1&&scene.last&&dt>0&&dt<=100&&!active;
@@ -11263,7 +11280,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M74';document.title='FIGHT CAMP — Ver.222-M74';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M75';document.title='FIGHT CAMP — Ver.222-M75';
 })();
 
 </script>
