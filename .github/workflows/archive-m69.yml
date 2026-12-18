@@ -1,0 +1,27 @@
+name: Archive exact M69 tested candidate
+on:
+  push:
+    branches: ['candidate/222-M69']
+    paths: ['.github/workflows/archive-m69.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact tested candidate
+        run: |
+          test "$(git hash-object index.html)" = b56ffbf3900b90ee7b2b0472c213bf7625ff8469
+          printf '%s' 'H4sIAAAAAAAC/71W23LbNhB991cgLyZZQrRE3SzRTC3bcduZKMnUTtMZjR4gEpRgkwQLQrfYmulH9Av7JV0ApC3Hjjt96YxGXCwWi8Wesws0Gg1Ejlge0423kFl64Loumu0rTk9Ro4V95LZwG52eHrgnb2CN7/uNcW+Axh8/f7hGZ6P3ow/n74aoEPyGRpLGqCBMqA9NV6xEJI9RuSwKLmRjRkqKSMrmeUZz6aFG4+0B2nN6jK7ejcbo8v3HL0MU8VyyfMmXJZrRVB5FyyRBUcqKguVzJBeCL+cLlBGJpCB5ySTjefncZx+NR9fa79UQlbQggkiKMr5SXsoFhFUi5bpEieAZ+KVIsDmL9aaI56iUZJaqFcs6ZJWXgT84xh3kwneA/YFKj4q4hGhImm7HvV54lwiS0XLYxCSKaAGpAVFQkyUQi5RsqQCB5jTbwjfhXF5Wa3bBAVoDFnztCYi0ZDEdc3VE7TlmZJ7zUrKoHNpO+Na+8zyv3njnwGL36AgBSkOT7upYMRWIr+BPD2lEGQysEqV8DUoyizngglHOpbbIKRHa0W1OqYeuFiwxExHPipRCGitgkQZ2zeRCT1fIz2jCBdjwVOVaO9KzKm7IvSaGFOxWDRYwAvCuF7AOfo9k8i9QBCBRPhekWGwBkHTraV+fYUvlj26YcVgBBf6BZEA8lEBCZiS6VSjSjRQ0o2jG461yr8LWhDlwn8A2+FfYohTSQvKInunz7WtGidSAZmSjk6VhdJNlHqm9DIXOIFW9gS15gWdcSp7hGS4j5+7ArfkTRqSQS0FHkeRCGTp49VRnFjrBw5oFK8IkfLvmIo3tRHvEgks78Qr8qwezzp5xTqPb0JiuHk1X2lTN7dvOOUnDTzZ4sFcOVrPY89tdB5fqfL+H57aymDSnDWUiHZBw4/gH8Kn+9h2RIrQJ/gpkvTOaUZiybAa6pglCiiV18JnRfn2iDQSFw+doTOTCy1huX9gjT7LiizoEPgNVrEUHfzNRi2aiNttf4RyVUbB7jNOQNoRw9yDS56gJ4hl+uK5Wehs3NLlQQ6DlFdTbQqZbxTgKFH8sNcXRRE3qmlPFBf2HQb3pSqBSpoqecmH8mGol+W1KSyT5mgjjCxqehy64LtIIymZuqqC8pVCRQLKU5nO5ULwGcW5LgLWJJ62Wj/ttf+oEtbKFJ363hft+f6qPp/QrY9zpd0Hfme7Bt4I2EiuKTZq4NfUo9I2tffOAZWpQS/DNC6hNoDelKuNYC4BJ7eDDMptR4bHykuVMUufw8MLWBhiI60FE5eRmCn1NzKl0TsKWf3ioHU1a05Ow3+uoIVibYacT7PYiJqoWDY54pfUssd/ocwBP7+8rcaXEb+Kw9VqY0N8TQwnX8527Bw7U/QBYYE4Z7BQbeOFtQuBEoKQCpCIwDIIBJPcJjeruAi4edN/0Fjc0e79goFuNG+oIH6frxhOaSiEb+9kU1lNkVtqGtqoAVHog/u/cN4PX75uBvm/QY5cj8spcC70eVHfVYtZUMR/aHFI4rBhde1Lc32sByqSSRHZ/byxPvMFgANBMLBan1MLWfAkVAF+oJc5Sa+qxPEqXMS2BtdCyKhTM3dxuNXEX7uZ2uwdfdTXXvZUXobkmILKJqQq/Na1KodWbTp2q5GuzFZh1uqYe8KTbaYLZ8VSVhj7IG/AIUVZtouZH70V+wHNLcUIxIwAyhDUzFCteuxoCokilqBV8zwFCOn1lnffwDqyGxGOVo+HKY7vgIbrn1OtNwPhHS79ErKFlnibWVDU5tDMPwVaz31ZZBQGePCatLzOm+yphuoYv3yHb61zTSxtVz+FzHsY8Wuq35B9LaChX0AP1BWl5ahaVGSyznACAUmNoF/DvSejM5/C4hGVhGFrwTLScZxNKDQ+oYyt42EIy6NChdfnLTz9fo/PR+BP6+8+/0G/QOKrXqxXUj4n/JbbBf4gNbAFIx1a8PfgHm9EBgvoLAAA=' | base64 -d | gzip -d > /tmp/m69.patch
+          git apply --check /tmp/m69.patch
+          git apply /tmp/m69.patch
+          test "$(wc -c < index.html)" = 7952312
+          echo '2808658e414e8b6ea3e601452fb2eff5461c07c7cd396d6886e668029bf76071  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 1359e62149bc828314a9c77d9ddf95df4ce0caf6
+          cp index.html mma-career-v222-M69.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html mma-career-v222-M69.html
+          git commit -m 'Archive exact M69 tested candidate'
+          git push origin HEAD:refs/heads/candidate/222-M69
