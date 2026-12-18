@@ -1,3 +1,4 @@
+<!-- 222-M72 FRAME CONTINUITY: articulated forearm depth with hysteresis and safe reset. -->
 <!-- 222-M71 MOUNT FRAME: opaque near-arm layering for the receiving fighter. -->
 <!-- 222-M70 MOUNT HANDOFF: common support envelope and live shoulder target. -->
 <!-- 222-M69 MOUNT BALANCE: projected paired pelvis and support-base alignment. -->
@@ -9274,6 +9275,14 @@ const tallyM60={missFrames:0,rollFrames:0,floorRejected:0,aimShift:0,clearanceBe
 // back toward the hip rather than laying it across the receiving fighter's chest.
 // The far leg belongs behind the lower fighter; render it once, fully opaque.
 const tallyM61={mount:0,layer:0,player:0,enemy:0};
+const tallyM72={frames:0,switches:0,held:0,reset:0,foreground:0};
+// Use a Schmitt boundary in normalized arena coordinates. A near arm should
+// not flicker between layers while its elbow hovers at the rider's belt.
+function frameDepth72(prev,tip,elbow){
+ if(!Number.isFinite(tip)||!Number.isFinite(elbow))return false;
+ return prev ? tip>0&&elbow>-2 : tip>5&&elbow>2;
+}
+window.ringsideMotionM72={diagnostics:()=>({...tallyM72})};
 const tallyM71={frames:0,split:0,player:0,enemy:0};
 window.ringsideMotionM71={diagnostics:()=>({...tallyM71})};
 const tallyM67={top:0,bottom:0};
@@ -9940,6 +9949,7 @@ function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearAr
  if(layer===7){legLayer(1);ctx.restore();return}
  // M71: isolated near arm, opaque and drawn exactly once in a mount.
  if(layer===8){upper(0);lower(0);ctx.restore();return}
+ if(layer===9){lower(0);ctx.restore();return}
  const farSide=scene.inStand7&&view.end&&view.impactFloor?.v===f&&p.angle<-.92;
  const farPass=fn=>{if(farOpacity>=1)fn();else if(farOpacity>0){ctx.save();ctx.globalAlpha*=farOpacity;fn();ctx.restore()}};
  if(farLegOpacity>=1)legLayer(1);else if(farLegOpacity>0){ctx.save();ctx.globalAlpha*=farLegOpacity;legLayer(1);ctx.restore()}
@@ -9952,7 +9962,7 @@ function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearAr
  if(!farSide&&depth>0)farPass(()=>lower(1));
  part('head',R.neck,R.head,n,face,1);
  if(!farSide&&depth<1)farPass(()=>{ctx.save();ctx.globalAlpha*=1-depth;lower(1);ctx.restore()});
- if(nearArm){upper(0);lower(0);}ctx.restore()
+ if(nearArm){upper(0);if(nearArm!=='upper')lower(0);}ctx.restore()
 }
 // M25: retain the stable M24 whole-body order, but locally reveal a rear
 // striker's glove at a real, unguarded punch contact. Do not change IK,
@@ -10062,13 +10072,19 @@ rig41.draw=function(ctx,x,y,dir,sc,p,col,i,opp){
      // The whole near arm is painted in a single opaque pass (no ghosting).
      const receiver=view.fs[v],rider=view.fs[a];
      const h=world(rider,b,sc,rot(rider.p,R.hip)),n=limb(receiver,0,b,sc);
-     const split=[n.midWorld,n.tipWorld,h].flat().every(Number.isFinite)&&
-       (n.tipWorld[0]-h[0])*rider.dir>3*sc&&(n.midWorld[0]-h[0])*rider.dir>0;
+     const tip=(n.tipWorld[0]-h[0])*rider.dir/sc,elbow=(n.midWorld[0]-h[0])*rider.dir/sc;
+     const old=scene.depth72,valid=old&&old.a===a&&view.now>=old.now&&view.now-old.now<=100;
+     const split=frameDepth72(valid&&old.split,tip,elbow);
+     if(!valid)tallyM72.reset++;
+     else if(old.split!==split)tallyM72.switches++;
+     if(split!==(tip>3&&elbow>0))tallyM72.held++;
+     scene.depth72={a,now:view.now,split};tallyM72.frames++;
+     if(split)tallyM72.foreground++;
      tallyM71.frames++;
-     renderSkin(ctx,receiver,artV,b,sc,0,1,1,!split);
+     renderSkin(ctx,receiver,artV,b,sc,0,1,1,split?'upper':true);
      renderSkin(ctx,rider,artA,b,sc,0,1,0,!split);
      if(split){
-       renderSkin(ctx,receiver,artV,b,sc,8);
+       renderSkin(ctx,receiver,artV,b,sc,9);
        renderSkin(ctx,rider,artA,b,sc,8);
        tallyM71.split++;tallyM71[v?'enemy':'player']++;
      }
@@ -10996,6 +11012,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
   scene={b,r:b.r,w,h,rm,now,last:null,lastKey:[null,null],flow:[null,null],epoch:0,landing:null};
  }
  view={b,fs,w,h,sc,rm,now,end,tr,drawn:0,streaks:[],struck:[],cam:null};scene.now=now;
+ if(rm||tr||end||b.range!==3)scene.depth72=null;
  if(!rm){
    const live=fs.map(f=>{const a=pose114.activeAction(scene35.acts[f.i],now);return a&&now>=a.t&&now<a.t+a.d?a:null});
    if(tr||end||b.range!==3||live.some(m=>m?.k==='submission'))scene.support70=null;
@@ -11153,7 +11170,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M71';document.title='FIGHT CAMP — Ver.222-M71';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M72';document.title='FIGHT CAMP — Ver.222-M72';
 })();
 
 </script>
