@@ -1,3 +1,4 @@
+<!-- 222-M66 MAT SUPPORT: staggered grounded support and independent foot articulation. -->
 <!-- 222-M65 GUARD RECOVERY: continuous guard handoff after a ground strike. -->
 <!-- 222-M64 MAT GUARD: anticipatory defensive frame with smooth release. -->
 <!-- 222-M63 MOUNT POSTURE: upright load and recovery with preserved contact geometry. -->
@@ -9268,6 +9269,28 @@ const tallyM60={missFrames:0,rollFrames:0,floorRejected:0,aimShift:0,clearanceBe
 // back toward the hip rather than laying it across the receiving fighter's chest.
 // The far leg belongs behind the lower fighter; render it once, fully opaque.
 const tallyM61={mount:0,layer:0,player:0,enemy:0};
+// M66: authored, staggered support points for both athletes. Preserve the
+// same IK bone lengths; feet and knees must not be pushed through the mat.
+// Bottom fighter keeps a bent front knee and extended far leg. The rider
+// has independent, tucked ankles rather than a leg extending over the ankle
+// of the receiving fighter. These targets are independent of damage/RNG.
+const tallyM66={frames:0,accepted:0,rejected:0,player:0,enemy:0,footFrames:0};
+window.ringsideMotionM66={diagnostics:()=>({...tallyM66})};
+function matSupport66(a,v,b,sc,weight){
+ if(view.tr||view.end||view.rm||weight<.999||!['idle','guard','recoil'].includes(v.k))return;
+ tallyM66.frames++;
+ const stable=(f,targets)=>{
+   const q=captureActor(f);
+   for(let j=0;j<2;j++)leg(q.p,j,targets[j]);
+   const l=[0,1].map(j=>limb(q,j,b,sc,true));
+   if(l.some((k,j)=>![...k.mid,...k.tip].every(Number.isFinite)||D(k.tip,targets[j])>12||k.mid[1]>764||k.tip[1]>744))return null;
+   return q;
+ };
+ const top=stable(a,[[112,721],[251,716]]),bottom=stable(v,[[455,724],[540,718]]);
+ if(!top||!bottom){tallyM66.rejected++;return;}
+ a.p=top.p;v.p=bottom.p;
+ view.support66={top:a.i,bottom:v.i};tallyM66.accepted++;tallyM66[a.i?'enemy':'player']++;
+}
 // M62: visible lower-body reaction is distinct from head/arm recoil. Keep
 // both existing ankle targets, solve the new hip pose, reject excessive
 // joint reach or floorward movement. No combat RNG or game state writes.
@@ -9342,6 +9365,7 @@ function mount(fs,live,b,sc,now,weight){
  if(!view.tr&&!view.end&&weight>.99){
    view.mount61=a.i;tallyM61.mount++;tallyM61[a.i?'enemy':'player']++;
  }
+ matSupport66(leader,v,b,sc,weight);
  const d=a.dir;
  const receipt=hit?exchange103.receipt45(b,act):null,impact=scene42.hit;
  const matched=hit&&impact?.w===a.i&&impact.k==='ground'&&Math.abs(impact.t-(act.t+act.d*c))<3;
@@ -9740,7 +9764,12 @@ function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1){
     const planted=scene.inStand7&&!j&&(!view.end||f.i===(b.cine39.r===1?0:1));
     const settled=scene.inStand7&&view.end&&view.impactFloor?.v===f?view.impactFloor.weight:0;
     const toe=j?(p.toeM1||0):(p.heel7||0)*.396;
-    const twist=toe-(planted?1:.94*floor)*C(rel,-.83,.83)+settled*(j?-.65-rel:-.73);
+    const onMat=view.support66?.bottom===f.i&&!view.tr&&!view.end&&!view.rm;
+    // The bottom athlete's foot can articulate at the ankle even with the shin
+    // oblique. Limit the correction to a modest range; preserve ankle position.
+    const matTwist=onMat?C(-.30-rel,-.48,.48)*.75:0;
+    if(onMat)tallyM66.footFrames++;
+    const twist=toe-(planted?1:.94*floor)*C(rel,-.83,.83)+settled*(j?-.65-rel:-.73)+matTwist;
     if(Math.abs(twist)<.012){part(key,b0,b1,a,z,1+(lv-1)*.51);return}
     joint(z,j?19:20,21,rel,asset.flesh);
     const split=b1[1]-m[5];
@@ -11011,7 +11040,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M65';document.title='FIGHT CAMP — Ver.222-M65';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M66';document.title='FIGHT CAMP — Ver.222-M66';
 })();
 
 </script>
