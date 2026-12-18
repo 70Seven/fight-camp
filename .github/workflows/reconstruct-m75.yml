@@ -1,0 +1,27 @@
+name: Reconstruct verified M75
+on:
+  push:
+    branches: ['candidate/222-M75']
+    paths: ['.github/workflows/reconstruct-m75.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact tested HTML
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 7c981e9899dae8585094a0811fea78ed802497ab
+          printf '%s' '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' | base64 -d | gzip -d > /tmp/m75.patch
+          patch --batch --fuzz=0 index.html /tmp/m75.patch
+          echo 'a52c7e07abdd08ea84a03f2b5134d41e68fa5bb738fafef86c85e4e25bf59565  index.html' | sha256sum -c
+          test "$(git hash-object index.html)" = 2b166f420a712356626aadf24b9ea56682258124
+          test "$(wc -c < index.html)" -eq 7963743
+          cp index.html mma-career-v222-M75.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html mma-career-v222-M75.html
+          git commit -m "Archive exact tested M75 HTML"
+          git push origin HEAD:refs/heads/candidate/222-M75
