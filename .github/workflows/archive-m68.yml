@@ -1,0 +1,27 @@
+name: Archive exact M68 tested candidate
+on:
+  push:
+    branches: ['candidate/222-M68']
+    paths: ['.github/workflows/archive-m68.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact tested candidate
+        run: |
+          test "$(git hash-object index.html)" = 44baf1f3092fe6ee0877fca9fe1b0cfd7c328bb1
+          printf '%s' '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' | base64 -d | gzip -d > /tmp/m68.patch
+          git apply --check /tmp/m68.patch
+          git apply /tmp/m68.patch
+          test "$(wc -c < index.html)" = 7950566
+          echo '83d5304b26985a9fa2a200f577920d26432fba409cddc180dfa374b3eb1f3283  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = b56ffbf3900b90ee7b2b0472c213bf7625ff8469
+          cp index.html mma-career-v222-M68.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html mma-career-v222-M68.html
+          git commit -m 'Archive exact M68 tested candidate'
+          git push origin HEAD:refs/heads/candidate/222-M68
