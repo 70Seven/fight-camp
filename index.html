@@ -1,3 +1,4 @@
+<!-- 222-M81 POST SPACE: reachable support hand separation from live guard and striking hand. -->
 <!-- 222-M80 LEG FLOW: adaptive continuous mount leg clearance. -->
 <!-- 222-M79 SHIN SPACE: paired mount lower-body silhouette with stable support. -->
 <!-- 222-M78 CONTACT CHAIN: preserve paired continuity during immediate post-contact follow-ups. -->
@@ -9507,6 +9508,64 @@ function matBrace64(v,b,now){
  q.value=L(q.value,active?1:0,1-Math.exp(-dt/(active?75:110)));
  return {value:q.value,active};
 }
+// M81: the posting hand and the receiver's guard used to occupy the
+// same projected space. Select a reachable support point along the chest,
+// after both striking and defensive arms have been solved. Keep the torso,
+// feet, strike hand and contact timing untouched. Smooth the support target
+// on the render clock; no changes to the simulation or save data.
+const tallyM81={frames:0,accepted:0,retargets:0,limited:0,before:0,after:0,maxHandShift:0};
+const posts81=[[.48,4,-6],[.62,4,-6],[.72,3,-6],[.78,1,-6],[.62,7,-4],[.36,1,-5],[.48,-3,-4],[.68,-2,-4]];
+function postClearance81(a,v,b,sc,now,hip,neck,face,preview){
+ if(!(sc>0)||view.rm||view.tr||view.end)return;
+ const baseline=limb(a,1,b,sc),strike=limb(a,0,b,sc),guards=[0,1].map(j=>limb(v,j,b,sc));
+ const pen=(p,q,r)=>Math.pow(Math.max(0,r-D(p,q)/sc),2);
+ const score=l=>{
+   let value=pen(l.tipWorld,strike.tipWorld,9)*.65;
+   for(const g of guards){
+     value+=pen(l.tipWorld,g.tipWorld,12)+.42*pen(l.tipWorld,P(g.midWorld,g.tipWorld,.5),9);
+     value+=.22*pen(P(l.midWorld,l.tipWorld,.5),g.tipWorld,9);
+   }
+   return value;
+ };
+ const before=score(baseline);if(!Number.isFinite(before))return;
+ const target=([t,x,y])=>shift(P(hip,neck,t),a.dir*x*sc,y*sc);
+ const candidate=params=>{
+   const q=captureActor(a);reach(q,1,target(params),b,sc,1);
+   const l=limb(q,1,b,sc),drift=D(l.tipWorld,baseline.tipWorld)/sc;
+   // A post is not another attack. Do not let it migrate onto the face,
+   // below the body, or materially further from the intended torso support.
+   const residual=D(l.tipWorld,target(params))/sc,baseResidual=D(baseline.tipWorld,target(posts81[0]))/sc;
+   const value=score(l);
+   if(![drift,residual,value].every(Number.isFinite)||drift>11||D(l.midWorld,baseline.midWorld)/sc>8||
+      D(l.tipWorld,face)/sc<Math.min(15,D(baseline.tipWorld,face)/sc)||
+      l.tipWorld[1]>Math.max(hip[1],neck[1])+3*sc||residual>baseResidual+1.25)return null;
+   return {q,l,value,drift};
+ };
+ let hold=preview?null:scene.post81;
+ if(!hold||hold.i!==a.i||now<hold.now||now-hold.now>160){hold={i:a.i,now:now-16,checked:now-110,choice:0,params:[...posts81[0]]};if(!preview)scene.post81=hold;}
+ if(preview||now-hold.checked>=100){
+   let choice=hold.choice,best=candidate(posts81[choice])?.value??before;
+   for(let i=0;i<posts81.length;i++){
+     const c=candidate(posts81[i]);if(c&&c.value<best-Math.max(.7,before*.025)){choice=i;best=c.value;}
+   }
+   if(choice!==hold.choice&&!preview)tallyM81.retargets++;
+   hold.choice=choice;hold.checked=now;
+ }
+ const dt=C(now-hold.now,0,50),w=preview?1:1-Math.exp(-dt/85),desired=posts81[hold.choice];
+ let params=hold.params.map((x,j)=>L(x,desired[j],w)),c=candidate(params);
+ // Ease back toward the authored post when the chosen offset stops helping.
+ if(!c||c.value>before+.01){
+   for(const f of [.75,.5,.25,0]){const test=params.map((x,j)=>L(posts81[0][j],x,f)),q=candidate(test);if(q&&q.value<=before+.01){params=test;c=q;break;}}
+   if(!preview)tallyM81.limited++;
+ }
+ const valid=c&&c.value<=before+.01;
+ if(valid)a.p.arms[1]=c.q.p.arms[1];else params=[...posts81[0]];
+ if(!preview){hold.params=params;hold.now=now;tallyM81.frames++;tallyM81.before+=before;tallyM81.after+=valid?c.value:before;
+   if(valid&&c.value<before-.01)tallyM81.accepted++;
+   if(valid)tallyM81.maxHandShift=Math.max(tallyM81.maxHandShift,c.drift);
+ }
+}
+window.ringsideMotionM81={diagnostics:()=>({...tallyM81})};
 function mount(fs,live,b,sc,now,weight,preview=false){
  if(weight<=0)return;
  const a=fs[b.pos===-1?1:0],v=fs[1-a.i],act=live[a.i];
@@ -9600,6 +9659,7 @@ function mount(fs,live,b,sc,now,weight,preview=false){
  const goal=act?.hit?point:shift(fixedPoint,-d*14*sc,-13*sc);
  if(missed&&defend)tallyM60.aimShift+=D(fixedPoint,point)/sc;
  reach(leader,0,P(P(ready,raised,near),goal,ext),b,sc,1);
+ if(defend&&weight>.99)postClearance81(leader,v,b,sc,now,hip,neck,face,preview);
  blendActor(a,leader,weight);
  if(hit){
    const l=limb(a,0,b,sc),h=scene42.hit;
@@ -11411,7 +11471,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M80';document.title='FIGHT CAMP — Ver.222-M80';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M81';document.title='FIGHT CAMP — Ver.222-M81';
 })();
 
 </script>
