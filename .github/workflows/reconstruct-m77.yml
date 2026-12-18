@@ -1,0 +1,27 @@
+name: Reconstruct verified M77
+on:
+  push:
+    branches: ['candidate/222-M77']
+    paths: ['.github/workflows/reconstruct-m77.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact tested HTML
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 82530e52efe41b5096cd9691c3a74d33e025f9ab
+          printf '%s' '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' | base64 -d | gzip -d > /tmp/m77.patch
+          patch --batch --fuzz=0 index.html /tmp/m77.patch
+          echo 'fe64c3260f2aff83b35f7459d13c4671a763a618ccc5e524190376c81b212d71  index.html' | sha256sum -c
+          test "$(git hash-object index.html)" = c3596c9b0d09490063b2b3359ea74ffda65883b7
+          test "$(wc -c < index.html)" -eq 7967548
+          cp index.html mma-career-v222-M77.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html mma-career-v222-M77.html
+          git commit -m "Archive exact tested M77 HTML"
+          git push origin HEAD:refs/heads/candidate/222-M77
