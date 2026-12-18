@@ -1,3 +1,4 @@
+<!-- 222-M70 MOUNT HANDOFF: common support envelope and live shoulder target. -->
 <!-- 222-M69 MOUNT BALANCE: projected paired pelvis and support-base alignment. -->
 <!-- 222-M68 SEAM FLOW: continuous belt/cuff clipping through mat transitions. -->
 <!-- 222-M67 MAT SEAMS: separate moving shorts cuffs from the rigid belt on stable mount. -->
@@ -9323,8 +9324,29 @@ function mountBase69(top,bottom,b,sc){
  tallyM69.accepted++;tallyM69.clearanceBefore+=before;tallyM69.clearanceAfter+=after;tallyM69.maxShift=Math.max(tallyM69.maxShift,Math.abs(shiftX)/sc);
 }
 window.ringsideMotionM69={diagnostics:()=>({...tallyM69})};
-function matSupport66(a,v,b,sc,weight){
- if(view.tr||view.end||view.rm||weight<.999||!['idle','guard','recoil'].includes(v.k))return;
+// M70: settle both athletes onto the supported mount together. The first
+// stable frame after a reversal/entry used to enable all support targets
+// at once. Carry a common 140ms envelope on the render clock, not the fight
+// clock; contact arms are solved afterwards against the actual blended pose.
+const tallyM70={starts:0,partial:0,full:0,interrupted:0,maxStep:0,reachRejected:0};
+function supportWeight70(a,now,preview){
+ if(preview)return 1;
+ let q=scene.support70;
+ if(!q||q.i!==a.i||now-q.now>120||now<q.now){
+   if(q&&q.w<1)tallyM70.interrupted++;
+   q=scene.support70={i:a.i,at:scene.last?now:now-140,now,w:0};
+   tallyM70.starts++;
+ }
+ const w=step(now-q.at,0,140);
+ tallyM70.maxStep=Math.max(tallyM70.maxStep,Math.abs(w-q.w));q.w=w;q.now=now;
+ if(w<1)tallyM70.partial++;else tallyM70.full++;
+ return w;
+}
+window.ringsideMotionM70={diagnostics:()=>({...tallyM70}),weight:()=>scene?.support70?.w??null};
+function matSupport66(a,v,b,sc,weight,now,preview){
+ if(view.tr||view.end||view.rm||weight<.999||!['idle','guard','recoil'].includes(v.k)){
+   if(!preview)scene.support70=null;return;
+ }
  tallyM66.frames++;
  const stable=(f,targets)=>{
    const q=captureActor(f);
@@ -9334,8 +9356,20 @@ function matSupport66(a,v,b,sc,weight){
    return q;
  };
  const top=stable(a,[[112,721],[251,716]]),bottom=stable(v,[[455,724],[540,718]]);
- if(!top||!bottom){tallyM66.rejected++;return;}
- mountBase69(top,bottom,b,sc);a.x=top.x;a.p=top.p;v.p=bottom.p;
+ if(!top||!bottom){tallyM66.rejected++;if(!preview)scene.support70=null;return;}
+ mountBase69(top,bottom,b,sc);
+ const w=supportWeight70(a,now,preview);
+ if(w>=1){a.x=top.x;a.p=top.p;v.p=bottom.p;}
+ else if(w>0){
+   const A=captureActor(a),V=captureActor(v);
+   blendActor(A,top,w);blendActor(V,bottom,w);
+   // The handoff may not introduce a worse IK target residual than either
+   // of its endpoints. If it does, keep the authored pose this frame.
+   const residual=f=>Math.max(...[0,1].map(j=>{const l=limb(f,j,b,sc,true);return D(l.tip,f.p.legs[j].target);}));
+   if([A,V].every((f,i)=>{const d=residual(f);return Number.isFinite(d)&&d<=Math.max(residual(i?v:a),residual(i?bottom:top))+2;})){
+     a.x=A.x;a.p=A.p;v.p=V.p;
+   }else tallyM70.reachRejected++;
+ }
  view.support66={top:a.i,bottom:v.i};tallyM66.accepted++;tallyM66[a.i?'enemy':'player']++;
 }
 // M62: visible lower-body reaction is distinct from head/arm recoil. Keep
@@ -9389,7 +9423,7 @@ function matBrace64(v,b,now){
  q.value=L(q.value,active?1:0,1-Math.exp(-dt/(active?75:110)));
  return {value:q.value,active};
 }
-function mount(fs,live,b,sc,now,weight){
+function mount(fs,live,b,sc,now,weight,preview=false){
  if(weight<=0)return;
  const a=fs[b.pos===-1?1:0],v=fs[1-a.i],act=live[a.i];
  if(!a||!v||!a.top)return;
@@ -9412,7 +9446,7 @@ function mount(fs,live,b,sc,now,weight){
  if(!view.tr&&!view.end&&weight>.99){
    view.mount61=a.i;tallyM61.mount++;tallyM61[a.i?'enemy':'player']++;
  }
- matSupport66(leader,v,b,sc,weight);
+ matSupport66(leader,v,b,sc,weight,now,preview);
  const d=a.dir;
  const receipt=hit?exchange103.receipt45(b,act):null,impact=scene42.hit;
  const matched=hit&&impact?.w===a.i&&impact.k==='ground'&&Math.abs(impact.t-(act.t+act.d*c))<3;
@@ -9474,7 +9508,7 @@ function mount(fs,live,b,sc,now,weight){
  }
  const anchor=P(hip,neck,.48),def=limb(v,0,b,sc).tipWorld;
  reach(leader,1,shift(anchor,d*4*sc,-6*sc),b,sc,1);
- const shoulder=world(leader,b,sc,sh(r,0));
+ const shoulder=world(leader,b,sc,sh(leader.p,0));
  // M63: keep the punching hand chambered during the neutral reset;
  const ready=P(shift(neck,-d*10*sc,-16*sc),shift(shoulder,d*11*sc,19*sc),.78),raised=shift(shoulder,d*16*sc,-9*sc);
  const point=block?shift(def,-d*2*sc,-4*sc):shift(face,-d*3.6*sc,-6.6*sc);
@@ -10305,7 +10339,7 @@ function settledPair31(fs,b,sc,now){
    if(window.combatPose43)p=combatPose43(p,b,f.i,t,true,f.top);
    return {...f,k:'idle',ph:1,p,x:scene35.positions[f.i]+f.dir*anchor.x*sc,y:view.h*.916-anchor.y*sc};
  });
- mount(pair,[null,null],b,sc,now,1);
+ mount(pair,[null,null],b,sc,now,1,true);
  return pair;
 }
 const titlesM2={arm:'腕十字',back:'バックチョーク',choke:'絞め技'};
@@ -10944,6 +10978,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  view={b,fs,w,h,sc,rm,now,end,tr,drawn:0,streaks:[],struck:[],cam:null};scene.now=now;
  if(!rm){
    const live=fs.map(f=>{const a=pose114.activeAction(scene35.acts[f.i],now);return a&&now>=a.t&&now<a.t+a.d?a:null});
+   if(tr||end||b.range!==3||live.some(m=>m?.k==='submission'))scene.support70=null;
    if(isStand(b,tr,rm)){
      scene.take9=null;scene.ground30=null;scene.release31=null;
      standing7(fs,b,sc,now,live,dt,target||scene35.positions);
@@ -11098,7 +11133,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M69';document.title='FIGHT CAMP — Ver.222-M69';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M70';document.title='FIGHT CAMP — Ver.222-M70';
 })();
 
 </script>
