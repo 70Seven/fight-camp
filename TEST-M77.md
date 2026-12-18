@@ -1,0 +1,4 @@
+# M77 supplementary verification (2026-12-19 JST)
+HTML Git blob c3596c9b0d09490063b2b3359ea74ffda65883b7; SHA-256 fe64c3260f2aff83b35f7459d13c4671a763a618ccc5e524190376c81b212d71.
+
+After the main release commit, repeated the two-strike interrupted recovery scenario with Math.random fixed to 0.1 instead of 0.999. Actual attack button for the player and enemy16 ground action for the opponent, game clock stopped and player wait cleared. Chromium mobile viewport 390x844: 1 paired handoff started and ended, 5/6 frames accepted, opponent HP 83. 320x568: 1 started and ended, 5/6 frames accepted, player HP 85.823. Both restored career JSON exactly after leaving sparring; no page errors. M76 newly-created save was supplied through an in-memory storage substitute. No live storage, timing or real device claim. This is targeted forced-hit testing, not an unmodified AI session. The earlier free-sparring AUTO test was unmodified. No changes to HTML after publication.
