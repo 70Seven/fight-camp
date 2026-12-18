@@ -1,0 +1,24 @@
+name: Verify M68 Pages
+on:
+  push:
+    branches: ['candidate/222-M68']
+    paths: ['.github/workflows/verify-m68.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify published game bytes
+        run: |
+          for n in 1 2 3 4 5 6; do
+            if curl --fail --silent --show-error --location --max-time 20 "https://70seven.github.io/fight-camp/?verify=M68-$n" -o /tmp/game.html; then
+              if echo '83d5304b26985a9fa2a200f577920d26432fba409cddc180dfa374b3eb1f3283  /tmp/game.html' | sha256sum -c - && test "$(wc -c < /tmp/game.html)" = 7950566 && test "$(git hash-object /tmp/game.html)" = b56ffbf3900b90ee7b2b0472c213bf7625ff8469; then
+                echo 'Published M68 exact match:'
+                date -u
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          exit 1
