@@ -1,0 +1,66 @@
+name: Verify and archive M64
+on:
+  push:
+    branches: ['candidate/222-M64']
+    paths: ['.github/workflows/archive-m64.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='b4f87d64f467fef173870daea52c4e5632ee16ab0bdb6890e08287e959d973c4'
+          s=raw.decode('utf-8')
+          def rep(a,b):
+              global s
+              assert s.count(a)==1, a[:80]
+              s=s.replace(a,b)
+          s="<!-- 222-M64 MAT GUARD: anticipatory defensive frame with smooth release. -->\n"+s
+          rep("""window.ringsideMotionM61={diagnostics:()=>({...tallyM61})};
+          function mount""","""window.ringsideMotionM61={diagnostics:()=>({...tallyM61})};
+          // M64: a real guard command must read as a different pose before contact.
+          // The clock is the animation clock, not a timer; reset by scene or position.
+          const tallyM64={braced:0,player:0,enemy:0,release:0,peak:0};
+          window.ringsideMotionM64={diagnostics:()=>({...tallyM64})};
+          function matBrace64(v,b,now){
+           const active=v.i?!!(b.iq43?.opGuardUntil>b.turn):b.guard>0;
+           let q=scene.brace64;
+           if(!q||q.i!==v.i||now<q.now||now-q.now>180){q=scene.brace64={i:v.i,now,value:0};}
+           const dt=Math.min(50,Math.max(0,now-q.now));q.now=now;
+           q.value=L(q.value,active?1:0,1-Math.exp(-dt/(active?75:110)));
+           return {value:q.value,active};
+          }
+          function mount""")
+          rep("""   reach(v,0,shift(face,-d*(block?11-3*shield:16+3*slip)*sc,-(block?7-2*shield:5)*sc),b,sc,weight*(.51+(block?.45:.08)*guard));
+             reach(v,1,shift(neck,-d*(9-3*shield)*sc,-(10+4*shield)*sc),b,sc,weight*(.74+.18*shield));""","""   const brace=matBrace64(v,b,now),pre=brace.value*(hit?1-step(p,0,.15):1);
+             // Both gloves frame the head, with separate near/far targets. As an
+             // actual strike extends, the M59/M62 receipt-driven reaction takes over.
+             const front=shift(face,-d*(block?11-3*shield:16+3*slip)*sc,-(block?7-2*shield:5)*sc);
+             const rear=shift(neck,-d*(9-3*shield)*sc,-(10+4*shield)*sc);
+             const raisedFront=shift(face,-d*8*sc,-13*sc),raisedRear=shift(face,d*5*sc,-8*sc);
+             reach(v,0,P(front,raisedFront,pre),b,sc,weight*L(.51+(block?.45:.08)*guard,.92,pre));
+             reach(v,1,P(rear,raisedRear,pre),b,sc,weight*L(.74+.18*shield,.92,pre));
+             if(pre>.025){tallyM64.braced++;tallyM64[v.i?'enemy':'player']++;if(!brace.active)tallyM64.release++;tallyM64.peak=Math.max(tallyM64.peak,pre);}""")
+          rep(" if(!end&&!tr&&b.range<3&&!live.some(a=>a&&kinds.has(a.k)))stance"," if(end||tr||b.range!==3||live.some(x=>x?.k==='submission'))scene.brace64=null;\n if(!end&&!tr&&b.range<3&&!live.some(a=>a&&kinds.has(a.k)))stance")
+          rep("logo.textContent='222 M63';document.title='FIGHT CAMP — Ver.222-M63'","logo.textContent='222 M64';document.title='FIGHT CAMP — Ver.222-M64'")
+          out=s.encode('utf-8')
+          assert len(out)==7946092
+          assert hashlib.sha256(out).hexdigest()=='81c5f895377957f0a6d0f1660c38b7d0eb7d3b4ce1e82de59f85d7ebf0584c3b'
+          p.write_bytes(out)
+          Path('mma-career-v222-M64.html').write_bytes(out)
+          PY
+          test "$(git hash-object index.html)" = 416a26679947a4d7c0e17cad5bb4c4dd1a7477f2
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html mma-career-v222-M64.html
+          git commit -m 'Archive exact M64 tested candidate'
+          git push origin HEAD:refs/heads/candidate/222-M64
