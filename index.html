@@ -1,3 +1,4 @@
+<!-- 222-M83 CLINCH BASE: separate standing knee lines with a wider stable base; preserve action clocks. -->
 <!-- 222-M82 FINAL CONTACT: resolve the posting hand on the final paired pose. -->
 <!-- 222-M81 POST SPACE: reachable support hand separation from live guard and striking hand. -->
 <!-- 222-M80 LEG FLOW: adaptive continuous mount leg clearance. -->
@@ -8340,7 +8341,7 @@ const styles7={ // apex lean, shoulder advance, hip height, chamber, dwell in ms
 };
 const cycle7=(v,start,end)=>Math.sin(pi*C((v-start)/(end-start)))**2;
 const phase7=(a,now)=>C((now-a.t)/a.d);
-const restFoot7=(j,r)=>[j?(r===2?317:341):123,j?695:701];
+const restFoot7=(j,r)=>[j?(r===2?285:341):123,j?695:701];
 function prepareExchange(b,i,act){
  let q=entry.get(act);
  if(q&&q.scene===scene)return q;
@@ -8374,7 +8375,7 @@ const tallyM34={redirects:0,carriedFeet:0,carryFrames:0};
 function travel7(fs,b,sc,now,live,target){
  const [s0]=body(fs[0],b,sc),[s1]=body(fs[1],b,sc),mid=(target[0]+target[1])*.5;
  const reachScale=Math.min(s0,s1)*.67+(s0+s1)*.165;
- const dist=Math.min([.53,.36,.25][b.range]*view.w,[506,389,294][b.range]*reachScale);
+ const dist=Math.min([.53,.36,.30][b.range]*view.w,[506,389,360][b.range]*reachScale);
  const wanted=[mid-dist*.5,mid+dist*.5],clock=live.find(a=>a?.k==='step');
  if(!scene.base7){
    scene.base7=wanted.map((x,i)=>({x,feet:[0,1].map(j=>x+fs[i].dir*(restFoot7(j,b.range)[0]-256)*(i?s1:s0))}));
@@ -8447,7 +8448,7 @@ function base7(f,b,now,live,dt){
  p.angle=.105+rolling*.019+.016*sway+.034*tired+(near?.057:0)+(m.adv?.067:-.035)*shiftWeight-.046*shell;
  p.headTurn=-p.angle*.68+.081+.022*deep+.043*shell-.021*probe;
  p.dx=1+11*rolling-5*sway+(near?8:0)+(m.adv?8:-9)*shiftWeight;
- p.dy=22+5.7*deep+4.2*pulse+4*rolling+13*tired+13*dip+11*shell+(near?12:0)+(style===1?7:0);
+ p.dy=22+5.7*deep+4.2*pulse+4*rolling+13*tired+13*dip+11*shell+(near?3:0)+(style===1?7:0);
  p.root=0;p.plantM1=1;p.turnM1=-7*probe+5*sway;p.toeM1=0;
  for(let j=0;j<2;j++)leg(p,j,[...m.feet[j]]);
  sit7(p);
@@ -11493,7 +11494,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M82';document.title='FIGHT CAMP — Ver.222-M82';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M83';document.title='FIGHT CAMP — Ver.222-M83';
 })();
 
 </script>
