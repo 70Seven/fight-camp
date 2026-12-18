@@ -1,0 +1,27 @@
+name: Archive tested M71
+on:
+  push:
+    branches: ['candidate/222-M71']
+    paths: ['.github/workflows/archive-m71.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact tested candidate
+        run: |
+          test "$(git hash-object index.html)" = 9cbf0cc66d165b8f958c90f329892a895cae3c05
+          printf '%s' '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' | base64 -d | gzip -d > /tmp/m71.patch
+          git apply --check /tmp/m71.patch
+          git apply /tmp/m71.patch
+          test "$(wc -c < index.html)" = 7955352
+          echo '717750456dc9fc8229631db4daed6a33393d2f4ec2bb3fd52cf3249c2674c27d  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = ff5b04564c102f8b32ca7cdd822062392f53c606
+          cp index.html mma-career-v222-M71.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html mma-career-v222-M71.html
+          git commit -m 'Archive exact M71 tested candidate'
+          git push origin HEAD:refs/heads/candidate/222-M71
