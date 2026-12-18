@@ -1,0 +1,55 @@
+name: Archive exact tested M78
+on:
+  push:
+    branches: ['candidate/222-M78']
+    paths: ['.github/workflows/archive-m78.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = c3596c9b0d09490063b2b3359ea74ffda65883b7
+          echo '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' | base64 -d | gzip -d > /tmp/m78.patch
+          patch --batch --fuzz=0 index.html /tmp/m78.patch
+          echo 'c8db60d294bcf91de72f19ee49588e51c1c8589c95893427073b26ad1d7a0163  index.html' | sha256sum -c
+          test "$(git hash-object index.html)" = 756abf3b8a25a5d6c789d20c9bf38e6d99da4141
+          test "$(wc -c < index.html)" -eq 7968770
+          cp index.html mma-career-v222-M78.html
+          cp index.html /tmp/m78-tested.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html mma-career-v222-M78.html
+          git commit -m "Archive exact tested M78 HTML"
+          git push origin HEAD:refs/heads/candidate/222-M78
+      - name: Prepare release commit without updating main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = 084faa2e1057b5df37c23403ce23283906c62ae2
+          git checkout --detach origin/main
+          cp /tmp/m78-tested.html index.html
+          cat > /tmp/m78-record <<'FC_RECORD'
+          ## 222-M78 CONTACT CHAIN — 2026-12-19 JST
+          Base main 084faa2e1057b5df37c23403ce23283906c62ae2 / index c3596c9b0d09490063b2b3359ea74ffda65883b7.
+          Candidate 7,968,770 bytes / SHA-256 c8db60d294bcf91de72f19ee49588e51c1c8589c95893427073b26ad1d7a0163 / Git blob 756abf3b8a25a5d6c789d20c9bf38e6d99da4141.
+          - M77は復帰開始後だけ連続技を補間していた。前のパウンドの接触位相を過ぎたが復帰開始前に次の実パウンドが来る場合も、直前の描画済み両者を共通の予備動作へ引継ぐ。位置と前行動の同一性、時間窓を確認し、既存の頭胸・支持腕・打撃拳・足首検査を維持。被弾中の相手の独立補間との二重適用を防止。判定、AI、育成、保存形式、埋込画像76件変更なし。
+          - Chromium 390×844自分側・320×568相手側でM77新規セーブを読込（メモリ代替）。時計停止・乱数固定・待機解除、実パウンドボタン／敵ground行動で命中直後の連続打撃。各2回命中、HP相手91.5→83／自分92.78→85.82。M78開始と完了各2/2、採用5/5・5/6フレーム、被弾姿勢を含む。育成状態完全復元2/2。別の新規登録から通常4倍AUTO自由戦を無調整で完走（KO/TKO16秒、HP96、ST63、6/6命中）、育成状態完全復元。JS例外0、165スクリプト構文正常。埋込画像76件同一。HTTP試験は管理制限で拒否、ネイティブ保存・iPhone実機・公式戦・計量・怪我・世代交代未再検証。全身の重なりは残る。
+          - Ver.242原本：作業領域・ライブラリHTML214件・ver-242ブランチ検索で未発見。サイズ/SHA-256不明、転送0パート、未保全・未統合。指定fc_delta.py Git blob一致、原本不在で未実行。直接M78 blob送信はHTTP/2エラー、ハッシュ固定の圧縮差分で候補を再生成。
+          - 次回：位置変更を含む全身接触、長期育成回帰、実保存を重点に。
+          
+          
+          FC_RECORD
+          cat CHANGELOG.md >> /tmp/m78-record
+          mv /tmp/m78-record CHANGELOG.md
+          git add index.html CHANGELOG.md
+          git commit -m "222-M78 CONTACT CHAIN: paired immediate post-contact follow-up"
+          git push origin HEAD:refs/heads/release/222-M78
