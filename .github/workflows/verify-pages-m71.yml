@@ -1,0 +1,25 @@
+name: Verify M71 Pages
+on:
+  push:
+    branches: ['candidate/222-M71']
+    paths: ['.github/workflows/verify-pages-m71.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Compare published HTML with tested bytes
+        run: |
+          for attempt in $(seq 1 12); do
+            if curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?v=222-M71&check=$(date +%s)" -o /tmp/published.html; then
+              if test "$(wc -c < /tmp/published.html)" = 7955352 && echo '717750456dc9fc8229631db4daed6a33393d2f4ec2bb3fd52cf3249c2674c27d  /tmp/published.html' | sha256sum -c - && test "$(git hash-object /tmp/published.html)" = ff5b04564c102f8b32ca7cdd822062392f53c606; then
+                date -u
+                echo 'M71 Pages bytes, SHA256 and Git blob all match'
+                exit 0
+              fi
+            fi
+            sleep 8
+          done
+          exit 1
