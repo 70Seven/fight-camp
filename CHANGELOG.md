@@ -4,6 +4,7 @@ Candidate 7,978,812 bytes / SHA-256 4d334b132799f1aada9b2b11f951c25125b8adefd0b0
 - Neutral clinch guard targets compacted while preserving authored contact at full beat. No changes to combat rules, saves or assets.
 - Previous M84 test record: 390x844 and 320x568 minimum fist gap mean 2.81 to 18.52 and 4.98 to 16.78; knee and takedown 2/2 each with controlled conditions, unmodified AUTO sparring finished 15s, HP98/ST74, 5/5 hits, save restoration 3/3 (memory substitute), JS errors 0. Not a full collision test.
 - Current recovery run: verified M83 base and M84 local file hashes; re-opened M84 in Chromium at 390x844, new registration and weight management UI worked; official tournament test timed out, native localStorage blocked; real iPhone, weigh-in, injury and generation transition not verified.
+- 追加実操作回帰（同一M84・390×844 Chromium、メモリ代替保存）：調整食選択→メンタル練習開始→結果表示、1→2週、メンタル25→33、体重-0.3kg、資金300,000→297,000円、体力100・疲労0維持、JS実行例外0。初回はテストセレクタが一致せず再試験で成功。計量本番は未検証。
 - V242 original not found in mounted files, targeted library search or ver-242 branch search; no hash/size, 0 parts, not archived or merged. Direct M84 blob upload failed HTTP/2; exact small-diff reconstruction used instead.
 
 ## 222-M83 CLINCH BASE — 2026-12-19 JST
