@@ -1,0 +1,55 @@
+name: Archive exact tested M79
+on:
+  push:
+    branches: ['candidate/222-M79']
+    paths: ['.github/workflows/archive-m79.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 756abf3b8a25a5d6c789d20c9bf38e6d99da4141
+          echo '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' | base64 -d | gzip -d > /tmp/m79.patch
+          patch --batch --fuzz=0 index.html /tmp/m79.patch
+          echo '508b2fbbebeace82d8129a439a0b3de496f324797d5570acbc1cb29392217d77  index.html' | sha256sum -c
+          test "$(git hash-object index.html)" = 9c5dacd442a877a17f96bcfb2cfcd89d285c0187
+          test "$(wc -c < index.html)" -eq 7971502
+          cp index.html mma-career-v222-M79.html
+          cp index.html /tmp/m79-tested.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html mma-career-v222-M79.html
+          git commit -m "Archive exact tested M79 HTML"
+          git push origin HEAD:refs/heads/candidate/222-M79
+      - name: Prepare release commit without updating main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = b0f7b4c43dbb7bb1afc6035fe97897cfbc41a7ca
+          git checkout --detach origin/main
+          cp /tmp/m79-tested.html index.html
+          cat > /tmp/m79-record <<'FC_RECORD'
+          ## 222-M79 SHIN SPACE — 2026-12-19 JST
+          Base main b0f7b4c43dbb7bb1afc6035fe97897cfbc41a7ca / index 756abf3b8a25a5d6c789d20c9bf38e6d99da4141.
+          Candidate 7,971,502 bytes / SHA-256 508b2fbbebeace82d8129a439a0b3de496f324797d5570acbc1cb29392217d77 / Git blob 9c5dacd442a877a17f96bcfb2cfcd89d285c0187.
+          - マウントの両者の脛・膝・足首の投影距離を評価。下側の両脚をずらす候補5種から安定姿勢開始時に選択し、上側の支持基底と胴体・戦闘判定を維持。到達誤差・足首移動・床方向・膝移動を検査し、改善しない場合は従来姿勢。距離・位置変更や決着では選択を破棄。全身3D衝突判定ではない。判定・AI・育成・保存形式・埋込画像76件同一。
+          - Chromium 390×844（自分上、柔術型、実パウンド1/1命中）と320×568（相手上、レスラー型、実ガード）、時計停止。投影脛の近接ペナルティ合計11185.87→7758.31 / 5988.69→4063.84、採用122/122・93/93フレーム。最大正規化足首移動4.89/5.05。同一試験の補正前後で全身の重なり解消率ではない。初期候補の採用ゼロを確認して再設計。M78新規登録データ読込（メモリ代替）、途中終了後育成状態完全一致2/2。新規登録から4倍AUTO通常自由戦無調整完走（KO/TKO27秒、HP87、ST66、7/10命中）、育成状態一致。新規メンタル練習実UIで1週→2週、負傷なし、体力100維持、資金3000減、結果画面正常。JS例外0、165スクリプト構文正常、埋込画像76件一致。ネイティブ保存はfile URL管理制限、公式戦・計量・怪我発生・世代交代・実機未検証。極端な体格差と全動作の遮蔽は未検証。
+          - Ver.242原本：作業領域・ライブラリHTML214件・ver-242ブランチ検索で未発見。サイズ/SHA-256不明、転送0パート、未保全・未統合。指定fc_delta.py Git blob一致、原本不在につき未実行。M79はハッシュ固定の圧縮差分で再生成。
+          - 次回：全身の接触・下半身の重なりと技のつながり、長期育成回帰。
+          
+          
+          FC_RECORD
+          cat CHANGELOG.md >> /tmp/m79-record
+          mv /tmp/m79-record CHANGELOG.md
+          git add index.html CHANGELOG.md
+          git commit -m "222-M79 SHIN SPACE: stable paired mount leg silhouette"
+          git push origin HEAD:refs/heads/release/222-M79
