@@ -1,0 +1,28 @@
+name: Archive tested M73
+on:
+  push:
+    branches: ['candidate/222-M73']
+    paths: ['.github/workflows/archive-m73.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact tested candidate
+        run: |
+          set -eu
+          test "$(git hash-object index.html)" = 65b573b9bb93d9557ab720da1bdf1b636e9983a1
+          printf '%s' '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' | base64 -d | gzip -d > /tmp/m73.patch
+          git apply --check /tmp/m73.patch
+          git apply /tmp/m73.patch
+          test "$(wc -c < index.html)" = 7958801
+          echo '8378ba7003fb27ad22e7fba85f6d588ea73ee4295f91ecc861a74199f5bbd304  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = dc5c3b714c295ac6ffbb7f46b9664adfe71009bf
+          cp index.html mma-career-v222-M73.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html mma-career-v222-M73.html
+          git commit -m 'Archive exact M73 tested candidate'
+          git push origin HEAD:refs/heads/candidate/222-M73
