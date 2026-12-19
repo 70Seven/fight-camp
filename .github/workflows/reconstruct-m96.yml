@@ -1,0 +1,52 @@
+name: Reconstruct tested M96
+on:
+  push:
+    branches: ['candidate/222-M96']
+    paths: ['.github/workflows/reconstruct-m96.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact bytes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64, zlib, json, hashlib, subprocess
+          from pathlib import Path
+          old = subprocess.check_output(['git','show','9a83f4e8495ae04791f00567a00208a29f7490ac:index.html'])
+          assert hashlib.sha256(old).hexdigest() == '9c7bfa4b3700b17454cf97980255fce78e7b0337380f5e0ee08c0909599436bc'
+          data = json.loads(zlib.decompress(base64.b64decode('eNqVVt1u2zYUfhXWF7VkU4ztxFnihA6KAGmLNW3RBVuDJheURFlCZcohqUpyEmAPsSfck+yQ+rGTuRl2I1A8h9/5+8hz7nsrlkjVm3371gsyoTRaSf4jyXJFw0TyQGdyPBqTSLIlP+nh3t4eujw+nKEiCTnSReapONMozGUiFkjxFZNMJ5nASMdcIIYkV1qyRPAQjgjBpZfCMgA0yW4EoK1yFaNMBNycQEzHKdccJQrlK5ksYk3Qr5yvkJ/pGEV5miKVpHGWc625QolA1jNioa4AIIuiJEgYqGm+UshnwXdAUpotADzSXIIgW62Mt8ZeZExgJCAGHcssX8R22+QEMOuEaJamFQRN760tNRth4/RF98NEt16y8jPImhUT9eLTDy6jNCvgT/JoW/kLj75wLTnTBihlFZew4IIvq9no8eRGQNLCrCAmvQpSfpmZ7FpnwoQtRKZ0EqiZ49K5c08IaX19dM3hKBeB0YcwRaLic5v140MH0o99HClc4BirAIcay6V7fyNQHfEd/ZHwgpgsnCSRI5cPD6/uzojJHKx8EkA9949h6ahgPnLNItTz0evXoT6l49HIdSXXuRSmzicdqqZ3ROOCm5RTUx5HY/LLeIrJ8dQ1dl7Vsp2H/azkikaKLNnKieh8m5x+lotQORHEpALXxYxa7W93pLjdIOT0Pp1dAsHIMhEO5MoqWbySzkuSwknZKLByh4IEBf0SggYF/yUE37VlaRxalrTTneJiQEaTIxcvq83uAY7N7r6Lo0TTzrJTeJPBsnT3OsUxzon0cogBO7ERVs+EPgjBPWPcJPpjvvS5JIm6AGJo7gA8VBG+p5B0ss6y5c4iwN3mdOxZZF6uHC/Ue+PpyMUFE1v+AQ5ucQbOeFiXdeDEp+Pp9IyM9qczMp64tTs1cpaGVAXAe2Lek+PDM8sxSmlLtrNt6ezebM5amb2O9UWsL00DarY3XhkfvdYt/MEBk8Ro4KcCEyPUcU3bnWGXyPreb3kdlNSBpA8h+e7eBAeV+dXw65vfAqQMpMxKt6jMFP9q4XXpBeXAWXfWgT8gvK6FlRdUT4RbkTFBmwiYwOeOE5ReUbqD9YBMDrBnuHRQU+pg6g7q/NeRbTDS7CtdloY0gzWOk6+08OyvhN80u6bLynDGyq5p7Nlff7BuKASn53Do4QFUYXG9+8aX9Nyx4Q6Nn3DGGIJbVDX718aSMfBTZq6Huhzq6vmLss0GuoMNlguQXmvcUqJ9GetWpobDk3bHvBNnffvm9mf9+hHu34JC7dJ63jGBjEZjtwPaNIFO11KF+cppTbtzMpluHWlbRX2i22/axubmP5fgbRo8EQITdp+ChP/bHfe52bY17QZppXiEPccyBcrhYksSWHmF3dbmpzLbvl159R1pKmbakmk4xvfZGusSyo9VzL7z+rI+3oi20740etzidkABMNpqErZapZWj40RhJhf5kgutrHXbwYyqYcwWeWCG2cA864svo+5omS8aMh6344gTQNx+c3jgkKODIRkfDnK4C+4JyIiZkzLJHbfzb6sJw9RgZwTaNOEz2z1NNyUHR5gc7buzkXEFZqBmmkAszZoRJ+QrGJ1YCbHA7MMqM/r4PIa5YjMBcakQgw2wA7NaOxwZU2gBjuXSTFiG4I0j7n3tY1hR6FDj/emgEdhYYOATKoXXBl5ML6y2CNtNP1vXjzwZg3bzcCPHBg8og/4zs9B5PHCt9WxHpk2B0myREc1LfZ4JDWWm/clkAiPutH8SZoGtPNGJTjntX7x/++4Knb+5/Iz+/vMv9Ds8U6DrGV0o2s+ADv8H0GG/d3uLe0DDKCl7s97pK89DjQhdvP/45gO6+uOT99u7T1ezevANgX7molT1HG1q2E673STcJIAgz5vfiN7jP4i9DfM=')))
+          s=old.decode('utf-8')
+          for a,b in data['pairs']:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          out=(data['prefix']+s).encode('utf-8')
+          assert len(out)==8001243
+          assert hashlib.sha256(out).hexdigest()=='74ff91951eb947b2ec0da328c48703150f0bb7707d05a7ef9cce13e23e9b8fd0'
+          assert hashlib.sha1(b'blob '+str(len(out)).encode()+b'\0'+out).hexdigest()=='e7a79627a6caf2ea31eb0627c069c62f4f72d2e4'
+          Path('mma-career-v222-M96.html').write_bytes(out)
+          print('Exact candidate: 8001243 bytes, SHA256 and Git blob verified')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M96.html
+          git commit -m 'Archive exact tested M96 artifact'
+          git push origin HEAD:refs/heads/candidate/222-M96
+      - name: Publish only tested artifact to unchanged main
+        shell: bash
+        run: |
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = '9a83f4e8495ae04791f00567a00208a29f7490ac'
+          cp mma-career-v222-M96.html /tmp/m96.html
+          git switch --detach origin/main
+          cp /tmp/m96.html index.html
+          git add index.html
+          git commit -m 'Release verified 222-M96 FINAL TWO-SHOT'
+          git push origin HEAD:refs/heads/main
+          git rev-parse HEAD
+          git hash-object index.html
