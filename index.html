@@ -8983,6 +8983,37 @@ function riseReply49(b,now,live,current,dt,blocked){
  scene.link7=[null,null];scene.recovery23=null;tallyM49.started++;
  return scene.riseReply49={moves:current.slice(),poses:scene.last.map(captureActor),at:now,until};
 }
+// M104: a failed close-range shot has its own full-body key poses. The
+// shooter takes a penetration step and lowers the pelvis; the defender
+// retracts the rear leg first, then the lead leg, and both recover the stance.
+// Pure rendering; successful shots and mixed exchanges keep their directors.
+const tallyM104={frames:0,shooter:0,defender:0,contactFrames:0,maxAnkleError:0};
+function shotPose104(f,act,attacker,b,sc,now){
+ const t=phase7(act,now),p=f.p,old=[0,1].map(j=>[...p.legs[j].target]);
+ const shape=attacker?[
+ // phase, torso tilt, hip forward, hip drop, rear foot dx/lift, lead foot dx/lift
+ [0,0,0,0,0,0,0,0],[.16,.19,9,45,0,0,12,23],
+ [.36,.58,54,117,0,0,77,0],[.51,.67,63,126,0,0,77,0],
+ [.68,.43,27,91,0,0,77,0],[.84,.16,5,28,0,0,35,24],[1,0,0,0,0,0,0,0]
+ ]:[
+ [0,0,0,0,0,0,0,0],[.18,.13,-13,20,-28,22,0,0],
+ [.36,.37,-55,42,-88,0,-14,12],[.51,.47,-67,57,-88,0,-43,0],
+ [.69,.31,-43,37,-88,0,-43,0],[.82,.14,-19,13,-36,20,-43,0],
+ [.90,.06,-5,6,0,0,-18,15],[1,0,0,0,0,0,0,0]
+ ];
+ let n=1;while(n<shape.length-1&&t>shape[n][0])n++;
+ const a=shape[n-1],z=shape[n],u=S((t-a[0])/(z[0]-a[0]));
+ const [tilt,dx,dy,rx,ry,lx,ly]=a.slice(1).map((v,j)=>L(v,z[j+1],u));
+ p.angle+=tilt;p.dx+=dx;p.dy+=dy;p.headTurn-=tilt*.52;
+ leg(p,0,shift(old[0],rx,-ry));leg(p,1,shift(old[1],lx,-ly));
+ sit7(p);
+ const neck=rot(p,R.neck),w=gate(t,.025,.32,.57,.97);
+ for(let j=0;j<2;j++)arm(p,j,attacker?shift(neck,j?113:36,145+j*20):shift(neck,j?151:93,115+j*17),w);
+ tallyM104.frames++;tallyM104[attacker?'shooter':'defender']++;
+ if(t>=.36&&t<=.51)tallyM104.contactFrames++;
+ for(let j=0;j<2;j++){const k=limb(f,j,b,sc,true),err=D(k.tip,k.slot.target);if(Number.isFinite(err))tallyM104.maxAnkleError=Math.max(tallyM104.maxAnkleError,err);}
+}
+window.ringsideMotionM104={diagnostics:()=>({...tallyM104})};
 function standing7(fs,b,sc,now,live,dt,target){
  motion7.frames++;
  if(view.tr?.kind51==='down'){
@@ -9016,7 +9047,11 @@ function standing7(fs,b,sc,now,live,dt,target){
      arm(f.p,1,shift(n,151+13*control-75*neutralGuard,28+17*f.dir-31*u-24*neutralGuard));
      arm(f.p,0,shift(n,78+9*control-32*neutralGuard,66-15*f.dir+11*u+8*neutralGuard));
    }
-   if(k==='takedown'&&!live[i].hit){
+   const shot104=live.find(x=>x?.k==='takedown'&&!x.hit);
+   const solo104=shot104&&b.range===2&&!view.tr&&!view.end&&!current.some(Boolean)&&live.filter(x=>x?.k==='takedown').length===1&&live.every(x=>!x||x===shot104||x.k==='guard'||x.k==='recoil');
+   if(solo104){
+     shotPose104(f,shot104,live[i]===shot104,b,sc,now);
+   }else if(k==='takedown'&&!live[i].hit){
      const u=phase7(live[i],now),drive=gate(u,.025,.399,.48,.94);
      f.p.angle+=.68*drive;f.p.dy+=115*drive;f.p.dx+=26*drive;f.p.headTurn-=.36*drive;
      const n=rot(f.p,R.neck);
@@ -11979,7 +12014,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M103';document.title='FIGHT CAMP — Ver.222-M103';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M104';document.title='FIGHT CAMP — Ver.222-M104';
 })();
 
 </script>
