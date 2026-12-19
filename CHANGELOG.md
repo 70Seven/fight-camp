@@ -1,3 +1,11 @@
+## 222-M86 LANDING DEPTH — 2026-12-19 JST
+Base main dff51fe3ee27e23411d826fa356852fcecbdb46c / index 0bd805af146089db1adba93eca655675d8004682.
+Candidate 7,980,607 bytes / SHA-256 2d6042eceb8885e97738e6dd6d78cf65eb9aa60d6933ca8f46ba5454cb970ddb / Git blob b5ae5fcbf0d51eafdd98670a4731c79057590bce.
+- Maintain the attacker's far-leg opaque depth during the successful takedown's fall and landing into mount; no foreground flash at the old contact envelope's end. Scope ownership to one transition. Preserve authored pose, arms, combat rules, AI, saves and 76 image payloads. Initial variant had 3 switches versus M85's 2; revised threshold/latch after actual render test.
+- Chromium 390x844 player and 320x568 enemy takedowns (clock stopped, RNG fixed, enemy action set), both reached ground. M85 player baseline 63 eligible frames / 2 leg depth switches; M86 61/62 frames, 1 switch each, 8/9 corrected late samples, 0 fractional layers. Separate trials, not a full body collision measurement. Normal 4x AUTO sparring KO/TKO 26 sec, HP65 ST58 7/9 hits. All 4 sparring sessions restored career exactly; M85 save loaded exactly in M86 with memory storage; reduced-motion 320x568 takedown reached ground with 0 M86 samples. JS exceptions 0, 165 scripts parse, 76 embedded images identical. Native storage blocked, official fight, weigh-in, injury, generation change and physical iPhone untested. Depth lock threshold independently selected.
+- V242 original absent from mounted files, conversation/library search, 214 HTML library entries and ver-242 branch search. No bytes/hash, 0 parts, not archived or merged. Direct blob transfer h2 error; exact hash-locked reconstruction on candidate/222-M86, archive commit ee64ad9025b318457db8380a8f0b93885f7aa440.
+- Next: improve the full-body landing and transition geometry, not just depth; continue long career regression.
+
 ## 222-M85 OPAQUE ENTRY — 2026-12-19 JST
 Base main a2b0210bb86d7f4d1392770cf511f047f0bc8e04 / index b13cc92b1f3c56dfaeda497fcae03f3ea14bf3f6.
 Candidate 7,979,792 bytes / SHA-256 dd0c5245c619ee2cbfcb7d79609c4df74d75beba020629f4cd33fb9eb4b893a4 / Git blob 0bd805af146089db1adba93eca655675d8004682.
