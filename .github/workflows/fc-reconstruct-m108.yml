@@ -1,0 +1,43 @@
+name: FIGHT CAMP M108 exact candidate
+on:
+  push:
+    branches: [candidate/222-M108]
+    paths: ['.github/workflows/fc-reconstruct-m108.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply verified patch
+        run: |
+          python3 - <<'PY'
+          import pathlib, hashlib, subprocess, re
+          raw = subprocess.check_output(['git','show','89ff75bb7d84a7704366bedb315c770c074c68ff:index.html'])
+          assert len(raw)==8019467
+          assert hashlib.sha256(raw).hexdigest()=='116b2cc737d7858767d16c1276a2897ff4a62cddfbe7b3d29a84ff0543e2c825'
+          text=raw.decode('utf-8')
+          edits=[[" const k0=keys105[k105-1],k1=keys105[k105],f105=S((u-k0[0])/(k1[0]-k0[0]));\n const [at,ax,ay,vt,vx,vy]=k0.slice(1).map((x,j)=>L(x,k1[j+1],f105));"," const [at,ax,ay,vt,vx,vy]=sampleDrive108(keys105,k105,u);\n tallyM108.samples++;"],["function takedown(fs,b,tr,sc,now){","// M108: a shape-preserving C1 curve for the six coupled trunk/pelvis\n// channels. Interior monotone knots carry velocity instead of repeatedly\n// braking to zero. Extrema and endpoints still stop; no keyframe overshoot.\nconst tallyM108={samples:0};\nfunction sampleDrive108(keys,i,u){\n const a=keys[i-1],b=keys[i],h=b[0]-a[0],t=C((u-a[0])/h),t2=t*t,t3=t2*t;\n function slope(k,j){\n   if(k===0||k===keys.length-1)return 0;\n   const x=keys[k-1],y=keys[k],z=keys[k+1],h0=y[0]-x[0],h1=z[0]-y[0];\n   const d0=(y[j]-x[j])/h0,d1=(z[j]-y[j])/h1;\n   if(d0*d1<=0)return 0;\n   const w0=2*h1+h0,w1=h1+2*h0;\n   return (w0+w1)/(w0/d0+w1/d1);\n }\n return a.slice(1).map((v,k)=>{const j=k+1,end=b[j];\n   const value=(2*t3-3*t2+1)*v+(t3-2*t2+t)*h*slope(i-1,j)+(-2*t3+3*t2)*end+(t3-t2)*h*slope(i,j);\n   return C(value,Math.min(v,end),Math.max(v,end));\n });\n}\nwindow.ringsideMotionM108={diagnostics:()=>({...tallyM108})};\nfunction takedown(fs,b,tr,sc,now){"],["logo.textContent='222 M107';document.title='FIGHT CAMP — Ver.222-M107'","logo.textContent='222 M108';document.title='FIGHT CAMP — Ver.222-M108'"]]
+          for old,new in edits:
+              assert text.count(old)==1
+              text=text.replace(old,new)
+          out=text.encode('utf-8')
+          assert len(out)==8020303
+          assert hashlib.sha256(out).hexdigest()=='a15b602c6a1dc6f495432522f10bf3e5b9b707290a83f3e7afcf4d62e02b7eac'
+          assert hashlib.sha1(b'blob '+str(len(out)).encode()+b'\0'+out).hexdigest()=='587a039fe57c955b8ab74bc8a46f240809a46803'
+          f=pathlib.Path('mma-career-v222-M108.html')
+          assert not f.exists()
+          f.write_bytes(out)
+          print(len(out),hashlib.sha256(out).hexdigest())
+          PY
+          test "$(git hash-object mma-career-v222-M108.html)" = 587a039fe57c955b8ab74bc8a46f240809a46803
+      - name: Archive verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M108.html
+          git commit -m 'Archive exact locally tested M108 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M108
