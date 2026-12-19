@@ -1,0 +1,78 @@
+name: Reconstruct verified M88 candidate
+on:
+  push:
+    branches: ['candidate/222-M88']
+    paths: ['.github/workflows/reconstruct-m88.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact tested candidate
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,subprocess
+          src=subprocess.check_output(["git","show","14523b5a91e5ad946d339d52f67db4e351ee9855:index.html"])
+          assert hashlib.sha256(src).hexdigest()=="3c3dbc5f534c5f9c0210b8a294704d1667b455ea7a224aacbb3c2b849741275e"
+          s=src.decode()
+          def replace(a,b):
+              global s
+              assert s.count(a)==1,a
+              s=s.replace(a,b)
+          a='const tallyM87={frames:0,accepted:0,before:0,after:0};'
+          replace(a,a+'''
+          // M88: a canvas reset at the start of an enemy entry can remove scene.last.
+          // Capture the first low-phase authored pose only; never plant a mid-flight foot.
+          const tallyM88={prior:0,early:0,missed:0,player:0,enemy:0,finalSamples:0,finalError:0};
+          window.ringsideMotionM88={diagnostics:()=>({...tallyM88})};''')
+          replace('''    if(q.start&&u>0&&u<.43){
+                const f=fs[tr.actor56],start=q.start[tr.actor56],j=0;
+                const raw=limb(f,j,b,sc,true);
+                // The renderer can mirror the pair on an enemy entry. Match the
+                // physically nearest prior ankle once, rather than swapping each frame.
+                if(!q.support87){
+                  const ankles=[0,1].map(k=>limb(start,k,b,sc,true).tipWorld);
+                  q.support87=f.dir===start.dir?ankles[j]:ankles.reduce((a,z)=>D(a,raw.tipWorld)<=D(z,raw.tipWorld)?a:z);
+                }
+                const anchor=q.support87;''','''    if(!q.support87&&!q.supportMiss88){
+                const f=fs[tr.actor56],start=q.start?.[tr.actor56],j=0;
+                if(start){
+                  const raw=limb(f,j,b,sc,true),ankles=[0,1].map(k=>limb(start,k,b,sc,true).tipWorld);
+                  q.support87=f.dir===start.dir?ankles[j]:ankles.reduce((a,z)=>D(a,raw.tipWorld)<=D(z,raw.tipWorld)?a:z);
+                  tallyM88.prior++;
+                }else if(u<=.08){
+                  q.support87=limb(f,j,b,sc,true).tipWorld.slice();tallyM88.early++;
+                }else{q.supportMiss88=true;tallyM88.missed++;}
+              }
+              if(q.support87&&u>0&&u<.43){
+                const f=fs[tr.actor56],j=0,raw=limb(f,j,b,sc,true);
+                const anchor=q.support87;''')
+          replace('tallyM87.accepted++;tallyM87.after+=after;','tallyM87.accepted++;tallyM87.after+=after;tallyM88[tr.actor56===0?"player":"enemy"]++;')
+          replace('''   finalPost82(fs,b,sc,now,tr,live,end);
+             for(const {q,t} of view.struck)''','''   finalPost82(fs,b,sc,now,tr,live,end);
+             const q88=scene.take9;
+             if(tr&&q88?.tr===tr&&q88.support87&&C((now-tr.t)/tr.d)<.43){
+               const f=fs[tr.actor56],err=D(limb(f,0,b,sc,true).tipWorld,q88.support87)/sc;
+               if(Number.isFinite(err)){tallyM88.finalSamples++;tallyM88.finalError+=err;}
+             }
+             for(const {q,t} of view.struck)''')
+          s='<!-- 222-M88 MIRROR DRIVE: preserve support during enemy entry even if the canvas resets at the first frame. -->\n'+s
+          replace("'222 M87'","'222 M88'")
+          replace('Ver.222-M87','Ver.222-M88')
+          out=s.encode()
+          assert len(out)==7982949
+          assert hashlib.sha256(out).hexdigest()=="17b285e54a9916566810ca3363b0545642b6f379d093992366ef0fa3a5fc6114"
+          assert hashlib.sha1(b"blob "+str(len(out)).encode()+b"\0"+out).hexdigest()=="a0491da0847e12fc83da102751dc675ad3c730b9"
+          Path("mma-career-v222-M88.html").write_bytes(out)
+          print("Verified bytes, SHA256 and Git blob")
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M88.html
+          git commit -m 'Archive verified 222-M88 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M88
