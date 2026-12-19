@@ -1,3 +1,4 @@
+<!-- 222-M102 FINISH BEAT: preserve tap timing, give the full-body rise time and hold the completed salute. -->
 <!-- 222-M101 RISE LOAD: coupled pelvis and support foot during submission rise. -->
 <!-- 222-M100 RELEASE CORRIDOR: early whole-body clearance before the existing continuity and mat solve. -->
 <!-- 222-M99 STAGED RISE: authored whole-body rise and tucked seated recovery. -->
@@ -923,7 +924,7 @@ render();
 (function(){
 const originalEnd39=endBattle;
 endBattle=function(r,m){const b=bout;if(!b||b.cine39)return;if(!['KO/TKO','一本','判定'].includes(m)||(!r&&m!=='判定')||!scene35.canvas?.isConnected){originalEnd39(r,m);return;}
-stopClock();const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?180:(m==='判定'?2300:2650);b.cine39={r,m,start:performance.now(),duration};b.wait=999;b.auto33=false;b.msg=m==='判定'?'採点結果を発表します':r===1?'決着！':'レフェリーストップ';updateBattle();const screen=document.querySelector('.fight16');if(screen){screen.dataset.ending='yes';screen.querySelectorAll('button').forEach(el=>el.disabled=true);if($('extra9'))$('extra9').textContent='試合終了';if($('tip16'))$('tip16').textContent='公式結果を発表しています。';}
+stopClock();const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?180:(m==='判定'?2300:m==='一本'?3500:2650);b.cine39={r,m,start:performance.now(),duration};b.wait=999;b.auto33=false;b.msg=m==='判定'?'採点結果を発表します':r===1?'決着！':'レフェリーストップ';updateBattle();const screen=document.querySelector('.fight16');if(screen){screen.dataset.ending='yes';screen.querySelectorAll('button').forEach(el=>el.disabled=true);if($('extra9'))$('extra9').textContent='試合終了';if($('tip16'))$('tip16').textContent='公式結果を発表しています。';}
 setTimeout(()=>{if(bout===b){delete b.cine39;originalEnd39(r,m)}},duration);
 };
 const tick39=tickBattle;tickBattle=function(){if(bout?.cine39)return;tick39()};
@@ -10619,8 +10620,8 @@ updateBattle=function(){const out=railUpdate97.apply(this,arguments);paintFinish
 window.finishCaption44=function(ctx,b,w,h,t){
  const e=b.cine39;
  if(!view||!e||!['KO/TKO','一本'].includes(e.m)||![1,-1].includes(e.r)||!$('forecast15')){tallyM97.fallback++;return caption.apply(this,arguments);}
- const ko=e.m==='KO/TKO',u=view.rm?1:t,settled=u>.71;
- const phase=!ko&&view.pair?.stop&&Number.isFinite(view.pair.t)?view.pair.t:u;
+ const ko=e.m==='KO/TKO',u=view.rm?1:t;
+ const phase=!ko&&view.pair?.stop&&Number.isFinite(view.pair.t)?view.pair.t:u,settled=(ko?u:phase)>.71;
  const impact=ko?u>=.179:phase>=.235;
  const state=settled?(e.r===1?'win':'loss'):impact?'impact':'pending';
  const label=settled?(e.r===1?'VICTORY':'DEFEAT'):impact?(ko?'K.O.':'TAP OUT'):'FINISH';
@@ -10691,6 +10692,18 @@ const tallyM2={arm:0,choke:0,back:0,stops:0,misses:0,protected:0};
 // M4: map the first beat of a finish to its actual contact instant, not the
 // playback speed. Keep the hand taps and release inside the original cinema.
 const tallyM4={finishes:0,releases:0,softened:0};
+// M102: give the release and full-body rise their own time, then let the
+// finished pose read before the debrief. Hold/tap timing is the M101 timing.
+function submissionPhase102(elapsed,duration){
+ if(duration<3000)return C(elapsed/duration);
+ const keys=[[0,0],[1124,.424],[2630,.825],[3020,.965],[duration,1]];
+ for(let j=1;j<keys.length;j++)if(elapsed<=keys[j][0]){
+   const [a,p]=keys[j-1],[z,q]=keys[j];return L(p,q,C((elapsed-a)/(z-a)));
+ }
+ return 1;
+}
+const tallyM102={frames:0,release:0,rise:0,salute:0,hold:0,firstHold:null,lastHold:null};
+window.ringsideMotionM102={phase:submissionPhase102,diagnostics:()=>({...tallyM102})};
 function finishPhaseM4(ct,contact){
  // The cinema still needs enough time to move both bodies at 4x.
  const grip=Math.max(contact,.185);
@@ -10706,7 +10719,7 @@ function pairedMat(fs,b,sc,now,tr,live,end){
  if(!titlesM2[kind]||m.k!=='submission'||(!stop&&fs[i].k!=='submission')||(stop&&(!m.hit||Math.abs(e.start-m.t)>m.d+60)))return;
  const j=1-i,a=fs[i],v=fs[j],d=a.dir;
  if(!stop&&(!['idle','recoil','guard'].includes(v.k)||live[j]?.k==='submission')){tallyM2.protected++;return}
- const ct=stop?C((now-e.start)/e.duration):0;
+ const ct=stop?submissionPhase102(now-e.start,e.duration):0;
  const c=m.contact||.5,ph=C((now-m.t)/m.d);
  const hit=!!m.hit,back=kind==='back',bar=kind==='arm',top=a.top;
  let q=holdsM2.get(m);
@@ -10718,10 +10731,13 @@ function pairedMat(fs,b,sc,now,tr,live,end){
  if(stop&&q.stop!==e){
    q.stop=e;q.stopBase=(scene.last||fs).map(captureActor);
    q.mid=(q.stopBase[0].x+q.stopBase[1].x)/2;
-   q.contactPhase=C((m.t+m.d*c-e.start)/e.duration,.035,.31);
+   q.contactPhase=C(submissionPhase102(m.t+m.d*c-e.start,e.duration),.035,.31);
    q.release=null;q.releaseAt=null;tallyM2.stops++;tallyM4.finishes++;
  }
- if(stop&&ct>.424)return separateM2(q,a,v,b,sc,ct);
+ if(stop&&ct>.424){
+   tallyM102.frames++;if(ct<.579)tallyM102.release++;else if(ct<.825)tallyM102.rise++;else if(ct<.965)tallyM102.salute++;else {tallyM102.hold++;const elapsed=now-e.start;if(tallyM102.firstHold===null)tallyM102.firstHold=elapsed;tallyM102.lastHold=elapsed;}
+   return separateM2(q,a,v,b,sc,ct);
+ }
  const t=stop?finishPhaseM4(ct,q.contactPhase):c===.5?ph:ph<c?.5*ph/c:.5+.5*(ph-c)/(1-c);
  const engage=step(t,0,stop?.19:.46),letGo=stop?step(t,.429,.625):step(t,hit?.653:.443,hit?.99:.836),
    load=engage*(1-letGo),lock=gate(t,stop?.064:.135,stop?.19:.465,stop?.389:hit?.636:.411,stop?.536:hit?.877:.683),
@@ -11950,7 +11966,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M101';document.title='FIGHT CAMP — Ver.222-M101';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M102';document.title='FIGHT CAMP — Ver.222-M102';
 })();
 
 </script>
