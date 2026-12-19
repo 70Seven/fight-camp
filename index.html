@@ -1,3 +1,4 @@
+<!-- 222-M92 RECEIVER ROLL: pelvis-centered receiving torso clearance, preserving limb contacts. -->
 <!-- 222-M91 GRIP CONTINUITY: final paired grip with bounded wrist and elbow travel. -->
 <!-- 222-M90 MAT CONTACT: receiver landing FX follow the final painted torso and contact plane. -->
 <!-- 222-M89 RECEIVER BASE: load the receiving fighter support foot with bounded pelvis translation before the fall. -->
@@ -10385,6 +10386,37 @@ function finalGrip91(fs,b,sc,now,tr,end,dt){
    tallyM91.after+=after/sc;
  }
 }
+// M92: roll the receiving torso around the existing pelvis, rather than
+// pulling the two fighters apart. Retain authored hand/foot contacts with
+// IK, preserve the pair motion budget and reject new floor penetration.
+const tallyM92={frames:0,accepted:0,player:0,enemy:0,before:0,after:0,maxAngle:0,maxEndpoint:0};
+window.ringsideMotionM92={diagnostics:()=>({...tallyM92})};
+function receiverRoll92(fs,b,sc,now,tr,end,dt){
+ if(end||view.rm||!tr||tr.kind56!=='takedown'||tr.kind51||tr.to!==3||!scene.last||!(dt>0&&dt<=100)||!(sc>0))return;
+ const u=C((now-tr.t)/tr.d),w=gate(u,.27,.37,.57,.72);
+ if(w<=0)return;
+ const v=fs[1-tr.actor56],past=scene.last[v.i];if(!past||past.dir!==v.dir)return;
+ const raw=bridgeSample58(fs,b,sc),row=raw.rows[v.i],prev=bridgeSample58(scene.last,b,sc).rows[v.i];
+ if(!Number.isFinite(raw.clearance)||raw.clearance<.05)return;
+ const ticks=C(dt/16.667,.25,5),cap=10*sc*Math.sqrt(b.speed34||1)*(ticks<=1?ticks:Math.pow(ticks,.70));
+ const limits=row.points.map((p,j)=>Math.max(cap,D(p,prev.points[j]))+.01*sc);
+ const floor=view.h*.916,old=clone(v.p),hip=contact56(v,R.hip,sc,b);
+ const floorLimit=Math.max(floor,row.core[0][1]+4*sc,row.core[1][1]+5*sc);
+ tallyM92.frames++;tallyM92.before+=raw.clearance;
+ let best=null,score=raw.clearance,angle=0,endpoint=0;
+ const away=fs[tr.actor56].dir*v.dir; // rotate receiver head away from incoming fighter
+ for(const factor of [1,.5,.25]){
+   v.p=clone(old);const delta=away*.14*w*factor*C(Math.sqrt(raw.clearance)/4);
+   v.p.angle+=delta;
+   for(let j=0;j<2;j++){reach(v,j,row.hands[j],b,sc,1);leg(v.p,j,loc(v,b,sc,row.feet[j]));}
+   const z=bridgeSample58(fs,b,sc),r=z.rows[v.i];
+   const drift=Math.max(...r.hands.map((p,j)=>D(p,row.hands[j])/sc),...r.feet.map((p,j)=>D(p,row.feet[j])/sc));
+   if(!Number.isFinite(z.clearance+drift)||z.clearance>=score-.01||drift>2.5||D(hip,contact56(v,R.hip,sc,b))>.02*sc||r.points.some((p,j)=>D(p,prev.points[j])>limits[j])||r.core[0][1]+4*sc>floorLimit+.01*sc||r.core[1][1]+5*sc>floorLimit+.01*sc)continue;
+   score=z.clearance;best=clone(v.p);angle=Math.abs(delta);endpoint=drift;
+ }
+ v.p=best||old;tallyM92.after+=score;
+ if(best){tallyM92.accepted++;tallyM92[tr.actor56===0?'player':'enemy']++;tallyM92.maxAngle=Math.max(tallyM92.maxAngle,angle);tallyM92.maxEndpoint=Math.max(tallyM92.maxEndpoint,endpoint);}
+}
 function landingContact90(fs,b,sc,now,tr,end){
  const take=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3?tr:!tr&&scene.take9?.land?scene.take9.tr:null;
  if(!take||end||view.rm||!(sc>0)||b.range!==3)return;
@@ -11550,6 +11582,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    attackHandoff74(fs,b,sc,now);
    settleRecovery76(fs,b,sc,now);
    finalPost82(fs,b,sc,now,tr,live,end);
+   receiverRoll92(fs,b,sc,now,tr,end,dt);
    finalGrip91(fs,b,sc,now,tr,end,dt);
    landingContact90(fs,b,sc,now,tr,end);
    const q88=scene.take9;
@@ -11676,7 +11709,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M91';document.title='FIGHT CAMP — Ver.222-M91';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M92';document.title='FIGHT CAMP — Ver.222-M92';
 })();
 
 </script>

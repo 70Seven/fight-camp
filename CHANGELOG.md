@@ -1,3 +1,11 @@
+## 222-M92 RECEIVER ROLL — 2026-12-19 JST
+Base main e8ecab71970059bc70efd38eeec0632c5960447d / index d6b249a2c7fdc949aa4ceed68a83e889e9f23afe.
+Candidate 7,992,087 bytes / SHA-256 f7ffb8f3d27d58af2ef036dfcc2585a915b17430a16fcc6ca91d550dcc199e67 / Git blob 78d5eaaaaf795383196b66f8b95a311304204a1a.
+- Rotate the receiving torso around the existing pelvis during the takedown drive; re-solve limbs to their previous targets, reject excessive endpoint drift, extra floor penetration and motion beyond the existing pair budget. Apply before final grip and landing. Existing simulation and embedded assets unchanged. Timing and bounds independently chosen.
+- Chromium 390x844 player tackle button, 320x568 enemy forced intent, stopped clock and fixed RNG: same-frame head/chest/core overlap penalty 264.72→98.04 (19/20 frames) and 918.00→429.19 (25/26); maximum angular correction .14 rad, endpoint shift <=2.37 normalized units. Both reached ground and produced exactly one landing cue; reduced-motion trial reached ground with no M92 adjustment. Normal AUTO x4 sparring KO/TKO victory 15 seconds, HP94 ST70 5/5 hits. Four careers restored exactly; no JS exceptions in these trials. All 165 scripts parse; embedded image payloads byte-identical. Not a between-version controlled comparison or full-body collision result.
+- V242 absent from mounted files, 214 HTML library items, and ver-242 branch search. Original bytes/hash unknown, 0 parts, not archived or merged. Transfer helper blob ID matched; no original to pack. Direct full blob transfer h2 error; use hash-locked branch reconstruction.
+- Native save, injury, succession, official matches and iPhone hardware not revalidated in this combat test. Next: longer career regression and full-body landing review.
+
 ## 222-M91 GRIP CONTINUITY — 2026-12-19 JST
 Base main eb0237056347247a95bc338ccdf036de1db116e7 / index ed76c13bf433f3ebb0fb2f254ec7d3b71186a303.
 Candidate 7,989,614 bytes / SHA-256 5d788f41383ec213e56bf1ea6a087c11faebe3a883aad788cd71d7856dbd237b / Git blob d6b249a2c7fdc949aa4ceed68a83e889e9f23afe.
