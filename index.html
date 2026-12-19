@@ -1,3 +1,4 @@
+<!-- 222-M96 FINAL TWO-SHOT: framed victory push and upstage official retreat. -->
 <!-- 222-M95 RISE POST: stable thigh brace during submission release and rise. -->
 <!-- 222-M94 TAP CONTACT: final tap-out hand follows a reachable painted contact surface, with contact-gated feedback. -->
 <!-- 222-M93 SUBMISSION GRIP: bounded final wrist re-solve against the live receiving pose. -->
@@ -10586,7 +10587,10 @@ window.official44=function(ctx,b,w,h,sc,t){
  if(!u)return;
  ctx.save();ctx.globalAlpha*=u;
  ctx.translate(w*(b.cine39.r===1?1:-1)*.055*(1-u),-h*.025*(1-u));
- official(ctx,b,w,h,sc*(.84+.16*u),t);ctx.restore()
+ const q=view.pair,retreat=q?.stop?step(q.t,.48,.83):0;
+ // Retreat along the depth axis, staying behind the fighters and retaining the stop gesture.
+ if(retreat){const dy=h*.135*retreat;ctx.translate(0,-dy);tallyM96.refFrames++;tallyM96.maxRefRetreat=Math.max(tallyM96.maxRefRetreat,dy);}
+ official(ctx,b,w,h,sc*(.84+.16*u)*(1-.13*retreat),t);ctx.restore()
 };
 const caption=window.finishCaption44;
 window.finishCaption44=function(ctx,b,w,h,t){
@@ -11609,6 +11613,37 @@ function risePost95(fs,b,sc,dt){
  }
  f.p.arms[0]=best;tallyM95.frames++;tallyM95.before+=err;tallyM95.after+=value;tallyM95[q.w?'enemy':'player']++;if(best!==old)tallyM95.accepted++;
 }
+// M96: wide two-shot during separation, then a restrained winner-led camera
+// push once the athlete is upright. Keep both full silhouettes in frame.
+// The official steps back upstage after stopping the fight, not through the pair.
+const tallyM96={frames:0,pushFrames:0,panFrames:0,maxPush:0,maxPan:0,maxOverflow:0,refFrames:0,maxRefRetreat:0,player:0,enemy:0};
+window.ringsideMotionM96={diagnostics:()=>({...tallyM96})};
+function finishCamera96(cam,b,fs,w,h,sc,dt,rm){
+ const q=view.pair;if(rm||!q?.stop||!b.cine39||!(sc>0)||!(dt>0&&dt<=100))return cam;
+ const t=q.t,weight=step(t,.715,.95);if(!weight)return cam;
+ const boxes=fs.map(f=>director101.bounds(f,b,sc)),a=boxes[q.w];
+ const u={l:Math.min(...boxes.map(x=>x.l)),r:Math.max(...boxes.map(x=>x.r)),t:Math.min(...boxes.map(x=>x.t)),b:Math.max(...boxes.map(x=>x.b))};
+ const mx=Math.max(5,w*.028),my=Math.max(4,h*.023),fit=Math.min((w-2*mx)/Math.max(1,u.r-u.l),(h-2*my)/Math.max(1,u.b-u.t));
+ if(!Number.isFinite(fit)||fit<cam.zoom)return cam;
+ const rate=1-Math.exp(-dt/150),want=Math.min(fit,cam.zoom*(1+weight*(h<155?.035:.12)));
+ const old=scene.shot96?.cine===b.cine39?scene.shot96:{cine:b.cine39,push:0,pan:0};
+ const push=Math.min(want-cam.zoom,L(old.push,want-cam.zoom,rate)),z=cam.zoom+Math.max(0,push);
+ const cx=(u.l+u.r)/2,cy=(u.t+u.b)/2,wx=(a.l+a.r)/2;
+ const baseX=cam.tx-cx*(z-cam.zoom),baseY=cam.ty-cy*(z-cam.zoom);
+ const pan=L(old.pan,C((cx-wx)*z*.24,-w*.045,w*.045)*weight,rate);
+ const loX=mx-u.l*z,hiX=w-mx-u.r*z,loY=my-u.t*z,hiY=h-my-u.b*z;
+ if(loX>hiX||loY>hiY)return cam;
+ const tx=C(baseX+pan,loX,hiX),ty=C(baseY,loY,hiY);
+ if(!Number.isFinite(z+tx+ty))return cam;
+ scene.shot96={cine:b.cine39,push,pan:tx-baseX};
+ tallyM96.frames++;tallyM96[q.w?'enemy':'player']++;
+ if(z>cam.zoom+.001)tallyM96.pushFrames++;
+ if(Math.abs(tx-baseX)>.25)tallyM96.panFrames++;
+ tallyM96.maxPush=Math.max(tallyM96.maxPush,z-cam.zoom);tallyM96.maxPan=Math.max(tallyM96.maxPan,Math.abs(tx-baseX));
+ tallyM96.maxOverflow=Math.max(tallyM96.maxOverflow,0,-(u.l*z+tx),u.r*z+tx-w,-(u.t*z+ty),u.b*z+ty-h);
+ return {...cam,zoom:z,tx,ty,shake:0};
+}
+
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -11687,7 +11722,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    stats.frames++;
  }
  seamFlow68(now,dt);
- const cam=previous.apply(this,arguments);
+ const cam=finishCamera96(previous.apply(this,arguments),b,fs,w,h,sc,dt,rm);
  view.cam=cam;return cam;
 };
 // M24: keep a coherent actor-depth order during continuous upright exchanges.
@@ -11797,7 +11832,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M95';document.title='FIGHT CAMP — Ver.222-M95';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M96';document.title='FIGHT CAMP — Ver.222-M96';
 })();
 
 </script>
