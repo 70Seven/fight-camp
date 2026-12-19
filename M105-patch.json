@@ -1,0 +1,18 @@
+{
+  "base_sha256": "6df29b849490729ca7b16cd7aa15522d0fc04e907fd8cbe57b7e554af48359a5",
+  "candidate_sha256": "bf84c4989ea9cea6d3b4b173919ac612d004a4394d53c92375c6930223f9ba1e",
+  "changes": [
+    [
+      " const tuck=gate(u,.25,.405,.565,.755);\n a.p.angle+=.159*lock-.032*recover-.23*tuck;\n a.p.dy+=48*lock+17*land-9*recover;\n a.p.headTurn-=.085*lock;\n v.p.dy-=39*push+12*recover;v.p.angle-=.067*push;",
+      " // M105: stage the successful entry as a coupled level change, drive,\n // break of balance and descent, not a single sustained crouch. Values\n // are additive to the existing shared pair pose; both ends are neutral.\n const keys105=[\n   // phase, attacker tilt/hip forward/drop, receiver tilt/hip back/lift\n   [0,0,0,0,0,0,0],[.18,.04,8,23,-.015,-4,0],\n   [.36,-.055,19,43,-.035,-9,9],[.50,-.075,24,34,-.105,-16,35],\n   [.64,.095,13,19,-.12,-10,27],[.77,.035,4,11,-.04,-2,6],\n   [.89,-.015,0,-4,0,0,-5],[1,0,0,0,0,0,0]\n ];\n let k105=1;while(k105<keys105.length-1&&u>keys105[k105][0])k105++;\n const k0=keys105[k105-1],k1=keys105[k105],f105=S((u-k0[0])/(k1[0]-k0[0]));\n const [at,ax,ay,vt,vx,vy]=k0.slice(1).map((x,j)=>L(x,k1[j+1],f105));\n a.p.angle+=at;a.p.dx+=ax;a.p.dy+=ay;a.p.headTurn-=.085*lock;\n v.p.angle+=vt;v.p.dx+=vx;v.p.dy-=vy;\n // The lead ankle travels while the rear leg remains the early support.\n // The receiver loses the far foot first, then the near foot in the fall.\n const lead105=gate(u,.09,.27,.47,.72),leadSlot=pose114.slot(a.p,'legs',1).target;\n leg(a.p,1,shift(leadSlot,32*lead105,-22*gate(u,.09,.20,.23,.34)));"
+    ],
+    [
+      "   const p=pose114.slot(v.p,'legs',j).target,li=gate(u,.372+.044*j,.585+.041*j,.602+.025*j,.77+.07*j);\n   leg(v.p,j,shift(p,(j?28:-21)*li,-(j?105:70)*li));",
+      "   const p=pose114.slot(v.p,'legs',j).target;\n   const li=j?gate(u,.32,.53,.60,.83):gate(u,.44,.64,.70,.88);\n   leg(v.p,j,shift(p,(j?35:-17)*li,-(j?94:61)*li));"
+    ],
+    [
+      "logo.textContent='222 M104';document.title='FIGHT CAMP — Ver.222-M104'",
+      "logo.textContent='222 M105';document.title='FIGHT CAMP — Ver.222-M105'"
+    ]
+  ]
+}
