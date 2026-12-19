@@ -1,0 +1,41 @@
+name: Archive verified M99 candidate
+on:
+  push:
+    branches: ['candidate/222-M99']
+    paths: ['.github/workflows/archive-m99.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct hash-locked tested artifact
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, json, subprocess
+          base=subprocess.check_output(['git','show','3cab1b62e72d2f519b51888e763ac195991a4749:index.html'])
+          assert hashlib.sha256(base).hexdigest()=='26b6071fab50edbcaf0f68f0ef51ec303ed312dcca1fbd9bf366db080304f704'
+          s=base.decode('utf-8')
+          changes=json.loads("[[\" const kneel=pose(a,L(win.x,near,.42),27,.31,-.12,[[168,698],[386,499]],[[48,716],[415,701]]);\\n const push=pose(a,L(win.x,near,.78),39,.27,-.17,[[234,442],[426,401]],[[48,716],[401,709]]);\\n const stand=pose(a,near,58,.052,-.046,[[145,342],[372,303]],[[115,701],[377,698]]);\",\" // M99: staged whole-body rise. Weight stays low until the rear foot has\\n // repositioned, then the hip extends and the hands leave the support pose.\\n const kneel=pose(a,L(win.x,near,.42),27,.31,-.12,[[168,698],[386,499]],[[48,716],[415,701]]);\\n const push=pose(a,L(win.x,near,.78),37,.28,-.17,[[220,481],[410,418]],[[48,716],[401,709]]);\\n const stand=pose(a,near,58,.052,-.046,[[145,342],[372,303]],[[115,701],[377,698]]);\"],[\" const seated=pose(v,far,15,-.317+bend,.37,[[47,719],[439,601]],[[471,704],[618,701]]);\\n const tired=pose(v,far,14,-.034,.379,[[135,706],[432,568]],[[467,704],[618,701]]);\\n poseAt(v,[[q.releaseAt,def],[.677,seated],[1,tired]]);\",\" // M99: release, brace, then sit. Pull the feet toward the hips rather\\n // than extending them into the winner's stance. Keep the same seated\\n // endpoints after the brace so the final pose does not drift back.\\n const oldSeat=pose(v,far,15,-.317+bend,.37,[[47,719],[439,601]],[[471,704],[618,701]]);\\n const brace=captureActor(def);blendActor(brace,oldSeat,step(.555,q.releaseAt,.677));\\n const seated=pose(v,far+d*6*sc,15,-.26+bend,.37,[[47,719],[439,601]],[[365,696],[490,704]]);\\n const tired=pose(v,far+d*6*sc,14,-.034,.379,[[135,706],[432,568]],[[365,696],[490,704]]);\\n poseAt(v,[[q.releaseAt,def],[.555,brace],[.665,seated],[1,tired]]);\"],[\"logo.textContent='222 M98';document.title='FIGHT CAMP — Ver.222-M98'\",\"logo.textContent='222 M99';document.title='FIGHT CAMP — Ver.222-M99'\"]]")
+          for old,new in changes:
+              assert s.count(old)==1
+              s=s.replace(old,new)
+          data=('<!-- 222-M99 STAGED RISE: authored whole-body rise and tucked seated recovery. -->\n'+s).encode('utf-8')
+          assert len(data)==8005153
+          assert hashlib.sha256(data).hexdigest()=='70783d3cd3ee0687143777fdece86499f4811e491b5903d31e6e48850401afb1'
+          assert hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()=='745deb3421e4656c64ea0004e1feb339bceed70c'
+          p=pathlib.Path('mma-career-v222-M99.html')
+          if p.exists():
+              assert p.read_bytes()==data
+          else:
+              p.write_bytes(data)
+          print('M99 verified',len(data),hashlib.sha256(data).hexdigest())
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mma-career-v222-M99.html
+          git diff --cached --quiet || git commit -m "Archive exact tested M99 artifact"
+          git push origin HEAD:refs/heads/candidate/222-M99
