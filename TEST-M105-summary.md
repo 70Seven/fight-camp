@@ -1,0 +1,8 @@
+# M105 verification (2026-12-20 JST)
+- Main 636a35a8816ef7ade7ad3055579179adabdc8c5b, archive b8d3269a8bf5a6e9f354e1b6c1a6fc9d48a3a763.
+- Pages verification run 50536988996, job 155936008552, success at 05:38:53 JST. Exact byte comparison, 8,015,167 bytes, SHA-256 bf84c4989ea9cea6d3b4b173919ac612d004a4394d53c92375c6930223f9ba1e; Git blob 8a2da867b63cfa5a66ed94e4078ca813f1838e7a.
+- Local comparisons: all 165 script blocks retained, only zero-based block 163 changed; 76 data:image payloads identical, outside script text identical. Node syntax check passed.
+- Chromium: M104 baseline 390x844 player success; M105 390x844 player, 320x568 enemy, 390x844 reduced-motion player. All landed in range 3 and expected pos; sampled five phases per trial; reduced-motion M1 frames=0. Clock stopped, RNG fixed .01, direct attack/enemy calls. Quit restored name/week in each case. No page errors. Some limb overlap persists.
+- Normal UI AUTO x4 against wrestler: 20 seconds, KO/TKO victory, HP100, ST52, 7/9 hits; name/week restored. No page errors. Not asserted that new shot happened in AUTO.
+- Supplemental memory-storage M104 mental training (fixed RNG .8): week 1 -> 2, injury 0, energy 100. Save and reload in M105: all 57 top-level keys and nested JSON values identical, no page errors. Native file navigation blocked by administrator; no native save or actual iPhone tested. Official bouts, weigh-in, injury and succession not retested.
+- V242: no matching HTML in 214 Library records or mounted files; no matching GitHub branches. Hash, bytes unknown; 0 parts, no archive or merge. Do not conflate the published M-series with V242 original.
