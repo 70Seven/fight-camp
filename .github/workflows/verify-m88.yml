@@ -1,0 +1,22 @@
+name: Verify public M88 Pages bytes
+on:
+  push:
+    branches: ['candidate/222-M88']
+    paths: ['.github/workflows/verify-m88.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Compare published HTML to tested artifact
+        shell: bash
+        run: |
+          for i in $(seq 1 18); do
+            if curl -fsSL --max-time 10 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?v=222-M88&verify=$i" -o /tmp/fc.html; then
+              if python3 -c 'import hashlib,pathlib; b=pathlib.Path("/tmp/fc.html").read_bytes(); assert len(b)==7982949 and hashlib.sha256(b).hexdigest()=="17b285e54a9916566810ca3363b0545642b6f379d093992366ef0fa3a5fc6114" and hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()=="a0491da0847e12fc83da102751dc675ad3c730b9"; print("Public HTML verified: bytes, SHA256 and Git blob")'; then exit 0; fi
+            fi
+            sleep 5
+          done
+          exit 1
