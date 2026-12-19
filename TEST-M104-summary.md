@@ -1,0 +1,13 @@
+# M104 test and release record — 2026-12-20 JST
+- Base main: 0f2429bc2323a4a411eea6ce9f39c46936d7bf16.
+- Published main: b5d5c252362b3d7b2258d49c202c5b0b40891236; archive: 9abf3799257989f1749e3aac91f871366065f236.
+- Candidate and live: 8,014,223 bytes; SHA-256 6df29b849490729ca7b16cd7aa15522d0fc04e907fd8cbe57b7e554af48359a5; Git blob 5256b75c4e52b8ac53b25b3a96690b5dc0092a26.
+- Archive workflow 50530856038 succeeded. Public verification workflow 50531000330 succeeded on first request, 2026-12-19 19:39:58 UTC (2026-12-20 04:39:58 JST), exact bytes/hash/blob.
+- Controlled visual shots at both viewport sizes and both sides: 390x844 210 actor-pose samples (32 contact-window), 320x568 208 (30 contact-window), no uncaught page errors. Stopped game clock, injected miss action. Local ankle target residual near floating-point precision; not a measure of actual physical contact. Screenshot review shows clearer level change and rear-leg retreat, with remaining leg overlap.
+- Separate real UI tackle with stopped clock and fixed RNG=.9999: MISS, opponent HP100, ST85, range2, 52 actor-pose samples at interim check; reduced-motion same result, zero new pose samples.
+- Supplementary real UI successful tackle with stopped clock and fixed RNG=.0001: HIT -3, opponent HP97, ST85, range3, zero failed-shot samples. This confirms the successful shot still routes to existing mat logic, not full grappling regression.
+- Normal UI AUTO x4 vs wrestler: KO/TKO victory at 31 sec, HP89 ST37, 7/10, career exact restored, no uncaught page errors. This bout did not sample M104 failed-shot motion.
+- Supplementary M103→M104 memory-storage save test: new M103 career, mental training week1→2; 57 fields before/after, no differences, no page errors. Native navigation was blocked (ERR_BLOCKED_BY_ADMINISTRATOR), so actual device persistence remains untested.
+- Assets identical; 165 script blocks retained, only zero-based block 163 changed, syntax check passed.
+- V242: 214 Library HTML entries searched, local original absent, matching branches empty. Original hash/bytes unknown; zero parts; unarchived/unmerged. Transfer script blob matched supplied Git SHA; no execution because original absent. SHA-256 not independently verified in this run.
+- Not tested: official bout, weigh-in, injury, succession, iPhone hardware, full video comparison and true physical collisions. Main not force-pushed.
