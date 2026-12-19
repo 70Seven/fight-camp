@@ -1,0 +1,54 @@
+name: Reconstruct tested M92 release
+on:
+  push:
+    branches: ['candidate/222-M92']
+    paths: ['.github/workflows/reconstruct-m92.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e8ecab71970059bc70efd38eeec0632c5960447d
+          fetch-depth: 0
+      - name: Reconstruct and validate exact tested bytes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, re
+          p=Path('index.html')
+          b=p.read_bytes()
+          def blob(b): return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          assert blob(b)=='d6b249a2c7fdc949aa4ceed68a83e889e9f23afe'
+          s=b.decode()
+          code="// M92: roll the receiving torso around the existing pelvis, rather than\n// pulling the two fighters apart. Retain authored hand/foot contacts with\n// IK, preserve the pair motion budget and reject new floor penetration.\nconst tallyM92={frames:0,accepted:0,player:0,enemy:0,before:0,after:0,maxAngle:0,maxEndpoint:0};\nwindow.ringsideMotionM92={diagnostics:()=>({...tallyM92})};\nfunction receiverRoll92(fs,b,sc,now,tr,end,dt){\n if(end||view.rm||!tr||tr.kind56!=='takedown'||tr.kind51||tr.to!==3||!scene.last||!(dt>0&&dt<=100)||!(sc>0))return;\n const u=C((now-tr.t)/tr.d),w=gate(u,.27,.37,.57,.72);\n if(w<=0)return;\n const v=fs[1-tr.actor56],past=scene.last[v.i];if(!past||past.dir!==v.dir)return;\n const raw=bridgeSample58(fs,b,sc),row=raw.rows[v.i],prev=bridgeSample58(scene.last,b,sc).rows[v.i];\n if(!Number.isFinite(raw.clearance)||raw.clearance<.05)return;\n const ticks=C(dt/16.667,.25,5),cap=10*sc*Math.sqrt(b.speed34||1)*(ticks<=1?ticks:Math.pow(ticks,.70));\n const limits=row.points.map((p,j)=>Math.max(cap,D(p,prev.points[j]))+.01*sc);\n const floor=view.h*.916,old=clone(v.p),hip=contact56(v,R.hip,sc,b);\n const floorLimit=Math.max(floor,row.core[0][1]+4*sc,row.core[1][1]+5*sc);\n tallyM92.frames++;tallyM92.before+=raw.clearance;\n let best=null,score=raw.clearance,angle=0,endpoint=0;\n const away=fs[tr.actor56].dir*v.dir; // rotate receiver head away from incoming fighter\n for(const factor of [1,.5,.25]){\n   v.p=clone(old);const delta=away*.14*w*factor*C(Math.sqrt(raw.clearance)/4);\n   v.p.angle+=delta;\n   for(let j=0;j<2;j++){reach(v,j,row.hands[j],b,sc,1);leg(v.p,j,loc(v,b,sc,row.feet[j]));}\n   const z=bridgeSample58(fs,b,sc),r=z.rows[v.i];\n   const drift=Math.max(...r.hands.map((p,j)=>D(p,row.hands[j])/sc),...r.feet.map((p,j)=>D(p,row.feet[j])/sc));\n   if(!Number.isFinite(z.clearance+drift)||z.clearance>=score-.01||drift>2.5||D(hip,contact56(v,R.hip,sc,b))>.02*sc||r.points.some((p,j)=>D(p,prev.points[j])>limits[j])||r.core[0][1]+4*sc>floorLimit+.01*sc||r.core[1][1]+5*sc>floorLimit+.01*sc)continue;\n   score=z.clearance;best=clone(v.p);angle=Math.abs(delta);endpoint=drift;\n }\n v.p=best||old;tallyM92.after+=score;\n if(best){tallyM92.accepted++;tallyM92[tr.actor56===0?'player':'enemy']++;tallyM92.maxAngle=Math.max(tallyM92.maxAngle,angle);tallyM92.maxEndpoint=Math.max(tallyM92.maxEndpoint,endpoint);}\n}\n"
+          edits=[["function landingContact90(fs,b,sc,now,tr,end){","// M92: roll the receiving torso around the existing pelvis, rather than\n// pulling the two fighters apart. Retain authored hand/foot contacts with\n// IK, preserve the pair motion budget and reject new floor penetration.\nconst tallyM92={frames:0,accepted:0,player:0,enemy:0,before:0,after:0,maxAngle:0,maxEndpoint:0};\nwindow.ringsideMotionM92={diagnostics:()=>({...tallyM92})};\nfunction receiverRoll92(fs,b,sc,now,tr,end,dt){\n if(end||view.rm||!tr||tr.kind56!=='takedown'||tr.kind51||tr.to!==3||!scene.last||!(dt>0&&dt<=100)||!(sc>0))return;\n const u=C((now-tr.t)/tr.d),w=gate(u,.27,.37,.57,.72);\n if(w<=0)return;\n const v=fs[1-tr.actor56],past=scene.last[v.i];if(!past||past.dir!==v.dir)return;\n const raw=bridgeSample58(fs,b,sc),row=raw.rows[v.i],prev=bridgeSample58(scene.last,b,sc).rows[v.i];\n if(!Number.isFinite(raw.clearance)||raw.clearance<.05)return;\n const ticks=C(dt/16.667,.25,5),cap=10*sc*Math.sqrt(b.speed34||1)*(ticks<=1?ticks:Math.pow(ticks,.70));\n const limits=row.points.map((p,j)=>Math.max(cap,D(p,prev.points[j]))+.01*sc);\n const floor=view.h*.916,old=clone(v.p),hip=contact56(v,R.hip,sc,b);\n const floorLimit=Math.max(floor,row.core[0][1]+4*sc,row.core[1][1]+5*sc);\n tallyM92.frames++;tallyM92.before+=raw.clearance;\n let best=null,score=raw.clearance,angle=0,endpoint=0;\n const away=fs[tr.actor56].dir*v.dir; // rotate receiver head away from incoming fighter\n for(const factor of [1,.5,.25]){\n   v.p=clone(old);const delta=away*.14*w*factor*C(Math.sqrt(raw.clearance)/4);\n   v.p.angle+=delta;\n   for(let j=0;j<2;j++){reach(v,j,row.hands[j],b,sc,1);leg(v.p,j,loc(v,b,sc,row.feet[j]));}\n   const z=bridgeSample58(fs,b,sc),r=z.rows[v.i];\n   const drift=Math.max(...r.hands.map((p,j)=>D(p,row.hands[j])/sc),...r.feet.map((p,j)=>D(p,row.feet[j])/sc));\n   if(!Number.isFinite(z.clearance+drift)||z.clearance>=score-.01||drift>2.5||D(hip,contact56(v,R.hip,sc,b))>.02*sc||r.points.some((p,j)=>D(p,prev.points[j])>limits[j])||r.core[0][1]+4*sc>floorLimit+.01*sc||r.core[1][1]+5*sc>floorLimit+.01*sc)continue;\n   score=z.clearance;best=clone(v.p);angle=Math.abs(delta);endpoint=drift;\n }\n v.p=best||old;tallyM92.after+=score;\n if(best){tallyM92.accepted++;tallyM92[tr.actor56===0?'player':'enemy']++;tallyM92.maxAngle=Math.max(tallyM92.maxAngle,angle);tallyM92.maxEndpoint=Math.max(tallyM92.maxEndpoint,endpoint);}\n}\nfunction landingContact90(fs,b,sc,now,tr,end){"],["   finalGrip91(fs,b,sc,now,tr,end,dt);","   receiverRoll92(fs,b,sc,now,tr,end,dt);\n   finalGrip91(fs,b,sc,now,tr,end,dt);"],["logo.textContent='222 M91';document.title='FIGHT CAMP — Ver.222-M91';","logo.textContent='222 M92';document.title='FIGHT CAMP — Ver.222-M92';"]]
+          for a,z in edits:
+              assert s.count(a)==1
+              s=s.replace(a,z)
+          s='<!-- 222-M92 RECEIVER ROLL: pelvis-centered receiving torso clearance, preserving limb contacts. -->\n'+s
+          out=s.encode()
+          assert len(out)==7992087 and hashlib.sha256(out).hexdigest()=='f7ffb8f3d27d58af2ef036dfcc2585a915b17430a16fcc6ca91d550dcc199e67' and blob(out)=='78d5eaaaaf795383196b66f8b95a311304204a1a'
+          assert re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',b)==re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',out)
+          p.write_bytes(out)
+          cl=Path('CHANGELOG.md')
+          cl.write_bytes("## 222-M92 RECEIVER ROLL — 2026-12-19 JST\nBase main e8ecab71970059bc70efd38eeec0632c5960447d / index d6b249a2c7fdc949aa4ceed68a83e889e9f23afe.\nCandidate 7,992,087 bytes / SHA-256 f7ffb8f3d27d58af2ef036dfcc2585a915b17430a16fcc6ca91d550dcc199e67 / Git blob 78d5eaaaaf795383196b66f8b95a311304204a1a.\n- Rotate the receiving torso around the existing pelvis during the takedown drive; re-solve limbs to their previous targets, reject excessive endpoint drift, extra floor penetration and motion beyond the existing pair budget. Apply before final grip and landing. Existing simulation and embedded assets unchanged. Timing and bounds independently chosen.\n- Chromium 390x844 player tackle button, 320x568 enemy forced intent, stopped clock and fixed RNG: same-frame head/chest/core overlap penalty 264.72→98.04 (19/20 frames) and 918.00→429.19 (25/26); maximum angular correction .14 rad, endpoint shift <=2.37 normalized units. Both reached ground and produced exactly one landing cue; reduced-motion trial reached ground with no M92 adjustment. Normal AUTO x4 sparring KO/TKO victory 15 seconds, HP94 ST70 5/5 hits. Four careers restored exactly; no JS exceptions in these trials. All 165 scripts parse; embedded image payloads byte-identical. Not a between-version controlled comparison or full-body collision result.\n- V242 absent from mounted files, 214 HTML library items, and ver-242 branch search. Original bytes/hash unknown, 0 parts, not archived or merged. Transfer helper blob ID matched; no original to pack. Direct full blob transfer h2 error; use hash-locked branch reconstruction.\n- Native save, injury, succession, official matches and iPhone hardware not revalidated in this combat test. Next: longer career regression and full-body landing review.\n\n".encode()+cl.read_bytes())
+          print('Exact candidate bytes, SHA256 and blob verified')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M92 Receiver Roll: preserve limb contacts and reduce torso overlap'
+          git push origin HEAD:refs/heads/release/222-M92
+          git rev-parse HEAD
+          cp index.html /tmp/mma-career-v222-M92.html
+          git fetch origin candidate/222-M92
+          git checkout --detach FETCH_HEAD
+          cp /tmp/mma-career-v222-M92.html mma-career-v222-M92.html
+          git add mma-career-v222-M92.html
+          git commit -m 'Archive exact verified M92 artifact'
+          git push origin HEAD:refs/heads/candidate/222-M92
