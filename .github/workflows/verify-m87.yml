@@ -1,0 +1,29 @@
+name: M87 public Pages verification
+on:
+  push:
+    branches: ['candidate/222-M87']
+    paths: ['.github/workflows/verify-m87.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify actual public HTML bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error --location --max-time 15 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?verify=M87-$attempt-$(date +%s)" -o /tmp/fc-public.html; then
+              size=$(wc -c < /tmp/fc-public.html)
+              sha=$(sha256sum /tmp/fc-public.html | cut -d ' ' -f1)
+              blob=$(git hash-object /tmp/fc-public.html)
+              echo "Attempt $attempt: bytes=$size sha256=$sha git_blob=$blob"
+              if [ "$size" = 7982117 ] && [ "$sha" = 3c3dbc5f534c5f9c0210b8a294704d1667b455ea7a224aacbb3c2b849741275e ] && [ "$blob" = 4e97b05481d2d2fae3b5711f19840714cd344efe ]; then
+                echo "M87 public exact match"
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          exit 1
