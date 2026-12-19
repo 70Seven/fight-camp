@@ -1,0 +1,44 @@
+name: Archive locally tested M103
+on:
+  push:
+    branches: [candidate/222-M103]
+    paths: ['.github/workflows/archive-m103.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify candidate
+        run: |
+          set -euo pipefail
+          git fetch origin main --depth=1
+          test "$(git rev-parse origin/main)" = "23269df70f609dbb407667dacd04aff302496fa6"
+          echo "BASE_TREE=$(git rev-parse origin/main^{tree})"
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='98d4ee8a6ce9b9df062bbf68dfe55d1004c8cbbb64de96015169c8f7237b6b65'
+          s=raw.decode()
+          def replace(a,b):
+           global s
+           assert s.count(a)==1,(a[:80],s.count(a))
+           s=s.replace(a,b,1)
+          replace("const seated=pose(v,far+d*6*sc,15,-.26+bend,.37,[[47,719],[439,601]],[[365,696],[490,704]]);\n const tired=pose(v,far+d*6*sc,14,-.034,.379,[[135,706],[432,568]],[[365,696],[490,704]]);","// M103: a braced, knees-up recovery silhouette. Author explicit knee\n // bend directions instead of inheriting the submission lock's IK hints.\n const seated=pose(v,far+d*6*sc,18,-.15+bend,.29,[[52,720],[400,564]],[[365,704],[475,708]]);\n const tired=pose(v,far+d*6*sc,17,.06,.31,[[116,710],[398,548]],[[365,704],[475,708]]);\n for(const z of [seated,tired]){\n   z.p.legs[0].hint=[320,490];z.p.legs[1].hint=[460,500];\n   z.p.arms[0].hint=[90,577];z.p.arms[1].hint=[421,491];\n }")
+          replace("}else if(!view.end&&!view.rm&&(view.seam68||0)>.005){","}else if(view.end&&!view.rm&&view.pair?.stop&&f.i!==view.pair.w&&view.pair.t>.54){\n     // M103: smoothly remove the redundant standing shorts panel during\n     // seated recovery. The moving thigh cuffs remain underneath the belt.\n     const lift=step(A(legs[1].origin,legs[1].mid)-p.angle,1.22,.39);\n     const old=[[110,50],[396,50],[396,510-113*roll],[333,505-66*roll],[272,508-50*roll],[235,507],[226,507],[168,507],[110,507]];\n     const seam=[[110,50],[396,50],[396,372-10*lift],[320,435-39*lift],[269,455-23*lift],[245,446-19*lift],[226,454],[168,391],[110,381]];\n     shape(ctx,old.map((pt,i)=>P(pt,seam[i],step(view.pair.t,.54,.72))));ctx.clip();\n   }else if(!view.end&&!view.rm&&(view.seam68||0)>.005){")
+          replace("logo.textContent='222 M102';document.title='FIGHT CAMP — Ver.222-M102'","logo.textContent='222 M103';document.title='FIGHT CAMP — Ver.222-M103'")
+          data=s.encode()
+          assert len(data)==8012091
+          assert hashlib.sha256(data).hexdigest()=='1c2e3d8f9ffb6bfe1b8fccfa5bb379c840a28918ba8cd87bf99a25010c048eee'
+          assert hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()=='2cc62030f17cb674e1fc5cafa7a3273ef6f8a410'
+          Path('mma-career-v222-M103.html').write_bytes(data)
+          print('VERIFIED M103',len(data),hashlib.sha256(data).hexdigest())
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M103.html
+          git commit -m 'Archive exact locally tested M103 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M103
