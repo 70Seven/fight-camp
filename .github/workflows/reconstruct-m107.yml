@@ -1,0 +1,38 @@
+name: Reconstruct tested M107
+on:
+  push:
+    branches: ['candidate/222-M107']
+    paths: ['.github/workflows/reconstruct-m107.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply verified patch
+        run: |
+          python3 - <<'PY'
+          import pathlib, json, hashlib
+          p=json.loads(pathlib.Path('M107-patch.json').read_text())
+          base=pathlib.Path('index.html').read_bytes()
+          assert hashlib.sha256(base).hexdigest()==p['base_sha256']
+          s=base.decode('utf-8')
+          for old,new in p['changes']:
+              assert s.count(old)==1
+              s=s.replace(old,new)
+          data=s.encode('utf-8')
+          assert len(data)==8019467
+          assert hashlib.sha256(data).hexdigest()==p['candidate_sha256']
+          assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()=='1b52581af283b7a1d52f3a58c0fcf96e0c73e919'
+          pathlib.Path('mma-career-v222-M107.html').write_bytes(data)
+          PY
+          sha256sum mma-career-v222-M107.html
+          git hash-object mma-career-v222-M107.html
+      - name: Archive verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M107.html
+          git commit -m 'Archive exact locally tested M107 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M107
