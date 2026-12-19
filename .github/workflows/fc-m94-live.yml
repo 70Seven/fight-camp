@@ -1,0 +1,37 @@
+name: Verify live Pages M94 bytes
+on:
+  push:
+    branches: ['verify/222-M94']
+    paths: ['.github/workflows/fc-m94-live.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Compare published game with verified candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, time, urllib.request
+          url='https://70seven.github.io/fight-camp/'
+          expected='f02babfa95cb9bf9f727b6f5e4d9630fe14fea40eaae09b2a07f7c41ade7ccc3'
+          expected_blob='db261ef5174d2c04928f2b9259ded9a6e3d37e34'
+          for i in range(24):
+              try:
+                  req=urllib.request.Request(url+'?verify=M94-'+str(time.time_ns()),headers={'Cache-Control':'no-cache','User-Agent':'FightCamp-Pages-Verification'})
+                  with urllib.request.urlopen(req,timeout=15) as r:
+                      b=r.read()
+                  digest=hashlib.sha256(b).hexdigest()
+                  blob=hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+                  print('attempt',i+1,'bytes',len(b),'sha256',digest,'blob',blob,flush=True)
+                  if len(b)==7996894 and digest==expected and blob==expected_blob and b'222-M94 TAP CONTACT' in b[:200]:
+                      print('LIVE M94 EXACT MATCH',flush=True)
+                      break
+              except Exception as exc:
+                  print(type(exc).__name__,str(exc),flush=True)
+              time.sleep(8)
+          else:
+              raise SystemExit('Live bytes not verified')
+          PY
