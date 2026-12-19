@@ -1,0 +1,39 @@
+name: Reconstruct tested M106
+on:
+  push:
+    branches: ['candidate/222-M106']
+    paths: ['.github/workflows/reconstruct-m106.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply verified patch to known base
+        run: |
+          python3 - <<'PY'
+          import pathlib, json, hashlib
+          p=json.loads(pathlib.Path('M106-patch.json').read_text())
+          base=pathlib.Path('index.html').read_bytes()
+          assert hashlib.sha256(base).hexdigest()==p['base_sha256']
+          s=base.decode('utf-8')
+          for old,new in p['changes']:
+              assert s.count(old)==1
+              s=s.replace(old,new)
+          data=s.encode('utf-8')
+          assert len(data)==8018056
+          assert hashlib.sha256(data).hexdigest()==p['candidate_sha256']
+          assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()=='442841f4d511602d7c0f315750cd5e8f5f2f0236'
+          pathlib.Path('mma-career-v222-M106.html').write_bytes(data)
+          PY
+          sha256sum mma-career-v222-M106.html
+          git hash-object mma-career-v222-M106.html
+          git rev-parse 636a35a8816ef7ade7ad3055579179adabdc8c5b^{tree} || true
+      - name: Archive only verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M106.html
+          git commit -m 'Archive exact locally tested M106 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M106
