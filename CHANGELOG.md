@@ -1,3 +1,11 @@
+## 222-M106 DRIVE CLEARANCE — 2026-12-20 JST
+Base main 636a35a8816ef7ade7ad3055579179adabdc8c5b / index 8a2da867b63cfa5a66ed94e4078ca813f1838e7a.
+Candidate 8,018,056 bytes / SHA-256 bba2c7ee8d5d7fd16c59c7f81d06aca94be139327d34d987d268c292ed76211d / Git blob 442841f4d511602d7c0f315750cd5e8f5f2f0236.
+- Successful takedown: staggered airborne receiving-foot paths during drive and descent, preserve early rear support and fade to original mat pose; evaluate projected leg segments and reject corrections that increase overlap, floor penetration or prior-frame movement budget. Same simulation, save schema and 76 image payloads; only script 163 changed. Independently selected arc and bounds, not physical collision solver. M105 failed-shot, finish and other poses maintained.
+- Chromium actual 390x844 M105 baseline and M106 player success, 320x568 M106 enemy success, 390x844 reduced-motion success. Controlled trials stop clock and use fixed RNG .01; all reached range 3/expected position and exact in-memory career restoration, zero page errors. Same-frame projected proximity penalty player 3562.24→2997.33 (17/27 accepted), enemy 3189.57→2734.66 (15/25); reduced-motion bypass. These are internal values, not between-version comparisons or physical collisions; screen samples not aligned in time and overlap remains visible. Node syntax passed. Normal UI AUTO x4 against wrestler: KO/TKO victory 18 sec HP100 ST59 7/8 hits, exact career restored, no errors.
+- Native navigation blocked; memory storage substitute. Official bouts, weigh-in, injuries, succession, real iPhone and old-save load not retested here. V242 absent from mounted files and 214 Library HTML records, archive/transfer refs 404; original bytes/hash unknown, 0 parts, not archived or merged. Exact M106 archived on candidate branch at 8dcc92311f8694b5b9d420eee415603788f8fbfd, verified reconstruction run 50543055983. Pages verification separate.
+- Next: phase-aligned video comparisons, full-body depth/contact choreography and long-career regressions.
+
 ## 222-M105 ENTRY AND DRIVE — 2026-12-20 JST
 Base main b5d5c252362b3d7b2258d49c202c5b0b40891236 / index 5256b75c4e52b8ac53b25b3a96690b5dc0092a26.
 Candidate 8,015,167 bytes / SHA-256 bf84c4989ea9cea6d3b4b173919ac612d004a4394d53c92375c6930223f9ba1e / Git blob 8a2da867b63cfa5a66ed94e4078ca813f1838e7a.
