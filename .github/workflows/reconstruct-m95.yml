@@ -1,0 +1,50 @@
+name: Reconstruct tested M95
+on:
+  push:
+    branches: ['candidate/222-M95']
+    paths: ['.github/workflows/reconstruct-m95.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '8711cefb5e17df2bb5b41790bd6a74bc3d9acf8e'
+      - name: Reconstruct and verify tested bytes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          p=Path('index.html')
+          b=p.read_bytes()
+          def blob(x): return hashlib.sha1(b'blob '+str(len(x)).encode()+b'\0'+x).hexdigest()
+          assert hashlib.sha256(b).hexdigest()=='f02babfa95cb9bf9f727b6f5e4d9630fe14fea40eaae09b2a07f7c41ade7ccc3'
+          assert blob(b)=='db261ef5174d2c04928f2b9259ded9a6e3d37e34'
+          s=b.decode()
+          edits=[["const previous=director101.frame;","// M95: the winner braces against their own thigh during the rise. The limb is\n// selected once per finish; the hand unloads before the celebration. Visual only.\nconst tallyM95={frames:0,accepted:0,before:0,after:0,player:0,enemy:0};\nwindow.ringsideMotionM95={diagnostics:()=>({...tallyM95})};\nfunction risePost95(fs,b,sc,dt){\n const q=view.pair;if(!q?.stop||view.rm||!scene.last||!(sc>0)||!(dt>0&&dt<=100)||q.t<.515||q.t>.705)return;\n const f=fs[q.w],weight=gate(q.t,.515,.569,.621,.705);if(weight<.02)return;\n const raw=limb(f,0,b,sc),old=f.p.arms[0];\n const targetAt=j=>{const l=limb(f,j,b,sc,true);return shift(P(world(f,b,sc,l.origin),l.midWorld,.65),0,-3*sc);};\n if(scene.risePost95?.cine!==b.cine39){\n   const choices=[0,1].map(j=>{const g=targetAt(j);reach(f,0,g,b,sc,1);const e=D(limb(f,0,b,sc).tipWorld,g);f.p.arms[0]=old;return [j,e+.25*D(raw.tipWorld,g)];});\n   scene.risePost95={cine:b.cine39,j:choices.sort((a,b)=>a[1]-b[1])[0][0]};\n }\n const goal=targetAt(scene.risePost95.j),err=D(raw.tipWorld,goal)/sc;\n if(!Number.isFinite(err))return;\n const prior=limb(scene.last[f.i],0,b,sc),rate=C(dt/16.667,.25,3);\n let best=old,value=err;\n for(const k of [1,.7,.4]){\n   f.p.arms[0]=old;reach(f,0,P(raw.tipWorld,goal,Math.min(1,weight*18/Math.max(.1,err))*k),b,sc,1);\n   const l=limb(f,0,b,sc),e=D(l.tipWorld,goal)/sc;\n   if(!Number.isFinite(e)||e>=value-.01||l.tipWorld[1]>view.h*.916||D(l.midWorld,raw.midWorld)>12*sc*weight||D(l.tipWorld,prior.tipWorld)>Math.max(D(raw.tipWorld,prior.tipWorld),11*sc*rate)+.3*sc)continue;\n   best=f.p.arms[0];value=e;\n }\n f.p.arms[0]=best;tallyM95.frames++;tallyM95.before+=err;tallyM95.after+=value;tallyM95[q.w?'enemy':'player']++;if(best!==old)tallyM95.accepted++;\n}\nconst previous=director101.frame;"],["   finalTap94(fs,b,sc,dt);","   finalTap94(fs,b,sc,dt);\n   risePost95(fs,b,sc,dt);"],["logo.textContent='222 M94';document.title='FIGHT CAMP — Ver.222-M94'","logo.textContent='222 M95';document.title='FIGHT CAMP — Ver.222-M95'"]]
+          for a,z in edits:
+              assert s.count(a)==1
+              s=s.replace(a,z)
+          s="<!-- 222-M95 RISE POST: stable thigh brace during submission release and rise. -->\n"+s
+          out=s.encode()
+          assert len(out)==7998716 and hashlib.sha256(out).hexdigest()=='9c7bfa4b3700b17454cf97980255fce78e7b0337380f5e0ee08c0909599436bc' and blob(out)=='97292acbfb3fad4088f114bc25eff7122e717bed'
+          assert re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',b)==re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',out)
+          p.write_bytes(out)
+          cl=Path('CHANGELOG.md')
+          cl.write_bytes("## 222-M95 RISE POST — 2026-12-19 JST\nBase main 8711cefb5e17df2bb5b41790bd6a74bc3d9acf8e / index db261ef5174d2c04928f2b9259ded9a6e3d37e34.\nCandidate 7,998,716 bytes / SHA-256 9c7bfa4b3700b17454cf97980255fce78e7b0337380f5e0ee08c0909599436bc / Git blob 97292acbfb3fad4088f114bc25eff7122e717bed.\n- During decisive submission release, choose one reachable own-thigh target and unload the hand before celebration. Bound elbow motion and wrist continuity; no simulation changes. First mat-post variant was rejected as the shoulder was too high for a believable planted palm.\n- Controlled Chromium 390x844 player choke and 320x568 enemy choke (HP=1, stopped fight clock, fixed RNG, direct engine action invocation): both completed cinema and correct victory/defeat debrief. Same-frame cumulative normalized wrist target errors 499.13→453.35 and 435.26→371.27; 56/57 accepted samples. These are not full-body collision or between-version measurements. Career JSON restored in both; zero page exceptions. 165 script blocks retained, only block 163 changed, Node syntax checked; all 76 embedded image payloads identical. Local HTTP navigation blocked; memory storage substitute. Native storage and iPhone not verified.\n- V242 original absent from mounted files, 214 HTML library entries and branch search. Original bytes/hash unknown, zero parts, unarchived and unmerged. Preserve existing main, no original reconstruction.\n- Next: release full-body pose and camera, long-career regressions.\n\n".encode()+cl.read_bytes())
+          print('Exact candidate bytes, SHA256 and blob verified')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M95 Rise Post: controlled submission release brace'
+          git push origin HEAD:refs/heads/release/222-M95
+          cp index.html /tmp/mma-career-v222-M95.html
+          git fetch origin candidate/222-M95
+          git checkout --detach FETCH_HEAD
+          cp /tmp/mma-career-v222-M95.html mma-career-v222-M95.html
+          git add mma-career-v222-M95.html
+          git commit -m 'Archive exact tested M95 artifact'
+          git push origin HEAD:refs/heads/candidate/222-M95
