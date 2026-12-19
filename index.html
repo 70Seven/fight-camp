@@ -1,3 +1,4 @@
+<!-- 222-M101 RISE LOAD: coupled pelvis and support foot during submission rise. -->
 <!-- 222-M100 RELEASE CORRIDOR: early whole-body clearance before the existing continuity and mat solve. -->
 <!-- 222-M99 STAGED RISE: authored whole-body rise and tucked seated recovery. -->
 <!-- 222-M98 RELEASE CLEARANCE: bounded seated leg clearance after submission. -->
@@ -10890,6 +10891,46 @@ function supportStep33(fs,b,sc){
    else {tallyM33.accepted++;tallyM33.finalError+=after/sc;}
  }
 }
+// M101: couple the rising fighter's pelvis to the planted foot. M33 still
+// owns the staggered stepping arcs; this pass never moves the other fighter.
+const tallyM101={frames:0,accepted:0,before:0,after:0,maxRoot:0,maxKnee:0,player:0,enemy:0};
+window.ringsideMotionM101={diagnostics:()=>({...tallyM101})};
+function riseLoad101(fs,b,sc,dt){
+ const plan=view.support33,q=view.pair;
+ if(!plan||!q?.stop||view.rm||!scene.last||!(sc>0)||!(dt>0&&dt<=100))return;
+ const {i,t,from,to}=plan,f=fs[i],weight=gate(t,.579,.616,.78,.825);
+ if(weight<.025)return;
+ const anchors=[0,1].map(j=>{
+   const start=limb(from,j,b,sc,true).tipWorld,end=limb(to,j,b,sc,true).tipWorld;
+   const u=j?C((t-.708)/.107):C((t-.587)/.121);
+   const goal=P(start,end,S(u));goal[1]-=Math.sin(pi*u)*5*sc;return goal;
+ });
+ // Only one limb bears the load; crossfade as the first step lands.
+ const transfer=step(t,.687,.719),weights=[.25+.75*transfer,1-.75*transfer];
+ const sample=()=>[0,1].map(j=>limb(f,j,b,sc,true));
+ const raw=sample(),base=captureActor(f),old=scene.last[i];
+ const score=ls=>ls.reduce((n,l,j)=>n+weights[j]*D(l.tipWorld,anchors[j])/sc,0);
+ const before=score(raw);if(!Number.isFinite(before)||before<.1)return;
+ const error=[0,1].reduce((d,j)=>[d[0]+weights[j]*(anchors[j][0]-raw[j].tipWorld[0]),d[1]+weights[j]*(anchors[j][1]-raw[j].tipWorld[1])],[0,0]).map(n=>n/(weights[0]+weights[1]));
+ const dx=C(error[0]*.42,-4*sc,4*sc)*weight,dy=C(error[1]*.28,-2.5*sc,2.5*sc)*weight;
+ const restore=()=>{f.x=base.x;f.y=base.y;f.p=clone(base.p);};
+ const floor=view.h*.916,prior=[0,1].map(j=>limb(old,j,b,sc,true)),rate=C(dt/16.667,.25,3);
+ let best=null,value=before,maxKnee=0;
+ for(const k of [1,.55,.25]){
+   restore();f.x+=dx*k;f.y+=dy*k;
+   if(f.x<view.w*.12||f.x>view.w*.88)continue;
+   for(let j=0;j<2;j++){
+     const d=D(raw[j].tipWorld,anchors[j]);
+     const goal=P(raw[j].tipWorld,anchors[j],Math.min(.85,weight*k*weights[j]*7*sc/Math.max(.1,d)));
+     leg(f.p,j,loc(f,b,sc,goal));
+   }
+   const ls=sample(),e=score(ls),knee=Math.max(...ls.map((l,j)=>D(l.midWorld,raw[j].midWorld)/sc));
+   if(!Number.isFinite(e)||e>=value-.015||knee>7||ls.some((l,j)=>l.tipWorld[1]>Math.max(raw[j].tipWorld[1],floor)+.4*sc||l.midWorld[1]>Math.max(raw[j].midWorld[1],floor)+.4*sc||D(l.tipWorld,prior[j].tipWorld)>Math.max(D(raw[j].tipWorld,prior[j].tipWorld),9*sc*rate)+.4*sc||D(l.tipWorld,anchors[j])>D(raw[j].tipWorld,anchors[j])+1.2*sc))continue;
+   best=captureActor(f);value=e;maxKnee=knee;
+ }
+ restore();tallyM101.frames++;tallyM101.before+=before;tallyM101.after+=value;tallyM101[i?'enemy':'player']++;
+ if(best){f.x=best.x;f.y=best.y;f.p=best.p;tallyM101.accepted++;tallyM101.maxRoot=Math.max(tallyM101.maxRoot,D([f.x,f.y],[base.x,base.y])/sc);tallyM101.maxKnee=Math.max(tallyM101.maxKnee,maxKnee);}
+}
 function separateM2(q,a,v,b,sc,t){
  const d=a.dir,floor=view.h*.916,w=view.w;
  if(!q.release){
@@ -11755,6 +11796,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
      softenFinishM4(fs,b,sc,dt);
      matPlaneM2(fs,b,sc);
      supportStep33(fs,b,sc);
+     riseLoad101(fs,b,sc,dt);
      releaseHandoff31(fs,b,sc,now,tr,live,end,dt);
      if(paired9&&!end){
        if(tr){gripFlowM11(fs,b,sc,tr,now);limitPairM10(fs,b,sc,tr,now,dt);}
@@ -11908,7 +11950,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M100';document.title='FIGHT CAMP — Ver.222-M100';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M101';document.title='FIGHT CAMP — Ver.222-M101';
 })();
 
 </script>
