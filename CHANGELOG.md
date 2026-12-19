@@ -1,3 +1,11 @@
+## 222-M100 RELEASE CORRIDOR — 2026-12-20 JST
+Base main 8cc66347fd4661dae7b2f13b952d7e0036d4fc7c / index 745deb3421e4656c64ea0004e1feb339bceed70c.
+Candidate 8,007,157 bytes / SHA-256 764d230c694162bf43caf684609e35e89dd3e50618d63fd92f7871e24a8059b0 / Git blob bf36bb069cab1035d1324239becb325a8a6af00d.
+- Before existing finish continuity and mat-plane solve, shift the seated athlete's whole-body root away during early submission release with a bounded smooth envelope; accept only if the same-frame projected leg proximity penalty improves and the root stays in bounds. Winner base unchanged; no gameplay, save-schema or asset changes. Peak player penalty unchanged in this internal pre-continuity metric; overlap is not eliminated. Independent phase and distance selection.
+- Chromium actual play 390x844 and 320x568: controlled player/enemy choke, armbar, back choke, reduced-motion choke and ordinary UI AUTO (KO victory 21sec HP89 ST73 6/7). Six correct debriefs, exact career restoration in memory, no page exceptions. Controlled runs stopped clock, set HP, unlocked techniques and fixed RNG at execution. Internal before/after same-frame sums player 1110.52→880.94, enemy 1695.58→1374.30, armbar 982.63→639.52, back 1459.50→904.70, 50/77 corrections accepted. Not final rendered or between-version collision rates. AUTO first harness timed out because it missed button IDs; corrected and passed. Native file navigation blocked, memory substitute. Old-save reload, official, weigh-in, injury, succession and actual iPhone not retested.
+- 76 embedded image payloads identical, 165 script blocks preserved, only script 163 changed, Node syntax passed. V242 original absent from mounted files and exact-name search; archive/transfer refs 404, no original hash/bytes or transferred parts. Direct large blob upload failed h2; reconstructed exact candidate with Actions run 50505166489 and remote blob matched. Public deployment verification separate.
+- Next: physical support/weight shift and reduce residual early overlap; native storage and longer-career regression.
+ 
 ## 222-M99 STAGED RISE — 2026-12-20 JST
 Base main 3cab1b62e72d2f519b51888e763ac195991a4749 / index 15f5c993397a3fe7d418d04316bcb332af12a338.
 Candidate 8,005,153 bytes / SHA-256 70783d3cd3ee0687143777fdece86499f4811e491b5903d31e6e48850401afb1 / Git blob 745deb3421e4656c64ea0004e1feb339bceed70c.
