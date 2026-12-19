@@ -1,3 +1,4 @@
+<!-- 222-M90 MAT CONTACT: receiver landing FX follow the final painted torso and contact plane. -->
 <!-- 222-M89 RECEIVER BASE: load the receiving fighter support foot with bounded pelvis translation before the fall. -->
 <!-- 222-M88 MIRROR DRIVE: preserve support during enemy entry even if the canvas resets at the first frame. -->
 <!-- 222-M87 DRIVE BASE: retain the rear support foot during a successful takedown level change. -->
@@ -9285,7 +9286,7 @@ function takedown(fs,b,tr,sc,now){
  reach(v,1,shift(frame,-a.dir*13*sc,13*sc),b,sc,.86*gate(u,.17,.39,.61,.78));
  const hp=head(v,b,sc);postArcM10(v,0,[hp[0]-a.dir*11*sc,view.h*.873],b,sc,.88*gate(u,.53,.68,.76,.96));
  if(scene.throw!==tr){scene.throw=tr;stats.entries++}
- if(u>=.728&&u<.89&&scene.landing?.token!==tr)scene.landing={token:tr,t:tr.t+.728*tr.d,x:L(hip[0],hp[0],.69),y:view.h*.898,dir:a.dir};
+ // M90: landing cue is emitted after all pair constraints, at visible torso contact.
 }
 const matPoint=matStrike195.point;
 matStrike195.point=h=>markers.get(h)?.point||matPoint(h);
@@ -10345,6 +10346,28 @@ window.footShadows43=function(ctx,f,sc,draw){
    ctx.restore()
  }
 };
+// M90: use the final solved receiver torso, not the earlier authored clock,
+// for the landing impulse. Both hip and back must approach the shared mat.
+// This is projected 2D surface contact; the simulation and skeleton are untouched.
+const tallyM90={samples:0,contacts:0,player:0,enemy:0,shadowFrames:0,lateContacts:0,last:null};
+window.ringsideMotionM90={diagnostics:()=>({...tallyM90,last:tallyM90.last&&{...tallyM90.last}})};
+function landingContact90(fs,b,sc,now,tr,end){
+ const take=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3?tr:!tr&&scene.take9?.land?scene.take9.tr:null;
+ if(!take||end||view.rm||!(sc>0)||b.range!==3)return;
+ const u=C((now-take.t)/take.d),v=fs[1-take.actor56];
+ if(u<.55||!v||Math.abs(v.p.angle)<.75)return;
+ const hip=world(v,b,sc,rot(v.p,R.hip)),back=world(v,b,sc,rot(v.p,R.sh[0]));
+ const floor=view.h*.916,bodyGap=(floor-hip[1])/sc-12,backGap=(floor-back[1])/sc-7;
+ if(!Number.isFinite(bodyGap+backGap))return;
+ const load=step(u,.55,.70),strength=load*(1-step(Math.max(bodyGap,backGap),1,20));
+ view.contact90={hip,back,floor,strength,sc};tallyM90.samples++;
+ if(scene.contact90!==take&&Math.abs(v.p.angle)>=1.15&&Math.max(bodyGap,backGap)<=3.5){
+   scene.contact90=take;
+   scene.landing={token:take,t:now,x:L(hip[0],back[0],.57),y:floor-1.4*sc,dir:fs[take.actor56].dir};
+   tallyM90.contacts++;tallyM90[take.actor56===0?'player':'enemy']++;if(!tr)tallyM90.lateContacts++;
+   tallyM90.last={u,bodyGap,backGap,x:scene.landing.x,y:scene.landing.y,floor};
+ }
+}
 const beforeBodies=matPresence198.shadows;
 matPresence198.shadows=function(ctx,...params){
  beforeBodies.call(this,ctx,...params);
@@ -10365,6 +10388,17 @@ matPresence198.shadows=function(ctx,...params){
      for(let j=0;j<2;j++)shade(ctx,limb(v,j,view.b,view.sc,true).tipWorld[0],y-sy*(j?23:4),72*sx,15*sy);
      ctx.restore()
    }
+ }
+ // Tighten the contact patch as the receiving torso reaches the mat. The
+ // broad pre-existing ground shadow stays intact; no overlay on the fighter.
+ const contact=view.contact90;
+ if(contact?.strength>.005){
+   const {hip,back,floor,strength,sc}=contact,shade=params[9];
+   ctx.save();ctx.globalAlpha*=.62*strength;
+   shade(ctx,hip[0],floor-1.4*sc,17*sc,3.8*sc);
+   shade(ctx,back[0],floor-1.4*sc,15*sc,3.2*sc);
+   shade(ctx,L(hip[0],back[0],.5),floor-1.4*sc,22*sc,3.4*sc);
+   ctx.restore();tallyM90.shadowFrames++;
  }
  const dust=scene.landing;
  if(dust)sweep(ctx,dust.x,dust.y,dust.dir,view.now-dust.t,view.sc);
@@ -11482,6 +11516,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    attackHandoff74(fs,b,sc,now);
    settleRecovery76(fs,b,sc,now);
    finalPost82(fs,b,sc,now,tr,live,end);
+   landingContact90(fs,b,sc,now,tr,end);
    const q88=scene.take9;
    if(tr&&q88?.tr===tr&&q88.support87&&C((now-tr.t)/tr.d)<.43){
      const f=fs[tr.actor56],err=D(limb(f,0,b,sc,true).tipWorld,q88.support87)/sc;
@@ -11606,7 +11641,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M89';document.title='FIGHT CAMP — Ver.222-M89';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M90';document.title='FIGHT CAMP — Ver.222-M90';
 })();
 
 </script>
