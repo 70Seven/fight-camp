@@ -1,3 +1,11 @@
+## 222-M88 MIRROR DRIVE — 2026-12-19 JST
+Base main 14523b5a91e5ad946d339d52f67db4e351ee9855 / index 4e97b05481d2d2fae3b5711f19840714cd344efe.
+Candidate 7,982,949 bytes / SHA-256 17b285e54a9916566810ca3363b0545642b6f379d093992366ef0fa3a5fc6114 / Git blob a0491da0847e12fc83da102751dc675ad3c730b9.
+- M87 enemy takedown had no prior scene.last at entry (observed start null on every transition frame). Capture the authored first pose only when phase <= .08 if the previous pose is absent, never mid-flight; keep original bounded IK and release, preserve combat, saves and assets. Record player/enemy and final pose anchor metrics.
+- Chromium 320x568 enemy forced intent/fixed RNG/clock stopped: M87 baseline 0 support samples, M88 25/25 accepted, cumulative ankle error 55.21→38.78 (29.75%); final stage 26 samples error 38.78. 390x844 player actual takedown button with same clock/RNG controls: 24/24 accepted, 112.24→59.27, final stage 25 samples error 59.28. Both reached ground and restored career exactly. Correction-stage normalized distances, not whole-body collision or controlled between-version comparison. Normal AUTO x4 free sparring KO/TKO win 17s HP96 ST71 6/6, career restored. M87 56-key memory save loaded exactly; no JS runtime errors, 165 scripts parse, 76 embedded assets identical. Native storage blocked by administrator; official fight, weigh-in, injury, succession, delayed fallback and physical iPhone untested.
+- V242 original absent in mounted files and exact title search; no archive/transfer branch found. Bytes/hash unknown, 0 parts, not archived or merged. M88 archived using hash-locked reconstruction workflow (run 50438713862, commit 6602635c080bf1c34c56f84a48a247e6f3f8f405).
+- Next: investigate missing scene.last on dimension/scene change; strengthen paired hip/torso continuity and long-career regression.
+
 ## 222-M87 DRIVE BASE — 2026-12-19 JST
 Base main 48b8a3cd07a53b7fc9cf6ca6f85aa59fdb40d7be / index b5ae5fcbf0d51eafdd98670a4731c79057590bce.
 Candidate 7,982,117 bytes / SHA-256 3c3dbc5f534c5f9c0210b8a294704d1667b455ea7a224aacbb3c2b849741275e / Git blob 4e97b05481d2d2fae3b5711f19840714cd344efe.
