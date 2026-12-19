@@ -1,0 +1,73 @@
+name: Reconstruct tested M87
+on:
+  push:
+    branches: ['candidate/222-M87']
+    paths: ['.github/workflows/reconstruct-m87.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = b5ae5fcbf0d51eafdd98670a4731c79057590bce
+          git apply - <<'PATCH'
+          --- index.html
+          +++ index.html
+          @@ -1 +1,2 @@
+          +<!-- 222-M87 DRIVE BASE: retain the rear support foot during a successful takedown level change. -->
+           <!-- 222-M86 LANDING DEPTH: keep the far leg behind through mount handoff. -->
+          @@ -10835,2 +10836,4 @@
+           // independent hand/foot clamps could pull a grip apart during the fall.
+          +const tallyM87={frames:0,accepted:0,before:0,after:0};
+          +window.ringsideMotionM87={diagnostics:()=>({...tallyM87})};
+           const tallyM9={entries:0,landings:0,pairedFrames:0,settleFrames:0,interrupted:0};
+          @@ -10850,3 +10853,27 @@
+              if(q.start&&weight>0)for(const f of fs)blendActor(f,q.start[f.i],weight);
+          -   scene.tr=tr;scene.transitionIn=null;scene.bridge7=null;
+          +    // M87: preserve the rear support foot during the level change. Release
+          +    // into the authored drive before the receiving fighter leaves the mat.
+          +    if(q.start&&u>0&&u<.43){
+          +      const f=fs[tr.actor56],start=q.start[tr.actor56],j=0;
+          +      const raw=limb(f,j,b,sc,true);
+          +      // The renderer can mirror the pair on an enemy entry. Match the
+          +      // physically nearest prior ankle once, rather than swapping each frame.
+          +      if(!q.support87){
+          +        const ankles=[0,1].map(k=>limb(start,k,b,sc,true).tipWorld);
+          +        q.support87=f.dir===start.dir?ankles[j]:ankles.reduce((a,z)=>D(a,raw.tipWorld)<=D(z,raw.tipWorld)?a:z);
+          +      }
+          +      const anchor=q.support87;
+          +      const err=D(raw.tipWorld,anchor)/sc,w=gate(u,0,.12,.255,.43);
+          +      if(Number.isFinite(err)&&err>.1&&err<42&&w>0){
+          +        const prev=f.p.legs[j],aim=P(raw.tipWorld,anchor,w*Math.min(1,9/err));
+          +        leg(f.p,j,loc(f,b,sc,aim));
+          +        const z=limb(f,j,b,sc,true),after=D(z.tipWorld,anchor)/sc;
+          +        const drift=D(z.midWorld,raw.midWorld)/sc;
+          +        if(Number.isFinite(after+drift)&&after<err&&drift<=9&&D(z.tipWorld,raw.tipWorld)<=10*sc){
+          +          tallyM87.accepted++;tallyM87.after+=after;
+          +        }else{f.p.legs[j]=prev;tallyM87.after+=err;}
+          +        tallyM87.frames++;tallyM87.before+=err;
+          +      }
+          +    }
+          +    scene.tr=tr;scene.transitionIn=null;scene.bridge7=null;
+              tallyM9.pairedFrames++;
+          @@ -11530,3 +11557,3 @@
+           window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
+          -const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M86';document.title='FIGHT CAMP — Ver.222-M86';
+          +const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M87';document.title='FIGHT CAMP — Ver.222-M87';
+           })();
+          PATCH
+          test "$(wc -c < index.html)" = 7982117
+          echo '3c3dbc5f534c5f9c0210b8a294704d1667b455ea7a224aacbb3c2b849741275e  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 4e97b05481d2d2fae3b5711f19840714cd344efe
+          mv index.html mma-career-v222-M87.html
+          git restore index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M87.html
+          git commit -m 'Archive exact tested M87 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M87
