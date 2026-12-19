@@ -1,3 +1,10 @@
+## 222-M85 OPAQUE ENTRY — 2026-12-19 JST
+Base main a2b0210bb86d7f4d1392770cf511f047f0bc8e04 / index b13cc92b1f3c56dfaeda497fcae03f3ea14bf3f6.
+Candidate 7,979,792 bytes / SHA-256 dd0c5245c619ee2cbfcb7d79609c4df74d75beba020629f4cd33fb9eb4b893a4 / Git blob 0bd805af146089db1adba93eca655675d8004682.
+- Takedown far arm/leg occlusion previously painted two partial-alpha copies. Assign a single opaque layer using existing contact gates and hysteresis scoped to the transition; preserve authored pose, simulation, contact, saves and all 76 embedded images.
+- Chromium 390x844 player takedown / 320x568 enemy takedown (clock stopped; RNG fixed; enemy action set). Each 61 eligible frames, rear arm 34 and rear leg 30 frames; 2 switches per limb, no fractional layer samples. Both transition to ground and restore career on quit. M84 baseline leg peak 0.949 in separate trial. Visual screenshots inspected; not a whole-body collision test. Unmodified 4x AUTO sparring KO/TKO 17s, HP92/ST71, 6/6 hits, restoration exact. M84 save loaded exactly using memory substitute. JS exceptions 0, 165 script blocks parse, 76 embedded image payloads identical. Initial quit test selector timed out, corrected via button ID. Local HTTP blocked by administrator; native saves, official fight, weigh-in, injury, generation change, reduced motion, real iPhone not retested. Layer thresholds independently selected; all body poses not corrected.
+- V242 original absent from mounted files, targeted library/conversation search and exact archive/transfer branch searches; bytes/hash unknown, 0 parts, not archived or merged. M85 direct blob HTTP/2 error; hash-locked small patch reconstruction used instead.
+
 ## 222-M84 CLINCH GUARD — 2026-12-19 JST
 Base main 3b97631be3e151fb240888407684c5b3f819b6e9 / index 9d94bd77f129f25b2cd36e47453499f1bf2898a3.
 Candidate 7,978,812 bytes / SHA-256 4d334b132799f1aada9b2b11f951c25125b8adefd0b0816bec402b1f89d705d0 / Git blob b13cc92b1f3c56dfaeda497fcae03f3ea14bf3f6.

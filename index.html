@@ -1,3 +1,4 @@
+<!-- 222-M85 OPAQUE ENTRY: stable single-owner far limb depth on successful takedowns. -->
 <!-- 222-M84 CLINCH GUARD: compact staggered neutral guard, preserve authored contact beats. -->
 <!-- 222-M83 CLINCH BASE: separate standing knee lines with a wider stable base; preserve action clocks. -->
 <!-- 222-M82 FINAL CONTACT: resolve the posting hand on the final paired pose. -->
@@ -10148,6 +10149,22 @@ window.ringsideMotionM25={diagnostics:()=>({...tallyM25})};
 // established and carried into the fall. The near arm stays in front of the
 // receiver. Fade the depth handoff before landing; never change either pose.
 const tallyM26={frames:0,split:0,peak:0};
+// M85: a limb belongs to exactly one opaque draw layer. Use hysteresis on
+// the existing geometric contact gates so near-threshold jitter cannot
+// repeatedly flip depth. Scope the latch to one transition and attacker.
+const takeDepthM85=new WeakMap();
+const tallyM85={frames:0,armBehind:0,legBehind:0,armSwitches:0,legSwitches:0,fractional:0};
+function opaqueDepthM85(tr,a,w,l){
+ let q=takeDepthM85.get(tr);
+ if(!q||q.a!==a){q={a,arm:false,leg:false};takeDepthM85.set(tr,q);}
+ const arm=q.arm?w>.18:w>=.45,leg=q.leg?l>.14:l>=.38;
+ if(arm!==q.arm)tallyM85.armSwitches++;
+ if(leg!==q.leg)tallyM85.legSwitches++;
+ q.arm=arm;q.leg=leg;tallyM85.frames++;
+ if(arm)tallyM85.armBehind++;if(leg)tallyM85.legBehind++;
+ return {w:+arm,legW:+leg};
+}
+window.ringsideMotionM85={diagnostics:()=>({...tallyM85})};
 // M29: only the far leg can be threaded behind the receiving fighter.
 // Segment distance is measured on the final painted skeleton, not hitboxes.
 const tallyM29={eligible:0,split:0,peak:0};
@@ -10185,9 +10202,10 @@ function takeDepth26(){
  // to the ordinary actor order during the latter part of the landing.
  const w=gate(u,.12,.30,.61,.85)*(1-step(gap,16,34));
  const legW=legDepth29(f,op,b,sc,u);tallyM29.eligible++;
- if(w<=.015&&legW<=.015)return null;
+ const layers=opaqueDepthM85(tr,a,w,legW);
+ if(!layers.w&&!layers.legW)return null;
  const artA=art(a,b.o),artV=art(v,b.o);if(!artA||!artV)return null;
- return {a,v,w:w>.015?w:0,legW:legW>.015?legW:0,artA,artV};
+ return {a,v,...layers,artA,artV};
 }
 window.ringsideMotionM26={diagnostics:()=>({...tallyM26})};
 const drawBase=rig41.draw;
@@ -10198,6 +10216,7 @@ rig41.draw=function(ctx,x,y,dir,sc,p,col,i,opp){
  if(take){
    if(++view.drawn===1)return;
    const {a,v,w,legW,artA,artV}=take,b=view.b;
+   if((w!==0&&w!==1)||(legW!==0&&legW!==1))tallyM85.fractional++;
    if(legW>0)renderSkin(ctx,view.fs[a],artA,b,sc,7);
    if(w>0)renderSkin(ctx,view.fs[a],artA,b,sc,6);
    renderSkin(ctx,view.fs[v],artV,b,sc);
@@ -11498,7 +11517,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M84';document.title='FIGHT CAMP — Ver.222-M84';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M85';document.title='FIGHT CAMP — Ver.222-M85';
 })();
 
 </script>
