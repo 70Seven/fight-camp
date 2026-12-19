@@ -1,3 +1,11 @@
+## 222-M87 DRIVE BASE — 2026-12-19 JST
+Base main 48b8a3cd07a53b7fc9cf6ca6f85aa59fdb40d7be / index b5ae5fcbf0d51eafdd98670a4731c79057590bce.
+Candidate 7,982,117 bytes / SHA-256 3c3dbc5f534c5f9c0210b8a294704d1667b455ea7a224aacbb3c2b849741275e / Git blob 4e97b05481d2d2fae3b5711f19840714cd344efe.
+- Anchor the rear ankle from the last standing pose during successful takedown level change; smoothly release before the drive. Keep the existing IK, grip, landing, combat, AI and save rules. Reject unreachable or excessive correction, use nearest prior ankle on a mirrored entry. Independently selected bounds and timing.
+- Chromium 390x844 player actual takedown button (clock stopped, RNG fixed): 23/23 eligible samples accepted, summed projected ankle-to-anchor error 108.45→58.64 in the correction stage, not the final render or whole-body collision measurement. 320x568 forced enemy intent and fixed RNG: reached ground, no eligible correction samples; enemy-side visual improvement not demonstrated. Both reached ground, quit restored career exactly. Unmodified 4x AUTO sparring KO/TKO 18s HP96 ST64 6/6 hits; career restored. M86 new career 56-key save loaded identically in M87 using in-memory storage. No JS errors in final trials; 165 scripts parse, 76 embedded images identical. File URL blocked; initial test harness produced a document.write error, fixed by installing storage before loading the unchanged HTML. Native storage, official fights, weigh-in, injury, succession and physical iPhone untested.
+- V242 original not present in mounted files or exact title search of library/conversation, no ver-242 branch found. Bytes/hash unknown, 0 parts, not archived or merged; original-only transfer not run. M87 direct blob upload HTTP/2 error; exact hash-locked reconstruction succeeded on candidate/222-M87, archive commit 6ebb4b2e0571ba7605f0e19e67eea9607dab5a03, Actions 50432261806.
+- Next: address mirrored enemy entry and final displayed foot/hip continuity; test full career transitions.
+ 
 ## 222-M86 LANDING DEPTH — 2026-12-19 JST
 Base main dff51fe3ee27e23411d826fa356852fcecbdb46c / index 0bd805af146089db1adba93eca655675d8004682.
 Candidate 7,980,607 bytes / SHA-256 2d6042eceb8885e97738e6dd6d78cf65eb9aa60d6933ca8f46ba5454cb970ddb / Git blob b5ae5fcbf0d51eafdd98670a4731c79057590bce.

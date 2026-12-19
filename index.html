@@ -1,3 +1,4 @@
+<!-- 222-M87 DRIVE BASE: retain the rear support foot during a successful takedown level change. -->
 <!-- 222-M86 LANDING DEPTH: keep the far leg behind through mount handoff. -->
 <!-- 222-M85 OPAQUE ENTRY: stable single-owner far limb depth on successful takedowns. -->
 <!-- 222-M84 CLINCH GUARD: compact staggered neutral guard, preserve authored contact beats. -->
@@ -10833,6 +10834,8 @@ function separateM2(q,a,v,b,sc,t){
 // Both fighters use the same blend weight, so the held limbs do not detach.
 // M9: one pair clock owns the takedown entry and landing. The older
 // independent hand/foot clamps could pull a grip apart during the fall.
+const tallyM87={frames:0,accepted:0,before:0,after:0};
+window.ringsideMotionM87={diagnostics:()=>({...tallyM87})};
 const tallyM9={entries:0,landings:0,pairedFrames:0,settleFrames:0,interrupted:0};
 const tallyM28={settleSamples:0,limited:0,completed:0,expired:0,peakBefore:0,peakAfter:0};
 function pairTransferM9(fs,b,sc,now,tr,live,end,dt){
@@ -10848,7 +10851,31 @@ function pairTransferM9(fs,b,sc,now,tr,live,end,dt){
    // No repeated exponential interpolation toward an already blended frame.
    const u=C((now-tr.t)/tr.d),weight=1-step(u,0,.225);
    if(q.start&&weight>0)for(const f of fs)blendActor(f,q.start[f.i],weight);
-   scene.tr=tr;scene.transitionIn=null;scene.bridge7=null;
+    // M87: preserve the rear support foot during the level change. Release
+    // into the authored drive before the receiving fighter leaves the mat.
+    if(q.start&&u>0&&u<.43){
+      const f=fs[tr.actor56],start=q.start[tr.actor56],j=0;
+      const raw=limb(f,j,b,sc,true);
+      // The renderer can mirror the pair on an enemy entry. Match the
+      // physically nearest prior ankle once, rather than swapping each frame.
+      if(!q.support87){
+        const ankles=[0,1].map(k=>limb(start,k,b,sc,true).tipWorld);
+        q.support87=f.dir===start.dir?ankles[j]:ankles.reduce((a,z)=>D(a,raw.tipWorld)<=D(z,raw.tipWorld)?a:z);
+      }
+      const anchor=q.support87;
+      const err=D(raw.tipWorld,anchor)/sc,w=gate(u,0,.12,.255,.43);
+      if(Number.isFinite(err)&&err>.1&&err<42&&w>0){
+        const prev=f.p.legs[j],aim=P(raw.tipWorld,anchor,w*Math.min(1,9/err));
+        leg(f.p,j,loc(f,b,sc,aim));
+        const z=limb(f,j,b,sc,true),after=D(z.tipWorld,anchor)/sc;
+        const drift=D(z.midWorld,raw.midWorld)/sc;
+        if(Number.isFinite(after+drift)&&after<err&&drift<=9&&D(z.tipWorld,raw.tipWorld)<=10*sc){
+          tallyM87.accepted++;tallyM87.after+=after;
+        }else{f.p.legs[j]=prev;tallyM87.after+=err;}
+        tallyM87.frames++;tallyM87.before+=err;
+      }
+    }
+    scene.tr=tr;scene.transitionIn=null;scene.bridge7=null;
    tallyM9.pairedFrames++;
    return true;
  }
@@ -11528,7 +11555,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M86';document.title='FIGHT CAMP — Ver.222-M86';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M87';document.title='FIGHT CAMP — Ver.222-M87';
 })();
 
 </script>
