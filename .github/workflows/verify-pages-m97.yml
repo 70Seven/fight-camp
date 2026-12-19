@@ -1,0 +1,35 @@
+name: Verify published M97
+on:
+  push:
+    branches: ['candidate/222-M97']
+    paths: ['.github/workflows/verify-pages-m97.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare published bytes against locally tested candidate
+        shell: bash
+        run: |
+          set -eu
+          for n in $(seq 1 15); do
+            if curl --fail --silent --show-error --location --max-time 20 "https://70seven.github.io/fight-camp/?v=222-M97&check=$n" -o /tmp/published.html; then
+              if python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          b=Path('/tmp/published.html').read_bytes()
+          h=hashlib.sha256(b).hexdigest()
+          g=hashlib.sha1(b'blob '+str(len(b)).encode()+bytes([0])+b).hexdigest()
+          print('Published bytes', len(b), 'SHA-256', h, 'Git blob',g, flush=True)
+          assert len(b)==8002297 and h=='b2c5503496ef2916a9ce289cb54df63e54f429736420d625d79b9162b65e5466' and g=='e53f551652c31700c9a52182d47d63f436f13b6e'
+          assert b'Ver.222-M97' in b
+          PY
+              then
+                date -u '+Verified UTC %Y-%m-%d %H:%M:%S'
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          exit 1
