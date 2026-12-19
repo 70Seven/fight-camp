@@ -1,0 +1,37 @@
+name: Reconstruct tested M90
+on:
+  push:
+    branches: ['candidate/222-M90']
+    paths: ['.github/workflows/reconstruct-m90.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 2e757c0f8b72e58a9d91842c5a1ac1226f4e713e
+          python3 - <<'PY'
+          import pathlib,hashlib,json,zlib,base64
+          p=pathlib.Path("index.html")
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=="fc6e4537cdceed2dbb4d1ed70cfbd7fb92b48a8af2192e6c336669a55fdc2d9d"
+          s=b.decode()
+          for old,new in json.loads(zlib.decompress(base64.b64decode("eNq1Vu9OIzcQfxXDh2Q3OCYJF8gfTMRRuJ5UroiiUyXIB2fXyW7Z2KntTYhIpD5En7BP0rG9GxLgTtcPlaLN2vN/5jcze3+/f7pXr6NWq1W/7nTR7eXF5eevl7fo4/lvl719jLbI3Qa6Pr9DF79+uTu/uOshxSOezrlCGRNxKibo6nc0llkmF8gkHI1TwTI0Y6kwPEZGKi0RMKJICsMig2Ygxgmq188exPd8GGJ0v4/ScZCfUXLS6lQq+SnpdCsVHXFQUBgfECMfudij1Khwh0KfHaVnFDbwIObAaqnBW4yfer8ESTq7bwxx4p7kuBviZW+e8gVJamCmg+NU9RiB57pv84EODxGkoreJOso5SjXi09TYQNnYQEpY5kJXNlptlE2CxogZNE91Osp4kY8iF8QH6XjRiI+l4h9lnHJNp8zcKK65iHiz2yE6YbFcaOdI6Ueu+Va+tczm4MWmNs4ORkIax8SZylLrX24SsALVyGT0iB8EaAOzjqcMLJ3O8kxDiT5KkyBIkyvfiEWPaJqDo2w2U5JFiRMCz6w68Jc4ZXcJ5AR+wPIHj2xiWj8hnasxi3gZdt9LptM8YyaVwunXjzzjxh4UR7kwMo8SHoNSnx0DmV1C3PRZs+ks47rXwIU6+wqgWnIFLwCA6RL+fcauFJs6VjDEL17YM6ZNT+RZtu4/iEUqgJUoiF2nMb+W1idnKk7ZREht0kj3gpCeBc+EkNITr6Q8EXuqVLYZ3NV6HVob41xELtQiyYUv3UYw1niEdYSFXGCAKhdx+PwgUBn1IwdgD8gj+Ng+ppRW7RW4K6qVyh5g2RGalYoFuAT60cCoHhDKNrHs3YHricHWDQEuGz+4Zltsz16uVmB8tXI9oKar1V6go7NGuFqNiGJiwqHHjkLFTa5Ef+NhTi+CAHyvWw3EhIfuPw7xnI71fdNfQ6RStY+HhTXo43Yb9M9Xq2tmEsJGOpiTGQEjGQ9PyUn7jRlAIV1IlcXB3KdLSWNl8C0BUhhiC89vcegEWjwMX7SNMykVLZu92zzGIxkvP7EZDRypbmdDcxge6qjebDndW0R7LKknZQK/5NMRVyTVV6lIDQ8KhQeFbPgmokyymGrDZ0GOIR2YnDRCDCODi4lJqKXWgmbdMbgkTdlTqbR0KMRN3Gr4wFwwUYkq+gwRODbsfN4ohsSs+xuAFq10cFBE4QGy0WKHKpSvUnmnSme0SZrtgvSeb6f0iLQdlBF6pddp7W9RXk9sIMPMth2xNahd2u2obp/YUe1r0SQfalBrO6sBbjtg86PbWdkEXE4MiLi82xGCBmoMqn6YVHtVN0yqQ+B2PaLCrdZ+mSc+fVtWbN/T5xy/SgkEsxMueYIwdm+WvlzO7fWDWJfT74d2g1+YXiCGQU13dBcltoRQLzjAKjJP2B5J8bf0f5A27NBku9rdGH/WUbjZhHfpJDFcuEG+WezMwFJg2l36RWTXid94isPG4J5mlwUsCg4egaoRLJMY9gWv86cUZi2ITJTM7UpwkSFt2BJ2SrE6hEQSFhyUCElRLEDriyKb1iocors9USSgOA9I2RJnpNEogerlv9c8tJB3C4bTGYMNo++7Qw8BSCk01ZwHYd++TjI5Ytl5NktYjZLjVq3UVIDfqnBlKCC+g+nmiX0ekU7NJv6VQNkMuxJtL9F6T+KdPgp3xVstL/7hRdwGAVCDEtqQXubG1nL16F9vkv+/Ic/DG/nvnRvYyp3W6+WZwaeP26D9rWr+2elQB9v/Ivoja/qNEedhJieSGP5krCwXhlbh+xbB9221H8son8IVManJOK1eff70M3xXn1/foH/++ht9BQwX38JV6/A3NHUbP64JePeHw38BSJsHMA=="))):
+              assert s.count(old)==1
+              s=s.replace(old,new)
+          b=s.encode()
+          assert len(b)==7987491 and hashlib.sha256(b).hexdigest()=="c54a3247993168b2574e80ac129a218858b57faad7c9f2e869a7bf5efe8d14d1"
+          pathlib.Path("mma-career-v222-M90.html").write_bytes(b)
+          PY
+          test "$(git hash-object mma-career-v222-M90.html)" = ed76c13bf433f3ebb0fb2f254ec7d3b71186a303
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M90.html
+          git commit -m 'Archive verified 222-M90 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M90
