@@ -1,3 +1,11 @@
+## 222-M89 RECEIVER BASE — 2026-12-19 JST
+Base main 23a19b38ee516522d15fa6bb714e84a93126835f / index a0491da0847e12fc83da102751dc675ad3c730b9.
+Candidate 7,985,379 bytes / SHA-256 fc6e4537cdceed2dbb4d1ed70cfbd7fb92b48a8af2192e6c336669a55fdc2d9d / Git blob 2e757c0f8b72e58a9d91842c5a1ac1226f4e713e.
+- Add receiving fighter support-foot anchoring and small shared pelvis translation during early takedown before the authored staggered lift. Re-solve both ankles, preserve free foot, reject excessive knee/foot/root motion and late anchor acquisition. Existing grip-flow and pair bounds retained; combat logic, save schema and 76 embedded images unchanged. Timing and bounds independently selected.
+- Chromium 390x844 actual tackle button (clock stopped/fixed RNG): 20/20 corrections accepted, cumulative receiver support error 94.52→41.50, final displayed 22 samples error 41.43. 320x568 forced enemy intent/fixed RNG: 22/22 accepted, 50.65→21.72, final displayed 23 samples error 21.68. Same-frame correction-stage metrics, not a whole-body collision or controlled old-vs-new comparison. Both reached ground, reduced-motion 320x568 reached ground with zero correction, all 3 sessions restored career exactly. M88 memory save read all 56 keys exactly, unmodified x4 AUTO free sparring KO/TKO win 15 sec HP89 ST74 5/5, career restored. JS exceptions 0, all 165 scripts parse. Real iPhone, native storage (file URL blocked), official bout, weigh-in, injury, succession not tested.
+- V242 original absent in mounted files and targeted library/conversation search; no ver-242 branch found. Bytes/hash unknown, 0 parts, not archived or merged. Exact hash-locked patch reconstruction completed in candidate/222-M89, run 50444028439, archive commit 6217ae9f7c79f76c00ff2fda40fc456b8ca53c37.
+- Next: receiver fall/landing geometry, grip continuity, full career regression.
+ 
 ## 222-M88 MIRROR DRIVE — 2026-12-19 JST
 Base main 14523b5a91e5ad946d339d52f67db4e351ee9855 / index 4e97b05481d2d2fae3b5711f19840714cd344efe.
 Candidate 7,982,949 bytes / SHA-256 17b285e54a9916566810ca3363b0545642b6f379d093992366ef0fa3a5fc6114 / Git blob a0491da0847e12fc83da102751dc675ad3c730b9.

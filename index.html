@@ -1,3 +1,4 @@
+<!-- 222-M89 RECEIVER BASE: load the receiving fighter support foot with bounded pelvis translation before the fall. -->
 <!-- 222-M88 MIRROR DRIVE: preserve support during enemy entry even if the canvas resets at the first frame. -->
 <!-- 222-M87 DRIVE BASE: retain the rear support foot during a successful takedown level change. -->
 <!-- 222-M86 LANDING DEPTH: keep the far leg behind through mount handoff. -->
@@ -10836,6 +10837,38 @@ function separateM2(q,a,v,b,sc,t){
 // M9: one pair clock owns the takedown entry and landing. The older
 // independent hand/foot clamps could pull a grip apart during the fall.
 const tallyM87={frames:0,accepted:0,before:0,after:0};
+// M89: the receiving fighter loads the support leg before the fall. A bounded
+// shared root/ankle adjustment retains the planted foot while keeping the
+// other leg and the existing attack grip choreography independent.
+const tallyM89={anchors:0,frames:0,accepted:0,before:0,after:0,rootMove:0,player:0,enemy:0,finalSamples:0,finalError:0};
+window.ringsideMotionM89={diagnostics:()=>({...tallyM89})};
+function receiveBaseM89(fs,b,sc,tr,q,u){
+ const v=fs[1-tr.actor56],start=q.start?.[v.i],j=0;
+ if(!q.receiver89&&!q.receiverMiss89){
+   if(start&&start.dir===v.dir)q.receiver89=limb(start,j,b,sc,true).tipWorld.slice();
+   else if(u<=.08)q.receiver89=limb(v,j,b,sc,true).tipWorld.slice();
+   else q.receiverMiss89=true;
+   if(q.receiver89)tallyM89.anchors++;
+ }
+ const anchor=q.receiver89,w=gate(u,0,.10,.25,.37);
+ if(!anchor||w<=0||!(sc>0))return;
+ const raw=limb(v,j,b,sc,true),other=limb(v,1,b,sc,true),err=D(raw.tipWorld,anchor)/sc;
+ if(!Number.isFinite(err)||err<.1||err>40)return;
+ const saved=captureActor(v),alpha=w*Math.min(.72,7/err),aim=P(raw.tipWorld,anchor,alpha);
+ const dx=(aim[0]-raw.tipWorld[0])*.36,dy=(aim[1]-raw.tipWorld[1])*.36;
+ // Move the pelvis with the support foot instead of stretching the leg only.
+ // Counter-solve the free foot to its authored position, and preserve the
+ // original receiving posture when either leg would exceed the safe envelope.
+ v.x+=dx;v.y+=dy;
+ leg(v.p,j,loc(v,b,sc,aim));leg(v.p,1,loc(v,b,sc,other.tipWorld));
+ const z=limb(v,j,b,sc,true),z2=limb(v,1,b,sc,true),after=D(z.tipWorld,anchor)/sc;
+ const knee=Math.max(D(z.midWorld,raw.midWorld),D(z2.midWorld,other.midWorld))/sc;
+ const free=D(z2.tipWorld,other.tipWorld)/sc,root=Math.hypot(dx,dy)/sc;
+ tallyM89.frames++;tallyM89.before+=err;
+ if(Number.isFinite(after+knee+free+root)&&after<err&&knee<=8&&free<=2.5&&root<=2.6&&D(z.tipWorld,raw.tipWorld)/sc<=8){
+   tallyM89.accepted++;tallyM89.after+=after;tallyM89.rootMove+=root;tallyM89[v.i===0?'player':'enemy']++;
+ }else{v.x=saved.x;v.y=saved.y;v.p=saved.p;tallyM89.after+=err;}
+}
 // M88: a canvas reset at the start of an enemy entry can remove scene.last.
 // Capture the first low-phase authored pose only; never plant a mid-flight foot.
 const tallyM88={prior:0,early:0,missed:0,player:0,enemy:0,finalSamples:0,finalError:0};
@@ -10883,6 +10916,7 @@ function pairTransferM9(fs,b,sc,now,tr,live,end,dt){
         tallyM87.frames++;tallyM87.before+=err;
       }
     }
+    receiveBaseM89(fs,b,sc,tr,q,u);
     scene.tr=tr;scene.transitionIn=null;scene.bridge7=null;
    tallyM9.pairedFrames++;
    return true;
@@ -11453,6 +11487,10 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
      const f=fs[tr.actor56],err=D(limb(f,0,b,sc,true).tipWorld,q88.support87)/sc;
      if(Number.isFinite(err)){tallyM88.finalSamples++;tallyM88.finalError+=err;}
    }
+   if(tr&&q88?.tr===tr&&q88.receiver89&&C((now-tr.t)/tr.d)<.37){
+     const err=D(limb(fs[1-tr.actor56],0,b,sc,true).tipWorld,q88.receiver89)/sc;
+     if(Number.isFinite(err)){tallyM89.finalSamples++;tallyM89.finalError+=err;}
+   }
    for(const {q,t} of view.struck)sampleStrikeM5(fs[q.i],q,t,b,sc);
    scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;
    stats.frames++;
@@ -11568,7 +11606,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M88';document.title='FIGHT CAMP — Ver.222-M88';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M89';document.title='FIGHT CAMP — Ver.222-M89';
 })();
 
 </script>
