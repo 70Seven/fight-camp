@@ -1,3 +1,4 @@
+<!-- 222-M91 GRIP CONTINUITY: final paired grip with bounded wrist and elbow travel. -->
 <!-- 222-M90 MAT CONTACT: receiver landing FX follow the final painted torso and contact plane. -->
 <!-- 222-M89 RECEIVER BASE: load the receiving fighter support foot with bounded pelvis translation before the fall. -->
 <!-- 222-M88 MIRROR DRIVE: preserve support during enemy entry even if the canvas resets at the first frame. -->
@@ -10351,6 +10352,39 @@ window.footShadows43=function(ctx,f,sc,draw){
 // This is projected 2D surface contact; the simulation and skeleton are untouched.
 const tallyM90={samples:0,contacts:0,player:0,enemy:0,shadowFrames:0,lateContacts:0,last:null};
 window.ringsideMotionM90={diagnostics:()=>({...tallyM90,last:tallyM90.last&&{...tallyM90.last}})};
+// M91: the shared pose limiter may detach a hand after M11. Re-evaluate
+// grip on the final receiving leg, preserving the whole-pair speed bound.
+const tallyM91={samples:0,accepted:0,before:0,after:0,player:0,enemy:0,maxTipShift:0,maxElbowShift:0};
+window.ringsideMotionM91={diagnostics:()=>({...tallyM91})};
+function finalGrip91(fs,b,sc,now,tr,end,dt){
+ if(end||view.rm||!tr||tr.kind56!=='takedown'||tr.kind51||tr.to!==3||!scene.last||!(dt>0&&dt<=100)||!(sc>0))return;
+ const u=C((now-tr.t)/tr.d),w=gate(u,.25,.39,.55,.70);
+ if(w<=0)return;
+ const a=fs[tr.actor56],v=fs[1-tr.actor56],past=scene.last[a.i];
+ if(!past||past.dir!==a.dir)return;
+ const ticks=C(dt/16.667,.25,5),cap=10*sc*Math.sqrt(b.speed34||1)*(ticks<=1?ticks:Math.pow(ticks,.70));
+ const hip=contact56(v,R.hip,sc,b);
+ for(let j=0;j<2;j++){
+   const knee=limb(v,j,b,sc,true).midWorld;
+   const goal=shift(P(hip,knee,j?.21:.39),a.dir*(j?7:-3)*sc,1.8*sc);
+   const z=limb(a,j,b,sc),prev=limb(past,j,b,sc),old=a.p.arms[j],err=D(z.tipWorld,goal);
+   if(!Number.isFinite(err)||err<.35*sc)continue;
+   const tipCap=Math.max(cap,D(z.tipWorld,prev.tipWorld)),elbowCap=Math.max(cap,D(z.midWorld,prev.midWorld));
+   tallyM91.samples++;tallyM91.before+=err/sc;
+   let accepted=false,after=err;
+   for(const scale of [1,.5,.25]){
+     a.p.arms[j]=old;
+     const amount=w*scale*Math.min(.8,4.5*sc/err);
+     reach(a,j,P(z.tipWorld,goal,amount),b,sc,1);
+     const q=limb(a,j,b,sc),e=D(q.tipWorld,goal),tip=D(q.tipWorld,z.tipWorld),elbow=D(q.midWorld,z.midWorld);
+     if(!Number.isFinite(e+tip+elbow)||e>=err-.02*sc||tip>4.6*sc||elbow>4.6*sc||D(q.tipWorld,prev.tipWorld)>tipCap+.01*sc||D(q.midWorld,prev.midWorld)>elbowCap+.01*sc)continue;
+     accepted=true;after=e;tallyM91.accepted++;tallyM91[tr.actor56===0?'player':'enemy']++;
+     tallyM91.maxTipShift=Math.max(tallyM91.maxTipShift,tip/sc);tallyM91.maxElbowShift=Math.max(tallyM91.maxElbowShift,elbow/sc);break;
+   }
+   if(!accepted)a.p.arms[j]=old;
+   tallyM91.after+=after/sc;
+ }
+}
 function landingContact90(fs,b,sc,now,tr,end){
  const take=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3?tr:!tr&&scene.take9?.land?scene.take9.tr:null;
  if(!take||end||view.rm||!(sc>0)||b.range!==3)return;
@@ -11516,6 +11550,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    attackHandoff74(fs,b,sc,now);
    settleRecovery76(fs,b,sc,now);
    finalPost82(fs,b,sc,now,tr,live,end);
+   finalGrip91(fs,b,sc,now,tr,end,dt);
    landingContact90(fs,b,sc,now,tr,end);
    const q88=scene.take9;
    if(tr&&q88?.tr===tr&&q88.support87&&C((now-tr.t)/tr.d)<.43){
@@ -11641,7 +11676,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M90';document.title='FIGHT CAMP — Ver.222-M90';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M91';document.title='FIGHT CAMP — Ver.222-M91';
 })();
 
 </script>

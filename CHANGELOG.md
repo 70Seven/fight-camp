@@ -1,3 +1,11 @@
+## 222-M91 GRIP CONTINUITY — 2026-12-19 JST
+Base main eb0237056347247a95bc338ccdf036de1db116e7 / index ed76c13bf433f3ebb0fb2f254ec7d3b71186a303.
+Candidate 7,989,614 bytes / SHA-256 5d788f41383ec213e56bf1ea6a087c11faebe3a883aad788cd71d7856dbd237b / Git blob d6b249a2c7fdc949aa4ceed68a83e889e9f23afe.
+- Final grip re-solve after the existing M10 pair limiter; preserves whole-pair temporal budget, rejects infeasible or non-improving candidates, limits wrist/elbow shifts and releases before landing. No change to combat simulation, save schema, or 76 embedded image payloads.
+- Chromium 390x844 player actual tackle button and 320x568 forced enemy intent, stopped clock/fixed RNG: same-frame final grip error 247.10→230.96 (31/45 hand samples accepted), 193.31→180.09 (25/41 accepted), max normalized wrist shift 1.31/1.23 and elbow 1.88/1.23. Both reached ground, M90 landing cues once each. Reduced motion bypassed M91 and reached ground. All three restored career exactly. Unmodified 4x AUTO sparring KO/TKO win 21s, HP97 ST61 7/8 hits, career exact. JS runtime errors zero, 165 scripts parse, all 76 image payloads identical. Not a full body collision metric or controlled between-version comparison. Grip window and thresholds independently selected. Native file navigation blocked; memory storage substitute; old save loading, official bout, weigh-in, injury, succession and iPhone hardware not retested.
+- V242 original not found in mounted files, targeted library/conversation title search or branch search. Bytes/hash unknown, 0 parts, not archived/merged. Direct blob upload HTTP/2 error; use hash-locked small reconstruction.
+- Next: receiver body overlap and landing geometry, injury and succession regression.
+
 ## 222-M90 MAT CONTACT — 2026-12-19 JST
 Base main ded40b0c64eb092269eacc8b9ad16045b8e9fc06 / index 2e757c0f8b72e58a9d91842c5a1ac1226f4e713e.
 Candidate 7,987,491 bytes / SHA-256 c54a3247993168b2574e80ac129a218858b57faad7c9f2e869a7bf5efe8d14d1 / Git blob ed76c13bf433f3ebb0fb2f254ec7d3b71186a303.
