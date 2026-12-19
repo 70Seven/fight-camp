@@ -1,3 +1,11 @@
+## 222-M97 CLEAR FINISH — 2026-12-19 JST
+Base main 26d2e962b22ced47d802cd03b5ae982b547bd5c3 / index e7a79627a6caf2ea31eb0627c069c62f4f72d2e4.
+Candidate 8,002,297 bytes / SHA-256 b2c5503496ef2916a9ce289cb54df63e54f429736420d625d79b9162b65e5466 / Git blob e53f551652c31700c9a52182d47d63f436f13b6e.
+- Move decisive KO/submission captions to the existing forecast HUD row; pending, impact, win/loss transitions; distinguish defeat visually and preserve reduced motion. No simulation or save schema changes. M96 camera and referee retained; 76 embedded image payloads identical. No new body/leg choreography. Timing and style independently chosen.
+- Chromium 320x568 enemy submission, player KO, reduced-motion submission; 390x844 player submission and ordinary AUTO x4 KO (21 seconds). Controlled finish tests used stopped clock, fixed RNG and HP=1; AUTO used normal UI and RNG. All five reached correct debrief, no JS exceptions, existing M96 save loaded and restored exactly in memory. Sampled rail below canvas without horizontal overflow; 390x844 controlled submission canvas changed height by 1.66 px between phases, not perfectly layout-fixed. 165 script blocks retained; changed block 163 parsed by Node. Initial browser navigation to a synthetic origin blocked by environment, so native storage remains untested. Combined test timed out after three paths; remaining two completed separately.
+- V242 original not found in mounted files or 214 HTML library entries or matching GitHub branches. Bytes/hash unknown; zero parts, not archived or merged. Direct blob upload h2 error; exact branch reconstruction used instead.
+- Remaining: leg overlap during rise, full-body motion, native storage, official bouts/weight/injury/succession regressions and actual iPhone.
+
 ## 222-M96 FINAL TWO-SHOT — 2026-12-19 JST
 Base main 9a83f4e8495ae04791f00567a00208a29f7490ac / index 97292acbfb3fad4088f114bc25eff7122e717bed.
 Candidate 8,001,243 bytes / SHA-256 74ff91951eb947b2ec0da328c48703150f0bb7707d05a7ef9cce13e23e9b8fd0 / Git blob e7a79627a6caf2ea31eb0627c069c62f4f72d2e4.

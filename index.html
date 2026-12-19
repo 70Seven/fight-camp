@@ -1,3 +1,4 @@
+<!-- 222-M97 CLEAR FINISH: decisive titles move to the existing HUD rail, clear of the fighters. -->
 <!-- 222-M96 FINAL TWO-SHOT: framed victory push and upstage official retreat. -->
 <!-- 222-M95 RISE POST: stable thigh brace during submission release and rise. -->
 <!-- 222-M94 TAP CONTACT: final tap-out hand follows a reachable painted contact surface, with contact-gated feedback. -->
@@ -10592,33 +10593,38 @@ window.official44=function(ctx,b,w,h,sc,t){
  if(retreat){const dy=h*.135*retreat;ctx.translate(0,-dy);tallyM96.refFrames++;tallyM96.maxRefRetreat=Math.max(tallyM96.maxRefRetreat,dy);}
  official(ctx,b,w,h,sc*(.84+.16*u)*(1-.13*retreat),t);ctx.restore()
 };
-const caption=window.finishCaption44;
+// M97: move decisive titles out of the picture. The forecast rail already
+// occupies a fixed HUD row; replacing its contents leaves both fighters visible.
+const caption=window.finishCaption44,finishRail97=new WeakMap();
+const tallyM97={frames:0,updates:0,impact:0,settled:0,fallback:0};
+window.ringsideMotionM97={diagnostics:()=>({...tallyM97})};
+const railCSS97=document.createElement('style');
+railCSS97.textContent=`#forecast15[data-fc97]{box-sizing:border-box;min-width:0;gap:6px;white-space:nowrap;overflow:hidden;border-color:#a58a52;background:linear-gradient(105deg,#30281c,#121c27 70%);color:#efdbb1}#forecast15[data-fc97="loss"]{border-color:#a46b62;background:linear-gradient(105deg,#392523,#121c27 70%);color:#ffb6a6}#forecast15[data-fc97] .fc97title{font:italic 900 clamp(12px,3.5vw,17px)/1 system-ui,sans-serif;letter-spacing:.055em;flex-shrink:0;color:inherit}#forecast15[data-fc97] .fc97detail{font:700 10px/1.2 system-ui,sans-serif;color:#e0e7ef;overflow:hidden;text-overflow:ellipsis;min-width:0;text-align:right}#forecast15[data-fc97="pending"] .fc97title{font-size:11px;letter-spacing:.025em}`;
+document.head.appendChild(railCSS97);
+function paintFinishRail97(b){
+ const el=$('forecast15'),q=b&&finishRail97.get(b);
+ if(!el)return false;
+ if(!q||q.cine!==b.cine39){if(el.dataset.fc97)delete el.dataset.fc97;return false;}
+ const key=q.state+'|'+q.label+'|'+q.detail;
+ if(el.dataset.fc97===q.state&&el.firstElementChild?.dataset.key===key&&el.childElementCount===2)return true;
+ const a=document.createElement('b'),d=document.createElement('span');a.className='fc97title';a.dataset.key=key;a.textContent=q.label;d.className='fc97detail';d.textContent=q.detail;
+ el.dataset.fc97=q.state;el.replaceChildren(a,d);tallyM97.updates++;return true;
+}
+const railUpdate97=updateBattle;
+updateBattle=function(){const out=railUpdate97.apply(this,arguments);paintFinishRail97(bout);return out;};
 window.finishCaption44=function(ctx,b,w,h,t){
  const e=b.cine39;
- if(!view||!e||e.m==='判定')return caption.apply(this,arguments);
- const still=view.rm,u=still?1:t;
- const ko=e.m==='KO/TKO',won=e.r===1,settled=u>.71,cam=view.cam;
+ if(!view||!e||!['KO/TKO','一本'].includes(e.m)||![1,-1].includes(e.r)||!$('forecast15')){tallyM97.fallback++;return caption.apply(this,arguments);}
+ const ko=e.m==='KO/TKO',u=view.rm?1:t,settled=u>.71;
  const phase=!ko&&view.pair?.stop&&Number.isFinite(view.pair.t)?view.pair.t:u;
- if(ko?u<.179:!settled&&phase<.235)return;
- const pos=view.fs.map(f=>head(f,b,view.sc)[0]*cam.zoom+cam.tx+cam.shake);
- const winner=won?0:1;
- const saluteX=ko?limb(view.fs[winner],1,b,view.sc).tipWorld[0]*cam.zoom+cam.tx+cam.shake:0;
- const room=w*.213;
- const safeX=won?Math.max(.622*w,saluteX+room):Math.min(.378*w,saluteX-room);
- const x=C(settled?ko?safeX:pos[winner]:ko?.5*(pos[0]+pos[1]):w*.5,w*.235,w*.765);
- const y=h<135?5:Math.max(7,h*.044),tiny=h<140,span=settled?Math.min(w*.39,129):(ko?Math.min(w*.27,Math.abs(pos[1]-pos[0])*.69,99):Math.min(98,w*.33));
- const a=still?1:step(phase,ko?.179:.235,ko?.269:.316)*(1-gate(u,ko?.65:.45,ko?.701:.535,.711,.773));
- const line=settled?(won?'VICTORY':'DEFEAT'):(ko?'K.O.':'TAP OUT'),color=!settled||won?'#ffe0a3':'#ffb099';
- ctx.save();ctx.translate(x,y);ctx.globalAlpha=a;
- const bh=tiny?23:34,g=ctx.createLinearGradient(-span*.62,0,span*.62,0);
- g.addColorStop(0,'#08111e00');g.addColorStop(.21,'#08111eee');g.addColorStop(.79,'#08111eee');g.addColorStop(1,'#08111e00');
- ctx.fillStyle=g;ctx.fillRect(-span*.62,-1,span*1.24,bh+3);
- ctx.textBaseline='middle';ctx.textAlign='center';
- const size=settled?(tiny?13:18):ko?(tiny?16:22):(tiny?12:17);
- ctx.font='italic 900 '+size+'px system-ui,sans-serif';ctx.fillStyle=color;ctx.fillText(line,0,settled?bh*.34:bh*.46,span);
- ctx.fillStyle='#fff1d3';ctx.fillRect(-span*.42*a,bh-1,span*.84*a,1.4);
- if(settled){ctx.font='800 '+(tiny?7:9)+'px system-ui,sans-serif';ctx.fillText('R'+b.r+'   /   '+(ko?'KO・TKO':'SUBMISSION'),0,bh*.74,span*.9)}
- ctx.restore()
+ const impact=ko?u>=.179:phase>=.235;
+ const state=settled?(e.r===1?'win':'loss'):impact?'impact':'pending';
+ const label=settled?(e.r===1?'VICTORY':'DEFEAT'):impact?(ko?'K.O.':'TAP OUT'):'FINISH';
+ const detail=settled?'R'+b.r+' / '+(ko?'KO・TKO':'一本'):impact?'レフェリーストップ':'結果を集計中';
+ finishRail97.set(b,{cine:e,state,label,detail});
+ tallyM97.frames++;if(impact)tallyM97.impact++;if(settled)tallyM97.settled++;
+ if(!paintFinishRail97(b)){tallyM97.fallback++;return caption.apply(this,arguments);}
+ // Do not draw a duplicate caption over the fighters or raised gloves.
 };
 
 // The contact card already identifies a block. Retain the ordinary guard indicator before contact.
@@ -11832,7 +11838,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M96';document.title='FIGHT CAMP — Ver.222-M96';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M97';document.title='FIGHT CAMP — Ver.222-M97';
 })();
 
 </script>
