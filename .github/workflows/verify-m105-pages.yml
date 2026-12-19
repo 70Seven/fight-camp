@@ -1,0 +1,33 @@
+name: Verify published M105
+on:
+  push:
+    branches: ['candidate/222-M105']
+    paths: ['.github/workflows/verify-m105-pages.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify main and Pages
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 636a35a8816ef7ade7ad3055579179adabdc8c5b
+          expected=bf84c4989ea9cea6d3b4b173919ac612d004a4394d53c92375c6930223f9ba1e
+          test "$(sha256sum index.html | cut -d' ' -f1)" = "$expected"
+          test "$(git hash-object index.html)" = 8a2da867b63cfa5a66ed94e4078ca813f1838e7a
+          for i in $(seq 1 20); do
+            if curl --fail --silent --show-error --location --max-time 15 "https://70seven.github.io/fight-camp/?v=222-M105-$i" -o /tmp/public.html && test "$(sha256sum /tmp/public.html | cut -d' ' -f1)" = "$expected"; then
+              cmp index.html /tmp/public.html
+              sha256sum index.html /tmp/public.html
+              git hash-object /tmp/public.html
+              wc -c index.html /tmp/public.html
+              date -u
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
