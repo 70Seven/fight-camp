@@ -1,3 +1,11 @@
+## 222-M105 ENTRY AND DRIVE — 2026-12-20 JST
+Base main b5d5c252362b3d7b2258d49c202c5b0b40891236 / index 5256b75c4e52b8ac53b25b3a96690b5dc0092a26.
+Candidate 8,015,167 bytes / SHA-256 bf84c4989ea9cea6d3b4b173919ac612d004a4394d53c92375c6930223f9ba1e / Git blob 8a2da867b63cfa5a66ed94e4078ca813f1838e7a.
+- Successful takedown: replace sustained additive crouch with eight shared-clock key poses for level change, entry, drive, balance loss and landing; add staggered lead ankle travel and receiving feet lift. Existing M104 missed-shot, pair grip, support, landing, rules and save schema unchanged. Authored pose values independently selected. Visual improvement is modest; feet and bodies still overlap in some frames, not a physical solver.
+- Actual Chromium 390x844 and 320x568: M104 baseline controlled player entry and M105 controlled player/enemy success plus reduced-motion success. Each captured five phase samples and completed standing-to-mat transition, then restored name/week after quitting. Clock stopped and RNG fixed .01 for controlled actions; player attack(5), enemy enemy16(b). Reduced-motion bypass confirmed (M1 frames 0). Normal UI AUTO against wrestler: KO/TKO victory 20 sec, HP100 ST52 7/9, name/week restored, zero page exceptions in all tests. Screenshots compared, not a quantitative collision or video comparison. Native file navigation blocked; memory storage substitute. Full-career equality, old save import, official, weigh-in, injury, succession, and iPhone hardware not retested.
+- Node syntax check passed for changed block 163; 165 script blocks retained. Original V242 absent from mounted files and 214 Library HTML entries; no matching branches, bytes/hash unknown, zero parts, unarchived/unmerged. Exact candidate reconstructed on isolated branch in Actions run 50536862608; archive b8d3269a8bf5a6e9f354e1b6c1a6fc9d48a3a763. Pages verification separate.
+- Next: eliminate foot/leg overlap during contact, compare continuous recordings, broaden save and long-career tests.
+
 ## 222-M104 SHOT AND SPRAWL — 2026-12-20 JST
 Base main 0f2429bc2323a4a411eea6ce9f39c46936d7bf16 / index 2cc62030f17cb674e1fc5cafa7a3273ef6f8a410.
 Candidate 8,014,223 bytes / SHA-256 6df29b849490729ca7b16cd7aa15522d0fc04e907fd8cbe57b7e554af48359a5 / Git blob 5256b75c4e52b8ac53b25b3a96690b5dc0092a26.

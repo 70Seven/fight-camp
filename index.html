@@ -9310,11 +9310,25 @@ function takedown(fs,b,tr,sc,now){
  // M12: keep the head on the outside of the receiving torso during the
  // entry. Rotate around the hip rather than sliding both bodies apart;
  // both grip targets are solved after this change, as before.
- const tuck=gate(u,.25,.405,.565,.755);
- a.p.angle+=.159*lock-.032*recover-.23*tuck;
- a.p.dy+=48*lock+17*land-9*recover;
- a.p.headTurn-=.085*lock;
- v.p.dy-=39*push+12*recover;v.p.angle-=.067*push;
+ // M105: stage the successful entry as a coupled level change, drive,
+ // break of balance and descent, not a single sustained crouch. Values
+ // are additive to the existing shared pair pose; both ends are neutral.
+ const keys105=[
+   // phase, attacker tilt/hip forward/drop, receiver tilt/hip back/lift
+   [0,0,0,0,0,0,0],[.18,.04,8,23,-.015,-4,0],
+   [.36,-.055,19,43,-.035,-9,9],[.50,-.075,24,34,-.105,-16,35],
+   [.64,.095,13,19,-.12,-10,27],[.77,.035,4,11,-.04,-2,6],
+   [.89,-.015,0,-4,0,0,-5],[1,0,0,0,0,0,0]
+ ];
+ let k105=1;while(k105<keys105.length-1&&u>keys105[k105][0])k105++;
+ const k0=keys105[k105-1],k1=keys105[k105],f105=S((u-k0[0])/(k1[0]-k0[0]));
+ const [at,ax,ay,vt,vx,vy]=k0.slice(1).map((x,j)=>L(x,k1[j+1],f105));
+ a.p.angle+=at;a.p.dx+=ax;a.p.dy+=ay;a.p.headTurn-=.085*lock;
+ v.p.angle+=vt;v.p.dx+=vx;v.p.dy-=vy;
+ // The lead ankle travels while the rear leg remains the early support.
+ // The receiver loses the far foot first, then the near foot in the fall.
+ const lead105=gate(u,.09,.27,.47,.72),leadSlot=pose114.slot(a.p,'legs',1).target;
+ leg(a.p,1,shift(leadSlot,32*lead105,-22*gate(u,.09,.20,.23,.34)));
  const travel=(-3.4*gate(u,0,.21,.24,.42)+10*gate(u,.32,.625,.652,1))*a.dir*sc;
  a.x+=travel-a.dir*sc*5.8*lock;v.x+=travel;
  const hip=contact56(v,R.hip,sc,b);
@@ -9325,8 +9339,9 @@ function takedown(fs,b,tr,sc,now){
  }
  // Stagger the loss of support instead of sliding both soles horizontally at once.
  for(let j=0;j<2;j++){
-   const p=pose114.slot(v.p,'legs',j).target,li=gate(u,.372+.044*j,.585+.041*j,.602+.025*j,.77+.07*j);
-   leg(v.p,j,shift(p,(j?28:-21)*li,-(j?105:70)*li));
+   const p=pose114.slot(v.p,'legs',j).target;
+   const li=j?gate(u,.32,.53,.60,.83):gate(u,.44,.64,.70,.88);
+   leg(v.p,j,shift(p,(j?35:-17)*li,-(j?94:61)*li));
  }
  const frame=contact56(a,R.neck,sc,b);
  reach(v,0,shift(frame,-a.dir*8*sc,5*sc),b,sc,gate(u,.21,.37,.52,.71));
@@ -12014,7 +12029,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M104';document.title='FIGHT CAMP — Ver.222-M104';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M105';document.title='FIGHT CAMP — Ver.222-M105';
 })();
 
 </script>
