@@ -1,3 +1,11 @@
+## 222-M95 RISE POST — 2026-12-19 JST
+Base main 8711cefb5e17df2bb5b41790bd6a74bc3d9acf8e / index db261ef5174d2c04928f2b9259ded9a6e3d37e34.
+Candidate 7,998,716 bytes / SHA-256 9c7bfa4b3700b17454cf97980255fce78e7b0337380f5e0ee08c0909599436bc / Git blob 97292acbfb3fad4088f114bc25eff7122e717bed.
+- During decisive submission release, choose one reachable own-thigh target and unload the hand before celebration. Bound elbow motion and wrist continuity; no simulation changes. First mat-post variant was rejected as the shoulder was too high for a believable planted palm.
+- Controlled Chromium 390x844 player choke and 320x568 enemy choke (HP=1, stopped fight clock, fixed RNG, direct engine action invocation): both completed cinema and correct victory/defeat debrief. Same-frame cumulative normalized wrist target errors 499.13→453.35 and 435.26→371.27; 56/57 accepted samples. These are not full-body collision or between-version measurements. Career JSON restored in both; zero page exceptions. 165 script blocks retained, only block 163 changed, Node syntax checked; all 76 embedded image payloads identical. Local HTTP navigation blocked; memory storage substitute. Native storage and iPhone not verified.
+- V242 original absent from mounted files, 214 HTML library entries and branch search. Original bytes/hash unknown, zero parts, unarchived and unmerged. Preserve existing main, no original reconstruction.
+- Next: release full-body pose and camera, long-career regressions.
+
 ## 222-M94 TAP CONTACT — 2026-12-19 JST
 Base main 974663ec2c81bf24ae3214d0f6db46523449941f / index 4ee1f21ed7a67b1b2aa791dbbc8ea033d116d0df.
 Candidate 7,996,894 bytes / SHA-256 f02babfa95cb9bf9f727b6f5e4d9630fe14fea40eaae09b2a07f7c41ade7ccc3 / Git blob db261ef5174d2c04928f2b9259ded9a6e3d37e34.

@@ -1,3 +1,4 @@
+<!-- 222-M95 RISE POST: stable thigh brace during submission release and rise. -->
 <!-- 222-M94 TAP CONTACT: final tap-out hand follows a reachable painted contact surface, with contact-gated feedback. -->
 <!-- 222-M93 SUBMISSION GRIP: bounded final wrist re-solve against the live receiving pose. -->
 <!-- 222-M92 RECEIVER ROLL: pelvis-centered receiving torso clearance, preserving limb contacts. -->
@@ -11583,6 +11584,31 @@ function finalTap94(fs,b,sc,dt){
  // The contact flash is only drawn when the actual rendered fist reaches the selected surface.
  if(pulse>.65){if(value<=9){tallyM94.visiblePulses++;if(value<=5)tallyM94.contactFrames++;}else{q.pulse=0;tallyM94.suppressedPulses++;}}
 }
+// M95: the winner braces against their own thigh during the rise. The limb is
+// selected once per finish; the hand unloads before the celebration. Visual only.
+const tallyM95={frames:0,accepted:0,before:0,after:0,player:0,enemy:0};
+window.ringsideMotionM95={diagnostics:()=>({...tallyM95})};
+function risePost95(fs,b,sc,dt){
+ const q=view.pair;if(!q?.stop||view.rm||!scene.last||!(sc>0)||!(dt>0&&dt<=100)||q.t<.515||q.t>.705)return;
+ const f=fs[q.w],weight=gate(q.t,.515,.569,.621,.705);if(weight<.02)return;
+ const raw=limb(f,0,b,sc),old=f.p.arms[0];
+ const targetAt=j=>{const l=limb(f,j,b,sc,true);return shift(P(world(f,b,sc,l.origin),l.midWorld,.65),0,-3*sc);};
+ if(scene.risePost95?.cine!==b.cine39){
+   const choices=[0,1].map(j=>{const g=targetAt(j);reach(f,0,g,b,sc,1);const e=D(limb(f,0,b,sc).tipWorld,g);f.p.arms[0]=old;return [j,e+.25*D(raw.tipWorld,g)];});
+   scene.risePost95={cine:b.cine39,j:choices.sort((a,b)=>a[1]-b[1])[0][0]};
+ }
+ const goal=targetAt(scene.risePost95.j),err=D(raw.tipWorld,goal)/sc;
+ if(!Number.isFinite(err))return;
+ const prior=limb(scene.last[f.i],0,b,sc),rate=C(dt/16.667,.25,3);
+ let best=old,value=err;
+ for(const k of [1,.7,.4]){
+   f.p.arms[0]=old;reach(f,0,P(raw.tipWorld,goal,Math.min(1,weight*18/Math.max(.1,err))*k),b,sc,1);
+   const l=limb(f,0,b,sc),e=D(l.tipWorld,goal)/sc;
+   if(!Number.isFinite(e)||e>=value-.01||l.tipWorld[1]>view.h*.916||D(l.midWorld,raw.midWorld)>12*sc*weight||D(l.tipWorld,prior.tipWorld)>Math.max(D(raw.tipWorld,prior.tipWorld),11*sc*rate)+.3*sc)continue;
+   best=f.p.arms[0];value=e;
+ }
+ f.p.arms[0]=best;tallyM95.frames++;tallyM95.before+=err;tallyM95.after+=value;tallyM95[q.w?'enemy':'player']++;if(best!==old)tallyM95.accepted++;
+}
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -11645,6 +11671,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    finalGrip91(fs,b,sc,now,tr,end,dt);
    submissionGrip93(fs,b,sc,dt);
    finalTap94(fs,b,sc,dt);
+   risePost95(fs,b,sc,dt);
    landingContact90(fs,b,sc,now,tr,end);
    const q88=scene.take9;
    if(tr&&q88?.tr===tr&&q88.support87&&C((now-tr.t)/tr.d)<.43){
@@ -11770,7 +11797,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M94';document.title='FIGHT CAMP — Ver.222-M94';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M95';document.title='FIGHT CAMP — Ver.222-M95';
 })();
 
 </script>
