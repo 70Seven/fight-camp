@@ -1,0 +1,42 @@
+name: Reconstruct exact tested M100
+on:
+  push:
+    branches: ['candidate/222-M100']
+    paths: ['.github/workflows/reconstruct-m100.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact tested HTML
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='70783d3cd3ee0687143777fdece86499f4811e491b5903d31e6e48850401afb1'
+          s=raw.decode('utf-8')
+          new="// M100: clear the early release corridor with a bounded seated-body shift.\n// The winner's base stays fixed; the defeated athlete's pelvis, shoulders and\n// limbs move together, before the existing motion continuity and mat solve.\nconst tallyM100={frames:0,accepted:0,before:0,after:0,peakBefore:0,peakAfter:0,maxShift:0};\nwindow.ringsideMotionM100={diagnostics:()=>({...tallyM100})};\nfunction earlyRelease100(fs,b,sc){\n const q=view.pair;if(!q?.stop||view.rm||!(sc>0)||q.t<=.49||q.t>=.70)return;\n const a=fs[q.w],v=fs[1-q.w],weight=gate(q.t,.49,.545,.60,.70);\n if(weight<.015)return;\n const away=Math.sign(v.x-a.x)||a.dir,base=v.x;\n const pts=(f,j)=>{const l=limb(f,j,b,sc,true);return [world(f,b,sc,l.origin),l.midWorld,l.tipWorld]};\n const fixed=[0,1].map(j=>pts(a,j));\n const dist=(p,u,z)=>{const dx=z[0]-u[0],dy=z[1]-u[1],t=C(((p[0]-u[0])*dx+(p[1]-u[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[u[0]+t*dx,u[1]+t*dy])/sc};\n const score=()=>[0,1].reduce((sum,j)=>{const p=pts(v,j);return sum+fixed.reduce((n,k)=>n+[p[1],P(p[1],p[2],.5),p[2]].reduce((m,x)=>m+Math.max(0,8-Math.min(dist(x,k[0],k[1]),dist(x,k[1],k[2])))**2,0),0)},0);\n const before=score();if(!Number.isFinite(before)||before<.05)return;\n // A single smooth target (not a per-frame search); reject if the authored\n // direction would increase overlap or move the root too close to the edge.\n const target=base+away*9*sc*weight;\n v.x=target;const after=score();\n const valid=Number.isFinite(after)&&after<before&&target>view.w*.12&&target<view.w*.88;\n if(!valid)v.x=base;\n tallyM100.frames++;tallyM100.before+=before;tallyM100.after+=valid?after:before;\n tallyM100.peakBefore=Math.max(tallyM100.peakBefore,before);tallyM100.peakAfter=Math.max(tallyM100.peakAfter,valid?after:before);\n if(valid){tallyM100.accepted++;tallyM100.maxShift=Math.max(tallyM100.maxShift,Math.abs(target-base)/sc)}\n}\n"
+          a='function clearRise98(fs,b,sc,dt){'
+          assert s.count(a)==1
+          s=s.replace(a,new+a)
+          a='     softenFinishM4(fs,b,sc,dt);'
+          assert s.count(a)==1
+          s=s.replace(a,'     earlyRelease100(fs,b,sc);\n'+a)
+          s=s.replace("logo.textContent='222 M99';document.title='FIGHT CAMP — Ver.222-M99'","logo.textContent='222 M100';document.title='FIGHT CAMP — Ver.222-M100'")
+          s='<!-- 222-M100 RELEASE CORRIDOR: early whole-body clearance before the existing continuity and mat solve. -->\n'+s
+          data=s.encode('utf-8')
+          assert len(data)==8007157
+          assert hashlib.sha256(data).hexdigest()=='764d230c694162bf43caf684609e35e89dd3e50618d63fd92f7871e24a8059b0'
+          assert hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()=='bf36bb069cab1035d1324239becb325a8a6af00d'
+          Path('mma-career-v222-M100.html').write_bytes(data)
+          print('VERIFIED candidate',len(data),hashlib.sha256(data).hexdigest())
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M100.html
+          git commit -m 'Archive exact locally tested M100 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M100
