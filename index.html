@@ -9303,6 +9303,26 @@ function postArcM10(f,j,target,b,sc,k){
  arm(f.p,j,polar(o,Math.max(r,localBones[0][j].l*.36),a+delta*k));
  tallyM10.arcFrames++;
 }
+// M108: a shape-preserving C1 curve for the six coupled trunk/pelvis
+// channels. Interior monotone knots carry velocity instead of repeatedly
+// braking to zero. Extrema and endpoints still stop; no keyframe overshoot.
+const tallyM108={samples:0};
+function sampleDrive108(keys,i,u){
+ const a=keys[i-1],b=keys[i],h=b[0]-a[0],t=C((u-a[0])/h),t2=t*t,t3=t2*t;
+ function slope(k,j){
+   if(k===0||k===keys.length-1)return 0;
+   const x=keys[k-1],y=keys[k],z=keys[k+1],h0=y[0]-x[0],h1=z[0]-y[0];
+   const d0=(y[j]-x[j])/h0,d1=(z[j]-y[j])/h1;
+   if(d0*d1<=0)return 0;
+   const w0=2*h1+h0,w1=h1+2*h0;
+   return (w0+w1)/(w0/d0+w1/d1);
+ }
+ return a.slice(1).map((v,k)=>{const j=k+1,end=b[j];
+   const value=(2*t3-3*t2+1)*v+(t3-2*t2+t)*h*slope(i-1,j)+(-2*t3+3*t2)*end+(t3-t2)*h*slope(i,j);
+   return C(value,Math.min(v,end),Math.max(v,end));
+ });
+}
+window.ringsideMotionM108={diagnostics:()=>({...tallyM108})};
 function takedown(fs,b,tr,sc,now){
  const u=C((now-tr.t)/tr.d),a=fs[tr.actor56],v=fs[1-tr.actor56];if(!a||!v)return;
  const lock=gate(u,.185,.375,.565,.742),push=gate(u,.28,.56,.59,.794);
@@ -9321,8 +9341,8 @@ function takedown(fs,b,tr,sc,now){
    [.89,-.015,0,-4,0,0,-5],[1,0,0,0,0,0,0]
  ];
  let k105=1;while(k105<keys105.length-1&&u>keys105[k105][0])k105++;
- const k0=keys105[k105-1],k1=keys105[k105],f105=S((u-k0[0])/(k1[0]-k0[0]));
- const [at,ax,ay,vt,vx,vy]=k0.slice(1).map((x,j)=>L(x,k1[j+1],f105));
+ const [at,ax,ay,vt,vx,vy]=sampleDrive108(keys105,k105,u);
+ tallyM108.samples++;
  a.p.angle+=at;a.p.dx+=ax;a.p.dy+=ay;a.p.headTurn-=.085*lock;
  v.p.angle+=vt;v.p.dx+=vx;v.p.dy-=vy;
  // The lead ankle travels while the rear leg remains the early support.
@@ -12095,7 +12115,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M107';document.title='FIGHT CAMP — Ver.222-M107';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M108';document.title='FIGHT CAMP — Ver.222-M108';
 })();
 
 </script>
