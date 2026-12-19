@@ -1,0 +1,73 @@
+name: M85 exact candidate recovery
+on:
+  push:
+    branches: ['candidate/222-M85']
+    paths: ['.github/workflows/recover-m85.yml']
+permissions:
+  contents: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify exact tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "a2b0210bb86d7f4d1392770cf511f047f0bc8e04"
+          git show origin/main:index.html > /tmp/fc-base.html
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          raw=Path('/tmp/fc-base.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='4d334b132799f1aada9b2b11f951c25125b8adefd0b0816bec402b1f89d705d0'
+          s=raw.decode('utf-8')
+          changes=[["const tallyM26={frames:0,split:0,peak:0};","const tallyM26={frames:0,split:0,peak:0};\n// M85: a limb belongs to exactly one opaque draw layer. Use hysteresis on\n// the existing geometric contact gates so near-threshold jitter cannot\n// repeatedly flip depth. Scope the latch to one transition and attacker.\nconst takeDepthM85=new WeakMap();\nconst tallyM85={frames:0,armBehind:0,legBehind:0,armSwitches:0,legSwitches:0,fractional:0};\nfunction opaqueDepthM85(tr,a,w,l){\n let q=takeDepthM85.get(tr);\n if(!q||q.a!==a){q={a,arm:false,leg:false};takeDepthM85.set(tr,q);}\n const arm=q.arm?w>.18:w>=.45,leg=q.leg?l>.14:l>=.38;\n if(arm!==q.arm)tallyM85.armSwitches++;\n if(leg!==q.leg)tallyM85.legSwitches++;\n q.arm=arm;q.leg=leg;tallyM85.frames++;\n if(arm)tallyM85.armBehind++;if(leg)tallyM85.legBehind++;\n return {w:+arm,legW:+leg};\n}\nwindow.ringsideMotionM85={diagnostics:()=>({...tallyM85})};"],["if(w<=.015&&legW<=.015)return null;\n const artA=art(a,b.o),artV=art(v,b.o);if(!artA||!artV)return null;\n return {a,v,w:w>.015?w:0,legW:legW>.015?legW:0,artA,artV};","const layers=opaqueDepthM85(tr,a,w,legW);\n if(!layers.w&&!layers.legW)return null;\n const artA=art(a,b.o),artV=art(v,b.o);if(!artA||!artV)return null;\n return {a,v,...layers,artA,artV};"],["const {a,v,w,legW,artA,artV}=take,b=view.b;","const {a,v,w,legW,artA,artV}=take,b=view.b;\n   if((w!==0&&w!==1)||(legW!==0&&legW!==1))tallyM85.fractional++;"],["logo.textContent='222 M84';document.title='FIGHT CAMP — Ver.222-M84'","logo.textContent='222 M85';document.title='FIGHT CAMP — Ver.222-M85'"]]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          s='<!-- 222-M85 OPAQUE ENTRY: stable single-owner far limb depth on successful takedowns. -->\n'+s
+          out=s.encode('utf-8')
+          assert len(out)==7979792
+          assert hashlib.sha256(out).hexdigest()=='dd0c5245c619ee2cbfcb7d79609c4df74d75beba020629f4cd33fb9eb4b893a4'
+          assert hashlib.sha1(('blob %d\0'%len(out)).encode()+out).hexdigest()=='0bd805af146089db1adba93eca655675d8004682'
+          Path('/tmp/fc-M85.html').write_bytes(out)
+          PY
+          test "$(git hash-object /tmp/fc-M85.html)" = "0bd805af146089db1adba93eca655675d8004682"
+      - name: Archive verified candidate without overwriting
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if test -e mma-career-v222-M85.html; then
+            cmp mma-career-v222-M85.html /tmp/fc-M85.html
+          else
+            cp /tmp/fc-M85.html mma-career-v222-M85.html
+            git add mma-career-v222-M85.html
+            git commit -m "Archive exact tested M85 HTML"
+            git push origin HEAD:refs/heads/candidate/222-M85
+          fi
+      - name: Publish only exact verified game and changelog
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "a2b0210bb86d7f4d1392770cf511f047f0bc8e04"
+          git worktree add --detach /tmp/fc-publish origin/main
+          cd /tmp/fc-publish
+          cp /tmp/fc-M85.html index.html
+          test "$(git hash-object index.html)" = "0bd805af146089db1adba93eca655675d8004682"
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('CHANGELOG.md')
+          entry="## 222-M85 OPAQUE ENTRY — 2026-12-19 JST\nBase main a2b0210bb86d7f4d1392770cf511f047f0bc8e04 / index b13cc92b1f3c56dfaeda497fcae03f3ea14bf3f6.\nCandidate 7,979,792 bytes / SHA-256 dd0c5245c619ee2cbfcb7d79609c4df74d75beba020629f4cd33fb9eb4b893a4 / Git blob 0bd805af146089db1adba93eca655675d8004682.\n- Takedown far arm/leg occlusion previously painted two partial-alpha copies. Assign a single opaque layer using existing contact gates and hysteresis scoped to the transition; preserve authored pose, simulation, contact, saves and all 76 embedded images.\n- Chromium 390x844 player takedown / 320x568 enemy takedown (clock stopped; RNG fixed; enemy action set). Each 61 eligible frames, rear arm 34 and rear leg 30 frames; 2 switches per limb, no fractional layer samples. Both transition to ground and restore career on quit. M84 baseline leg peak 0.949 in separate trial. Visual screenshots inspected; not a whole-body collision test. Unmodified 4x AUTO sparring KO/TKO 17s, HP92/ST71, 6/6 hits, restoration exact. M84 save loaded exactly using memory substitute. JS exceptions 0, 165 script blocks parse, 76 embedded image payloads identical. Initial quit test selector timed out, corrected via button ID. Local HTTP blocked by administrator; native saves, official fight, weigh-in, injury, generation change, reduced motion, real iPhone not retested. Layer thresholds independently selected; all body poses not corrected.\n- V242 original absent from mounted files, targeted library/conversation search and exact archive/transfer branch searches; bytes/hash unknown, 0 parts, not archived or merged. M85 direct blob HTTP/2 error; hash-locked small patch reconstruction used instead.\n\n"
+          p.write_bytes(entry.encode('utf-8')+p.read_bytes())
+          PY
+          git add index.html CHANGELOG.md
+          git commit -m "222-M85 OPAQUE ENTRY: publish exact tested candidate"
+          git push origin HEAD:refs/heads/main
+          git ls-remote origin refs/heads/main
