@@ -1,0 +1,33 @@
+name: Verify public M99 release
+on:
+  push:
+    branches: ['candidate/222-M99']
+    paths: ['.github/workflows/verify-m99.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify public bytes without modifying repository
+        run: |
+          python3 - <<'PY'
+          import hashlib, time, urllib.request
+          expected='70783d3cd3ee0687143777fdece86499f4811e491b5903d31e6e48850401afb1'
+          for i in range(18):
+              try:
+                  url='https://70seven.github.io/fight-camp/?v=222-M99&verify='+str(time.time_ns())
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'FIGHT-CAMP-release-check'}),timeout=15) as r:
+                      data=r.read()
+                  sha=hashlib.sha256(data).hexdigest()
+                  git=hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()
+                  print('attempt',i+1,'bytes',len(data),'sha256',sha,'git',git,flush=True)
+                  if sha==expected and len(data)==8005153 and git=='745deb3421e4656c64ea0004e1feb339bceed70c':
+                      print('PUBLIC M99 VERIFIED',time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),flush=True)
+                      break
+              except Exception as e:
+                  print(type(e).__name__,str(e),flush=True)
+              if i<17: time.sleep(10)
+          else:
+              raise SystemExit('Public version not confirmed')
+          PY
