@@ -1,0 +1,52 @@
+name: Reconstruct tested M93 candidate
+on:
+  push:
+    branches: ['candidate/222-M93']
+    paths: ['.github/workflows/reconstruct-m93.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7937c086bc84752123af6005db58abfc425aa111
+          fetch-depth: 0
+      - name: Reconstruct and verify tested bytes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, re
+          p=Path('index.html')
+          b=p.read_bytes()
+          def blob(b): return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          assert blob(b)=='78d5eaaaaf795383196b66f8b95a311304204a1a'
+          s=b.decode()
+          edits=[["const previous=director101.frame;","// M93: restore live submission grip after pair continuity has moved the bodies.\n// Targets follow the painted receiving torso/arm, not the earlier authored frame.\nconst tallyM93={frames:0,samples:0,accepted:0,before:0,after:0,maxShift:0,byKind:{arm:0,back:0,choke:0}};\nwindow.ringsideMotionM93={diagnostics:()=>({...tallyM93,byKind:{...tallyM93.byKind}})};\nfunction submissionGrip93(fs,b,sc,dt){\n const q=view.pair;if(!q||q.stop||view.rm||!(sc>0)||!(dt>0&&dt<=100))return;\n const lock=gate(q.t,.135,.465,q.hit?.636:.411,q.hit?.877:.683);\n if(lock<.02)return;\n const a=fs[q.w],v=fs[1-q.w],d=a.dir,back=q.kind==='back',bar=q.kind==='arm',top=a.top;\n const offset=(p,x,y)=>shift(p,x*d*sc,y*sc),neck=world(v,b,sc,rot(v.p,R.neck));\n const fwd=back?(top?-1:1):top?1:-1;\n const targets=bar?(()=>{const l=limb(v,1,b,sc);return [offset(P(l.midWorld,l.tipWorld,.46),-.2,1.6),offset(P(l.midWorld,l.tipWorld,.86),-1.4,-1)]})():[offset(neck,back?(top?11:6)*fwd:-3,back?10:6),offset(neck,back?3*fwd:6*fwd,back?11:4)];\n const prior=scene.last?.[a.i],rate=C(dt/16.667,.25,3)*Math.sqrt(b.speed34||1);tallyM93.frames++;\n for(let j=0;j<2;j++){\n   const raw=limb(a,j,b,sc),target=targets[j],err=D(raw.tipWorld,target)/sc;\n   if(!Number.isFinite(err)||err<.1)continue;\n   const old=a.p.arms[j],past=prior&&prior.dir===a.dir?limb(prior,j,b,sc):null;\n   let best=old,bestErr=err,travel=0;\n   for(const factor of [1,.65,.35]){\n     a.p.arms[j]=old;const k=Math.min(.75,4*lock/err)*factor;\n     reach(a,j,P(raw.tipWorld,target,k),b,sc,1);\n     const next=limb(a,j,b,sc),e=D(next.tipWorld,target)/sc,move=D(next.tipWorld,raw.tipWorld)/sc,knee=D(next.midWorld,raw.midWorld)/sc;\n     if(!Number.isFinite(e+move+knee)||e>=bestErr-.01||move>4*lock+.15||knee>5*lock+.2)continue;\n     if(past&&(D(next.tipWorld,past.tipWorld)>Math.max(D(raw.tipWorld,past.tipWorld),7*sc*rate)+.1*sc||D(next.midWorld,past.midWorld)>Math.max(D(raw.midWorld,past.midWorld),7*sc*rate)+.1*sc))continue;\n     best=a.p.arms[j];bestErr=e;travel=move;\n   }\n   a.p.arms[j]=best;tallyM93.samples++;tallyM93.before+=err;tallyM93.after+=bestErr;\n   if(best!==old){tallyM93.accepted++;tallyM93.byKind[q.kind]++;tallyM93.maxShift=Math.max(tallyM93.maxShift,travel);}\n }\n}\nconst previous=director101.frame;"],["   landingContact90(fs,b,sc,now,tr,end);","   submissionGrip93(fs,b,sc,dt);\n   landingContact90(fs,b,sc,now,tr,end);"],["logo.textContent='222 M92';document.title='FIGHT CAMP — Ver.222-M92'","logo.textContent='222 M93';document.title='FIGHT CAMP — Ver.222-M93'"]]
+          for a,z in edits:
+              assert s.count(a)==1
+              s=s.replace(a,z)
+          s="<!-- 222-M93 SUBMISSION GRIP: bounded final wrist re-solve against the live receiving pose. -->\n"+s
+          out=s.encode()
+          assert len(out)==7994425 and hashlib.sha256(out).hexdigest()=='a1674a0941a1124fe8ba02ebe1cbbe51bfe409de9df8761b4edd92ad926a5395' and blob(out)=='4ee1f21ed7a67b1b2aa791dbbc8ea033d116d0df'
+          assert re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',b)==re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',out)
+          p.write_bytes(out)
+          cl=Path('CHANGELOG.md')
+          cl.write_bytes("## 222-M93 SUBMISSION GRIP — 2026-12-19 JST\nBase main 7937c086bc84752123af6005db58abfc425aa111 / index 78d5eaaaaf795383196b66f8b95a311304204a1a.\nCandidate 7,994,425 bytes / SHA-256 a1674a0941a1124fe8ba02ebe1cbbe51bfe409de9df8761b4edd92ad926a5395 / Git blob 4ee1f21ed7a67b1b2aa791dbbc8ea033d116d0df.\n- Restore bounded live submission wrist contacts against the final receiver pose after continuity and existing constraints. Three distinct target geometries for armbar, back choke and generic choke; no changes to simulation, career or existing finish. Timing and limits independently selected.\n- First floor-penetration candidate had no eligible samples; discarded. Final candidate: Chromium 390x844 and 320x568, actual attack buttons with unlocked skills, stopped clock and fixed RNG. Same-frame target errors choke 911.26→891.13 (41/66 samples), armbar 613.25→583.70 (42/61), back choke 374.23→337.51 (28/32), missed choke 1133.24→1079.25 (48/48). Reduced-motion path bypasses adjustment, 5/5 sessions restore career exactly, no JS runtime exceptions. All 165 scripts parse and 76 embedded image payloads identical. Not between-version or full-body collision comparisons.\n- Old save and normal AUTO complete regression initially blocked by test harness; native storage, official matches, injury, succession, decisive tap and iPhone not retested. V242 not found in mounted files, 214 HTML library entries or branch search. Original bytes/hash unknown; zero parts; unarchived/unmerged. Direct blob upload h2 error.\n- Next: full-body submission choreography, camera and release, normal AUTO and native-save regression.\n\n".encode()+cl.read_bytes())
+          print('Exact candidate bytes, SHA256 and blob verified')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M93 Submission Grip: restore live submission contact'
+          git push origin HEAD:refs/heads/release/222-M93
+          cp index.html /tmp/mma-career-v222-M93.html
+          git fetch origin candidate/222-M93
+          git checkout --detach FETCH_HEAD
+          cp /tmp/mma-career-v222-M93.html mma-career-v222-M93.html
+          git add mma-career-v222-M93.html
+          git commit -m 'Archive exact tested M93 artifact'
+          git push origin HEAD:refs/heads/candidate/222-M93
