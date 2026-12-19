@@ -1,0 +1,43 @@
+name: Reconstruct exact tested M101
+on:
+  push:
+    branches: ['candidate/222-M101']
+    paths: ['.github/workflows/reconstruct-m101.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact tested HTML
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='764d230c694162bf43caf684609e35e89dd3e50618d63fd92f7871e24a8059b0'
+          s=raw.decode('utf-8')
+          new="// M101: couple the rising fighter's pelvis to the planted foot. M33 still\n// owns the staggered stepping arcs; this pass never moves the other fighter.\nconst tallyM101={frames:0,accepted:0,before:0,after:0,maxRoot:0,maxKnee:0,player:0,enemy:0};\nwindow.ringsideMotionM101={diagnostics:()=>({...tallyM101})};\nfunction riseLoad101(fs,b,sc,dt){\n const plan=view.support33,q=view.pair;\n if(!plan||!q?.stop||view.rm||!scene.last||!(sc>0)||!(dt>0&&dt<=100))return;\n const {i,t,from,to}=plan,f=fs[i],weight=gate(t,.579,.616,.78,.825);\n if(weight<.025)return;\n const anchors=[0,1].map(j=>{\n   const start=limb(from,j,b,sc,true).tipWorld,end=limb(to,j,b,sc,true).tipWorld;\n   const u=j?C((t-.708)/.107):C((t-.587)/.121);\n   const goal=P(start,end,S(u));goal[1]-=Math.sin(pi*u)*5*sc;return goal;\n });\n // Only one limb bears the load; crossfade as the first step lands.\n const transfer=step(t,.687,.719),weights=[.25+.75*transfer,1-.75*transfer];\n const sample=()=>[0,1].map(j=>limb(f,j,b,sc,true));\n const raw=sample(),base=captureActor(f),old=scene.last[i];\n const score=ls=>ls.reduce((n,l,j)=>n+weights[j]*D(l.tipWorld,anchors[j])/sc,0);\n const before=score(raw);if(!Number.isFinite(before)||before<.1)return;\n const error=[0,1].reduce((d,j)=>[d[0]+weights[j]*(anchors[j][0]-raw[j].tipWorld[0]),d[1]+weights[j]*(anchors[j][1]-raw[j].tipWorld[1])],[0,0]).map(n=>n/(weights[0]+weights[1]));\n const dx=C(error[0]*.42,-4*sc,4*sc)*weight,dy=C(error[1]*.28,-2.5*sc,2.5*sc)*weight;\n const restore=()=>{f.x=base.x;f.y=base.y;f.p=clone(base.p);};\n const floor=view.h*.916,prior=[0,1].map(j=>limb(old,j,b,sc,true)),rate=C(dt/16.667,.25,3);\n let best=null,value=before,maxKnee=0;\n for(const k of [1,.55,.25]){\n   restore();f.x+=dx*k;f.y+=dy*k;\n   if(f.x<view.w*.12||f.x>view.w*.88)continue;\n   for(let j=0;j<2;j++){\n     const d=D(raw[j].tipWorld,anchors[j]);\n     const goal=P(raw[j].tipWorld,anchors[j],Math.min(.85,weight*k*weights[j]*7*sc/Math.max(.1,d)));\n     leg(f.p,j,loc(f,b,sc,goal));\n   }\n   const ls=sample(),e=score(ls),knee=Math.max(...ls.map((l,j)=>D(l.midWorld,raw[j].midWorld)/sc));\n   if(!Number.isFinite(e)||e>=value-.015||knee>7||ls.some((l,j)=>l.tipWorld[1]>Math.max(raw[j].tipWorld[1],floor)+.4*sc||l.midWorld[1]>Math.max(raw[j].midWorld[1],floor)+.4*sc||D(l.tipWorld,prior[j].tipWorld)>Math.max(D(raw[j].tipWorld,prior[j].tipWorld),9*sc*rate)+.4*sc||D(l.tipWorld,anchors[j])>D(raw[j].tipWorld,anchors[j])+1.2*sc))continue;\n   best=captureActor(f);value=e;maxKnee=knee;\n }\n restore();tallyM101.frames++;tallyM101.before+=before;tallyM101.after+=value;tallyM101[i?'enemy':'player']++;\n if(best){f.x=best.x;f.y=best.y;f.p=best.p;tallyM101.accepted++;tallyM101.maxRoot=Math.max(tallyM101.maxRoot,D([f.x,f.y],[base.x,base.y])/sc);tallyM101.maxKnee=Math.max(tallyM101.maxKnee,maxKnee);}\n}\n"
+          a='function separateM2(q,a,v,b,sc,t){'
+          assert s.count(a)==1
+          s=s.replace(a,new+a)
+          a='     supportStep33(fs,b,sc);'
+          assert s.count(a)==1
+          s=s.replace(a,a+'\n     riseLoad101(fs,b,sc,dt);')
+          a="logo.textContent='222 M100';document.title='FIGHT CAMP — Ver.222-M100'"
+          assert s.count(a)==1
+          s=s.replace(a,"logo.textContent='222 M101';document.title='FIGHT CAMP — Ver.222-M101'")
+          s='<!-- 222-M101 RISE LOAD: coupled pelvis and support foot during submission rise. -->\n'+s
+          data=s.encode('utf-8')
+          assert len(data)==8010060
+          assert hashlib.sha256(data).hexdigest()=='a177d605ef60a6dcd56225eac6918e28b3f979ce83f1fd6dbdc0e03b84387cf0'
+          assert hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()=='47c85f49891b34e5b7dd8f4e58736829dab2eff0'
+          Path('mma-career-v222-M101.html').write_bytes(data)
+          print('VERIFIED candidate',len(data),hashlib.sha256(data).hexdigest())
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M101.html
+          git commit -m 'Archive exact locally tested M101 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M101
