@@ -1,0 +1,66 @@
+name: Reconstruct tested M97
+on:
+  push:
+    branches: ['candidate/222-M97']
+    paths: ['.github/workflows/reconstruct-m97.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact tested artifact
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64, zlib, json, hashlib, subprocess
+          from pathlib import Path
+          old=subprocess.check_output(['git','show','26d2e962b22ced47d802cd03b5ae982b547bd5c3:index.html'])
+          assert hashlib.sha256(old).hexdigest()=='74ff91951eb947b2ec0da328c48703150f0bb7707d05a7ef9cce13e23e9b8fd0'
+          data=json.loads(zlib.decompress(base64.b64decode('eNq1WFtv48YV/itjuzVJixqT1IUWubTg9e5mFxuvg7U3aWEbyJAcSoQpkktSlhxZQLAGgn0MihYF2qBPBVoUad8KpGh/TZWk7b/omeFFlCMvtijyYHOu53znOudothkn1POnmwbafLDRbCJN05pHPR0dfvj44CV68uzFs5OnBnKp46f+FUWZnwU0RaOIjSOUDSmiUz/N/HCAnr56hBLiBzJyAkoSFHl83/MHw4wmKUbN5v55uCmjzZj4SQosz842nShMM+SQOPOj0Jr4oRtNsOeHfjo8zBfbbfM8XL9heePQYUPRyaayLU/koZxJs/MQ5WSpZWPHD2mrBySQ74kbVz6d3Nxs0JsbikeWZQnfvf39d3/5jSAlNBsnYQkEkzgOrsVs6KcySQbjEQ2zVDIrwiBwEFiMGE5G8tji875qZMsjl5FVsHh+vHv6/FiQJyAgxQksqXJKM1Cka433sa7KDhnlxGCwpBAPSUqtjctoe5tvMq31cZpF8fb2i/HIpgn20yegkYyK1QGcSf3axBgXkl9G/fEDrOo9Y6Pgvb3NGTzAWqtTiF/jHaU5Ii/FIxKLnrU/pMQVPdAyX08d6Uy52AHA+LMoGjXYIJvyTzokl7SmLLBdSBMLxO8rhlpTIgnGGf2ZBdACf2SLBb+z/PyFrNZ44cyPP4mSwH0nU0NZUk/ggDXZwZraqrP0gCFDckSyIUg2FXFX03YmcgGmwa5JRr7rhyJu6XvL3SbfXZKbWodioc0+SMGpG6C6UgQDFnFnR2RLykWDfdQLyQBUHZlBa/GP3u3UaF5bwwdqq9PvGBVEXR7uYKXdlmSIM77fVuQ0JqFVMq/wArlWT1a1nmQwk9fXNV3mU2KnYo6kmeOSdnC3J/d6NbF7ewxYqyXVgJHKy9OMxiJ3HpkJyJyKy8ImWhcmLbUr7Yhqc0DANcd8vdsxcDs/oiuqgTtwHlxfhX/6CpsA4rWSS2SmEj5+dnh6/PLngiE8evzk8cGpkAsnPMfHGBZPDz5Cx69gVXaiIEqs0sFvbvjtLc+jCmnBQRjZSq8ncGbZFKfkioqSyYZZQsI0YHCn8nW+NAgimwQHAQhqkSU+e2gxK/S1ltFqywOLHXUSClc/BOQk+SAhrg/pQmwyC4FqNTk3Vj7kkg4wcd1DBvYEollUZGFL2VNVlSqKIJl3dsGDq31K1+zrvXfuq6vUC9k9MOVJdh1Qa2CW85fUqcNuqjluFWtt2R42WtXljE6zh2B+bith5LtuQAWz3DkI/EFoCQ4ogSZCLfj8z2qW5UpUW4a6J7EwKeZdQ9PAuvlEM1R9CTgKM0vwMxL4DuopChIajGBDiKcovQaXHDXHPgRqmDZTmvieYK6KyX2jWjsFnCKDz4xTQLIhylptg33aXS76Gm0xJ/JUtyWs1Vpb2yGgqlJzeK8NcxW3pSILF6yk2VKiPS5KLrFu9KT3EIiDF14KDRsnDQEhtAt/QIPHxPHi9u/suTGEk1cPj56dnDw7fgGhochMLr1dAOtJ80K0hMKLkkAcnIdzM3+ed3cRlABG/srfffqjcVa+7LHvwKtBMTplzzwQcQhLvFACIBJASLjX5yHQihxnHPtwlUAtMKVuXihEExMlNA6Iw2oHP0uZl2TsnUVQPVzBcTvKhlX1gK4AhR1QfB6+T8kg5/OXgKWnWyGdoE8ouTyCl4yZIqcArhRcg6DWzEvIiKaGIo9jFwKZjfxRTJzMqLwDRh6ct4lzaSjzZUWSAPrUd+lRxBhzaq5PBmEEydJJDVGy9sUZxrhkNpfmFQCmqcOTE7jjRg6vMYpM8jigbCYKKfM5HrTVWR5ih7mqrE+3SrWrnTOATpqe09MvZnY0bUJ0ADbDjhKXJk1YMSGzNye+mw3hnRyQ2OjGU3MyhPKBea9DjTCaJCQ2weqJF0QTYwiBTUOzoMADyNginT3S0UymiEESjUPXCHjeaw7KxKcqHZcO5K2Wou2pjrylaqqj6UhXfgqJNSdCPde21fla9Nb5ZhCl6fkmE2OFc7trd9+Pc0/raK21nOEJ6JLues4XCLMPd/QZi06jlm6cgIwgmWrxVG7hztVEVvV4Ku2qa2PVDMBrADnTKzMCVjodOjK9gIJdhuAz4EQFIj8cwo3snYhcmoH5c0g6YFGVeLoLaXk971LHCtWp9wNrMvdpVos0CPw49dMV3+BHCMviRsLC7147xTR0QTww1V3NMe+jhqqCh/1AFRqoYv4p+HTl9ay0ZCU3kDsc+oErVt7OXL8s8hGUtGH2pBbYol0v9gPrJ6KwRApJ77Vlb2/XMwEe0Awuld0ADcq6H2I7peXy65ub17xv2LCqBkKawQ4NMBMfUgIXV3IpCAcd0OqyuUJzvuwI6LX1Gup3CPCGcCM0XuOA2DQoxrmNCwh3KELLUFzc3oYtD7qnrMgRXF/96jTjYVnwnx902GZ5ECImgz2tFDlLxrRe3d2Xg2xQpHt/hoLnBBIUwRAfafoC8qglVK4gwHodGfzBSj2BFTow3bv3c3UIsLF6fKmmuzoqNGTCev6uUK6bhIYikV3JLDMwLpJ8o2GuamJez8uv+CEgm59+SNgrAIfq02X7CQ86vwmPo1W/fU8fucaR4aZU4oGxOf9Rmt6Ns6obFb795vPvv/pauMB+6ARjl6Yi9KsSO6NC6beynLDlO8ElzSqFlg/jUqPvbqPn72iSx2VXzbrp1Tb5x+iMc3r5Y88a0fG+xfsZzgHG0NbUu34w6rKCLXr5vgB2gnKLPVrQmeS0+kL+hfUiSdYKYe7ya+is6XMKamvbHUPIf56pUc6joyK9rBF319SHhQMsIS9uv17c/mrx5g+L2z8tbv+xePO3xe3bxe3t4vbXcPxff/3y+999tXjzi//89ot///Htt9/8mTNeSa8pS6/yjLmfQWWuL5lLK+fI5jz1Lh2H113gNuClOQip2svn+V5ZNlebxQLsFi6+7mn4Pz0UKtdHEQoj0GpCJlC8uuMYigEQqbyM2DO68hsXihKWPVIocqF9hCIWF1X1hYzOoKwZRCvpTNA0DUrtLqS5Mr3yvGmBZT94eooOD44+Qv/8/JfoY/Do/Je5rsAq9Pso6f8DJV3YvLiY/xc5kd23')))
+          s=old.decode('utf-8')
+          for a,b in data['pairs']:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          out=(data['prefix']+s).encode('utf-8')
+          assert len(out)==8002297
+          assert hashlib.sha256(out).hexdigest()=='b2c5503496ef2916a9ce289cb54df63e54f429736420d625d79b9162b65e5466'
+          assert hashlib.sha1(b'blob '+str(len(out)).encode()+bytes([0])+out).hexdigest()=='e53f551652c31700c9a52182d47d63f436f13b6e'
+          Path('mma-career-v222-M97.html').write_bytes(out)
+          print('Verified exact tested bytes, SHA-256 and Git blob')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M97.html
+          git commit -m 'Archive exact tested M97 artifact'
+          git push origin HEAD:refs/heads/candidate/222-M97
+      - name: Publish tested artifact only if main is unchanged
+        shell: bash
+        run: |
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = '26d2e962b22ced47d802cd03b5ae982b547bd5c3'
+          cp mma-career-v222-M97.html /tmp/m97.html
+          git switch --detach origin/main
+          cp /tmp/m97.html index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('CHANGELOG.md')
+          entry="""## 222-M97 CLEAR FINISH — 2026-12-19 JST
+          Base main 26d2e962b22ced47d802cd03b5ae982b547bd5c3 / index e7a79627a6caf2ea31eb0627c069c62f4f72d2e4.
+          Candidate 8,002,297 bytes / SHA-256 b2c5503496ef2916a9ce289cb54df63e54f429736420d625d79b9162b65e5466 / Git blob e53f551652c31700c9a52182d47d63f436f13b6e.
+          - Move decisive KO/submission captions to the existing forecast HUD row; pending, impact, win/loss transitions; distinguish defeat visually and preserve reduced motion. No simulation or save schema changes. M96 camera and referee retained; 76 embedded image payloads identical. No new body/leg choreography. Timing and style independently chosen.
+          - Chromium 320x568 enemy submission, player KO, reduced-motion submission; 390x844 player submission and ordinary AUTO x4 KO (21 seconds). Controlled finish tests used stopped clock, fixed RNG and HP=1; AUTO used normal UI and RNG. All five reached correct debrief, no JS exceptions, existing M96 save loaded and restored exactly in memory. Sampled rail below canvas without horizontal overflow; 390x844 controlled submission canvas changed height by 1.66 px between phases, not perfectly layout-fixed. 165 script blocks retained; changed block 163 parsed by Node. Initial browser navigation to a synthetic origin blocked by environment, so native storage remains untested. Combined test timed out after three paths; remaining two completed separately.
+          - V242 original not found in mounted files or 214 HTML library entries or matching GitHub branches. Bytes/hash unknown; zero parts, not archived or merged. Direct blob upload h2 error; exact branch reconstruction used instead.
+          - Remaining: leg overlap during rise, full-body motion, native storage, official bouts/weight/injury/succession regressions and actual iPhone.
+          
+          """
+          p.write_text(entry+p.read_text(),encoding='utf-8')
+          PY
+          git add index.html CHANGELOG.md
+          git commit -m 'Release verified 222-M97 CLEAR FINISH'
+          git push origin HEAD:refs/heads/main
+          git rev-parse HEAD
+          git hash-object index.html
