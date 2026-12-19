@@ -1,3 +1,11 @@
+## 222-M93 SUBMISSION GRIP — 2026-12-19 JST
+Base main 7937c086bc84752123af6005db58abfc425aa111 / index 78d5eaaaaf795383196b66f8b95a311304204a1a.
+Candidate 7,994,425 bytes / SHA-256 a1674a0941a1124fe8ba02ebe1cbbe51bfe409de9df8761b4edd92ad926a5395 / Git blob 4ee1f21ed7a67b1b2aa791dbbc8ea033d116d0df.
+- Restore bounded live submission wrist contacts against the final receiver pose after continuity and existing constraints. Three distinct target geometries for armbar, back choke and generic choke; no changes to simulation, career or existing finish. Timing and limits independently selected.
+- First floor-penetration candidate had no eligible samples; discarded. Final candidate: Chromium 390x844 and 320x568, actual attack buttons with unlocked skills, stopped clock and fixed RNG. Same-frame target errors choke 911.26→891.13 (41/66 samples), armbar 613.25→583.70 (42/61), back choke 374.23→337.51 (28/32), missed choke 1133.24→1079.25 (48/48). Reduced-motion path bypasses adjustment, 5/5 sessions restore career exactly, no JS runtime exceptions. All 165 scripts parse and 76 embedded image payloads identical. Not between-version or full-body collision comparisons.
+- Old save and normal AUTO complete regression initially blocked by test harness; native storage, official matches, injury, succession, decisive tap and iPhone not retested. V242 not found in mounted files, 214 HTML library entries or branch search. Original bytes/hash unknown; zero parts; unarchived/unmerged. Direct blob upload h2 error.
+- Next: full-body submission choreography, camera and release, normal AUTO and native-save regression.
+
 ## 222-M92 RECEIVER ROLL — 2026-12-19 JST
 Base main e8ecab71970059bc70efd38eeec0632c5960447d / index d6b249a2c7fdc949aa4ceed68a83e889e9f23afe.
 Candidate 7,992,087 bytes / SHA-256 f7ffb8f3d27d58af2ef036dfcc2585a915b17430a16fcc6ca91d550dcc199e67 / Git blob 78d5eaaaaf795383196b66f8b95a311304204a1a.

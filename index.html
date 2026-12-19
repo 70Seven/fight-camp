@@ -1,3 +1,4 @@
+<!-- 222-M93 SUBMISSION GRIP: bounded final wrist re-solve against the live receiving pose. -->
 <!-- 222-M92 RECEIVER ROLL: pelvis-centered receiving torso clearance, preserving limb contacts. -->
 <!-- 222-M91 GRIP CONTINUITY: final paired grip with bounded wrist and elbow travel. -->
 <!-- 222-M90 MAT CONTACT: receiver landing FX follow the final painted torso and contact plane. -->
@@ -11524,6 +11525,36 @@ function settleRecovery76(fs,b,sc,now){
  tallyM76.frames++;tallyM76.peakRaw=Math.max(tallyM76.peakRaw,before);tallyM76.peakShown=Math.max(tallyM76.peakShown,value);
 }
 window.ringsideMotionM76={diagnostics:()=>({...tallyM76})};
+// M93: restore live submission grip after pair continuity has moved the bodies.
+// Targets follow the painted receiving torso/arm, not the earlier authored frame.
+const tallyM93={frames:0,samples:0,accepted:0,before:0,after:0,maxShift:0,byKind:{arm:0,back:0,choke:0}};
+window.ringsideMotionM93={diagnostics:()=>({...tallyM93,byKind:{...tallyM93.byKind}})};
+function submissionGrip93(fs,b,sc,dt){
+ const q=view.pair;if(!q||q.stop||view.rm||!(sc>0)||!(dt>0&&dt<=100))return;
+ const lock=gate(q.t,.135,.465,q.hit?.636:.411,q.hit?.877:.683);
+ if(lock<.02)return;
+ const a=fs[q.w],v=fs[1-q.w],d=a.dir,back=q.kind==='back',bar=q.kind==='arm',top=a.top;
+ const offset=(p,x,y)=>shift(p,x*d*sc,y*sc),neck=world(v,b,sc,rot(v.p,R.neck));
+ const fwd=back?(top?-1:1):top?1:-1;
+ const targets=bar?(()=>{const l=limb(v,1,b,sc);return [offset(P(l.midWorld,l.tipWorld,.46),-.2,1.6),offset(P(l.midWorld,l.tipWorld,.86),-1.4,-1)]})():[offset(neck,back?(top?11:6)*fwd:-3,back?10:6),offset(neck,back?3*fwd:6*fwd,back?11:4)];
+ const prior=scene.last?.[a.i],rate=C(dt/16.667,.25,3)*Math.sqrt(b.speed34||1);tallyM93.frames++;
+ for(let j=0;j<2;j++){
+   const raw=limb(a,j,b,sc),target=targets[j],err=D(raw.tipWorld,target)/sc;
+   if(!Number.isFinite(err)||err<.1)continue;
+   const old=a.p.arms[j],past=prior&&prior.dir===a.dir?limb(prior,j,b,sc):null;
+   let best=old,bestErr=err,travel=0;
+   for(const factor of [1,.65,.35]){
+     a.p.arms[j]=old;const k=Math.min(.75,4*lock/err)*factor;
+     reach(a,j,P(raw.tipWorld,target,k),b,sc,1);
+     const next=limb(a,j,b,sc),e=D(next.tipWorld,target)/sc,move=D(next.tipWorld,raw.tipWorld)/sc,knee=D(next.midWorld,raw.midWorld)/sc;
+     if(!Number.isFinite(e+move+knee)||e>=bestErr-.01||move>4*lock+.15||knee>5*lock+.2)continue;
+     if(past&&(D(next.tipWorld,past.tipWorld)>Math.max(D(raw.tipWorld,past.tipWorld),7*sc*rate)+.1*sc||D(next.midWorld,past.midWorld)>Math.max(D(raw.midWorld,past.midWorld),7*sc*rate)+.1*sc))continue;
+     best=a.p.arms[j];bestErr=e;travel=move;
+   }
+   a.p.arms[j]=best;tallyM93.samples++;tallyM93.before+=err;tallyM93.after+=bestErr;
+   if(best!==old){tallyM93.accepted++;tallyM93.byKind[q.kind]++;tallyM93.maxShift=Math.max(tallyM93.maxShift,travel);}
+ }
+}
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -11584,6 +11615,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    finalPost82(fs,b,sc,now,tr,live,end);
    receiverRoll92(fs,b,sc,now,tr,end,dt);
    finalGrip91(fs,b,sc,now,tr,end,dt);
+   submissionGrip93(fs,b,sc,dt);
    landingContact90(fs,b,sc,now,tr,end);
    const q88=scene.take9;
    if(tr&&q88?.tr===tr&&q88.support87&&C((now-tr.t)/tr.d)<.43){
@@ -11709,7 +11741,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M92';document.title='FIGHT CAMP — Ver.222-M92';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M93';document.title='FIGHT CAMP — Ver.222-M93';
 })();
 
 </script>
