@@ -1,3 +1,11 @@
+## 222-M96 FINAL TWO-SHOT — 2026-12-19 JST
+Base main 9a83f4e8495ae04791f00567a00208a29f7490ac / index 97292acbfb3fad4088f114bc25eff7122e717bed.
+Candidate 8,001,243 bytes / SHA-256 74ff91951eb947b2ec0da328c48703150f0bb7707d05a7ef9cce13e23e9b8fd0 / Git blob e7a79627a6caf2ea31eb0627c069c62f4f72d2e4.
+- After decisive submission separation, smoothly add a winner-directed camera push constrained by both fighter bounds; compact canvas uses smaller zoom. Official retreats upstage and scales down after the stoppage. Visual only; no simulation/save schema or asset changes. Camera phase and bounds, referee retreat independently chosen. This is camera/referee staging, not a new full-body rise animation.
+- Chromium 390x844 and 320x568: controlled player choke, enemy choke, armbar and back choke (direct action, stopped clock, HP=1, fixed RNG, unlocked techniques). Correct victory/defeat and debrief all four; camera push frames 35/38/35/36, max additional zoom .109/.032/.110/.028, zero fitted fighter-bound overflow on 169 eligible frames. Reduced-motion choke bypassed new effects, completed. Normal AUTO x4 via UI: KO/TKO victory 29 sec, no forced RNG or stat edits. All 6 career states restored exact JSON, zero page exceptions. 165 scripts parse, only block 163 changed, all 76 embedded image payloads identical. First combined test timed out before AUTO; separate test completed. Memory storage substitute; native storage, old save import, official fight, weigh-in, injury, succession, actual iPhone and extreme frame gaps not retested. Remaining leg overlap and full-body choreography not solved.
+- V242 absent from mounted files and 214 HTML library entries; branch search returned no matching branch. Original bytes/hash unknown, zero parts, not archived or merged. Direct blob upload h2 error; exact candidate reconstructed by Actions run 50482514454; archive d18f6485d8d5bffeffa714af66f0695839e9f09d; index published in main 127c2ce659b797b0d7aec50d59e70315eb51a264 and blob matched.
+- Next: full-body rise and leg overlap, native storage regression.
+ 
 ## 222-M95 RISE POST — 2026-12-19 JST
 Base main 8711cefb5e17df2bb5b41790bd6a74bc3d9acf8e / index db261ef5174d2c04928f2b9259ded9a6e3d37e34.
 Candidate 7,998,716 bytes / SHA-256 9c7bfa4b3700b17454cf97980255fce78e7b0337380f5e0ee08c0909599436bc / Git blob 97292acbfb3fad4088f114bc25eff7122e717bed.
