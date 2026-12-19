@@ -1,0 +1,51 @@
+name: Reconstruct exact tested M91
+on:
+  push:
+    branches: ['candidate/222-M91']
+    paths: ['.github/workflows/reconstruct-m91.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 - <<'PY'
+          import pathlib, hashlib, subprocess
+          p=pathlib.Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='c54a3247993168b2574e80ac129a218858b57faad7c9f2e869a7bf5efe8d14d1'
+          s=raw.decode('utf-8')
+          for a,b in [["function landingContact90(fs,b,sc,now,tr,end){","// M91: the shared pose limiter may detach a hand after M11. Re-evaluate\n// grip on the final receiving leg, preserving the whole-pair speed bound.\nconst tallyM91={samples:0,accepted:0,before:0,after:0,player:0,enemy:0,maxTipShift:0,maxElbowShift:0};\nwindow.ringsideMotionM91={diagnostics:()=>({...tallyM91})};\nfunction finalGrip91(fs,b,sc,now,tr,end,dt){\n if(end||view.rm||!tr||tr.kind56!=='takedown'||tr.kind51||tr.to!==3||!scene.last||!(dt>0&&dt<=100)||!(sc>0))return;\n const u=C((now-tr.t)/tr.d),w=gate(u,.25,.39,.55,.70);\n if(w<=0)return;\n const a=fs[tr.actor56],v=fs[1-tr.actor56],past=scene.last[a.i];\n if(!past||past.dir!==a.dir)return;\n const ticks=C(dt/16.667,.25,5),cap=10*sc*Math.sqrt(b.speed34||1)*(ticks<=1?ticks:Math.pow(ticks,.70));\n const hip=contact56(v,R.hip,sc,b);\n for(let j=0;j<2;j++){\n   const knee=limb(v,j,b,sc,true).midWorld;\n   const goal=shift(P(hip,knee,j?.21:.39),a.dir*(j?7:-3)*sc,1.8*sc);\n   const z=limb(a,j,b,sc),prev=limb(past,j,b,sc),old=a.p.arms[j],err=D(z.tipWorld,goal);\n   if(!Number.isFinite(err)||err<.35*sc)continue;\n   const tipCap=Math.max(cap,D(z.tipWorld,prev.tipWorld)),elbowCap=Math.max(cap,D(z.midWorld,prev.midWorld));\n   tallyM91.samples++;tallyM91.before+=err/sc;\n   let accepted=false,after=err;\n   for(const scale of [1,.5,.25]){\n     a.p.arms[j]=old;\n     const amount=w*scale*Math.min(.8,4.5*sc/err);\n     reach(a,j,P(z.tipWorld,goal,amount),b,sc,1);\n     const q=limb(a,j,b,sc),e=D(q.tipWorld,goal),tip=D(q.tipWorld,z.tipWorld),elbow=D(q.midWorld,z.midWorld);\n     if(!Number.isFinite(e+tip+elbow)||e>=err-.02*sc||tip>4.6*sc||elbow>4.6*sc||D(q.tipWorld,prev.tipWorld)>tipCap+.01*sc||D(q.midWorld,prev.midWorld)>elbowCap+.01*sc)continue;\n     accepted=true;after=e;tallyM91.accepted++;tallyM91[tr.actor56===0?'player':'enemy']++;\n     tallyM91.maxTipShift=Math.max(tallyM91.maxTipShift,tip/sc);tallyM91.maxElbowShift=Math.max(tallyM91.maxElbowShift,elbow/sc);break;\n   }\n   if(!accepted)a.p.arms[j]=old;\n   tallyM91.after+=after/sc;\n }\n}\nfunction landingContact90(fs,b,sc,now,tr,end){"],["   landingContact90(fs,b,sc,now,tr,end);","   finalGrip91(fs,b,sc,now,tr,end,dt);\n   landingContact90(fs,b,sc,now,tr,end);"],["logo.textContent='222 M90';document.title='FIGHT CAMP — Ver.222-M90'","logo.textContent='222 M91';document.title='FIGHT CAMP — Ver.222-M91'"]]:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          s="<!-- 222-M91 GRIP CONTINUITY: final paired grip with bounded wrist and elbow travel. -->\n"+s
+          out=s.encode('utf-8')
+          assert len(out)==7989614
+          assert hashlib.sha256(out).hexdigest()=='5d788f41383ec213e56bf1ea6a087c11faebe3a883aad788cd71d7856dbd237b'
+          assert hashlib.sha1(b'blob '+str(len(out)).encode()+b'\0'+out).hexdigest()=='d6b249a2c7fdc949aa4ceed68a83e889e9f23afe'
+          pathlib.Path('mma-career-v222-M91.html').write_bytes(out)
+          pathlib.Path('/tmp/fc-m91-record').write_text("## 222-M91 GRIP CONTINUITY — 2026-12-19 JST\nBase main eb0237056347247a95bc338ccdf036de1db116e7 / index ed76c13bf433f3ebb0fb2f254ec7d3b71186a303.\nCandidate 7,989,614 bytes / SHA-256 5d788f41383ec213e56bf1ea6a087c11faebe3a883aad788cd71d7856dbd237b / Git blob d6b249a2c7fdc949aa4ceed68a83e889e9f23afe.\n- Final grip re-solve after the existing M10 pair limiter; preserves whole-pair temporal budget, rejects infeasible or non-improving candidates, limits wrist/elbow shifts and releases before landing. No change to combat simulation, save schema, or 76 embedded image payloads.\n- Chromium 390x844 player actual tackle button and 320x568 forced enemy intent, stopped clock/fixed RNG: same-frame final grip error 247.10→230.96 (31/45 hand samples accepted), 193.31→180.09 (25/41 accepted), max normalized wrist shift 1.31/1.23 and elbow 1.88/1.23. Both reached ground, M90 landing cues once each. Reduced motion bypassed M91 and reached ground. All three restored career exactly. Unmodified 4x AUTO sparring KO/TKO win 21s, HP97 ST61 7/8 hits, career exact. JS runtime errors zero, 165 scripts parse, all 76 image payloads identical. Not a full body collision metric or controlled between-version comparison. Grip window and thresholds independently selected. Native file navigation blocked; memory storage substitute; old save loading, official bout, weigh-in, injury, succession and iPhone hardware not retested.\n- V242 original not found in mounted files, targeted library/conversation title search or branch search. Bytes/hash unknown, 0 parts, not archived/merged. Direct blob upload HTTP/2 error; use hash-locked small reconstruction.\n- Next: receiver body overlap and landing geometry, injury and succession regression.\n\n",encoding='utf-8')
+          print('Exact tested candidate reconstructed')
+          PY
+          git add mma-career-v222-M91.html
+          git commit -m "Archive exact tested M91 candidate"
+          git push origin HEAD:refs/heads/candidate/222-M91
+          git worktree add --detach /tmp/fc-m91-publish eb0237056347247a95bc338ccdf036de1db116e7
+          cp mma-career-v222-M91.html /tmp/fc-m91-publish/index.html
+          cd /tmp/fc-m91-publish
+          cat /tmp/fc-m91-record CHANGELOG.md > /tmp/fc-m91-changelog
+          mv /tmp/fc-m91-changelog CHANGELOG.md
+          git add index.html CHANGELOG.md
+          git commit -m "M91 GRIP CONTINUITY — final paired grip after pose limiter"
+          git push origin HEAD:refs/heads/candidate/222-M91-publish
+          git rev-parse HEAD
