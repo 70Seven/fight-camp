@@ -1,0 +1,55 @@
+name: Reconstruct tested M98
+on:
+  push:
+    branches: ['candidate/222-M98']
+    paths: ['.github/workflows/reconstruct-m98.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact tested artifact and release
+        shell: bash
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import hashlib, subprocess
+          from pathlib import Path
+          old=subprocess.check_output(['git','show','b16614ccda3f30c7e80a6e50aeced70782322824:index.html'])
+          assert hashlib.sha256(old).hexdigest()=='b2c5503496ef2916a9ce289cb54df63e54f429736420d625d79b9162b65e5466'
+          s=old.decode('utf-8')
+          patch="// M98: after the hold has released, give the seated fighter room for their\n// knees and ankles without pulling the rising athlete off their support foot.\nconst tallyM98={frames:0,accepted:0,before:0,after:0,maxShift:0,player:0,enemy:0};\nwindow.ringsideMotionM98={diagnostics:()=>({...tallyM98})};\nfunction clearRise98(fs,b,sc,dt){\n const q=view.pair;\n if(!q?.stop||view.rm||!scene.last||!(sc>0)||!(dt>0&&dt<=100))return;\n const weight=gate(q.t,.49,.58,.76,.84);if(weight<.02)return;\n const a=fs[q.w],v=fs[1-q.w],away=Math.sign(v.x-a.x)||a.dir;\n const points=(f,j)=>{const l=limb(f,j,b,sc,true);return [world(f,b,sc,l.origin),l.midWorld,l.tipWorld]};\n const distance=(p,a,z)=>{const dx=z[0]-a[0],dy=z[1]-a[1],u=C(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[a[0]+u*dx,a[1]+u*dy])/sc};\n const fixed=[0,1].map(j=>points(a,j));\n const penalty=p=>fixed.reduce((sum,k)=>sum+[p[1],P(p[1],p[2],.5),p[2]].reduce((n,x)=>n+Math.max(0,8-Math.min(distance(x,k[0],k[1]),distance(x,k[1],k[2])))**2,0),0);\n const rate=C(dt/16.667,.25,3);\n for(let j=0;j<2;j++){\n   const raw=points(v,j),before=penalty(raw),old=v.p.legs[j];\n   if(!Number.isFinite(before)||before<.01)continue;\n   const prior=points(scene.last[v.i],j);let best=old,value=before,move=0;\n   for(const dx of [5,10,15])for(const dy of [0,-3]){\n     v.p.legs[j]=old;\n     const goal=shift(raw[2],away*dx*sc*weight,dy*sc*weight);\n     leg(v.p,j,loc(v,b,sc,goal));\n     const next=points(v,j),score=penalty(next),shifted=D(raw[2],next[2])/sc;\n     if(!Number.isFinite(score)||score>=value-.01||shifted>15*weight+.5||D(raw[1],next[1])/sc>10*weight+.5)continue;\n     if(next[2][1]>Math.max(raw[2][1],view.h*.916)+.3*sc||next[1][1]>Math.max(raw[1][1],view.h*.916)+.3*sc)continue;\n     if(D(next[2],prior[2])>Math.max(D(raw[2],prior[2]),8*sc*rate)+.3*sc)continue;\n     best=v.p.legs[j];value=score;move=shifted;\n   }\n   v.p.legs[j]=best;tallyM98.frames++;tallyM98.before+=before;tallyM98.after+=value;tallyM98[q.w?'enemy':'player']++;\n   if(best!==old){tallyM98.accepted++;tallyM98.maxShift=Math.max(tallyM98.maxShift,move);}\n }\n}\n"
+          assert s.count('const previous=director101.frame;')==1
+          assert s.count('   risePost95(fs,b,sc,dt);')==1
+          s=s.replace('const previous=director101.frame;',patch+'\nconst previous=director101.frame;').replace('   risePost95(fs,b,sc,dt);','   clearRise98(fs,b,sc,dt);\n   risePost95(fs,b,sc,dt);').replace("logo.textContent='222 M97';document.title='FIGHT CAMP — Ver.222-M97'","logo.textContent='222 M98';document.title='FIGHT CAMP — Ver.222-M98'")
+          s='<!-- 222-M98 RELEASE CLEARANCE: bounded seated leg clearance after submission. -->\n'+s
+          data=s.encode('utf-8')
+          assert len(data)==8004506
+          assert hashlib.sha256(data).hexdigest()=='26b6071fab50edbcaf0f68f0ef51ec303ed312dcca1fbd9bf366db080304f704'
+          assert hashlib.sha1(b'blob '+str(len(data)).encode()+bytes([0])+data).hexdigest()=='15f5c993397a3fe7d418d04316bcb332af12a338'
+          Path('mma-career-v222-M98.html').write_bytes(data)
+          PY
+          git config user.name 'FIGHT CAMP developer'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M98.html
+          git commit -m 'Archive exact tested M98 artifact'
+          git push origin HEAD:refs/heads/candidate/222-M98
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = 'b16614ccda3f30c7e80a6e50aeced70782322824'
+          cp mma-career-v222-M98.html /tmp/m98.html
+          git switch --detach origin/main
+          cp /tmp/m98.html index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('CHANGELOG.md')
+          p.write_text("## 222-M98 RELEASE CLEARANCE — 2026-12-19 JST\nBase main b16614ccda3f30c7e80a6e50aeced70782322824 / index e53f551652c31700c9a52182d47d63f436f13b6e.\nCandidate 8,004,506 bytes / SHA-256 26b6071fab50edbcaf0f68f0ef51ec303ed312dcca1fbd9bf366db080304f704 / Git blob 15f5c993397a3fe7d418d04316bcb332af12a338.\n- After decisive submission release, select bounded seated-fighter ankle targets to reduce projected proximity to winner's knee/shin segments, without moving winner support feet. Reject increasing overlap score, excessive knee/ankle motion, or excessive floor penetration. Gate envelope, thresholds and candidate directions independently chosen. No gameplay or save schema changes; no full-body redesign. 76 embedded image payloads identical, only script 163 changed, Node syntax check passed.\n- Actual Chromium 390x844 player choke and 320x568 enemy choke, stopped clock, HP=1, fixed RNG, direct engine action. Both correct debrief; same-frame cumulative projected proximity penalties 1585.86→1297.67 and 1709.88→1379.84, 72/134 eligible leg samples accepted. Not between-version or full-body collision measurements. Ordinary AUTO via UI x4: KO victory 21 sec, HP84 ST50, 6/8 attacks. All three exact career restoration in memory, no page exceptions. Native storage file navigation blocked; memory substitute. Reduced-motion branch guard retained, not retested; other submissions, official bouts, weight, injury, succession, old save import and actual iPhone not retested.\n- V242 original not found in mounted files or 214 HTML library entries; archive and transfer refs unavailable. Bytes/hash unknown, zero parts, not archived or merged.\n- Next: whole-body authored rise, final leg overlap and real-device regression.\n\n"+p.read_text(),encoding='utf-8')
+          PY
+          git add index.html CHANGELOG.md
+          git commit -m 'Release verified 222-M98 RELEASE CLEARANCE'
+          git push origin HEAD:refs/heads/main
+          git rev-parse HEAD
+          git hash-object index.html
