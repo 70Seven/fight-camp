@@ -1,0 +1,33 @@
+name: Verify public M100 release
+on:
+  push:
+    branches: ['candidate/222-M100']
+    paths: ['.github/workflows/verify-m100.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify public bytes without modifying repository
+        run: |
+          python3 - <<'PY'
+          import hashlib, time, urllib.request
+          expected='764d230c694162bf43caf684609e35e89dd3e50618d63fd92f7871e24a8059b0'
+          for i in range(18):
+              try:
+                  url='https://70seven.github.io/fight-camp/?v=222-M100&verify='+str(time.time_ns())
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'FIGHT-CAMP-release-check'}),timeout=15) as r:
+                      data=r.read()
+                  sha=hashlib.sha256(data).hexdigest()
+                  git=hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()
+                  print('attempt',i+1,'bytes',len(data),'sha256',sha,'git',git,flush=True)
+                  if sha==expected and len(data)==8007157 and git=='bf36bb069cab1035d1324239becb325a8a6af00d':
+                      print('PUBLIC M100 VERIFIED',time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),flush=True)
+                      break
+              except Exception as e:
+                  print(type(e).__name__,str(e),flush=True)
+              if i<17: time.sleep(10)
+          else:
+              raise SystemExit('Public version not confirmed')
+          PY
