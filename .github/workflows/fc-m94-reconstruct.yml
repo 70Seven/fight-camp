@@ -1,0 +1,52 @@
+name: Reconstruct verified M94
+on:
+  push:
+    branches: ['candidate/222-M94']
+    paths: ['.github/workflows/fc-m94-reconstruct.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 974663ec2c81bf24ae3214d0f6db46523449941f
+          fetch-depth: 0
+      - name: Reconstruct and verify tested bytes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, re
+          p=Path('index.html')
+          b=p.read_bytes()
+          def blob(v):
+              return hashlib.sha1(b'blob '+str(len(v)).encode()+b'\0'+v).hexdigest()
+          assert blob(b)=='4ee1f21ed7a67b1b2aa791dbbc8ea033d116d0df'
+          s=b.decode()
+          edits=[["const previous=director101.frame;\ndirector101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){","// M94: the final tapping hand targets a reachable painted body surface.\n// Preserve the chosen contact surface through both taps; do not snap to a different limb.\nconst tallyM94={frames:0,accepted:0,before:0,after:0,contactFrames:0,visiblePulses:0,suppressedPulses:0,byTarget:[0,0,0,0,0]};\nwindow.ringsideMotionM94={diagnostics:()=>({...tallyM94})};\nfunction finalTap94(fs,b,sc,dt){\n const q=view.pair;if(!q?.stop||view.rm||!scene.last||!(sc>0)||!(dt>0&&dt<=100)||q.t<.19||q.t>.424)return;\n const f=fs[1-q.w],r=scene.tap94??={cine:b.cine39,leg:null};\n if(r.cine!==b.cine39){r.cine=b.cine39;r.leg=null;}\n const weight=gate(q.t,.19,.224,.398,.424),pulse=q.pulse||0;if(weight<.02)return;\n const raw=limb(f,0,b,sc),old=f.p.arms[0];\n if(r.matX===undefined)r.matX=C(raw.tipWorld[0],view.w*.12,view.w*.88);\n const targetAt=j=>{if(j===4)return [r.matX,view.h*.916-(3+9*(1-pulse))*sc];const l=j<2?limb(f,j,b,sc,true):limb(fs[q.w],j-2,b,sc);const a=j<2?world(f,b,sc,l.origin):l.midWorld,z=j<2?l.midWorld:l.tipWorld;return shift(P(a,z,j<2?.57:.43),0,-(3+9*(1-pulse))*sc);};\n if(r.leg===null){const targets=(q.kind==='back'?[0,1]:q.kind==='arm'?[0,1,2,3,4]:[0,1,2,3]).map(j=>{const goal=targetAt(j);reach(f,0,goal,b,sc,1);const err=D(limb(f,0,b,sc).tipWorld,goal);f.p.arms[0]=old;return [j,err+.20*D(raw.tipWorld,goal)];});r.leg=targets.sort((a,b)=>a[1]-b[1])[0][0];tallyM94.byTarget[r.leg]++;}\n const target=targetAt(r.leg),err=D(raw.tipWorld,target)/sc,prior=limb(scene.last[f.i],0,b,sc);\n if(!Number.isFinite(err))return;\n let best=old,value=err;\n const rate=C(dt/16.667,.25,3);\n for(const k of [1,.72,.42]){\n   f.p.arms[0]=old;reach(f,0,P(raw.tipWorld,target,Math.min(1,weight*20/Math.max(.1,err))*k),b,sc,1);\n   const l=limb(f,0,b,sc),e=D(l.tipWorld,target)/sc;\n   if(!Number.isFinite(e)||e>=value-.01||D(l.midWorld,raw.midWorld)/sc>15*weight+.5||D(l.tipWorld,prior.tipWorld)>Math.max(D(raw.tipWorld,prior.tipWorld),10*sc*rate)+.3*sc)continue;\n   best=f.p.arms[0];value=e;\n }\n f.p.arms[0]=best;tallyM94.frames++;tallyM94.before+=err;tallyM94.after+=value;if(best!==old)tallyM94.accepted++;\n // The contact flash is only drawn when the actual rendered fist reaches the selected surface.\n if(pulse>.65){if(value<=9){tallyM94.visiblePulses++;if(value<=5)tallyM94.contactFrames++;}else{q.pulse=0;tallyM94.suppressedPulses++;}}\n}\nconst previous=director101.frame;\ndirector101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){"],["   submissionGrip93(fs,b,sc,dt);\n   landingContact90","   submissionGrip93(fs,b,sc,dt);\n   finalTap94(fs,b,sc,dt);\n   landingContact90"],["logo.textContent='222 M93';document.title='FIGHT CAMP — Ver.222-M93'","logo.textContent='222 M94';document.title='FIGHT CAMP — Ver.222-M94'"]]
+          for a,z in edits:
+              assert s.count(a)==1
+              s=s.replace(a,z)
+          s="<!-- 222-M94 TAP CONTACT: final tap-out hand follows a reachable painted contact surface, with contact-gated feedback. -->\n"+s
+          out=s.encode()
+          assert len(out)==7996894 and hashlib.sha256(out).hexdigest()=='f02babfa95cb9bf9f727b6f5e4d9630fe14fea40eaae09b2a07f7c41ade7ccc3' and blob(out)=='db261ef5174d2c04928f2b9259ded9a6e3d37e34'
+          assert re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',b)==re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',out)
+          p.write_bytes(out)
+          cl=Path('CHANGELOG.md')
+          cl.write_bytes("## 222-M94 TAP CONTACT — 2026-12-19 JST\nBase main 974663ec2c81bf24ae3214d0f6db46523449941f / index 4ee1f21ed7a67b1b2aa791dbbc8ea033d116d0df.\nCandidate 7,996,894 bytes / SHA-256 f02babfa95cb9bf9f727b6f5e4d9630fe14fea40eaae09b2a07f7c41ade7ccc3 / Git blob db261ef5174d2c04928f2b9259ded9a6e3d37e34.\n- Final decisive submission tap uses a stable reachable target selected from the painted thigh, opponent forearm, or (armbar) mat. Re-solve the tapping hand after paired pose continuity and only display contact flashes near the actual target. Timing, thresholds and target selection independently chosen; no simulation, save schema, or asset changes. First two variants failed to make contact in some poses; discarded.\n- Actual Chromium 390x844 and 320x568 sparring UI: unlocked techniques, stopped clock, opponent HP=1, fixed RNG. All three decisive submissions played full cinema and reached victory/debrief; reduced-motion finish also completed. Same-frame normalized cumulative tap error choke 241.21→26.04, armbar 270.21→52.66, back choke 238.89→31.63; 113/113 correction frames accepted, all 36 sampled pulse frames had residual <=5, none suppressed. 4/4 career state restored byte-exact JSON, zero JS runtime exceptions. 165 scripts retained, only script 163 modified and syntax checked, all 76 embedded image payloads byte identical. These are controlled finish-path and within-frame metrics, not a full body collision or between-version comparison. Initial ordinary AUTO attempt timed out. Native storage file navigation blocked; memory storage substitute; opponent-side finish, official match, weigh-in, injury, succession and iPhone not retested.\n- V242 original absent from mounted files and 214 HTML library entries, archive/transfer refs 404. Bytes/hash unknown, zero parts, not archived or merged. Direct blob upload h2 error; hash-locked reconstruction.\n- Next: enemy-side decisive submission and normal AUTO, full-body release/camera motion and native storage regression.\n\n".encode()+cl.read_bytes())
+          print('Exact candidate bytes, SHA256 and blob verified')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M94 Tap Contact: finish contact follows rendered pose'
+          git push origin HEAD:refs/heads/release/222-M94
+          cp index.html /tmp/mma-career-v222-M94.html
+          git fetch origin candidate/222-M94
+          git checkout --detach FETCH_HEAD
+          cp /tmp/mma-career-v222-M94.html mma-career-v222-M94.html
+          git add mma-career-v222-M94.html
+          git commit -m 'Archive exact tested M94 artifact'
+          git push origin HEAD:refs/heads/candidate/222-M94
