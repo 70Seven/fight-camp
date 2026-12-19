@@ -1,0 +1,40 @@
+name: Archive locally tested M104
+on:
+  push:
+    branches: [candidate/222-M104]
+    paths: ['.github/workflows/archive-m104.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main --depth=1
+          test "$(git rev-parse origin/main)" = "0f2429bc2323a4a411eea6ce9f39c46936d7bf16"
+          echo "BASE_TREE=$(git rev-parse origin/main^{tree})"
+          test "$(git hash-object index.html)" = "2cc62030f17cb674e1fc5cafa7a3273ef6f8a410"
+          python3 - <<'PY'
+          import zlib,base64
+          from pathlib import Path
+          Path('/tmp/m104.diff').write_bytes(zlib.decompress(base64.b64decode('eNq9Vt2S2kYWvp+n6NwM0qjVQwsECKyxnew6SdV6y5W49obiQiM1IGgkpdUawJOpykPkCfdJ9uuWYBjHTm1uMj/QOj/f+e1z5Ps+SW7zIhMHttY7eeV5Hrm/JLx5Q/xJNBnSIfHs9yAkb95cEaKEblRB6lQUgqm8Fj+JSh6HUfy4Kx9EPU0bpUShWS3zVDgurcoa1FZcJrVmu6Ry0qQCinib6lK5NNHTotzTptC5fJpdkacr7/aWvOf94ZQkZJnkUmQklQDyVVKsBKnXpSbrpCa5rkm5L8iykdK/L7Mj2YojsSYZ+bgWFgjSpRaK6GQragBWcEWrROclwtCiIkmREVnuhaqJXgvw5UNez+w5E0uBpCgLpIxaqlspJRJFpFiRZa5qTQ2tsAwpkswwqMW9L/Uasilyoyy71kmRCmYBPyAHYBoDebGakbpJU1HXiMaGWFuEXX5A+OKQrk3sNSKEy0DKFclyICOFNeDSsqg1YpTyaDIXPy5VskPm+7SLH6dTNDhCXCOWdyehXXJ4W2yl+KdSJfgog7dsirRNEnz5gJwC1llSaKFiUN4KRe9pnVIUz3288kjnQlyhNGLsGEHDolW8ZBUtZRbP+5QvbAds4rs5Y6xiyFQ93yyYTtRK6IU7OwPV66QS8cnU6zkYyJkFR7oRdUnQMEj9Oq/IslT7RGXtQ6bKirYVWiJ2kh1uZb6EpK3NJQmY8OnF74LOGR9RxiMa0WFoiTygwWBBjTQbgBdOaDiknI8tdzxutUJO2WhMRwPIjy44Vm00oWw4oMGYRvyFFu6WsRfSYGLpA5yGYPDP3ALKYjr/msNA5wPq4z/oUx9QQdDyzj4PxtQPQzoMqD8xlnyOCIKT30Nw4Xs4PnHh69n1CNrckgaf8eF+AMtDoEXUOABLwUvtqE9ZfwTbtM2JD195+JUATfWl0KSI+Wy/xsV3ile2D9AnxUqvfX59re8sZV4s5v2FW3jec8skccfy+YJ+Oj0saBP/7DjaT4zCrfMJX+35otvmtpeyA82OVB2oOlJ5oPK4iJNulHHXNq7zQDdufPcvfH+abzzYaVqYiuF+SuHFBmhWsezgxdnBHI44HHFYo/s+Ynj6VuSGhUEb7sqpqLmm6EcHtwSOGQ98dQRwy+UXXFiEZ748tmbrXI+d6iKQQqTbWJUaaj8x8+DSfbxKtHA0ChGEqCVKhkKzaGzVcHUck/NN3J9tXgWzjee5idpBf3O+6K9b+waObl5zPpii0HwYepuboO9OX3JDPo1wB7jh8jHMWzPn0cTayYS6nUnzs51eN616095pWvUWbYnzpaPvYvQyWuBVjK51nyFfjLNW/EthPbYp2sYy391jlm3aAaZVI1wqlIr/4WyZziu6RdFL3Q0ldwbT/25290KxvH6XFzmSCWn3woEX8zN+n+i1ITlfETC23Bn2HP722LrlnpkNUOeZeF+amduO8CxPVkVZ6zytpw6aznnEyDxDPrlmWT5PaSyWDCBjZ1mf5zKV+YOgmaZdJI/Y4DtrYfxcBrvsoz6mWUi8qD+c0Kjd9ebHdIIZ36cGLeh44kU3JuGqlP4guClEg70ov2/M/B2NfB7eLBlWk8f5TeNNXvBNzxrUpysfn0jrNo7jntnMyEHRu77+xjg8zxdsnWu7VMh5G5TaJMXw2RI5cw7x3eE1+wPAwarOLlVLWRrVDuL6+p7Z9whoBlB4yMWeaXU6oedwPL/GlDvhfFuW2ByFe33dWZfo0C/ad7s5BSLvpAU2/9EIf3P49dcDGJ0beGiVVyYxvfOjeVnIZa+LACnq3O+yQT5bxx0a7fL2jP+8m1ukJyFr8X+kvC17m7nmtMs7kXafZwpP7UhpTiMlwo5A47Bo2FWYEHTNaSRi+91YrZkhmoGI6XBJwawMRheE51GJ+97RbZtyHk36pk950OchbV9Kv3yFwj+9QGF7fb6sOvpT1ZFV9dsUyXJVxlmZNjvTLr80KPbPQtrXMqfHDJfUO6j17BQxz+gLfDItDvo73CKomYIEQdBz/8AwZPMmPOjNzjZ0rqWIe+9+/P6Hj+S7t+8/kP/+9jv5D4YThP1W+PQ++Pd4N/wr3kEYr/iuY/rk6n9Ek9t6')))
+          PY
+          git apply --check /tmp/m104.diff
+          git apply /tmp/m104.diff
+          test "$(wc -c <index.html)" = "8014223"
+          test "$(sha256sum index.html | cut -d' ' -f1)" = "6df29b849490729ca7b16cd7aa15522d0fc04e907fd8cbe57b7e554af48359a5"
+          test "$(git hash-object index.html)" = "5256b75c4e52b8ac53b25b3a96690b5dc0092a26"
+          mv index.html mma-career-v222-M104.html
+          git restore index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M104.html
+          git commit -m 'Archive exact locally tested M104 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M104
+          echo "ARCHIVE_SHA=$(git rev-parse HEAD)"
+          echo "CANDIDATE_VERIFIED bytes=8014223 sha256=6df29b849490729ca7b16cd7aa15522d0fc04e907fd8cbe57b7e554af48359a5 blob=5256b75c4e52b8ac53b25b3a96690b5dc0092a26"
