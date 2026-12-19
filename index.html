@@ -1,3 +1,4 @@
+<!-- 222-M94 TAP CONTACT: final tap-out hand follows a reachable painted contact surface, with contact-gated feedback. -->
 <!-- 222-M93 SUBMISSION GRIP: bounded final wrist re-solve against the live receiving pose. -->
 <!-- 222-M92 RECEIVER ROLL: pelvis-centered receiving torso clearance, preserving limb contacts. -->
 <!-- 222-M91 GRIP CONTINUITY: final paired grip with bounded wrist and elbow travel. -->
@@ -11555,6 +11556,33 @@ function submissionGrip93(fs,b,sc,dt){
    if(best!==old){tallyM93.accepted++;tallyM93.byKind[q.kind]++;tallyM93.maxShift=Math.max(tallyM93.maxShift,travel);}
  }
 }
+// M94: the final tapping hand targets a reachable painted body surface.
+// Preserve the chosen contact surface through both taps; do not snap to a different limb.
+const tallyM94={frames:0,accepted:0,before:0,after:0,contactFrames:0,visiblePulses:0,suppressedPulses:0,byTarget:[0,0,0,0,0]};
+window.ringsideMotionM94={diagnostics:()=>({...tallyM94})};
+function finalTap94(fs,b,sc,dt){
+ const q=view.pair;if(!q?.stop||view.rm||!scene.last||!(sc>0)||!(dt>0&&dt<=100)||q.t<.19||q.t>.424)return;
+ const f=fs[1-q.w],r=scene.tap94??={cine:b.cine39,leg:null};
+ if(r.cine!==b.cine39){r.cine=b.cine39;r.leg=null;}
+ const weight=gate(q.t,.19,.224,.398,.424),pulse=q.pulse||0;if(weight<.02)return;
+ const raw=limb(f,0,b,sc),old=f.p.arms[0];
+ if(r.matX===undefined)r.matX=C(raw.tipWorld[0],view.w*.12,view.w*.88);
+ const targetAt=j=>{if(j===4)return [r.matX,view.h*.916-(3+9*(1-pulse))*sc];const l=j<2?limb(f,j,b,sc,true):limb(fs[q.w],j-2,b,sc);const a=j<2?world(f,b,sc,l.origin):l.midWorld,z=j<2?l.midWorld:l.tipWorld;return shift(P(a,z,j<2?.57:.43),0,-(3+9*(1-pulse))*sc);};
+ if(r.leg===null){const targets=(q.kind==='back'?[0,1]:q.kind==='arm'?[0,1,2,3,4]:[0,1,2,3]).map(j=>{const goal=targetAt(j);reach(f,0,goal,b,sc,1);const err=D(limb(f,0,b,sc).tipWorld,goal);f.p.arms[0]=old;return [j,err+.20*D(raw.tipWorld,goal)];});r.leg=targets.sort((a,b)=>a[1]-b[1])[0][0];tallyM94.byTarget[r.leg]++;}
+ const target=targetAt(r.leg),err=D(raw.tipWorld,target)/sc,prior=limb(scene.last[f.i],0,b,sc);
+ if(!Number.isFinite(err))return;
+ let best=old,value=err;
+ const rate=C(dt/16.667,.25,3);
+ for(const k of [1,.72,.42]){
+   f.p.arms[0]=old;reach(f,0,P(raw.tipWorld,target,Math.min(1,weight*20/Math.max(.1,err))*k),b,sc,1);
+   const l=limb(f,0,b,sc),e=D(l.tipWorld,target)/sc;
+   if(!Number.isFinite(e)||e>=value-.01||D(l.midWorld,raw.midWorld)/sc>15*weight+.5||D(l.tipWorld,prior.tipWorld)>Math.max(D(raw.tipWorld,prior.tipWorld),10*sc*rate)+.3*sc)continue;
+   best=f.p.arms[0];value=e;
+ }
+ f.p.arms[0]=best;tallyM94.frames++;tallyM94.before+=err;tallyM94.after+=value;if(best!==old)tallyM94.accepted++;
+ // The contact flash is only drawn when the actual rendered fist reaches the selected surface.
+ if(pulse>.65){if(value<=9){tallyM94.visiblePulses++;if(value<=5)tallyM94.contactFrames++;}else{q.pulse=0;tallyM94.suppressedPulses++;}}
+}
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -11616,6 +11644,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    receiverRoll92(fs,b,sc,now,tr,end,dt);
    finalGrip91(fs,b,sc,now,tr,end,dt);
    submissionGrip93(fs,b,sc,dt);
+   finalTap94(fs,b,sc,dt);
    landingContact90(fs,b,sc,now,tr,end);
    const q88=scene.take9;
    if(tr&&q88?.tr===tr&&q88.support87&&C((now-tr.t)/tr.d)<.43){
@@ -11741,7 +11770,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M93';document.title='FIGHT CAMP — Ver.222-M93';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M94';document.title='FIGHT CAMP — Ver.222-M94';
 })();
 
 </script>

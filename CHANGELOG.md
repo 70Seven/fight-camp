@@ -1,3 +1,11 @@
+## 222-M94 TAP CONTACT — 2026-12-19 JST
+Base main 974663ec2c81bf24ae3214d0f6db46523449941f / index 4ee1f21ed7a67b1b2aa791dbbc8ea033d116d0df.
+Candidate 7,996,894 bytes / SHA-256 f02babfa95cb9bf9f727b6f5e4d9630fe14fea40eaae09b2a07f7c41ade7ccc3 / Git blob db261ef5174d2c04928f2b9259ded9a6e3d37e34.
+- Final decisive submission tap uses a stable reachable target selected from the painted thigh, opponent forearm, or (armbar) mat. Re-solve the tapping hand after paired pose continuity and only display contact flashes near the actual target. Timing, thresholds and target selection independently chosen; no simulation, save schema, or asset changes. First two variants failed to make contact in some poses; discarded.
+- Actual Chromium 390x844 and 320x568 sparring UI: unlocked techniques, stopped clock, opponent HP=1, fixed RNG. All three decisive submissions played full cinema and reached victory/debrief; reduced-motion finish also completed. Same-frame normalized cumulative tap error choke 241.21→26.04, armbar 270.21→52.66, back choke 238.89→31.63; 113/113 correction frames accepted, all 36 sampled pulse frames had residual <=5, none suppressed. 4/4 career state restored byte-exact JSON, zero JS runtime exceptions. 165 scripts retained, only script 163 modified and syntax checked, all 76 embedded image payloads byte identical. These are controlled finish-path and within-frame metrics, not a full body collision or between-version comparison. Initial ordinary AUTO attempt timed out. Native storage file navigation blocked; memory storage substitute; opponent-side finish, official match, weigh-in, injury, succession and iPhone not retested.
+- V242 original absent from mounted files and 214 HTML library entries, archive/transfer refs 404. Bytes/hash unknown, zero parts, not archived or merged. Direct blob upload h2 error; hash-locked reconstruction.
+- Next: enemy-side decisive submission and normal AUTO, full-body release/camera motion and native storage regression.
+
 ## 222-M93 SUBMISSION GRIP — 2026-12-19 JST
 Base main 7937c086bc84752123af6005db58abfc425aa111 / index 78d5eaaaaf795383196b66f8b95a311304204a1a.
 Candidate 7,994,425 bytes / SHA-256 a1674a0941a1124fe8ba02ebe1cbbe51bfe409de9df8761b4edd92ad926a5395 / Git blob 4ee1f21ed7a67b1b2aa791dbbc8ea033d116d0df.
