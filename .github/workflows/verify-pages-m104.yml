@@ -1,0 +1,30 @@
+name: Verify live Pages M104
+on:
+  push:
+    branches: [candidate/222-M104]
+    paths: ['.github/workflows/verify-pages-m104.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify public bytes against exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 18); do
+            if curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?verify=m104-$i" -o /tmp/fc-m104.html; then
+              bytes=$(wc -c </tmp/fc-m104.html)
+              hash=$(sha256sum /tmp/fc-m104.html | cut -d' ' -f1)
+              blob=$(git hash-object /tmp/fc-m104.html)
+              printf 'attempt=%s bytes=%s sha256=%s git_blob=%s\n' "$i" "$bytes" "$hash" "$blob"
+              if [[ "$bytes" = "8014223" && "$hash" = "6df29b849490729ca7b16cd7aa15522d0fc04e907fd8cbe57b7e554af48359a5" && "$blob" = "5256b75c4e52b8ac53b25b3a96690b5dc0092a26" ]]; then
+                echo 'PUBLIC_M104_VERIFIED'
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          exit 1
