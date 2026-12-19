@@ -1,0 +1,34 @@
+name: Verify public M93 Pages bytes
+on:
+  push:
+    branches: ['candidate/222-M93']
+    paths: ['.github/workflows/verify-m93.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check public Pages exact tested artifact
+        shell: bash
+        run: |
+          set -eu
+          for n in $(seq 1 12); do
+            curl -fLsS --max-time 15 "https://70seven.github.io/fight-camp/?v=222-M93&check=$n" -o /tmp/public93.html || true
+            if python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('/tmp/public93.html')
+          assert p.exists()
+          b=p.read_bytes()
+          sha=hashlib.sha256(b).hexdigest()
+          blob=hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          print(len(b),sha,blob)
+          assert len(b)==7994425 and sha=='a1674a0941a1124fe8ba02ebe1cbbe51bfe409de9df8761b4edd92ad926a5395' and blob=='4ee1f21ed7a67b1b2aa791dbbc8ea033d116d0df'
+          print('Public Pages exact M93 verified')
+          PY
+            then exit 0; fi
+            sleep 8
+          done
+          exit 1
