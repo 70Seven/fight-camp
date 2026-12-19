@@ -1,3 +1,4 @@
+<!-- 222-M98 RELEASE CLEARANCE: bounded seated leg clearance after submission. -->
 <!-- 222-M97 CLEAR FINISH: decisive titles move to the existing HUD rail, clear of the fighters. -->
 <!-- 222-M96 FINAL TWO-SHOT: framed victory push and upstage official retreat. -->
 <!-- 222-M95 RISE POST: stable thigh brace during submission release and rise. -->
@@ -11650,6 +11651,39 @@ function finishCamera96(cam,b,fs,w,h,sc,dt,rm){
  return {...cam,zoom:z,tx,ty,shake:0};
 }
 
+// M98: after the hold has released, give the seated fighter room for their
+// knees and ankles without pulling the rising athlete off their support foot.
+const tallyM98={frames:0,accepted:0,before:0,after:0,maxShift:0,player:0,enemy:0};
+window.ringsideMotionM98={diagnostics:()=>({...tallyM98})};
+function clearRise98(fs,b,sc,dt){
+ const q=view.pair;
+ if(!q?.stop||view.rm||!scene.last||!(sc>0)||!(dt>0&&dt<=100))return;
+ const weight=gate(q.t,.49,.58,.76,.84);if(weight<.02)return;
+ const a=fs[q.w],v=fs[1-q.w],away=Math.sign(v.x-a.x)||a.dir;
+ const points=(f,j)=>{const l=limb(f,j,b,sc,true);return [world(f,b,sc,l.origin),l.midWorld,l.tipWorld]};
+ const distance=(p,a,z)=>{const dx=z[0]-a[0],dy=z[1]-a[1],u=C(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[a[0]+u*dx,a[1]+u*dy])/sc};
+ const fixed=[0,1].map(j=>points(a,j));
+ const penalty=p=>fixed.reduce((sum,k)=>sum+[p[1],P(p[1],p[2],.5),p[2]].reduce((n,x)=>n+Math.max(0,8-Math.min(distance(x,k[0],k[1]),distance(x,k[1],k[2])))**2,0),0);
+ const rate=C(dt/16.667,.25,3);
+ for(let j=0;j<2;j++){
+   const raw=points(v,j),before=penalty(raw),old=v.p.legs[j];
+   if(!Number.isFinite(before)||before<.01)continue;
+   const prior=points(scene.last[v.i],j);let best=old,value=before,move=0;
+   for(const dx of [5,10,15])for(const dy of [0,-3]){
+     v.p.legs[j]=old;
+     const goal=shift(raw[2],away*dx*sc*weight,dy*sc*weight);
+     leg(v.p,j,loc(v,b,sc,goal));
+     const next=points(v,j),score=penalty(next),shifted=D(raw[2],next[2])/sc;
+     if(!Number.isFinite(score)||score>=value-.01||shifted>15*weight+.5||D(raw[1],next[1])/sc>10*weight+.5)continue;
+     if(next[2][1]>Math.max(raw[2][1],view.h*.916)+.3*sc||next[1][1]>Math.max(raw[1][1],view.h*.916)+.3*sc)continue;
+     if(D(next[2],prior[2])>Math.max(D(raw[2],prior[2]),8*sc*rate)+.3*sc)continue;
+     best=v.p.legs[j];value=score;move=shifted;
+   }
+   v.p.legs[j]=best;tallyM98.frames++;tallyM98.before+=before;tallyM98.after+=value;tallyM98[q.w?'enemy':'player']++;
+   if(best!==old){tallyM98.accepted++;tallyM98.maxShift=Math.max(tallyM98.maxShift,move);}
+ }
+}
+
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -11712,6 +11746,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    finalGrip91(fs,b,sc,now,tr,end,dt);
    submissionGrip93(fs,b,sc,dt);
    finalTap94(fs,b,sc,dt);
+   clearRise98(fs,b,sc,dt);
    risePost95(fs,b,sc,dt);
    landingContact90(fs,b,sc,now,tr,end);
    const q88=scene.take9;
@@ -11838,7 +11873,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M97';document.title='FIGHT CAMP — Ver.222-M97';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M98';document.title='FIGHT CAMP — Ver.222-M98';
 })();
 
 </script>

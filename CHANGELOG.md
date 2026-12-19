@@ -1,3 +1,11 @@
+## 222-M98 RELEASE CLEARANCE — 2026-12-19 JST
+Base main b16614ccda3f30c7e80a6e50aeced70782322824 / index e53f551652c31700c9a52182d47d63f436f13b6e.
+Candidate 8,004,506 bytes / SHA-256 26b6071fab50edbcaf0f68f0ef51ec303ed312dcca1fbd9bf366db080304f704 / Git blob 15f5c993397a3fe7d418d04316bcb332af12a338.
+- After decisive submission release, select bounded seated-fighter ankle targets to reduce projected proximity to winner's knee/shin segments, without moving winner support feet. Reject increasing overlap score, excessive knee/ankle motion, or excessive floor penetration. Gate envelope, thresholds and candidate directions independently chosen. No gameplay or save schema changes; no full-body redesign. 76 embedded image payloads identical, only script 163 changed, Node syntax check passed.
+- Actual Chromium 390x844 player choke and 320x568 enemy choke, stopped clock, HP=1, fixed RNG, direct engine action. Both correct debrief; same-frame cumulative projected proximity penalties 1585.86→1297.67 and 1709.88→1379.84, 72/134 eligible leg samples accepted. Not between-version or full-body collision measurements. Ordinary AUTO via UI x4: KO victory 21 sec, HP84 ST50, 6/8 attacks. All three exact career restoration in memory, no page exceptions. Native storage file navigation blocked; memory substitute. Reduced-motion branch guard retained, not retested; other submissions, official bouts, weight, injury, succession, old save import and actual iPhone not retested.
+- V242 original not found in mounted files or 214 HTML library entries; archive and transfer refs unavailable. Bytes/hash unknown, zero parts, not archived or merged.
+- Next: whole-body authored rise, final leg overlap and real-device regression.
+
 ## 222-M97 CLEAR FINISH — 2026-12-19 JST
 Base main 26d2e962b22ced47d802cd03b5ae982b547bd5c3 / index e7a79627a6caf2ea31eb0627c069c62f4f72d2e4.
 Candidate 8,002,297 bytes / SHA-256 b2c5503496ef2916a9ce289cb54df63e54f429736420d625d79b9162b65e5466 / Git blob e53f551652c31700c9a52182d47d63f436f13b6e.
