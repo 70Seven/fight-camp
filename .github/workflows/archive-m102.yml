@@ -1,0 +1,62 @@
+name: Archive locally tested M102
+on:
+  push:
+    branches: [candidate/222-M102]
+    paths: ['.github/workflows/archive-m102.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify candidate
+        run: |
+          git fetch origin main --depth=1
+          test "$(git rev-parse origin/main)" = "ee213ed7db71b1d0dd8f4200de874a70fd42e928"
+          echo "BASE_TREE=$(git rev-parse origin/main^{tree})"
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='a177d605ef60a6dcd56225eac6918e28b3f979ce83f1fd6dbdc0e03b84387cf0'
+          s=raw.decode()
+          def replace(a,b):
+           global s
+           assert s.count(a)==1,(a[:80],s.count(a))
+           s=s.replace(a,b,1)
+          replace("(m==='判定'?2300:2650);b.cine39", "(m==='判定'?2300:m==='一本'?3500:2650);b.cine39")
+          replace('function finishPhaseM4(ct,contact){', '''// M102: give the release and full-body rise their own time, then let the
+          // finished pose read before the debrief. Hold/tap timing is the M101 timing.
+          function submissionPhase102(elapsed,duration){
+           if(duration<3000)return C(elapsed/duration);
+           const keys=[[0,0],[1124,.424],[2630,.825],[3020,.965],[duration,1]];
+           for(let j=1;j<keys.length;j++)if(elapsed<=keys[j][0]){
+             const [a,p]=keys[j-1],[z,q]=keys[j];return L(p,q,C((elapsed-a)/(z-a)));
+           }
+           return 1;
+          }
+          const tallyM102={frames:0,release:0,rise:0,salute:0,hold:0,firstHold:null,lastHold:null};
+          window.ringsideMotionM102={phase:submissionPhase102,diagnostics:()=>({...tallyM102})};
+          function finishPhaseM4(ct,contact){''')
+          replace('const ct=stop?C((now-e.start)/e.duration):0;', 'const ct=stop?submissionPhase102(now-e.start,e.duration):0;')
+          replace('q.contactPhase=C((m.t+m.d*c-e.start)/e.duration,.035,.31);','q.contactPhase=C(submissionPhase102(m.t+m.d*c-e.start,e.duration),.035,.31);')
+          replace('if(stop&&ct>.424)return separateM2(q,a,v,b,sc,ct);','''if(stop&&ct>.424){
+             tallyM102.frames++;if(ct<.579)tallyM102.release++;else if(ct<.825)tallyM102.rise++;else if(ct<.965)tallyM102.salute++;else {tallyM102.hold++;const elapsed=now-e.start;if(tallyM102.firstHold===null)tallyM102.firstHold=elapsed;tallyM102.lastHold=elapsed;}
+             return separateM2(q,a,v,b,sc,ct);
+           }''')
+          replace("const ko=e.m==='KO/TKO',u=view.rm?1:t,settled=u>.71;\n const phase=!ko&&view.pair?.stop&&Number.isFinite(view.pair.t)?view.pair.t:u;", "const ko=e.m==='KO/TKO',u=view.rm?1:t;\n const phase=!ko&&view.pair?.stop&&Number.isFinite(view.pair.t)?view.pair.t:u,settled=(ko?u:phase)>.71;")
+          replace("logo.textContent='222 M101';document.title='FIGHT CAMP — Ver.222-M101';","logo.textContent='222 M102';document.title='FIGHT CAMP — Ver.222-M102';")
+          s='<!-- 222-M102 FINISH BEAT: preserve tap timing, give the full-body rise time and hold the completed salute. -->\n'+s
+          data=s.encode()
+          assert len(data)==8011138
+          assert hashlib.sha256(data).hexdigest()=='98d4ee8a6ce9b9df062bbf68dfe55d1004c8cbbb64de96015169c8f7237b6b65'
+          assert hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()=='9cc06a4e0f95f69724fc615813dc283667de8db3'
+          Path('mma-career-v222-M102.html').write_bytes(data)
+          print('VERIFIED M102',len(data),hashlib.sha256(data).hexdigest())
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M102.html
+          git commit -m 'Archive exact locally tested M102 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M102
