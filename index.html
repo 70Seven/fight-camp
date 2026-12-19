@@ -10100,6 +10100,13 @@ function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearAr
      const raise=step(A(legs[1].origin,legs[1].mid)-p.angle,1.22,.39);
      shape(ctx,[[110,55],[396,55],[396,372-10*raise],[320,435-39*raise],
        [269,455-23*raise],[245,446-19*raise],[226,454],[168,391],[110,381]]);ctx.clip()
+   }else if(view.end&&!view.rm&&view.pair?.stop&&f.i!==view.pair.w&&view.pair.t>.54){
+     // M103: smoothly remove the redundant standing shorts panel during
+     // seated recovery. The moving thigh cuffs remain underneath the belt.
+     const lift=step(A(legs[1].origin,legs[1].mid)-p.angle,1.22,.39);
+     const old=[[110,50],[396,50],[396,510-113*roll],[333,505-66*roll],[272,508-50*roll],[235,507],[226,507],[168,507],[110,507]];
+     const seam=[[110,50],[396,50],[396,372-10*lift],[320,435-39*lift],[269,455-23*lift],[245,446-19*lift],[226,454],[168,391],[110,381]];
+     shape(ctx,old.map((pt,i)=>P(pt,seam[i],step(view.pair.t,.54,.72))));ctx.clip();
    }else if(!view.end&&!view.rm&&(view.seam68||0)>.005){
      // Corresponding vertices on the old roll mask and the shaped seam.
      // A single opaque clip morphs with the posture, including reversals.
@@ -10998,8 +11005,14 @@ function separateM2(q,a,v,b,sc,t){
  // endpoints after the brace so the final pose does not drift back.
  const oldSeat=pose(v,far,15,-.317+bend,.37,[[47,719],[439,601]],[[471,704],[618,701]]);
  const brace=captureActor(def);blendActor(brace,oldSeat,step(.555,q.releaseAt,.677));
- const seated=pose(v,far+d*6*sc,15,-.26+bend,.37,[[47,719],[439,601]],[[365,696],[490,704]]);
- const tired=pose(v,far+d*6*sc,14,-.034,.379,[[135,706],[432,568]],[[365,696],[490,704]]);
+ // M103: a braced, knees-up recovery silhouette. Author explicit knee
+ // bend directions instead of inheriting the submission lock's IK hints.
+ const seated=pose(v,far+d*6*sc,18,-.15+bend,.29,[[52,720],[400,564]],[[365,704],[475,708]]);
+ const tired=pose(v,far+d*6*sc,17,.06,.31,[[116,710],[398,548]],[[365,704],[475,708]]);
+ for(const z of [seated,tired]){
+   z.p.legs[0].hint=[320,490];z.p.legs[1].hint=[460,500];
+   z.p.arms[0].hint=[90,577];z.p.arms[1].hint=[421,491];
+ }
  poseAt(v,[[q.releaseAt,def],[.555,brace],[.665,seated],[1,tired]]);
  // The upper athlete clears the other fighter before the winner straightens up.
  const arch=gate(t,q.releaseAt,.535,.549,.67);
@@ -11966,7 +11979,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M102';document.title='FIGHT CAMP — Ver.222-M102';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M103';document.title='FIGHT CAMP — Ver.222-M103';
 })();
 
 </script>
