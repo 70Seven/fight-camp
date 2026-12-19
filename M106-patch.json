@@ -1,0 +1,22 @@
+{
+  "base_sha256": "bf84c4989ea9cea6d3b4b173919ac612d004a4394d53c92375c6930223f9ba1e",
+  "candidate_sha256": "bba2c7ee8d5d7fd16c59c7f81d06aca94be139327d34d987d268c292ed76211d",
+  "changes": [
+    [
+      "// M91: the shared pose limiter may detach a hand after M11.",
+      "// M106: the receiver's airborne feet travel along a coordinated escape arc.\n// Preserve the early support leg and fade back into the existing mat pose.\n// Evaluate projected leg segments (not a 3D collision solver); retain the\n// authored pose if the arc cannot improve clearance within the motion budget.\nconst tallyM106={frames:0,accepted:0,before:0,after:0,maxAnkle:0,maxKnee:0};\nwindow.ringsideMotionM106={diagnostics:()=>({...tallyM106})};\nfunction driveClear106(fs,b,sc,now,tr,end,dt){\n if(end||view.rm||tr?.kind56!=='takedown'||tr.kind51||tr.to!==3||!(sc>0)||!scene.last||!(dt>0&&dt<=100))return;\n const u=C((now-tr.t)/tr.d),w=gate(u,.32,.46,.59,.77);\n if(w<.01)return;\n const a=fs[tr.actor56],v=fs[1-tr.actor56],prev=scene.last[v.i];\n if(!prev||prev.dir!==v.dir)return;\n const points=(f,j)=>{const l=limb(f,j,b,sc,true);return [world(f,b,sc,l.origin),l.midWorld,l.tipWorld]};\n const other=[0,1].map(j=>points(a,j));\n const dist=(p,x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],t=C(((p[0]-x[0])*dx+(p[1]-x[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[x[0]+t*dx,x[1]+t*dy])/sc};\n const samples=p=>[P(p[0],p[1],.65),p[1],P(p[1],p[2],.5),p[2]];\n const penalty=(p,k)=>samples(p).reduce((n,x)=>n+Math.max(0,8-Math.min(dist(x,k[0],k[1]),dist(x,k[1],k[2])))**2,0);\n const score=p=>p.reduce((n,l)=>n+other.reduce((m,k)=>m+penalty(l,k)+penalty(k,l),0),0)+.35*(penalty(p[0],p[1])+penalty(p[1],p[0]));\n const raw=[0,1].map(j=>points(v,j)),last=[0,1].map(j=>points(prev,j)),before=score(raw);\n if(!Number.isFinite(before)||before<.05)return;\n const old=v.p.legs.slice(),away=a.dir,weights=[w*step(u,.41,.53),w];\n const ticks=C(dt/16.667,.25,5),cap=10*sc*Math.sqrt(b.speed34||1)*(ticks<=1?ticks:Math.pow(ticks,.70));\n const floor=view.h*.916;\n let best=old,value=before,ankle=0,knee=0;\n // Two staggered trajectories keep the feet from sweeping through each other.\n // The receiver's far foot leaves first; the rear support is not edited until .41.\n for(const factor of [1,.5,.25]){\n   v.p.legs=old.slice();\n   for(let j=0;j<2;j++)if(weights[j]>.01){\n     const goal=shift(raw[j][2],away*(j?13:8)*sc*weights[j]*factor,-(j?4:9)*sc*weights[j]*factor);\n     leg(v.p,j,loc(v,b,sc,goal));\n   }\n   const z=[0,1].map(j=>points(v,j)),s=score(z);\n   const an=Math.max(...z.map((p,j)=>D(p[2],raw[j][2])/sc)),kn=Math.max(...z.map((p,j)=>D(p[1],raw[j][1])/sc));\n   if(!Number.isFinite(s+an+kn)||s>=value-.02||an>14||kn>10)continue;\n   if(z.some((p,j)=>[1,2].some(k=>p[k][1]>Math.max(floor,raw[j][k][1])+.15*sc||D(p[k],last[j][k])>Math.max(cap,D(raw[j][k],last[j][k]))+.15*sc)))continue;\n   best=v.p.legs.slice();value=s;ankle=an;knee=kn;\n }\n v.p.legs=best;tallyM106.frames++;tallyM106.before+=before;tallyM106.after+=value;\n if(best!==old){tallyM106.accepted++;tallyM106.maxAnkle=Math.max(tallyM106.maxAnkle,ankle);tallyM106.maxKnee=Math.max(tallyM106.maxKnee,knee)}\n}\n// M91: the shared pose limiter may detach a hand after M11."
+    ],
+    [
+      "   finalGrip91(fs,b,sc,now,tr,end,dt);",
+      "   driveClear106(fs,b,sc,now,tr,end,dt);\n   finalGrip91(fs,b,sc,now,tr,end,dt);"
+    ],
+    [
+      "222 M105",
+      "222 M106"
+    ],
+    [
+      "Ver.222-M105",
+      "Ver.222-M106"
+    ]
+  ]
+}
