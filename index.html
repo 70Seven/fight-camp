@@ -10291,6 +10291,28 @@ function takeDepth26(){
  const artA=art(a,b.o),artV=art(v,b.o);if(!artA||!artV)return null;
  return {a,v,...layers,artA,artV};
 }
+// M107: keep the receiver's near forearm visible when it frames the
+// incoming athlete's upper body. Split only the distal limb, exactly once.
+// A transition-local latch avoids flicker as the two silhouettes cross.
+const tallyM107={frames:0,split:0,enters:0,exits:0,player:0,enemy:0};
+window.ringsideMotionM107={diagnostics:()=>({...tallyM107})};
+function receiverFrame107(a,v,b,sc){
+ const tr=view.tr;if(!tr||view.rm||view.end||!(sc>0))return false;
+ const u=C((view.now-tr.t)/tr.d),f=view.fs[a],op=view.fs[v];
+ const arm=limb(op,0,b,sc),hip=world(f,b,sc,rot(f.p,R.hip)),neck=world(f,b,sc,rot(f.p,R.neck));
+ const chest=P(hip,neck,.66),face=head(f,b,sc),tip=arm.tipWorld,elbow=arm.midWorld;
+ const gap=segmentGap29(elbow,tip,chest,neck)/sc;
+ const upper=D(tip,chest)/sc,headGap=D(tip,face)/sc;
+ const q=scene.frame107?.tr===tr?scene.frame107:{tr,split:false};
+ const was=q.split;
+ const phase=u>.18&&u<.68;
+ // The hand must be on the upper torso, not passing through the hip or face.
+ q.split=phase&&Number.isFinite(gap+upper+headGap)&&gap<(was?19:14)&&upper<(was?38:32)&&headGap>(was?7:10);
+ scene.frame107=q;tallyM107.frames++;
+ if(q.split){tallyM107.split++;tallyM107[a===0?'player':'enemy']++;if(!was)tallyM107.enters++;}
+ else if(was)tallyM107.exits++;
+ return q.split;
+}
 window.ringsideMotionM26={diagnostics:()=>({...tallyM26})};
 const drawBase=rig41.draw;
 rig41.draw=function(ctx,x,y,dir,sc,p,col,i,opp){
@@ -10303,8 +10325,10 @@ rig41.draw=function(ctx,x,y,dir,sc,p,col,i,opp){
    if((w!==0&&w!==1)||(legW!==0&&legW!==1))tallyM85.fractional++;
    if(legW>0)renderSkin(ctx,view.fs[a],artA,b,sc,7);
    if(w>0)renderSkin(ctx,view.fs[a],artA,b,sc,6);
-   renderSkin(ctx,view.fs[v],artV,b,sc);
+   const frame107=receiverFrame107(a,v,b,sc);
+   renderSkin(ctx,view.fs[v],artV,b,sc,0,1,1,frame107?'upper':true);
    renderSkin(ctx,view.fs[a],artA,b,sc,0,1-w,1-legW);
+   if(frame107)renderSkin(ctx,view.fs[v],artV,b,sc,9);
    if(w>0){tallyM26.split++;tallyM26.peak=Math.max(tallyM26.peak,w)}
    if(legW>0){tallyM29.split++;tallyM29.peak=Math.max(tallyM29.peak,legW)}
    afterActors(ctx,view);return
@@ -12071,7 +12095,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M106';document.title='FIGHT CAMP — Ver.222-M106';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M107';document.title='FIGHT CAMP — Ver.222-M107';
 })();
 
 </script>
