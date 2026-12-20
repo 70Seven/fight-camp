@@ -1,0 +1,40 @@
+name: Verify M112 published bytes
+on:
+  push:
+    branches: ['candidate/222-M112']
+    paths: ['.github/workflows/verify-m112.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare live Pages and archived candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=59cae8b0d70a7ff696a0ce4ea0fc68c3e8ba4a788abdf598cccb6d674f277c1a
+          test "$(sha256sum mma-career-v222-M112.html | cut -d' ' -f1)" = "$expected"
+          git fetch origin main
+          test "$(git rev-parse origin/main:index.html)" = "7d04d83e43e4f0538b9ddf7c0ca42a489f74e91d"
+          for i in $(seq 1 20); do
+            if curl -fsSL --max-time 30 "https://70seven.github.io/fight-camp/?v=222-M112-check-$i" -o /tmp/fc112-live.html && test "$(sha256sum /tmp/fc112-live.html | cut -d' ' -f1)" = "$expected"; then
+              {
+                date -u +'%Y-%m-%dT%H:%M:%SZ'
+                echo 'Pages SHA-256 matches candidate and main'
+                sha256sum /tmp/fc112-live.html
+                git hash-object /tmp/fc112-live.html
+                wc -c /tmp/fc112-live.html
+              } | tee PAGES-M112-verified.txt
+              git config user.name 'github-actions[bot]'
+              git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+              git add PAGES-M112-verified.txt
+              git commit -m 'Record M112 public Pages byte verification'
+              git push origin HEAD:refs/heads/candidate/222-M112
+              exit 0
+            fi
+            sleep 12
+          done
+          echo 'Pages did not match candidate within verification window'
+          exit 1
