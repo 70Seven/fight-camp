@@ -10888,6 +10888,8 @@ togglePause=function(){
 // V222-M2. Keep the pair in the same local frame while the camera follows the mat.
 // The game chooses fighter, contact, guard, score and stoppage. These keys only draw them.
 const holdsM2=new WeakMap();
+const tallyM129={starts:0,frames:0,settled:0};
+window.ringsideMotionM129={diagnostics:()=>({...tallyM129})};
 const tallyM31={releaseFrames:0,settled:0,handoffs:0};
 // Never return to a captured entry pose: it may be a raised striking arm or
 // the recoil of the previous hit. Build the ordinary settled ground pair
@@ -11005,6 +11007,16 @@ function pairedMat(fs,b,sc,now,tr,live,end){
  const base=stop?q.stopBase:q.base;
  const release=stop?0:step(t,hit?.653:.443,hit?.93:.836),settled=release>0?settledPair31(fs,b,sc,now):null;
  if(settled){tallyM31.releaseFrames++;if(release>=1)tallyM31.settled++;scene.matReturn=now-120*release;scene.release31={a:m,pos:b.pos,until:m.t+m.d+160};}
+ // M129: the release owns one complete pair pose. Do not unwind the
+ // extension back through the entry pose while also blending to mount.
+ // Start with the last actually painted pair, including both grip solves.
+ if(bar&&!stop&&settled&&(hit||t>=.58)&&q.lastPhase!==undefined&&scene.last){
+   if(!q.release129){q.release129={pose:scene.last.map(captureActor),from:Math.min(t,hit?.90:.806),load:gate(q.lastPhase,0,.46,hit?.653:.443,hit?.99:.836)};tallyM129.starts++;}
+   const r=q.release129,u=step(t,Math.max(hit?.653:.58,r.from),hit?.93:.836);
+   for(const f of fs){const start=r.pose[f.i];f.x=start.x;f.y=start.y;f.p=clone(start.p);blendActor(f,settled[f.i],u);}
+   view.pair={w:i,kind,load:r.load*(1-u),layer:r.load*(1-u)>.42,pulse:0,hit,stop,t,release129:true};
+   tallyM129.frames++;if(u>=1)tallyM129.settled++;q.lastPhase=t;return;
+ }
  for(const f of fs){
     const leader=f===a;
     let target=leader?A0:B0;
@@ -11078,6 +11090,7 @@ function pairedMat(fs,b,sc,now,tr,live,end){
    land[1]=Math.min(floor-4*sc,land[1]);
    reach(v,0,shift(land,0,(-11+11*pulse)*sc),b,sc,tap);
  }
+ q.lastPhase=t;
  view.pair={w:i,kind,load,layer:(back||bar||!top)&&load>.42,pulse,hit,stop,t};
 }
 const originalAfterM2=afterActors;
@@ -11847,7 +11860,7 @@ window.ringsideMotionM93={diagnostics:()=>({...tallyM93,byKind:{...tallyM93.byKi
 const tallyM126={guardFrames:0,regripSuppressed:0};
 window.ringsideMotionM126={diagnostics:()=>({...tallyM126})};
 function submissionGrip93(fs,b,sc,dt){
- const q=view.pair;if(!q||q.stop||view.rm||!(sc>0)||!(dt>0&&dt<=100))return;
+ const q=view.pair;if(!q||q.stop||q.release129||view.rm||!(sc>0)||!(dt>0&&dt<=100))return;
  // M125's escape authoring must not be undone by the older late grip pass.
  // Preserve pre-contact reach and all successful submission paths.
  if(q.kind==='arm'&&!q.hit&&q.t>=.351){tallyM126.regripSuppressed++;return;}
@@ -12248,7 +12261,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M128';document.title='FIGHT CAMP — Ver.222-M128';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M129';document.title='FIGHT CAMP — Ver.222-M129';
 })();
 
 </script>
