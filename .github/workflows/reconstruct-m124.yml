@@ -1,0 +1,37 @@
+name: Reconstruct tested M124 candidate
+on:
+  push:
+    branches: [candidate/222-M124]
+    paths: ['.github/workflows/reconstruct-m124.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify base and reconstruct exact locally tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='6d373af9baa70d270a887e192c88aebb332170034da29da966f8e631fb83ab7b'
+          s=raw.decode('utf-8')
+          changes=[["nearArm=true){\n const p=f.p,id=body46","nearArm=true,farDistal=true){\n const p=f.p,id=body46"],["if(farSide)farPass(()=>lower(1));","if(farSide&&farDistal)farPass(()=>lower(1));"],["if(!farSide&&behindFace)farPass(()=>lower(1));","if(!farSide&&behindFace&&farDistal)farPass(()=>lower(1));"],["if(!farSide&&!behindFace)farPass(()=>lower(1));","if(!farSide&&!behindFace&&farDistal)farPass(()=>lower(1));"],["if(layer===9){lower(0);ctx.restore();return}","if(layer===9){lower(0);ctx.restore();return}\n // M124: separated near leg and gripping arms, with a single owner per limb.\n if(layer===10){legLayer(0);ctx.restore();return}\n if(layer===11){lower(1);upper(0);lower(0);ctx.restore();return}"],["draw(a,1);renderSkin(ctx,view.fs[v],other,view.b,sc,0,1,1,'upper');draw(a,2);draw(v,3);","if(view.pair.kind==='arm'){\n       // The held forearm is j=1 (pairedMat). Paint it between the near\n       // thigh and the gripping hands, not behind the entire attacker.\n       // Keep the free arm in the same foreground layer as before.\n       draw(a,1);renderSkin(ctx,view.fs[v],other,view.b,sc,0,1,1,'upper',false);\n       draw(a,10);draw(v,5);draw(a,11);draw(v,3);\n     }else{\n       draw(a,1);renderSkin(ctx,view.fs[v],other,view.b,sc,0,1,1,'upper');draw(a,2);draw(v,3);\n     }"],["logo.textContent='222 M123';document.title='FIGHT CAMP — Ver.222-M123';","logo.textContent='222 M124';document.title='FIGHT CAMP — Ver.222-M124';"]]
+          for a,b in changes:
+              assert s.count(a)==1,a
+              s=s.replace(a,b)
+          data=s.encode('utf-8')
+          assert len(data)==8026499
+          assert hashlib.sha256(data).hexdigest()=='b89570d6ee068a875ea2d74fe8833a14d5fe3d43ca79b4a541969098cf84fd12'
+          assert hashlib.sha1(b'blob '+str(len(data)).encode()+bytes([0])+data).hexdigest()=='158696a35091d81f436c87a9434c3851bff548c5'
+          Path('mma-career-v222-M124.html').write_bytes(data)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M124.html
+          git commit -m 'Archive exact tested M124 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M124
