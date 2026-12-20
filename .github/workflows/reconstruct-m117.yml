@@ -1,0 +1,40 @@
+name: Reconstruct M117 verified candidate
+on:
+  push:
+    branches: ['candidate/222-M117']
+    paths: ['.github/workflows/reconstruct-m117.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact tested bytes
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,subprocess,pathlib
+          b=subprocess.check_output(['git','show','d7662a22921476edab88b32339ef0fc211d6f866:index.html'])
+          assert hashlib.sha256(b).hexdigest()=='e25dfe9bc6e599705f7a005ceb9785fdeaae70b99b0c2d151e6dcaba72e59399'
+          s=b.decode()
+          changes=json.loads("[[\"const g=b.range===3,groundMix=\",\"const takePhase=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3?clip35((elapsed-tr.t)/tr.d):blendT;const g=b.range===3,groundMix=\"],[\"takePose56(old,p,tr,i,blendT)\",\"takePose56(old,p,tr,i,takePhase)\"],[\"pair56(fighters,b,sc,elapsed,tr,blendT,rm,!!end)\",\"pair56(fighters,b,sc,elapsed,tr,takePhase,rm,!!end)\"],[\"window.scramble116?.frame(fighters,b,sc,w,h,elapsed,dt,tr,rm,!!end);\",\"// M117: successful takedown entry/settle is owned by director101's final painted pair, not the earlier synthetic-pose bridge.\\n   if(tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3)window.scramble116?.reset();else window.scramble116?.frame(fighters,b,sc,w,h,elapsed,dt,tr,rm,!!end);\"],[\"logo.textContent='222 M116';document.title='FIGHT CAMP — Ver.222-M116';\",\"logo.textContent='222 M117';document.title='FIGHT CAMP — Ver.222-M117';\"]]")
+          for a,b in changes:
+              assert s.count(a)==1,a
+              s=s.replace(a,b)
+          b=s.encode()
+          assert len(b)==8023103
+          assert hashlib.sha256(b).hexdigest()=='d2bebc1f540df1783f1bafb5fc44f405456833f707ee6d85edc2094cb1dff555'
+          assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()=='425e5a1b225a3275bb5d6dc9da3a62f383c5581d'
+          pathlib.Path('mma-career-v222-M117.html').write_bytes(b)
+          print(len(b),hashlib.sha256(b).hexdigest())
+          
+          PY
+      - name: Archive only verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M117.html
+          git commit -m 'Archive exact M117 candidate'
+          git push origin HEAD:candidate/222-M117
