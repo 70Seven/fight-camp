@@ -1,0 +1,40 @@
+name: Rebuild exact M129 tested HTML
+on:
+  push:
+    branches: ['candidate/222-M129']
+    paths: ['.github/workflows/fc-rebuild-m129.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify base and reconstruct candidate
+        run: |
+          python3 - <<'PY'
+          import subprocess, json, hashlib
+          from pathlib import Path
+          m=json.loads(Path('M129-patch.json').read_text())
+          b=subprocess.check_output(['git','show','3f30a3263eb86a05920ddad012e978f2b9262512:index.html'])
+          assert hashlib.sha256(b).hexdigest()==m['base_sha256']
+          s=b.decode('utf-8')
+          for a,z in m['changes']:
+              assert s.count(a)==1
+              s=s.replace(a,z,1)
+          d=s.encode('utf-8')
+          assert len(d)==m['bytes']
+          assert hashlib.sha256(d).hexdigest()==m['sha256']
+          assert hashlib.sha1(('blob %d\\0'%len(d)).replace('\\0',chr(0)).encode()+d).hexdigest()==m['blob']
+          p=Path('mma-career-v222-M129.html')
+          assert not p.exists()
+          p.write_bytes(d)
+          PY
+          test "$(git hash-object mma-career-v222-M129.html)" = 15fcdab42876e7cc896019ef3c6827ad5636a887
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M129.html
+          git commit -m 'Archive exact tested M129 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M129
