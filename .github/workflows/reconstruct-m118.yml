@@ -1,0 +1,61 @@
+name: Reconstruct exact tested M118
+on:
+  push:
+    branches: ['candidate/222-M118']
+    paths: ['.github/workflows/reconstruct-m118.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='d2bebc1f540df1783f1bafb5fc44f405456833f707ee6d85edc2094cb1dff555'
+          s=b.decode()
+          old=' const goal=active&&(scene.inStand7||view.support66&&view.mount61!=null)?1:0;'
+          new=""" // M118: keep the articulated shorts seam through a successful shot and its
+           // landing. Both thigh cuffs already follow their bones; restoring the rigid
+           // standing panel during the fall paints a second pair of shorts over them.
+           const take=view.tr?.kind56==='takedown'&&!view.tr.kind51&&view.tr.to===3;
+           const settling=!view.tr&&!!scene.take9?.land&&view.b.range===3;
+           const goal=active&&(scene.inStand7||take||settling||view.support66&&view.mount61!=null)?1:0;
+           if(active&&(take||settling))tallyM118.seamFrames++;"""
+          assert s.count(old)==1
+          s=s.replace(old,new)
+          old=' const arms=[0,1].map(j=>limb(f,j,b,sc)),legs=[0,1].map(j=>limb(f,j,b,sc,true));'
+          new=""" // M118: all opaque layer passes in a frame share the final painted rig.
+           // Never reuse across frames, or during mutable simulation/IK work.
+           const cache=view.skin118??=new WeakMap();
+           let bones=cache.get(f);
+           if(!bones||bones.p!==p){bones={p,arms:[0,1].map(j=>limb(f,j,b,sc)),legs:[0,1].map(j=>limb(f,j,b,sc,true))};cache.set(f,bones);tallyM118.rigSolves+=4;}
+           else tallyM118.reusedSolves+=4;
+           const {arms,legs}=bones;"""
+          i=s.index('function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearArm=true)')
+          j=s.index(old,i)
+          s=s[:j]+s[j:].replace(old,new,1)
+          old='const tallyM68={frames:0,transition:0,intermediate:0,maxStep:0};'
+          assert s.count(old)==1
+          s=s.replace(old,old+'\nconst tallyM118={seamFrames:0,rigSolves:0,reusedSolves:0};\nwindow.ringsideMotionM118={diagnostics:()=>({...tallyM118})};')
+          s=s.replace('222 M117','222 M118').replace('222-M117','222-M118')
+          b=s.encode()
+          assert len(b)==8024006
+          assert hashlib.sha256(b).hexdigest()=='6ab15293323425a8a2e5adf99dc8a2323a60d5dc58206bdce1c75a81b486f345'
+          assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()=='fe9b5304dccde706a02abcedc706a74910361d20'
+          Path('mma-career-v222-M118.html').write_bytes(b)
+          print('Exact tested candidate verified')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M118.html
+          git commit -m 'Archive exact tested M118 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M118
