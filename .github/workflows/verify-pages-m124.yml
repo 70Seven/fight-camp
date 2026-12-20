@@ -1,0 +1,30 @@
+name: Verify published M124 bytes
+on:
+  push:
+    branches: [candidate/222-M124]
+    paths: ['.github/workflows/verify-pages-m124.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check public Pages file matches tested M124
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=b89570d6ee068a875ea2d74fe8833a14d5fe3d43ca79b4a541969098cf84fd12
+          for i in $(seq 1 24); do
+            if curl -fLsS --max-time 30 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?v=222-M124&attempt=$i" -o /tmp/game.html; then
+              actual=$(sha256sum /tmp/game.html | cut -d' ' -f1)
+              echo "attempt=$i bytes=$(wc -c </tmp/game.html) sha256=$actual"
+              if [ "$actual" = "$expected" ]; then
+                git hash-object /tmp/game.html | grep -x 158696a35091d81f436c87a9434c3851bff548c5
+                grep -Fq 'FIGHT CAMP — Ver.222-M124' /tmp/game.html
+                date -u '+verified %Y-%m-%d %H:%M:%S UTC'
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          exit 1
