@@ -3350,7 +3350,13 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
   const entry=a?pose(old,.57,40,111,[[[375,390],[290,347]],[[433,387],[359,335]]],[[[95,701],[164,591]],[[383,697],[370,586]]],-.14):pose(old,-.23,-21,45,[[[282,323],[205,290]],[[361,343],[333,288]]],[[[89,701],[126,564]],[[375,695],[394,552]]],.08);
   const drive=a?pose(p,.79,24,158,[[[402,487],[302,411]],[[455,496],[386,424]]],[[[122,710],[167,650]],[[377,703],[354,603]]],-.06):pose(p,-.89,-22,168,[[[214,438],[179,408]],[[316,449],[289,385]]],[[[423,674],[357,548]],[[455,690],[405,573]]],.15);
   const land=a?pose(p,1.10,6,214,[[[382,625],[301,571]],[[438,607],[395,536]]],[[[132,713],[156,677]],[[365,714],[344,674]]],-.08):pose(p,-1.51,-10,305,[[[180,603],[205,647]],[[235,601],[274,651]]],[[[459,705],[365,573]],[[504,714],[432,595]]],.03);
-  stats.take++;return path([[0,old],[.19,load],[.43,entry],[.66,drive],[.86,land],[1,p]],t);
+  // M110: the active V87 rig owns the full-body sequence. The earlier V56
+  // M109 key was shadowed by this function. Stage hip catch and shoulder
+  // landing separately; keep the existing spline, paired contacts and end.
+  const catchHip=a?pose(p,.96,15,185,[[[382,548],[289,495]],[[439,555],[374,478]]],[[[125,712],[176,678]],[[342,700],[313,631]]],-.08):pose(p,-1.18,-17,245,[[[175,548],[173,477]],[[277,505],[269,435]]],[[[383,683],[326,557]],[[474,708],[418,579]]],.11);
+  const shoulder=a?pose(p,1.08,8,210,[[[379,616],[301,558]],[[437,599],[394,528]]],[[[132,713],[158,677]],[[359,714],[341,674]]],-.08):pose(p,-1.43,-11,292,[[[171,615],[202,637]],[[239,589],[270,638]]],[[[435,702],[345,573]],[[497,714],[427,595]]],.045);
+  stats.take++;if(t>=.66&&t<.86){stats.hipCatch110=(stats.hipCatch110||0)+1;}
+  return path([[0,old],[.19,load],[.43,entry],[.66,drive],[.745,catchHip],[.825,shoulder],[.86,land],[1,p]],t);
  }
  function roll(old,p,tr,i,t){const a=tr.fromPos===-1?i===1:i===0;
   const load=a?pose(old,1.10,10,200,[[[360,625],[294,551]],[[448,608],[408,533]]],[[[123,715],[156,670]],[[375,714],[355,671]]]):pose(old,-1.35,-4,265,[[[207,553],[222,601]],[[287,546],[306,603]]],[[[439,712],[357,569]],[[490,715],[429,585]]]);
@@ -12124,7 +12130,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M109';document.title='FIGHT CAMP — Ver.222-M109';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M110';document.title='FIGHT CAMP — Ver.222-M110';
 })();
 
 </script>
