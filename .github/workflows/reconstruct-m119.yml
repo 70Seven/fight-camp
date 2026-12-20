@@ -1,0 +1,55 @@
+name: Reconstruct exact tested M119
+on:
+  push:
+    branches: ['candidate/222-M119']
+    paths: ['.github/workflows/reconstruct-m119.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild and archive verified candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=32ed8df1b20d2421bfceace59c4743ac2cff2bcd
+          test "$(git hash-object index.html)" = fe9b5304dccde706a02abcedc706a74910361d20
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='6ab15293323425a8a2e5adf99dc8a2323a60d5dc58206bdce1c75a81b486f345'
+          s=raw.decode('utf-8')
+          changes=[["const tallyM118={seamFrames:0,rigSolves:0,reusedSolves:0};","const tallyM118={seamFrames:0,rigSolves:0,reusedSolves:0};\nconst tallyM119={pairFrames:0,standingDepthFrames:0,standingDepthSwitches:0};\nwindow.ringsideMotionM119={diagnostics:()=>({...tallyM119})};"],["const depth=scene.inStand7&&!view.tr&&!view.end?step(p.turnM1||0,24,46):+(p.turnM1>35);\n if(!farSide&&depth>0)farPass(()=>lower(1));\n part('head',R.neck,R.head,n,face,1);\n if(!farSide&&depth<1)farPass(()=>{ctx.save();ctx.globalAlpha*=1-depth;lower(1);ctx.restore()});","// M119: one opaque distal arm, never a full arm plus a translucent copy.\n const standing=scene.inStand7&&!view.tr&&!view.end&&!view.rm;\n let behindFace=(p.turnM1||0)>35;\n if(standing){\n   const turn=p.turnM1||0, slots=scene.armDepth119??=[];\n   const old=slots[f.i], valid=old&&old.round===b.r&&view.now>=old.now&&view.now-old.now<=100;\n   behindFace=valid?(old.behind?turn>32:turn>=38):behindFace;\n   if(valid&&old.behind!==behindFace)tallyM119.standingDepthSwitches++;\n   slots[f.i]={behind:behindFace,round:b.r,now:view.now};\n   if(farOpacity>0)tallyM119.standingDepthFrames++;\n }else if(scene.armDepth119)scene.armDepth119[f.i]=null;\n if(!farSide&&behindFace)farPass(()=>lower(1));\n part('head',R.neck,R.head,n,face,1);\n if(!farSide&&!behindFace)farPass(()=>lower(1));"],["draw(a,1);draw(v,0);draw(a,2);draw(v,3);","// M119: receiver's near forearm belongs to the foreground pass only.\n     // Draw its shoulder/upper arm with the body, then the distal limb once.\n     draw(a,1);renderSkin(ctx,view.fs[v],other,view.b,sc,0,1,1,'upper');draw(a,2);draw(v,3);\n     tallyM119.pairFrames++;"],["logo.textContent='222 M118';document.title='FIGHT CAMP — Ver.222-M118';","logo.textContent='222 M119';document.title='FIGHT CAMP — Ver.222-M119';"]]
+          for old,new in changes:
+              assert s.count(old)==1,old[:80]
+              s=s.replace(old,new)
+          out=s.encode('utf-8')
+          assert len(out)==8024881
+          assert hashlib.sha256(out).hexdigest()=='28fadbcaf0eb1220bf5c2a5ef39b7fb6f2d7610e287944f122b2058a2fe3861d'
+          Path('mma-career-v222-M119.html').write_bytes(out)
+          Path('/tmp/fc119-note').write_text("## 222-M119 SINGLE FOREARM OWNER — 2026-12-20 JST\nBase main 32ed8df1b20d2421bfceace59c4743ac2cff2bcd / index fe9b5304dccde706a02abcedc706a74910361d20.\nCandidate 8,024,881 bytes / SHA-256 28fadbcaf0eb1220bf5c2a5ef39b7fb6f2d7610e287944f122b2058a2fe3861d / Git blob 5be59119a5f3f99857c282e6de951e475eae45e7.\n- Remove duplicate receiver near forearm in the M2 layered submission render; the body pass paints only its upper arm, the foreground pass alone paints the forearm. Replace standing far-forearm double paint at intermediate shoulder turn with a single opaque depth order, with 32/38 hysteresis and per-round, per-frame age reset. Existing mechanics, images, save schema and M118 seam/cache retained. Only script 163 of 165 changed; all scripts passed Node syntax checks.\n- Headless Chromium: 390x844 player armbar and 320x568 enemy choke, fixed RNG .01, stopped battle clock; M118 and M119 same HP/ST/position outcomes, exact career restore, no page errors or horizontal document overflow. M119 player armbar activated 31 split pair frames (enemy top choke does not use that branch). Normal AUTO x4 vs wrestler with ordinary RNG: KO/TKO victory 22 seconds HP100 ST51 8/10 hits; 628 standing depth samples, 10 switches, M118 career memory save loaded and restored exactly. Test script completed all assertions/recorded results before container timeout at teardown; no native navigation (blocked by administrator), native save, actual iPhone, submission finish, official fight, weigh-in, injury, succession or takedown retested. No visual improvement rate claimed; new discrete depth threshold may produce visible pop, body overlap remains.\n- V242 original absent from mounted files and library HTML metadata (214 files); ver-242 branch search empty. No original bytes/hash, zero parts, no archive/merge. Transfer helper retrieved by expected Git blob SHA, not executed. M118 prior Pages verification succeeded. Reconstruct exact tested candidate on isolated branch with hash checks; publish clean game and changelog only, after checking main.\n\n",encoding='utf-8')
+          print('M119 exact candidate reconstructed')
+          PY
+          test "$(git hash-object mma-career-v222-M119.html)" = 5be59119a5f3f99857c282e6de951e475eae45e7
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M119.html
+          git commit -m 'Archive exact tested M119 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M119
+          echo "ARCHIVE_COMMIT=$(git rev-parse HEAD)"
+          cp mma-career-v222-M119.html /tmp/fc119.html
+          git switch --detach "$base"
+          cp /tmp/fc119.html index.html
+          cat /tmp/fc119-note CHANGELOG.md > /tmp/fc119-changelog
+          mv /tmp/fc119-changelog CHANGELOG.md
+          git add index.html CHANGELOG.md
+          git commit -m 'M119 single forearm owner in submission and standing depth'
+          git push origin HEAD:refs/heads/release/222-M119
+          echo "RELEASE_COMMIT=$(git rev-parse HEAD)"
