@@ -1,0 +1,46 @@
+name: Reconstruct exact tested M120 candidate
+on:
+  push:
+    branches: ["candidate/222-M120"]
+    paths: [".github/workflows/reconstruct-m120.yml"]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and reconstruct tested candidate
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path("index.html")
+          raw=p.read_bytes()
+          assert len(raw)==8024881 and hashlib.sha256(raw).hexdigest()=="28fadbcaf0eb1220bf5c2a5ef39b7fb6f2d7610e287944f122b2058a2fe3861d"
+          s=raw.decode("utf-8")
+          old="""   A0=place(a,-7-5*escape,16,-.227-.166*strain+.38*escape,.25,[[523,550],[572,623]]);
+             B0=place(v,5+5*escape,14,-1.245+.16*escape-.104*strain,.20,[[428,709],[548,688]]);"""
+          new="""   // M120: load the armbar through a seated-to-reclined hip extension.
+             // Extend during the lock, then return through the existing release path.
+             // On a miss retain the old escape pose. The two knees stay staggered.
+             const extend=hit?step(lock,.15,.92):0;
+             A0=place(a,-7-5*escape-3.5*extend,16-3*extend,-.227-.166*strain-.52*extend+.38*escape,.25-.12*extend,
+               [[L(523,492,extend),L(550,532,extend)],[L(572,558,extend),L(623,649,extend)]]);
+             B0=place(v,5+5*escape+1.5*extend,14,-1.245+.16*escape-.104*strain,.20,[[428,709],[548,688]]);"""
+          v="const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M119';document.title='FIGHT CAMP — Ver.222-M119';"
+          assert s.count(old)==1 and s.count(v)==1
+          b=s.replace(old,new).replace(v,v.replace("M119","M120")).encode("utf-8")
+          assert len(b)==8025261
+          assert hashlib.sha256(b).hexdigest()=="e3b7ea08690fa9f7c23094ecaef60e7a6a862fcb4891e2a104a8748478db0604"
+          assert hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()=="f6f3b83a8a983c552a2e7c7b6f572d6ba3984fae"
+          Path("mma-career-v222-M120.html").write_bytes(b)
+          print("Verified",len(b),hashlib.sha256(b).hexdigest())
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mma-career-v222-M120.html
+          test "$(git hash-object mma-career-v222-M120.html)" = "f6f3b83a8a983c552a2e7c7b6f572d6ba3984fae"
+          git commit -m "Archive exact tested M120 HTML"
+          git push origin HEAD:refs/heads/candidate/222-M120
