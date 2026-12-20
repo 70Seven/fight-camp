@@ -1,0 +1,47 @@
+name: Preserve tested M116
+on:
+  push:
+    branches: ['candidate/222-M116']
+    paths: ['.github/workflows/m116-rebuild.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact tested bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '18965f5072b04c31c113433976a0e9b5036adb331e2f472efe70cac4218777c2  index.html' | sha256sum -c -
+          cat > /tmp/m116.patch <<'PATCH'
+          --- a/index.html
+          +++ b/index.html
+          @@ -3349,3 +3349,3 @@
+          -  const load=a?pose(old,.25,17,67,[[[282,275],[199,315]],[[355,292],[302,328]]],[[[85,701],[141,565]],[[360,695],[376,568]]],-.10):pose(old,-.07,-8,12,guard,standing,.04);
+          -  const entry=a?pose(old,.57,40,111,[[[375,390],[290,347]],[[433,387],[359,335]]],[[[95,701],[164,591]],[[383,697],[370,586]]],-.14):pose(old,-.23,-21,45,[[[282,323],[205,290]],[[361,343],[333,288]]],[[[89,701],[126,564]],[[375,695],[394,552]]],.08);
+          -  const drive=a?pose(p,.79,24,158,[[[402,487],[302,411]],[[455,496],[386,424]]],[[[122,710],[167,650]],[[377,703],[354,603]]],-.06):pose(p,-.89,-22,168,[[[214,438],[179,408]],[[316,449],[289,385]]],[[[423,674],[357,548]],[[455,690],[405,573]]],.15);
+          +  const load=a?pose(old,.34,22,93,[[[286,310],[207,345]],[[358,314],[305,354]]],[[[78,701],[129,583]],[[367,695],[378,592]]],-.13):pose(old,-.07,-8,12,guard,standing,.04);
+          +  const entry=a?pose(old,.73,49,143,[[[380,420],[285,382]],[[438,424],[355,377]]],[[[78,701],[147,624]],[[403,693],[381,618]]],-.12):pose(old,-.23,-21,45,[[[282,323],[205,290]],[[361,343],[333,288]]],[[[89,701],[126,564]],[[375,695],[394,552]]],.08);
+          +  const drive=a?pose(p,.92,32,173,[[[398,498],[295,438]],[[451,512],[382,448]]],[[[97,710],[152,665]],[[398,703],[365,628]]],-.08):pose(p,-1.04,-28,186,[[[206,440],[167,409]],[[315,451],[291,390]]],[[[380,660],[302,539]],[[478,686],[424,581]]],.12);
+          @@ -3356 +3356 @@
+          -  const catchHip=a?pose(p,.96,15,185,[[[382,548],[289,495]],[[439,555],[374,478]]],[[[125,712],[176,678]],[[342,700],[313,631]]],-.08):pose(p,-1.18,-17,245,[[[175,548],[173,477]],[[277,505],[269,435]]],[[[383,683],[326,557]],[[474,708],[418,579]]],.11);
+          +  const catchHip=a?pose(p,.96,15,185,[[[382,548],[289,495]],[[439,555],[374,478]]],[[[125,712],[176,678]],[[342,700],[313,631]]],-.08):pose(p,-1.29,-18,259,[[[175,565],[170,508]],[[280,520],[264,452]]],[[[382,668],[320,552]],[[493,706],[428,580]]],.08);
+          @@ -3359 +3359 @@
+          -  return path([[0,old],[.19,load],[.43,entry],[.66,drive],[.745,catchHip],[.825,shoulder],[.86,land],[1,p]],t);
+          +  return path([[0,old],[.20,load],[.40,entry],[.61,drive],[.735,catchHip],[.825,shoulder],[.90,land],[1,p]],t);
+          @@ -12135 +12135 @@
+          -const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M115';document.title='FIGHT CAMP — Ver.222-M115';
+          +const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M116';document.title='FIGHT CAMP — Ver.222-M116';
+          PATCH
+          git apply --unidiff-zero /tmp/m116.patch
+          echo 'e25dfe9bc6e599705f7a005ceb9785fdeaae70b99b0c2d151e6dcaba72e59399  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 1640ac3367337868a86fd12e9127f1161991aa42
+          cp index.html mma-career-v222-M116.html
+          git restore index.html
+          git add mma-career-v222-M116.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Archive exact tested M116 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M116
