@@ -1,0 +1,44 @@
+name: FIGHT CAMP M110 exact candidate
+on:
+  push:
+    branches: [candidate/222-M110]
+    paths: ['.github/workflows/fc-reconstruct-m110.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply verified patch
+        run: |
+          python3 - <<'PY'
+          import pathlib, hashlib, subprocess
+          raw = subprocess.check_output(['git','show','67bad18a85d71b64bfe44f8e600c34ddedf22daf:index.html'])
+          assert len(raw)==8021135
+          assert hashlib.sha256(raw).hexdigest()=='10723ca88b563e128ac35aeee0c8a9bd29bc13ddb0b44386f4987d4958c317cb'
+          text=raw.decode('utf-8')
+          edits=[["  stats.take++;return path([[0,old],[.19,load],[.43,entry],[.66,drive],[.86,land],[1,p]],t);","  // M110: the active V87 rig owns the full-body sequence. The earlier V56\n  // M109 key was shadowed by this function. Stage hip catch and shoulder\n  // landing separately; keep the existing spline, paired contacts and end.\n  const catchHip=a?pose(p,.96,15,185,[[[382,548],[289,495]],[[439,555],[374,478]]],[[[125,712],[176,678]],[[342,700],[313,631]]],-.08):pose(p,-1.18,-17,245,[[[175,548],[173,477]],[[277,505],[269,435]]],[[[383,683],[326,557]],[[474,708],[418,579]]],.11);\n  const shoulder=a?pose(p,1.08,8,210,[[[379,616],[301,558]],[[437,599],[394,528]]],[[[132,713],[158,677]],[[359,714],[341,674]]],-.08):pose(p,-1.43,-11,292,[[[171,615],[202,637]],[[239,589],[270,638]]],[[[435,702],[345,573]],[[497,714],[427,595]]],.045);\n  stats.take++;if(t>=.66&&t<.86){stats.hipCatch110=(stats.hipCatch110||0)+1;}\n  return path([[0,old],[.19,load],[.43,entry],[.66,drive],[.745,catchHip],[.825,shoulder],[.86,land],[1,p]],t);"],["222 M109","222 M110"],["Ver.222-M109","Ver.222-M110"]]
+          for old,new in edits:
+              assert text.count(old)==1
+              text=text.replace(old,new)
+          out=text.encode('utf-8')
+          assert len(out)==8021966
+          assert hashlib.sha256(out).hexdigest()=='16b74c5a6a727181d03baafc0ca31b81e989a4038146bd54a9d0e0f9b40f397b'
+          assert hashlib.sha1(b'blob '+str(len(out)).encode()+b'\0'+out).hexdigest()=='19e013b705a9b7a285fbd3d6e9281bcf68b33678'
+          f=pathlib.Path('mma-career-v222-M110.html')
+          assert not f.exists()
+          f.write_bytes(out)
+          print(len(out),hashlib.sha256(out).hexdigest())
+          PY
+          test "$(git hash-object mma-career-v222-M110.html)" = 19e013b705a9b7a285fbd3d6e9281bcf68b33678
+      - name: Archive verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M110.html
+          git commit -m 'Archive exact locally tested M110 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M110
