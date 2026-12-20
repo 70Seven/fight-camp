@@ -1,0 +1,84 @@
+name: Reconstruct tested M126 candidate
+on:
+  push:
+    branches: ['candidate/222-M126']
+    paths: ['.github/workflows/rebuild-m126.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify exact tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = a2d99db47d08c6b3bbb53acdabd1bb8eff69f907
+          cat > /tmp/m126.patch <<'PATCH'
+          --- a/index.html
+          +++ b/index.html
+          @@ -11037,6 +11037,6 @@
+               // M125: release the attempted grip as the defender withdraws, and use
+               // the defender's own shoulder frame for the returning glove. Hit geometry is unchanged.
+          -    const hold=lock*(1-escape),withdraw=offset(n,-5,10);
+          -    reach(v,1,hit?g:P(g,withdraw,escape),b,sc,Math.max(hold,escape*.85));
+          +    const hold=lock*(1-escape),withdraw=shift(world(v,b,sc,sh(v.p,1)),v.dir*7*sc,9*sc);
+          +    reach(v,1,hit?g:P(g,withdraw,escape),b,sc,Math.max(hold,escape*.85*(1-release)));
+               const l=limb(v,1,b,sc);
+               reach(a,1,offset(P(l.midWorld,l.tipWorld,.86),-1.4,-1),b,sc,hold);
+          @@ -11052,7 +11052,19 @@
+            }
+            if(!hit){
+          -   reach(v,0,offset(an,3,3),b,sc,escape);
+          -   reach(a,0,offset(an,2,20),b,sc,escape);
+          -   reach(a,1,offset(an,10,11),b,sc,escape);
+          +   if(bar){
+          +     // M126: push off, then return each glove to its own shoulder frame.
+          +     // Fade with the actual idle handoff, so no reach survives the release.
+          +     const recover=escape*(1-release),push=1-step(t,.46,.58);
+          +     const guard=(f,j)=>shift(world(f,b,sc,sh(f.p,j)),f.dir*(j?9:4)*sc,(j?8:15)*sc);
+          +     reach(v,0,P(guard(v,0),offset(an,3,12),push),b,sc,recover);
+          +     reach(v,1,guard(v,1),b,sc,recover);
+          +     reach(a,0,guard(a,0),b,sc,recover);
+          +     reach(a,1,guard(a,1),b,sc,recover);
+          +     if(recover>.01)tallyM126.guardFrames++;
+          +   }else{
+          +     reach(v,0,offset(an,3,3),b,sc,escape);
+          +     reach(a,0,offset(an,2,20),b,sc,escape);
+          +     reach(a,1,offset(an,10,11),b,sc,escape);
+          +   }
+            }
+            const tap=stop?gate(t,.19,.224,.398,.424):0;
+          @@ -11832,6 +11844,11 @@
+           const tallyM93={frames:0,samples:0,accepted:0,before:0,after:0,maxShift:0,byKind:{arm:0,back:0,choke:0}};
+           window.ringsideMotionM93={diagnostics:()=>({...tallyM93,byKind:{...tallyM93.byKind}})};
+          +const tallyM126={guardFrames:0,regripSuppressed:0};
+          +window.ringsideMotionM126={diagnostics:()=>({...tallyM126})};
+           function submissionGrip93(fs,b,sc,dt){
+            const q=view.pair;if(!q||q.stop||view.rm||!(sc>0)||!(dt>0&&dt<=100))return;
+          + // M125's escape authoring must not be undone by the older late grip pass.
+          + // Preserve pre-contact reach and all successful submission paths.
+          + if(q.kind==='arm'&&!q.hit&&q.t>=.351){tallyM126.regripSuppressed++;return;}
+            const lock=gate(q.t,.135,.465,q.hit?.636:.411,q.hit?.877:.683);
+            if(lock<.02)return;
+          @@ -12191,5 +12208,5 @@
+           window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
+           window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
+          -const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M125';document.title='FIGHT CAMP — Ver.222-M125';
+          +const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M126';document.title='FIGHT CAMP — Ver.222-M126';
+           })();
+           
+          PATCH
+          git apply --check /tmp/m126.patch
+          git apply /tmp/m126.patch
+          test "$(wc -c < index.html)" -eq 8027932
+          echo '02617a17cd6076ef1c8c6db1e880c0115c0040ecc2628e8bf0a816c9b679b989  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 29147009c1749d6d00f6ec595fb4a1a9799c1053
+          mv index.html mma-career-v222-M126.html
+          git restore index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M126.html
+          git commit -m 'Archive exact tested M126 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M126
