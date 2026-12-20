@@ -1,0 +1,79 @@
+name: Reconstruct tested M128 candidate
+on:
+  push:
+    branches: ['candidate/222-M128']
+    paths: ['.github/workflows/rebuild-m128.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify exact tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = f2685d4d22b548a144bdcf144f3bff9da6d6bcf9
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='7c133873db19665131bdf574dd0bd2b1a75b12037f0b7f201a66e7f2b4fbea8a'
+          s=raw.decode('utf-8')
+          a=s.index('// M127: frame the grappling pair')
+          b=s.index('\nconst previous=director101.frame;',a)
+          new='''// M128: use a soft composition margin and a hard full-body viewport.
+          // M127 could deadlock in the ordinary camera when an eased zoom was not
+          // yet large enough to satisfy both the stage edge and the preferred margin.
+          // Project the eased shot onto the hard feasible interval first, and use
+          // the preferred margins only when they are feasible at that zoom.
+          const tallyM127={frames:0,closeFrames:0,maxZoom:1,maxBase:1,maxOverflow:0,stageFrames:0,softMarginFrames:0,fallbackFrames:0,maxZoomStep:0};
+          window.ringsideMotionM127={diagnostics:()=>({...tallyM127})};
+          function matCamera127(cam,b,fs,w,h,sc,dt,rm,end,tr){
+           if(rm||end||!(sc>0)||!(dt>=0&&dt<=100)){scene.matShot127=null;return cam;}
+           const active=b.range===3&&!tr,old=scene.matShot127||{weight:0,z:cam.zoom,tx:cam.tx,ty:cam.ty};
+           const weight=L(old.weight,active?1:0,1-Math.exp(-dt/(active?240:125)));
+           if(weight<.008&&!active){scene.matShot127=null;return cam;}
+           const boxes=fs.map(f=>director101.bounds(f,b,sc));
+           const l=Math.min(...boxes.map(x=>x.l)),r=Math.max(...boxes.map(x=>x.r)),t=Math.min(...boxes.map(x=>x.t)),bt=Math.max(...boxes.map(x=>x.b));
+           const mx=Math.max(5,w*.042),my=Math.max(5,h*.045);
+           const fit=Math.min((w-2*mx)/Math.max(1,r-l),(h-2*my)/Math.max(1,bt-t));
+           const hardFit=Math.min(w/Math.max(1,r-l),h/Math.max(1,bt-t));
+           const desired=Math.max(cam.zoom,Math.min(1.48,fit));
+           const target=L(cam.zoom,desired,weight),z=Math.min(hardFit,L(old.z,target,1-Math.exp(-dt/145)));
+           const fallback=()=>{tallyM127.fallbackFrames++;scene.matShot127={weight,z:cam.zoom,tx:cam.tx,ty:cam.ty};return cam;};
+           if(!Number.isFinite(z)||z<1.001||z<cam.zoom-.02)return fallback();
+           function axis(size,min,max,margin){
+             const lo=Math.max(size*(1-z),-min*z),hi=Math.min(0,size-max*z);
+             if(lo>hi+1e-6)return null;
+             const hardHi=Math.max(lo,hi),softLo=Math.max(lo,margin-min*z),softHi=Math.min(hardHi,size-margin-max*z);
+             // Relax only the padding, not the actual body or background boundary.
+             if(softLo<=softHi)return {lo:softLo,hi:softHi,soft:false};
+             return {lo,hi:hardHi,soft:true};
+           }
+           const X=axis(w,l,r,mx),Y=axis(h,t,bt,my);
+           if(!X||!Y)return fallback();
+           if(X.soft||Y.soft)tallyM127.softMarginFrames++;
+           const rate=1-Math.exp(-dt/170),x=C(L(old.tx,L(cam.tx,w*.5-(l+r)*.5*z,weight),rate),X.lo,X.hi),y=C(L(old.ty,L(cam.ty,h*.59-(t+bt)*.5*z,weight),rate),Y.lo,Y.hi);
+           scene.matShot127={weight,z,tx:x,ty:y};tallyM127.frames++;if(z>cam.zoom+.025)tallyM127.closeFrames++;
+           tallyM127.maxZoom=Math.max(tallyM127.maxZoom,z);tallyM127.maxBase=Math.max(tallyM127.maxBase,cam.zoom);
+           tallyM127.maxZoomStep=Math.max(tallyM127.maxZoomStep,Math.abs(z-old.z));
+           tallyM127.maxOverflow=Math.max(tallyM127.maxOverflow,0,-(l*z+x),r*z+x-w,-(t*z+y),bt*z+y-h);
+           return {...cam,zoom:z,tx:x,ty:y,shake:0,mat127:true};
+          }
+          '''
+          s=s[:a]+new+s[b:]
+          s=s.replace('FIGHT CAMP V222-M127 — MAT CAMERA','FIGHT CAMP V222-M128 — SAFE FRAME').replace("'222 M127'","'222 M128'").replace('Ver.222-M127','Ver.222-M128')
+          out=s.encode('utf-8')
+          assert len(out)==8030845
+          assert hashlib.sha256(out).hexdigest()=='998ad7107adb24bc5ba40ea619eb95ebe6b64c7f18666be2ff57199b32d55fd8'
+          Path('mma-career-v222-M128.html').write_bytes(out)
+          PY
+          test "$(git hash-object mma-career-v222-M128.html)" = 2c85df2e71abe82edd56e739b0abaf8c01a143ec
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M128.html
+          git commit -m 'Archive exact tested M128 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M128
