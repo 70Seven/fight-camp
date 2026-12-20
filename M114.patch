@@ -1,0 +1,121 @@
+--- a/index.html
++++ b/index.html
+@@ -11191,29 +11191,2 @@
+ window.ringsideMotionM89={diagnostics:()=>({...tallyM89})};
+-function receiveBaseM89(fs,b,sc,tr,q,u){
+- const v=fs[1-tr.actor56],start=q.start?.[v.i],j=0;
+- if(!q.receiver89&&!q.receiverMiss89){
+-   if(start&&start.dir===v.dir)q.receiver89=limb(start,j,b,sc,true).tipWorld.slice();
+-   else if(u<=.08)q.receiver89=limb(v,j,b,sc,true).tipWorld.slice();
+-   else q.receiverMiss89=true;
+-   if(q.receiver89)tallyM89.anchors++;
+- }
+- const anchor=q.receiver89,w=gate(u,0,.10,.25,.37);
+- if(!anchor||w<=0||!(sc>0))return;
+- const raw=limb(v,j,b,sc,true),other=limb(v,1,b,sc,true),err=D(raw.tipWorld,anchor)/sc;
+- if(!Number.isFinite(err)||err<.1||err>40)return;
+- const saved=captureActor(v),alpha=w*Math.min(.72,7/err),aim=P(raw.tipWorld,anchor,alpha);
+- const dx=(aim[0]-raw.tipWorld[0])*.36,dy=(aim[1]-raw.tipWorld[1])*.36;
+- // Move the pelvis with the support foot instead of stretching the leg only.
+- // Counter-solve the free foot to its authored position, and preserve the
+- // original receiving posture when either leg would exceed the safe envelope.
+- v.x+=dx;v.y+=dy;
+- leg(v.p,j,loc(v,b,sc,aim));leg(v.p,1,loc(v,b,sc,other.tipWorld));
+- const z=limb(v,j,b,sc,true),z2=limb(v,1,b,sc,true),after=D(z.tipWorld,anchor)/sc;
+- const knee=Math.max(D(z.midWorld,raw.midWorld),D(z2.midWorld,other.midWorld))/sc;
+- const free=D(z2.tipWorld,other.tipWorld)/sc,root=Math.hypot(dx,dy)/sc;
+- tallyM89.frames++;tallyM89.before+=err;
+- if(Number.isFinite(after+knee+free+root)&&after<err&&knee<=8&&free<=2.5&&root<=2.6&&D(z.tipWorld,raw.tipWorld)/sc<=8){
+-   tallyM89.accepted++;tallyM89.after+=after;tallyM89.rootMove+=root;tallyM89[v.i===0?'player':'enemy']++;
+- }else{v.x=saved.x;v.y=saved.y;v.p=saved.p;tallyM89.after+=err;}
+-}
+ // M88: a canvas reset at the start of an enemy entry can remove scene.last.
+@@ -11246,2 +11219,41 @@
+ }
++// M114: a single load-bearing stance solver for both athletes. Preserve the
++// start-of-entry support sole while moving the pelvis with it; the free leg
++// retains its authored world-space trajectory. Release before each foot lifts.
++const tallyM114={frames:0,accepted:0,before:[0,0],after:[0,0],finalCount:[0,0],finalError:[0,0],maxRoot:0};
++window.ringsideLoadM114={diagnostics:()=>JSON.parse(JSON.stringify(tallyM114))};
++function loadStance114(fs,b,sc,tr,q,u){
++ if(!(sc>0))return;
++ for(let role=0;role<2;role++){
++   const f=fs[role?1-tr.actor56:tr.actor56],start=q.start?.[f.i],key=role?'receiver89':'support87',miss=role?'receiverMiss89':'supportMiss88';
++   const j=0;
++   if(!q[key]&&!q[miss]){
++     if(start){const z=limb(f,j,b,sc,true).tipWorld,feet=[0,1].map(k=>limb(start,k,b,sc,true).tipWorld);q[key]=(start.dir===f.dir?feet[j]:feet.sort((a,b)=>D(a,z)-D(b,z))[0]).slice();}
++     else if(u<=.08)q[key]=limb(f,j,b,sc,true).tipWorld.slice();
++     else q[miss]=true;
++   }
++   const anchor=q[key],w=role?gate(u,0,.09,.27,.39):gate(u,0,.09,.29,.45);
++   if(!anchor||w<=0)continue;
++   const z=limb(f,j,b,sc,true),free=limb(f,1,b,sc,true),err=D(z.tipWorld,anchor)/sc;
++   if(!Number.isFinite(err)||err<.1||err>50)continue;
++   const raw=captureActor(f),other=fs[1-f.i],hip=contact56(f,R.hip,sc,b),otherHip=contact56(other,R.hip,sc,b),gap=D(hip,otherHip)/sc;
++   const aim=P(z.tipWorld,anchor,w*Math.min(1,17/err));
++   let best=raw,value=err,root=0;
++   for(const fraction of [.48,.28,0]){
++     f.x=raw.x;f.y=raw.y;f.p=clone(raw.p);
++     const dx=(aim[0]-z.tipWorld[0])*fraction,dy=(aim[1]-z.tipWorld[1])*fraction;
++     const n=Math.hypot(dx,dy),cap=5*sc*w,scale=n>cap?cap/n:1;
++     f.x+=dx*scale;f.y+=dy*scale;
++     leg(f.p,j,loc(f,b,sc,aim));leg(f.p,1,loc(f,b,sc,free.tipWorld));
++     const planted=limb(f,j,b,sc,true),swing=limb(f,1,b,sc,true),after=D(planted.tipWorld,anchor)/sc;
++     const knees=Math.max(D(planted.midWorld,z.midWorld),D(swing.midWorld,free.midWorld))/sc;
++     const freeDrift=D(swing.tipWorld,free.tipWorld)/sc,dist=D(contact56(f,R.hip,sc,b),otherHip)/sc;
++     if(!Number.isFinite(after+knees+freeDrift+dist)||after>=value-.01||knees>12*w+1||freeDrift>2.5||dist<Math.min(gap,12)-.4||planted.tipWorld[1]>Math.max(anchor[1],z.tipWorld[1],view.h*.916)+.3*sc)continue;
++     best=captureActor(f);value=after;root=n*scale/sc;
++   }
++   f.x=best.x;f.y=best.y;f.p=best.p;
++   tallyM114.frames++;tallyM114.before[role]+=err;tallyM114.after[role]+=value;
++   if(best!==raw){tallyM114.accepted++;tallyM114.maxRoot=Math.max(tallyM114.maxRoot,root);}
++ }
++}
+ function pairTransferM9(fs,b,sc,now,tr,live,end,dt){
+@@ -11259,30 +11271,3 @@
+    if(q.start&&weight>0)for(const f of fs)blendActor(f,q.start[f.i],weight);
+-    // M87: preserve the rear support foot during the level change. Release
+-    // into the authored drive before the receiving fighter leaves the mat.
+-    if(!q.support87&&!q.supportMiss88){
+-      const f=fs[tr.actor56],start=q.start?.[tr.actor56],j=0;
+-      if(start){
+-        const raw=limb(f,j,b,sc,true),ankles=[0,1].map(k=>limb(start,k,b,sc,true).tipWorld);
+-        q.support87=f.dir===start.dir?ankles[j]:ankles.reduce((a,z)=>D(a,raw.tipWorld)<=D(z,raw.tipWorld)?a:z);
+-        tallyM88.prior++;
+-      }else if(u<=.08){
+-        q.support87=limb(f,j,b,sc,true).tipWorld.slice();tallyM88.early++;
+-      }else{q.supportMiss88=true;tallyM88.missed++;}
+-    }
+-    if(q.support87&&u>0&&u<.43){
+-      const f=fs[tr.actor56],j=0,raw=limb(f,j,b,sc,true);
+-      const anchor=q.support87;
+-      const err=D(raw.tipWorld,anchor)/sc,w=gate(u,0,.12,.255,.43);
+-      if(Number.isFinite(err)&&err>.1&&err<42&&w>0){
+-        const prev=f.p.legs[j],aim=P(raw.tipWorld,anchor,w*Math.min(1,9/err));
+-        leg(f.p,j,loc(f,b,sc,aim));
+-        const z=limb(f,j,b,sc,true),after=D(z.tipWorld,anchor)/sc;
+-        const drift=D(z.midWorld,raw.midWorld)/sc;
+-        if(Number.isFinite(after+drift)&&after<err&&drift<=9&&D(z.tipWorld,raw.tipWorld)<=10*sc){
+-          tallyM87.accepted++;tallyM87.after+=after;tallyM88[tr.actor56===0?"player":"enemy"]++;
+-        }else{f.p.legs[j]=prev;tallyM87.after+=err;}
+-        tallyM87.frames++;tallyM87.before+=err;
+-      }
+-    }
+-    receiveBaseM89(fs,b,sc,tr,q,u);
++    loadStance114(fs,b,sc,tr,q,u);
+     entryGrip113(fs,b,sc,tr,u);
+@@ -12018,3 +12003,3 @@
+      const f=fs[tr.actor56],err=D(limb(f,0,b,sc,true).tipWorld,q88.support87)/sc;
+-     if(Number.isFinite(err)){tallyM88.finalSamples++;tallyM88.finalError+=err;}
++     if(Number.isFinite(err)){tallyM88.finalSamples++;tallyM88.finalError+=err;tallyM114.finalCount[0]++;tallyM114.finalError[0]+=err;}
+    }
+@@ -12022,3 +12007,3 @@
+      const err=D(limb(fs[1-tr.actor56],0,b,sc,true).tipWorld,q88.receiver89)/sc;
+-     if(Number.isFinite(err)){tallyM89.finalSamples++;tallyM89.finalError+=err;}
++     if(Number.isFinite(err)){tallyM89.finalSamples++;tallyM89.finalError+=err;tallyM114.finalCount[1]++;tallyM114.finalError[1]+=err;}
+    }
+@@ -12139,3 +12124,3 @@
+ window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
+-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M113';document.title='FIGHT CAMP — Ver.222-M113';
++const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M114';document.title='FIGHT CAMP — Ver.222-M114';
+ })();
