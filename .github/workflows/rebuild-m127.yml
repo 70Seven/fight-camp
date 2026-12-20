@@ -1,0 +1,70 @@
+name: Reconstruct tested M127 candidate
+on:
+  push:
+    branches: ['candidate/222-M127']
+    paths: ['.github/workflows/rebuild-m127.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify exact tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 29147009c1749d6d00f6ec595fb4a1a9799c1053
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text(encoding='utf-8')
+          def change(old,new):
+              global s
+              assert s.count(old)==1, repr(old)
+              s=s.replace(old,new,1)
+          change('<title>FIGHT CAMP V222-M58 — CONTACT BRIDGE</title>','<title>FIGHT CAMP V222-M127 — MAT CAMERA</title>')
+          change(' if(!view||view.rm||!img)return baseStage.apply(this,arguments);\n const z=Math.max(1.006,cam.zoom)', ' if(!view||view.rm||!img)return baseStage.apply(this,arguments);\n if(cam.mat127){tallyM127.stageFrames++;ctx.drawImage(img,cam.tx,cam.ty,w*cam.zoom,h*cam.zoom);return;}\n const z=Math.max(1.006,cam.zoom)')
+          change('const previous=director101.frame;\ndirector101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){', '''// M127: frame the grappling pair as a single subject. Use the identical
+          // camera transform for the mat and athletes, with no synthetic edge fill.
+          // Zoom in only when BOTH full body bounds fit; widen immediately for safety.
+          const tallyM127={frames:0,closeFrames:0,maxZoom:1,maxBase:1,maxOverflow:0,stageFrames:0};
+          window.ringsideMotionM127={diagnostics:()=>({...tallyM127})};
+          function matCamera127(cam,b,fs,w,h,sc,dt,rm,end,tr){
+           if(rm||end||!(sc>0)||!(dt>=0&&dt<=100)){scene.matShot127=null;return cam;}
+           const active=b.range===3&&!tr,old=scene.matShot127||{weight:0,z:cam.zoom,tx:cam.tx,ty:cam.ty};
+           const weight=L(old.weight,active?1:0,1-Math.exp(-dt/(active?240:125)));
+           if(weight<.008&&!active){scene.matShot127=null;return cam;}
+           const boxes=fs.map(f=>director101.bounds(f,b,sc));
+           const l=Math.min(...boxes.map(x=>x.l)),r=Math.max(...boxes.map(x=>x.r)),t=Math.min(...boxes.map(x=>x.t)),bt=Math.max(...boxes.map(x=>x.b));
+           const mx=Math.max(5,w*.042),my=Math.max(5,h*.045);
+           const fit=Math.min((w-2*mx)/Math.max(1,r-l),(h-2*my)/Math.max(1,bt-t));
+           const desired=Math.max(cam.zoom,Math.min(1.48,fit));
+           const target=L(cam.zoom,desired,weight),z=Math.min(fit,L(old.z,target,1-Math.exp(-dt/145)));
+           if(!Number.isFinite(z)||z<1.001||z<cam.zoom-.02){scene.matShot127={weight,z:cam.zoom,tx:cam.tx,ty:cam.ty};return cam;}
+           // Constrain to the intersection of the original stage and the full-body safe area.
+           const lx=Math.max(w*(1-z),mx-l*z),hx=Math.min(0,w-mx-r*z),ly=Math.max(h*(1-z),my-t*z),hy=Math.min(0,h-my-bt*z);
+           if(lx>hx||ly>hy){scene.matShot127={weight,z:cam.zoom,tx:cam.tx,ty:cam.ty};return cam;}
+           const rate=1-Math.exp(-dt/170),x=C(L(old.tx,L(cam.tx,w*.5-(l+r)*.5*z,weight),rate),lx,hx),y=C(L(old.ty,L(cam.ty,h*.59-(t+bt)*.5*z,weight),rate),ly,hy);
+           scene.matShot127={weight,z,tx:x,ty:y};tallyM127.frames++;if(z>cam.zoom+.025)tallyM127.closeFrames++;
+           tallyM127.maxZoom=Math.max(tallyM127.maxZoom,z);tallyM127.maxBase=Math.max(tallyM127.maxBase,cam.zoom);
+           tallyM127.maxOverflow=Math.max(tallyM127.maxOverflow,0,-(l*z+x),r*z+x-w,-(t*z+y),bt*z+y-h);
+           return {...cam,zoom:z,tx:x,ty:y,shake:0,mat127:true};
+          }
+
+          const previous=director101.frame;
+          director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){''')
+          change(' const cam=finishCamera96(previous.apply(this,arguments),b,fs,w,h,sc,dt,rm);',' const cam=matCamera127(finishCamera96(previous.apply(this,arguments),b,fs,w,h,sc,dt,rm),b,fs,w,h,sc,dt,rm,end,tr);')
+          change("logo.textContent='222 M126';document.title='FIGHT CAMP — Ver.222-M126';","logo.textContent='222 M127';document.title='FIGHT CAMP — Ver.222-M127';")
+          p.write_text(s,encoding='utf-8')
+          PY
+          test "$(wc -c < index.html)" -eq 8030192
+          echo '7c133873db19665131bdf574dd0bd2b1a75b12037f0b7f201a66e7f2b4fbea8a  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = f2685d4d22b548a144bdcf144f3bff9da6d6bcf9
+          mv index.html mma-career-v222-M127.html
+          git restore index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M127.html
+          git commit -m 'Archive exact tested M127 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M127
