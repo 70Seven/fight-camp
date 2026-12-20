@@ -1,0 +1,45 @@
+name: Archive verified M112 candidate
+on:
+  push:
+    branches: ['candidate/222-M112']
+    paths: ['.github/workflows/archive-m112.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='8b8bc0164773ad87e080bc5d842dd9063518f5de49a79c8fd97af0ffa1187a53'
+          s=raw.decode()
+          changes=[
+            ('if(tr){gripFlowM11(fs,b,sc,tr,now);limitPairM10(fs,b,sc,tr,now,dt);}', 'if(tr){limitPairM10(fs,b,sc,tr,now,dt);}'),
+            ('const u=C((now-tr.t)/tr.d),w=gate(u,.20,.34,.55,.70);','const u=C((now-tr.t)/tr.d),w=gate(u,.16,.32,.56,.73);'),
+            ('const amount=w*scale*Math.min(.8,4.5*sc/err);','const amount=w*scale*Math.min(.92,11.5*sc/err);'),
+            ('tip>4.6*sc||elbow>4.6*sc','tip>11.6*sc||elbow>8.6*sc'),
+            ("const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M111';document.title='FIGHT CAMP — Ver.222-M111';","const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M112';document.title='FIGHT CAMP — Ver.222-M112';")
+          ]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          a=s.index('function gripFlowM11(')
+          b=s.index('// M30:',a)
+          s=s[:a]+s[b:]
+          out=s.encode()
+          assert len(out)==8021466
+          assert hashlib.sha256(out).hexdigest()=='59cae8b0d70a7ff696a0ce4ea0fc68c3e8ba4a788abdf598cccb6d674f277c1a'
+          Path('mma-career-v222-M112.html').write_bytes(out)
+          PY
+          test "$(git hash-object mma-career-v222-M112.html)" = "7d04d83e43e4f0538b9ddf7c0ca42a489f74e91d"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M112.html
+          git commit -m 'Archive exact locally tested M112 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M112
