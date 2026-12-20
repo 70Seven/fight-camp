@@ -10537,7 +10537,7 @@ const tallyM91={samples:0,accepted:0,before:0,after:0,player:0,enemy:0,maxTipShi
 window.ringsideMotionM91={diagnostics:()=>({...tallyM91})};
 function finalGrip91(fs,b,sc,now,tr,end,dt){
  if(end||view.rm||!tr||tr.kind56!=='takedown'||tr.kind51||tr.to!==3||!scene.last||!(dt>0&&dt<=100)||!(sc>0))return;
- const u=C((now-tr.t)/tr.d),w=gate(u,.20,.34,.55,.70);
+ const u=C((now-tr.t)/tr.d),w=gate(u,.16,.32,.56,.73);
  if(w<=0)return;
  const a=fs[tr.actor56],v=fs[1-tr.actor56],past=scene.last[a.i];
  if(!past||past.dir!==a.dir)return;
@@ -10551,10 +10551,10 @@ function finalGrip91(fs,b,sc,now,tr,end,dt){
    let accepted=false,after=err;
    for(const scale of [1,.5,.25]){
      a.p.arms[j]=old;
-     const amount=w*scale*Math.min(.8,4.5*sc/err);
+     const amount=w*scale*Math.min(.92,11.5*sc/err);
      reach(a,j,P(z.tipWorld,goal,amount),b,sc,1);
      const q=limb(a,j,b,sc),e=D(q.tipWorld,goal),tip=D(q.tipWorld,z.tipWorld),elbow=D(q.midWorld,z.midWorld);
-     if(!Number.isFinite(e+tip+elbow)||e>=err-.02*sc||tip>4.6*sc||elbow>4.6*sc||D(q.tipWorld,prev.tipWorld)>tipCap+.01*sc||D(q.midWorld,prev.midWorld)>elbowCap+.01*sc)continue;
+     if(!Number.isFinite(e+tip+elbow)||e>=err-.02*sc||tip>11.6*sc||elbow>8.6*sc||D(q.tipWorld,prev.tipWorld)>tipCap+.01*sc||D(q.midWorld,prev.midWorld)>elbowCap+.01*sc)continue;
      accepted=true;after=e;tallyM91.accepted++;tallyM91[tr.actor56===0?'player':'enemy']++;
      tallyM91.maxTipShift=Math.max(tallyM91.maxTipShift,tip/sc);tallyM91.maxElbowShift=Math.max(tallyM91.maxElbowShift,elbow/sc);break;
    }
@@ -11328,23 +11328,6 @@ function limitPairM10(fs,b,sc,tr,now,dt,settling=false){
 // entry blend and floor adjustment. Never move the receiving fighter or
 // force unreachable targets; the shared M10 motion bound still applies.
 const tallyM11={grips:0,improved:0,before:0,after:0};
-function gripFlowM11(fs,b,sc,tr,now){
- if(!tr||tr.kind56!=='takedown'||tr.kind51||tr.to!==3)return;
- const u=C((now-tr.t)/tr.d),a=fs[tr.actor56],v=fs[1-tr.actor56];
- if(!a||!v)return;
- const weight=.78*gate(u,.18,.34,.56,.72);if(weight<=0)return;
- for(let j=0;j<2;j++){
-   const goal=gripGoal111(a,v,j,b,sc);
-   const z=limb(a,j,b,sc),before=D(z.tipWorld,goal),old=a.p.arms[j];
-   if(!Number.isFinite(before)||before<.35*sc)continue;
-   const delta=C(8*sc/before)*weight;
-   reach(a,j,P(z.tipWorld,goal,delta),b,sc,1);
-   const after=D(limb(a,j,b,sc).tipWorld,goal);
-   tallyM11.grips++;tallyM11.before+=before/sc;
-   if(!Number.isFinite(after)||after>=before){a.p.arms[j]=old;tallyM11.after+=before/sc;continue}
-   tallyM11.improved++;tallyM11.after+=after/sc;
- }
-}
 // M30: both athletes start a ground strike from the same painted frame.
 // Use the action phase, not a new clock; release before the protected contact.
 const tallyM30={entries:0,frames:0,released:0};
@@ -11985,7 +11968,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
      riseLoad101(fs,b,sc,dt);
      releaseHandoff31(fs,b,sc,now,tr,live,end,dt);
      if(paired9&&!end){
-       if(tr){gripFlowM11(fs,b,sc,tr,now);limitPairM10(fs,b,sc,tr,now,dt);}
+       if(tr){limitPairM10(fs,b,sc,tr,now,dt);}
        else if(scene.take9?.land){
          const q=scene.take9,age=now-q.land.at,expired=age>q.land.d+180;
          const limited=!expired&&limitPairM10(fs,b,sc,q.tr,now,dt,true);
@@ -12137,7 +12120,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M111';document.title='FIGHT CAMP — Ver.222-M111';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M112';document.title='FIGHT CAMP — Ver.222-M112';
 })();
 
 </script>
