@@ -1,0 +1,45 @@
+--- a/index.html
++++ b/index.html
+@@ -10544,16 +10544,26 @@
+    const tipCap=Math.max(cap,D(z.tipWorld,prev.tipWorld)),elbowCap=Math.max(cap,D(z.midWorld,prev.midWorld));
+    tallyM91.samples++;tallyM91.before+=err/sc;
+-   let accepted=false,after=err;
+-   for(const scale of [1,.5,.25]){
++   // M115: solve contact and elbow continuity together. A translated pelvis
++   // can change the IK bend direction even when the desired wrist is unchanged.
++   // Retain the original feasible solution as a fallback; never accept a
++   // candidate with worse contact or greater combined frame-to-frame travel.
++   let best=null,baseline=null;
++   const bend=loc(a,b,sc,prev.midWorld),travel=q=>D(q.tipWorld,prev.tipWorld)+D(q.midWorld,prev.midWorld);
++   for(const hintMix of [0,.75])for(const scale of [1.6,1.3,1,.75,.5,.375,.25]){
+      a.p.arms[j]=old;
+-     const amount=w*scale*Math.min(.92,11.5*sc/err);
++     const amount=Math.min(1,w*scale*Math.min(.92,11.5*sc/err));
+      reach(a,j,P(z.tipWorld,goal,amount),b,sc,1);
+-     const q=limb(a,j,b,sc),e=D(q.tipWorld,goal),tip=D(q.tipWorld,z.tipWorld),elbow=D(q.midWorld,z.midWorld);
+-     if(!Number.isFinite(e+tip+elbow)||e>=err-.02*sc||tip>11.6*sc||elbow>8.6*sc||D(q.tipWorld,prev.tipWorld)>tipCap+.01*sc||D(q.midWorld,prev.midWorld)>elbowCap+.01*sc)continue;
+-     accepted=true;after=e;tallyM91.accepted++;tallyM91[tr.actor56===0?'player':'enemy']++;
+-     tallyM91.maxTipShift=Math.max(tallyM91.maxTipShift,tip/sc);tallyM91.maxElbowShift=Math.max(tallyM91.maxElbowShift,elbow/sc);break;
++     if(hintMix)a.p.arms[j]={...a.p.arms[j],hint:P(a.p.arms[j].hint,bend,hintMix)};
++     const q=limb(a,j,b,sc),e=D(q.tipWorld,goal),tip=D(q.tipWorld,z.tipWorld),elbow=D(q.midWorld,z.midWorld),v=travel(q);
++     if(!Number.isFinite(e+tip+elbow+v)||e>=err-.02*sc||tip>11.6*sc||elbow>8.6*sc||D(q.tipWorld,prev.tipWorld)>tipCap+.01*sc||D(q.midWorld,prev.midWorld)>elbowCap+.01*sc)continue;
++     const candidate={slot:a.p.arms[j],e,tip,elbow,v};
++     if(!hintMix&&[1,.5,.25].includes(scale)&&!baseline)baseline=candidate;
++     if(!best||e+.12*v<best.e+.12*best.v)best=candidate;
+    }
+-   if(!accepted)a.p.arms[j]=old;
+-   tallyM91.after+=after/sc;
++   if(baseline&&(!best||best.e>baseline.e||best.v>baseline.v+.1*sc))best=baseline;
++   a.p.arms[j]=best?best.slot:old;
++   if(best){tallyM91.accepted++;tallyM91[tr.actor56===0?'player':'enemy']++;
++     tallyM91.maxTipShift=Math.max(tallyM91.maxTipShift,best.tip/sc);tallyM91.maxElbowShift=Math.max(tallyM91.maxElbowShift,best.elbow/sc);}
++   tallyM91.after+=(best?best.e:err)/sc;
+  }
+ }
+@@ -12123,5 +12133,5 @@
+ window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
+ window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
+-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M114';document.title='FIGHT CAMP — Ver.222-M114';
++const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M115';document.title='FIGHT CAMP — Ver.222-M115';
+ })();
+ 
