@@ -1,3 +1,11 @@
+## 222-M128 SAFE FRAME — 2026-12-21 JST
+Base main a3c8d73d967d6acb2b7cfa27d17db88c3ceb37e5 / index f2685d4d22b548a144bdcf144f3bff9da6d6bcf9.
+Candidate 8,030,845 bytes / SHA-256 998ad7107adb24bc5ba40ea619eb95ebe6b64c7f18666be2ff57199b32d55fd8 / Git blob 2c85df2e71abe82edd56e739b0abaf8c01a143ec.
+- Fix M127 mat camera's preferred-padding deadlock: project eased camera into hard full-body and stage constraints, relax only composition margins when necessary. Keep shared stage/athlete transform, reduced-motion opt-out and unsafe fallback. No combat rule, career schema or embedded asset changes (76 payloads identical).
+- Chromium real registered career, UI sparring and controlled stand-up (.01 RNG, battle timer stopped): 320x568 M127 zero custom ground frames, M128 82 ground frames (80 close, max zoom 1.43936, 31 relaxed-margin frames), modeled overflow 0. At 390x844 M128 82 ground frames, max zoom 1.47816, modeled overflow 0. Both sizes returned to range 2 and restored career exactly after quit. No page errors or horizontal overflow in sampled cases. Reduced-motion custom frames zero; M127 memory save loaded unchanged; ordinary RNG AUTO vs grappler KO/TKO win 21 seconds, HP92 ST41, 7/9 hits, exact career restore, zero page errors. All 165 JS blocks parsed by Node. Native navigation blocked; set_content and in-memory storage. Real mobile hardware, official bouts, weigh-in, injury, succession, diverse body types and long-career not retested. This is a framing fix, not a body-contact overhaul.
+- V242 original absent from mounted files and 214 library HTML entries; ver-242 branch search empty. Original size/hash unknown, zero parts transferred, no archive or merge. Exact M128 reconstructed in isolated candidate branch with byte/hash/blob checks (run 50683429029, archive 17b5d9cf2176c51dbb4870d9e44893eba6519fde). Pages verification separate.
+- Next: improve coherent whole-body motion and contact, test official bouts and native persistence.
+
 ## 222-M127 MAT CAMERA — 2026-12-21 JST
 Base main 896090d5d0524965bff9c9bcdd365a16bf9c2781 / index 29147009c1749d6d00f6ec595fb4a1a9799c1053.
 Candidate 8,030,192 bytes / SHA-256 7c133873db19665131bdf574dd0bd2b1a75b12037f0b7f201a66e7f2b4fbea8a / Git blob f2685d4d22b548a144bdcf144f3bff9da6d6bcf9.
