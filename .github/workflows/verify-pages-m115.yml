@@ -1,0 +1,39 @@
+name: Verify public M115 bytes
+on:
+  push:
+    branches: ['candidate/222-M115']
+    paths: ['.github/workflows/verify-pages-m115.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: candidate/222-M115
+      - name: Compare published site with exact tested bytes
+        run: |
+          set -euo pipefail
+          ok=0
+          for attempt in $(seq 1 12); do
+            if curl -fLsS --max-time 15 "https://70seven.github.io/fight-camp/?v=222-M115-$attempt" -o /tmp/fc-pages.html; then
+              if [ "$(sha256sum /tmp/fc-pages.html | cut -d' ' -f1)" = "18965f5072b04c31c113433976a0e9b5036adb331e2f472efe70cac4218777c2" ]; then
+                ok=1
+                break
+              fi
+            fi
+            sleep 10
+          done
+          test "$ok" = 1
+          test "$(wc -c < /tmp/fc-pages.html)" = 8022786
+          test "$(git hash-object /tmp/fc-pages.html)" = 99b729a5060136915560ddfc1031763ea4abea65
+          { date -u; wc -c /tmp/fc-pages.html; sha256sum /tmp/fc-pages.html; git hash-object /tmp/fc-pages.html; } | tee PAGES-M115-verified.txt
+      - name: Record verified public bytes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add PAGES-M115-verified.txt
+          git commit -m 'Record exact public M115 bytes'
+          git push origin HEAD:refs/heads/candidate/222-M115
