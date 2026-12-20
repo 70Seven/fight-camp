@@ -1,0 +1,5 @@
+2026-12-20T03:40:44Z
+Pages SHA-256 matches candidate and main
+59cae8b0d70a7ff696a0ce4ea0fc68c3e8ba4a788abdf598cccb6d674f277c1a  /tmp/fc112-live.html
+7d04d83e43e4f0538b9ddf7c0ca42a489f74e91d
+8021466 /tmp/fc112-live.html
