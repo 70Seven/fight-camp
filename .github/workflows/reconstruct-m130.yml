@@ -1,0 +1,32 @@
+name: Reconstruct verified M130 candidate
+on:
+  push:
+    branches: [candidate/222-M130]
+    paths: ['.github/workflows/reconstruct-m130.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: candidate/222-M130
+          fetch-depth: 0
+      - name: Reconstruct and verify exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 15fcdab42876e7cc896019ef3c6827ad5636a887
+          git apply --check M130.patch
+          git apply M130.patch
+          test "$(wc -c < index.html)" -eq 8033112
+          echo '2d9d335fbc94ac844cbe7a3a76aaf97adc8589a85d9418de9a57dfee534cb614  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 1f5d3b308d16e11315c8ffd57f30bfc8b2dbd238
+          cp index.html mma-career-v222-M130.html
+          git restore index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M130.html
+          git commit -m 'Archive exact verified M130 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M130
