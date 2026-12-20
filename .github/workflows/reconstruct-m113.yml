@@ -1,0 +1,21 @@
+name: Reconstruct tested M113
+on:
+  push:
+    branches: ['candidate/222-M113']
+    paths: ['.github/workflows/reconstruct-m113.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and reconstruct exact local candidate
+        run: python3 reconstruct-m113.py
+      - name: Archive exact blob
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mma-career-v222-M113.html
+          git commit -m "Archive exact locally tested M113 HTML"
+          git push origin HEAD:refs/heads/candidate/222-M113
