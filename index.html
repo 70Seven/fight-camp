@@ -3378,7 +3378,10 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
  position16=function(b,r,p=0){const from=b.range,oldPos=b.pos;const v=prevPos(b,r,p),tr=scene42.transition;if(tr&&from===3&&r!==3&&!tr.kind51){tr.kind87='rise';tr.actor87=actor??(oldPos===1?1:0);tr.d=Math.max(320,890/Math.sqrt(b.speed34||1));}if(tr&&from===3&&r===3&&oldPos!==b.pos&&!tr.kind51)tr.d=Math.max(310,850/Math.sqrt(b.speed34||1));return v;};
  function grip(f,j,target,w,sc,b){const id=body46(f.i,b.o),sx=sc*id.height*id.width/6.35,sy=sc*id.height/6.35,a=f.p.arms[j],dest=[256+(target[0]-f.x)/(f.dir*sx)-f.p.root,758+(target[1]-f.y)/sy];if(!a)return;const shoulder=rig41.rot(R.sh[j],R.hip,f.p.angle,f.p.dx,f.p.dy),sol=rig41.solve(shoulder,P(a.target,dest,w),D(R.sh[j],R.el[j]),D(R.el[j],R.fist[j]),a.hint);f.p.arms[j]=limb(sol[1],a.hint);if(w>.8)stats.maxGripResidual=Math.max(stats.maxGripResidual,Math.hypot((sol[1][0]-dest[0])*sx,(sol[1][1]-dest[1])*sy));}
  const pair=window.pair56;window.pair56=function(fs,b,sc,now,tr,t,rm,end){pair?.(fs,b,sc,now,tr,t,rm,end);if(!tr||rm||end||tr.kind51)return;const w=S((t-.10)/.23)*(1-S((t-.72)/.28));
-  if(tr.kind56==='takedown'&&w>0){const a=fs[tr.actor56],v=fs[1-tr.actor56];const ah=contact56(a,R.hip,sc,b),vh=contact56(v,R.hip,sc,b),sep=(vh[0]-ah[0])*a.dir,clear=24*sc*S((t-.10)/.22)*(1-S((t-.55)/.37)),shift=Math.max(0,clear-sep)*.5;a.x-=a.dir*shift;v.x+=a.dir*shift;const hip=contact56(v,R.hip,sc,b);for(let j=0;j<2;j++)grip(a,j,P(hip,contact56(v,R.th[j],sc,b),.75),w*.87,sc,b);stats.grip++;}
+  if(tr.kind56==='takedown'&&w>0){const a=fs[tr.actor56],v=fs[1-tr.actor56];const ah=contact56(a,R.hip,sc,b),vh=contact56(v,R.hip,sc,b),sep=(vh[0]-ah[0])*a.dir,clear=24*sc*S((t-.10)/.22)*(1-S((t-.55)/.37)),shift=Math.max(0,clear-sep)*.5;a.x-=a.dir*shift;v.x+=a.dir*shift;const hip=contact56(v,R.hip,sc,b);for(let j=0;j<2;j++){
+    const target=window.ringsideGripM111?.goal(a,v,j,b,sc)||P(hip,contact56(v,R.th[j],sc,b),.75);
+    grip(a,j,target,w*.87,sc,b);
+   }stats.grip++;}
   else if(tr.from===3&&tr.to===3&&w>0){const a=fs[tr.toPos===-1?1:0],v=fs[1-a.i],target=contact56(v,R.sh[1],sc,b);grip(a,1,[target[0],target[1]+3*sc],w*.70,sc,b);}
   else if(tr.kind87==='rise'){const separation=Math.sin(Math.PI*C(t))*12*sc;for(const f of fs)f.x-=f.dir*separation;}
  };
@@ -8340,6 +8343,14 @@ function blendActor(f,q,t){f.x=L(f.x,q.x,t);f.y=L(f.y,q.y,t);f.p=mixPose(f.p,q.p
 function arm(p,j,target,k=1){let slot=pose114.slot(p,'arms',j);p.arms[j]={target:k>=1?target:P(slot.target,target,k),hint:slot.hint}}
 function leg(p,j,target,k=1){let slot=pose114.slot(p,'legs',j);p.legs[j]={target:k>=1?target:P(slot.target,target,k),hint:slot.hint}}
 function reach(f,j,point,b,sc,k){arm(f.p,j,loc(f,b,sc,point),k)}
+// M111: one anatomical contact rail for V87, M11 and M91. The receiving
+// knee is solved from the current pose, not a static rest-pose landmark.
+// Each pass can recompute the same target after pelvis/leg adjustments.
+function gripGoal111(a,v,j,b,sc){
+ const hip=contact56(v,R.hip,sc,b),knee=limb(v,j,b,sc,true).midWorld;
+ return shift(P(hip,knee,j?.21:.39),a.dir*(j?7:-3)*sc,1.8*sc);
+}
+window.ringsideGripM111={goal:gripGoal111};
 // Turning the chest advances the rear shoulder. Cameras and collision marks read the same joint as the artist.
 contact85.limb=function(f,lower,j,b,sc){
  if(lower||!f.p.turnM1)return oldLimb.apply(this,arguments);
@@ -10526,15 +10537,13 @@ const tallyM91={samples:0,accepted:0,before:0,after:0,player:0,enemy:0,maxTipShi
 window.ringsideMotionM91={diagnostics:()=>({...tallyM91})};
 function finalGrip91(fs,b,sc,now,tr,end,dt){
  if(end||view.rm||!tr||tr.kind56!=='takedown'||tr.kind51||tr.to!==3||!scene.last||!(dt>0&&dt<=100)||!(sc>0))return;
- const u=C((now-tr.t)/tr.d),w=gate(u,.25,.39,.55,.70);
+ const u=C((now-tr.t)/tr.d),w=gate(u,.20,.34,.55,.70);
  if(w<=0)return;
  const a=fs[tr.actor56],v=fs[1-tr.actor56],past=scene.last[a.i];
  if(!past||past.dir!==a.dir)return;
  const ticks=C(dt/16.667,.25,5),cap=10*sc*Math.sqrt(b.speed34||1)*(ticks<=1?ticks:Math.pow(ticks,.70));
- const hip=contact56(v,R.hip,sc,b);
  for(let j=0;j<2;j++){
-   const knee=limb(v,j,b,sc,true).midWorld;
-   const goal=shift(P(hip,knee,j?.21:.39),a.dir*(j?7:-3)*sc,1.8*sc);
+   const goal=gripGoal111(a,v,j,b,sc);
    const z=limb(a,j,b,sc),prev=limb(past,j,b,sc),old=a.p.arms[j],err=D(z.tipWorld,goal);
    if(!Number.isFinite(err)||err<.35*sc)continue;
    const tipCap=Math.max(cap,D(z.tipWorld,prev.tipWorld)),elbowCap=Math.max(cap,D(z.midWorld,prev.midWorld));
@@ -11323,11 +11332,9 @@ function gripFlowM11(fs,b,sc,tr,now){
  if(!tr||tr.kind56!=='takedown'||tr.kind51||tr.to!==3)return;
  const u=C((now-tr.t)/tr.d),a=fs[tr.actor56],v=fs[1-tr.actor56];
  if(!a||!v)return;
- const weight=.78*gate(u,.23,.39,.56,.72);if(weight<=0)return;
- const hip=contact56(v,R.hip,sc,b);
+ const weight=.78*gate(u,.18,.34,.56,.72);if(weight<=0)return;
  for(let j=0;j<2;j++){
-   const knee=limb(v,j,b,sc,true).midWorld;
-   const goal=shift(P(hip,knee,j?.21:.39),a.dir*(j?7:-3)*sc,1.8*sc);
+   const goal=gripGoal111(a,v,j,b,sc);
    const z=limb(a,j,b,sc),before=D(z.tipWorld,goal),old=a.p.arms[j];
    if(!Number.isFinite(before)||before<.35*sc)continue;
    const delta=C(8*sc/before)*weight;
@@ -12130,7 +12137,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M110';document.title='FIGHT CAMP — Ver.222-M110';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M111';document.title='FIGHT CAMP — Ver.222-M111';
 })();
 
 </script>
