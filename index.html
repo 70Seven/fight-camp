@@ -10968,8 +10968,10 @@ function pairedMat(fs,b,sc,now,tr,live,end){
    // M120: load the armbar through a seated-to-reclined hip extension.
    // Extend during the lock, then return through the existing release path.
    // On a miss retain the old escape pose. The two knees stay staggered.
+   // M121: keep the recline inside the reachable grip envelope rather than
+   // widening the pair. The lock and release still use the same phase.
    const extend=hit?step(lock,.15,.92):0;
-   A0=place(a,-7-5*escape-3.5*extend,16-3*extend,-.227-.166*strain-.52*extend+.38*escape,.25-.12*extend,
+   A0=place(a,-7-5*escape-1.5*extend,16-3*extend,-.227-.166*strain-.36*extend+.38*escape,.25-.12*extend,
      [[L(523,492,extend),L(550,532,extend)],[L(572,558,extend),L(623,649,extend)]]);
    B0=place(v,5+5*escape+1.5*extend,14,-1.245+.16*escape-.104*strain,.20,[[428,709],[548,688]]);
  }else if(top){
@@ -12167,7 +12169,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M120';document.title='FIGHT CAMP — Ver.222-M120';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M121';document.title='FIGHT CAMP — Ver.222-M121';
 })();
 
 </script>
