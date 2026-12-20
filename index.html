@@ -9415,10 +9415,18 @@ const tallyM67={top:0,bottom:0};
 // textures. Carry the seam through a sweep/rise/entry; no double painting.
 // Update once per animation frame, not per render pass or partial body layer.
 const tallyM68={frames:0,transition:0,intermediate:0,maxStep:0};
+const tallyM118={seamFrames:0,rigSolves:0,reusedSolves:0};
+window.ringsideMotionM118={diagnostics:()=>({...tallyM118})};
 function seamFlow68(now,dt){
  const old=scene.seam68;
  const active=!view.rm&&!view.end;
- const goal=active&&(scene.inStand7||view.support66&&view.mount61!=null)?1:0;
+ // M118: keep the articulated shorts seam through a successful shot and its
+ // landing. Both thigh cuffs already follow their bones; restoring the rigid
+ // standing panel during the fall paints a second pair of shorts over them.
+ const take=view.tr?.kind56==='takedown'&&!view.tr.kind51&&view.tr.to===3;
+ const settling=!view.tr&&!!scene.take9?.land&&view.b.range===3;
+ const goal=active&&(scene.inStand7||take||settling||view.support66&&view.mount61!=null)?1:0;
+ if(active&&(take||settling))tallyM118.seamFrames++;
  const w=old&&active?L(old.w,goal,1-Math.exp(-Math.min(50,Math.max(0,now-old.now))/85)):goal;
  const value=Math.abs(w-goal)<.005?goal:w;
  if(old&&active)tallyM68.maxStep=Math.max(tallyM68.maxStep,Math.abs(value-old.w));
@@ -10097,7 +10105,13 @@ function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearAr
  const p=f.p,id=body46(f.i,b.o),scale=sc*id.height/6.35,im=asset.im;
  const mv=id.muscle||1,lv=id.legMass||1;
  ctx.save();ctx.translate(f.x,f.y);ctx.scale(scale*id.width*f.dir,scale);ctx.translate(p.root-256,-758);
- const arms=[0,1].map(j=>limb(f,j,b,sc)),legs=[0,1].map(j=>limb(f,j,b,sc,true));
+ // M118: all opaque layer passes in a frame share the final painted rig.
+ // Never reuse across frames, or during mutable simulation/IK work.
+ const cache=view.skin118??=new WeakMap();
+ let bones=cache.get(f);
+ if(!bones||bones.p!==p){bones={p,arms:[0,1].map(j=>limb(f,j,b,sc)),legs:[0,1].map(j=>limb(f,j,b,sc,true))};cache.set(f,bones);tallyM118.rigSolves+=4;}
+ else tallyM118.reusedSolves+=4;
+ const {arms,legs}=bones;
  const pivot=rot(p,R.hip),n=rot(p,R.neck),face=rig41.rot(rot(p,R.head),n,p.headTurn||0);
  function orient(a,z,from,to,w=1,skew=0){
     ctx.translate(...from);ctx.rotate(A(from,to)+skew);ctx.scale(D(from,to)/D(a,z),w);
@@ -12133,7 +12147,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M117';document.title='FIGHT CAMP — Ver.222-M117';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M118';document.title='FIGHT CAMP — Ver.222-M118';
 })();
 
 </script>
