@@ -10106,7 +10106,7 @@ function art(i,o){
 function shape(ctx,pts){
  ctx.beginPath();ctx.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)ctx.lineTo(...pts[i]);ctx.closePath()
 }
-function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearArm=true){
+function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearArm=true,farDistal=true){
  const p=f.p,id=body46(f.i,b.o),scale=sc*id.height/6.35,im=asset.im;
  const mv=id.muscle||1,lv=id.legMass||1;
  ctx.save();ctx.translate(f.x,f.y);ctx.scale(scale*id.width*f.dir,scale);ctx.translate(p.root-256,-758);
@@ -10244,11 +10244,14 @@ function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearAr
  // M71: isolated near arm, opaque and drawn exactly once in a mount.
  if(layer===8){upper(0);lower(0);ctx.restore();return}
  if(layer===9){lower(0);ctx.restore();return}
+ // M124: separated near leg and gripping arms, with a single owner per limb.
+ if(layer===10){legLayer(0);ctx.restore();return}
+ if(layer===11){lower(1);upper(0);lower(0);ctx.restore();return}
  const farSide=scene.inStand7&&view.end&&view.impactFloor?.v===f&&p.angle<-.92;
  const farPass=fn=>{if(farOpacity>=1)fn();else if(farOpacity>0){ctx.save();ctx.globalAlpha*=farOpacity;fn();ctx.restore()}};
  if(farLegOpacity>=1)legLayer(1);else if(farLegOpacity>0){ctx.save();ctx.globalAlpha*=farLegOpacity;legLayer(1);ctx.restore()}
  legLayer(0);farPass(()=>upper(1));
- if(farSide)farPass(()=>lower(1));
+ if(farSide&&farDistal)farPass(()=>lower(1));
  torso();
  // M18: a continuous depth handoff for the lead glove at the face.
  // Only upright exchanges use the soft crossing; mat layering stays exact.
@@ -10263,9 +10266,9 @@ function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearAr
    slots[f.i]={behind:behindFace,round:b.r,now:view.now};
    if(farOpacity>0)tallyM119.standingDepthFrames++;
  }else if(scene.armDepth119)scene.armDepth119[f.i]=null;
- if(!farSide&&behindFace)farPass(()=>lower(1));
+ if(!farSide&&behindFace&&farDistal)farPass(()=>lower(1));
  part('head',R.neck,R.head,n,face,1);
- if(!farSide&&!behindFace)farPass(()=>lower(1));
+ if(!farSide&&!behindFace&&farDistal)farPass(()=>lower(1));
  if(nearArm){upper(0);if(nearArm!=='upper')lower(0);}ctx.restore()
 }
 // M25: retain the stable M24 whole-body order, but locally reveal a rear
@@ -10411,7 +10414,15 @@ rig41.draw=function(ctx,x,y,dir,sc,p,col,i,opp){
      const draw=(j,l)=>renderSkin(ctx,view.fs[j],j===a?atlas:other,view.b,sc,l);
      // M119: receiver's near forearm belongs to the foreground pass only.
      // Draw its shoulder/upper arm with the body, then the distal limb once.
-     draw(a,1);renderSkin(ctx,view.fs[v],other,view.b,sc,0,1,1,'upper');draw(a,2);draw(v,3);
+     if(view.pair.kind==='arm'){
+       // The held forearm is j=1 (pairedMat). Paint it between the near
+       // thigh and the gripping hands, not behind the entire attacker.
+       // Keep the free arm in the same foreground layer as before.
+       draw(a,1);renderSkin(ctx,view.fs[v],other,view.b,sc,0,1,1,'upper',false);
+       draw(a,10);draw(v,5);draw(a,11);draw(v,3);
+     }else{
+       draw(a,1);renderSkin(ctx,view.fs[v],other,view.b,sc,0,1,1,'upper');draw(a,2);draw(v,3);
+     }
      tallyM119.pairFrames++;
      afterActors(ctx,view);return
    }
@@ -12175,7 +12186,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M123';document.title='FIGHT CAMP — Ver.222-M123';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M124';document.title='FIGHT CAMP — Ver.222-M124';
 })();
 
 </script>
