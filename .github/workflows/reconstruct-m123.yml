@@ -1,0 +1,47 @@
+name: Reconstruct tested M123 candidate
+on:
+  push:
+    branches: [candidate/222-M123]
+    paths: ['.github/workflows/reconstruct-m123.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify base and reconstruct exact locally tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='595ce961f5a42010de16c13129853caf38f91329f004c13f6cb4f2b315279687'
+          s=raw.decode('utf-8')
+          changes=[
+          ('B0=place(v,5+5*escape+1.5*extend,14,-1.245+.16*escape-.104*strain,.20,[[428,709],[548,688]]);','''// M123: uncross the receiver's silhouette during the hold. One leg
+             // extends along the mat; the other remains flexed, then both release.
+             B0=place(v,5+5*escape+1.5*extend,14,-1.245+.16*escape-.104*strain,.20,
+               [[L(428,550,extend),L(709,730,extend)],[L(548,472,extend),L(688,650,extend)]]);'''),
+          ('const goal=active&&(scene.inStand7||take||settling||view.support66&&view.mount61!=null)?1:0;','''// M123: during armbar load use the same articulated waistband/cuffs
+           // as the takedown; fade with the continuous pair load on entry/release.
+           const pairLoad=view.pair?.kind==='arm'&&!view.pair.stop?step(view.pair.load||0,.18,.85):0;
+           const goal=active?(scene.inStand7||take||settling||view.support66&&view.mount61!=null?1:pairLoad):0;'''),
+          ("logo.textContent='222 M122';document.title='FIGHT CAMP — Ver.222-M122'","logo.textContent='222 M123';document.title='FIGHT CAMP — Ver.222-M123'")]
+          for a,b in changes:
+              assert s.count(a)==1,a
+              s=s.replace(a,b)
+          data=s.encode('utf-8')
+          assert len(data)==8025860
+          assert hashlib.sha256(data).hexdigest()=='6d373af9baa70d270a887e192c88aebb332170034da29da966f8e631fb83ab7b'
+          assert hashlib.sha1(b'blob '+str(len(data)).encode()+bytes([0])+data).hexdigest()=='d09bcf3394028d879c0bb5491edaade9e7afb660'
+          Path('mma-career-v222-M123.html').write_bytes(data)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M123.html
+          git commit -m 'Archive exact tested M123 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M123
