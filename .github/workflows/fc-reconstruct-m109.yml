@@ -1,0 +1,44 @@
+name: FIGHT CAMP M109 exact candidate
+on:
+  push:
+    branches: [candidate/222-M109]
+    paths: ['.github/workflows/fc-reconstruct-m109.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply verified patch
+        run: |
+          python3 - <<'PY'
+          import pathlib, hashlib, subprocess
+          raw = subprocess.check_output(['git','show','4b6a2943d9c3a20d5a7a84cbc57aa3d4e7850761:index.html'])
+          assert len(raw)==8020303
+          assert hashlib.sha256(raw).hexdigest()=='a15b602c6a1dc6f495432522f10bf3e5b9b707290a83f3e7afcf4d62e02b7eac'
+          text=raw.decode('utf-8')
+          edits=[["return t<.44?blend(old,mid,ease(t/.44)):blend(mid,p,ease((t-.44)/.56));};","// M109: author the intermediate fall as a full-body pose. The receiver\n  // rotates through a seated hip catch before the shoulders settle, while\n  // the shooter folds the trailing knee underneath instead of floating both\n  // feet toward the final ground pose. Retain the old approach and end poses.\n  if(t<.44)return blend(old,mid,ease(t/.44));\n  const fall=blend(mid,p,.54);\n  Object.assign(fall,actor?{angle:.70,dx:25,dy:162,root:9,headTurn:-.09}:{angle:-1.02,dx:-15,dy:224,root:-2,headTurn:.12});\n  fall.legs=actor?[{target:[125,700],hint:[177,635]},{target:[343,690],hint:[300,575]}]:[{target:[369,669],hint:[340,528]},{target:[460,701],hint:[425,565]}];\n  fall.arms=actor?[{target:[350,500],hint:[281,444]},{target:[401,494],hint:[348,439]}]:[{target:[183,557],hint:[159,452]},{target:[302,462],hint:[280,414]}];\n  return t<.70?blend(mid,fall,ease((t-.44)/.26)):blend(fall,p,ease((t-.70)/.30));};"],["logo.textContent='222 M108';document.title='FIGHT CAMP — Ver.222-M108'","logo.textContent='222 M109';document.title='FIGHT CAMP — Ver.222-M109'"]]
+          for old,new in edits:
+              assert text.count(old)==1
+              text=text.replace(old,new)
+          out=text.encode('utf-8')
+          assert len(out)==8021135
+          assert hashlib.sha256(out).hexdigest()=='10723ca88b563e128ac35aeee0c8a9bd29bc13ddb0b44386f4987d4958c317cb'
+          assert hashlib.sha1(b'blob '+str(len(out)).encode()+b'\0'+out).hexdigest()=='fa0e7c853e0955301b2f7478159c48ea7781f928'
+          f=pathlib.Path('mma-career-v222-M109.html')
+          assert not f.exists()
+          f.write_bytes(out)
+          print(len(out),hashlib.sha256(out).hexdigest())
+          PY
+          test "$(git hash-object mma-career-v222-M109.html)" = fa0e7c853e0955301b2f7478159c48ea7781f928
+      - name: Archive verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M109.html
+          git commit -m 'Archive exact locally tested M109 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M109
