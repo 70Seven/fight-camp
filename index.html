@@ -10965,8 +10965,13 @@ function pairedMat(fs,b,sc,now,tr,live,end){
    B0=place(v,-sgn*(7+7*escape),13,sgn*(.235+.25*escape-.095*strain),sgn*.14,
      top?[[482,697],[607,706]]:[[-82,699],[7,708]]);
  }else if(bar){
-   A0=place(a,-7-5*escape,16,-.227-.166*strain+.38*escape,.25,[[523,550],[572,623]]);
-   B0=place(v,5+5*escape,14,-1.245+.16*escape-.104*strain,.20,[[428,709],[548,688]]);
+   // M120: load the armbar through a seated-to-reclined hip extension.
+   // Extend during the lock, then return through the existing release path.
+   // On a miss retain the old escape pose. The two knees stay staggered.
+   const extend=hit?step(lock,.15,.92):0;
+   A0=place(a,-7-5*escape-3.5*extend,16-3*extend,-.227-.166*strain-.52*extend+.38*escape,.25-.12*extend,
+     [[L(523,492,extend),L(550,532,extend)],[L(572,558,extend),L(623,649,extend)]]);
+   B0=place(v,5+5*escape+1.5*extend,14,-1.245+.16*escape-.104*strain,.20,[[428,709],[548,688]]);
  }else if(top){
    A0=place(a,-5-8*escape,25,1.032-.181*escape+.036*strain,.09,[[45,704],[302,705]]);
    B0=place(v,4+4*escape,14,-1.477+.084*escape,.15,[[392,707],[552,680]]);
@@ -12162,7 +12167,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M119';document.title='FIGHT CAMP — Ver.222-M119';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M120';document.title='FIGHT CAMP — Ver.222-M120';
 })();
 
 </script>
