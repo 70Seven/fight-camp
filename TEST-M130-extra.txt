@@ -1,0 +1,8 @@
+M130 extra regression — 2026-12-21 JST
+Exact local candidate Git blob 1f5d3b308d16e11315c8ffd57f30bfc8b2dbd238.
+Chromium 390x844, memory storage, separate fresh QA career reset between cases.
+Controlled mental training at energy 60, fatigue 85: energy 73, fatigue 80, inj 0.
+Controlled high-fatigue training at fatigue 100: injury recorded, energy 93, fatigue 100, week 2.
+Controlled abstract weigh-in event from week 4: failure -> money 280000 (minus 20000), week 5; success -> money unchanged 300000, cutPenalty 16, week 4.
+Initial selector for old weigh-in button timed out; repeated with actual weighResolve(2) function invocation rather than claiming UI route tested. Zero page errors in completed run. No official fight completion, actual device or native storage verification.
+Public exact bytes verification run 50696276144 succeeded, 2026-12-20T23:43:14Z.
