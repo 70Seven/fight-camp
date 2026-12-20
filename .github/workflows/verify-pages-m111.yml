@@ -1,0 +1,25 @@
+name: Verify M111 Pages
+on:
+  push:
+    branches: ['candidate/222-M111']
+    paths: ['.github/workflows/verify-pages-m111.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify publicly served HTML
+        shell: bash
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsSL --max-time 12 'https://70seven.github.io/fight-camp/?v=222-M111' -o pages.html; then
+              if echo '8b8bc0164773ad87e080bc5d842dd9063518f5de49a79c8fd97af0ffa1187a53  pages.html' | sha256sum -c - && test "$(wc -c < pages.html)" -eq 8022258 && test "$(git hash-object pages.html)" = ad251043530dc53b2b462a56d3f1e16620cdc8f0; then
+                echo "Pages M111 exact byte match; $(date -u +%FT%TZ)"
+                exit 0
+              fi
+            fi
+            sleep 8
+          done
+          exit 1
