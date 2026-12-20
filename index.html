@@ -10414,7 +10414,7 @@ rig41.draw=function(ctx,x,y,dir,sc,p,col,i,opp){
      const draw=(j,l)=>renderSkin(ctx,view.fs[j],j===a?atlas:other,view.b,sc,l);
      // M119: receiver's near forearm belongs to the foreground pass only.
      // Draw its shoulder/upper arm with the body, then the distal limb once.
-     if(view.pair.kind==='arm'){
+     if(view.pair.kind==='arm'&&view.pair.hit){
        // The held forearm is j=1 (pairedMat). Paint it between the near
        // thigh and the gripping hands, not behind the entire attacker.
        // Keep the free arm in the same foreground layer as before.
@@ -10985,12 +10985,13 @@ function pairedMat(fs,b,sc,now,tr,live,end){
    // M121: keep the recline inside the reachable grip envelope rather than
    // widening the pair. The lock and release still use the same phase.
    const extend=hit?step(lock,.15,.92):0;
-   A0=place(a,-7-5*escape-1.5*extend,16-3*extend,-.227-.166*strain-.36*extend+.38*escape,.25-.12*extend,
-     [[L(523,460,extend),L(550,590,extend)],[L(572,515,extend),L(623,680,extend)]]);
+   // M125: a failed lock is a separate escape beat, not a successful lock played backwards.
+   A0=place(a,-7-9*escape-1.5*extend,16-3*extend,-.227-.166*strain-.36*extend+.46*escape,.25-.12*extend,
+     [[L(523,460,extend)-44*escape,L(550,590,extend)+63*escape],[L(572,515,extend)-35*escape,L(623,680,extend)+45*escape]]);
    // M123: uncross the receiver's silhouette during the hold. One leg
    // extends along the mat; the other remains flexed, then both release.
-   B0=place(v,5+5*escape+1.5*extend,14,-1.245+.16*escape-.104*strain,.20,
-     [[L(428,550,extend),L(709,730,extend)],[L(548,472,extend),L(688,650,extend)]]);
+   B0=place(v,5+11*escape+1.5*extend,14+3*escape,-1.245+.42*escape-.104*strain,.20-.12*escape,
+     [[L(428,550,extend)+55*escape,L(709,730,extend)-20*escape],[L(548,472,extend)-31*escape,L(688,650,extend)-42*escape]]);
  }else if(top){
    A0=place(a,-5-8*escape,25,1.032-.181*escape+.036*strain,.09,[[45,704],[302,705]]);
    B0=place(v,4+4*escape,14,-1.477+.084*escape,.15,[[392,707],[552,680]]);
@@ -11033,11 +11034,14 @@ function pairedMat(fs,b,sc,now,tr,live,end){
 
  if(bar){
     const g=offset(an,13+14*escape,12+4*escape);
-    reach(v,1,g,b,sc,lock);
+    // M125: release the attempted grip as the defender withdraws, and use
+    // the defender's own shoulder frame for the returning glove. Hit geometry is unchanged.
+    const hold=lock*(1-escape),withdraw=offset(n,-5,10);
+    reach(v,1,hit?g:P(g,withdraw,escape),b,sc,Math.max(hold,escape*.85));
     const l=limb(v,1,b,sc);
-    reach(a,1,offset(P(l.midWorld,l.tipWorld,.86),-1.4,-1),b,sc,lock);
-    reach(a,0,offset(P(l.midWorld,l.tipWorld,.46),-.2,1.6),b,sc,defend);
-    reach(v,0,offset(l.midWorld,2,4),b,sc,lock);
+    reach(a,1,offset(P(l.midWorld,l.tipWorld,.86),-1.4,-1),b,sc,hold);
+    reach(a,0,offset(P(l.midWorld,l.tipWorld,.46),-.2,1.6),b,sc,defend*(1-escape));
+    reach(v,0,offset(l.midWorld,2,4),b,sc,hold);
  }else{
     const fwd=back?-sgn:top?1:-1;
     reach(a,1,offset(n,back?3*fwd:6*fwd,back?11:4),b,sc,lock);
@@ -12186,7 +12190,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M124';document.title='FIGHT CAMP — Ver.222-M124';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M125';document.title='FIGHT CAMP — Ver.222-M125';
 })();
 
 </script>
