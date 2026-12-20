@@ -1,0 +1,38 @@
+name: FIGHT CAMP M109 Pages byte verification
+on:
+  push:
+    branches: [candidate/222-M109]
+    paths: ['.github/workflows/fc-verify-m109.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare archived file and published main
+        run: |
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = 67bad18a85d71b64bfe44f8e600c34ddedf22daf
+          git show origin/main:index.html > /tmp/main-m109.html
+          cmp mma-career-v222-M109.html /tmp/main-m109.html
+          test "$(git hash-object /tmp/main-m109.html)" = fa0e7c853e0955301b2f7478159c48ea7781f928
+          sha256sum /tmp/main-m109.html
+          wc -c /tmp/main-m109.html
+      - name: Verify actual public Pages content
+        run: |
+          for i in $(seq 1 18); do
+            if curl --fail --silent --show-error --location --max-time 12 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?verify=M109-$(date +%s)" -o /tmp/pages-m109.html && cmp -s /tmp/main-m109.html /tmp/pages-m109.html; then
+              sha256sum /tmp/pages-m109.html
+              wc -c /tmp/pages-m109.html
+              test "$(git hash-object /tmp/pages-m109.html)" = fa0e7c853e0955301b2f7478159c48ea7781f928
+              echo 'Pages matches verified candidate byte for byte'
+              exit 0
+            fi
+            sleep 7
+          done
+          echo 'Pages bytes not yet confirmed'
+          exit 1
