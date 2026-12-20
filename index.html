@@ -9973,7 +9973,7 @@ function finishFall(fs,b,sc,now){
 // The position engine may swap the whole canvas or both targets on a single tick.
 // Interpolate the displayed pose, keeping actual strike apexes at their original time.
 function continuity(fs,b,sc,now,tr,live,end,dt){
- if(!scene.last||dt<=0||dt>120||scene.settle73)return;
+ if(!scene.last||dt<=0||dt>120||scene.settle73||view.pair?.release129)return;
  if(scene.tr!==tr){
    const prev=scene.tr;scene.tr=tr;
    if(tr&&!tr.kind51&&tr.kind56!=='takedown')scene.transitionIn={poses:scene.last,at:tr.t,d:Math.min(tr.d*.23,151)};
@@ -11006,7 +11006,7 @@ function pairedMat(fs,b,sc,now,tr,live,end){
  // the generic submission pose that the simulation continues to supply until expiry.
  const base=stop?q.stopBase:q.base;
  const release=stop?0:step(t,hit?.653:.443,hit?.93:.836),settled=release>0?settledPair31(fs,b,sc,now):null;
- if(settled){tallyM31.releaseFrames++;if(release>=1)tallyM31.settled++;scene.matReturn=now-120*release;scene.release31={a:m,pos:b.pos,until:m.t+m.d+160};}
+ if(settled){tallyM31.releaseFrames++;if(release>=1)tallyM31.settled++;scene.matReturn=now-120*release;scene.release31={a:m,pos:b.pos,until:m.t+m.d+160,arm130:bar&&!stop};}
  // M129: the release owns one complete pair pose. Do not unwind the
  // extension back through the entry pose while also blending to mount.
  // Start with the last actually painted pair, including both grip solves.
@@ -11599,7 +11599,8 @@ function reversalClear50(fs,b,sc,now,tr,live,end){
 function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
  const q=scene.release31;
  if(!q)return;
- if(tr||end||b.range!==3||b.pos!==q.pos||now>q.until||!(dt>0&&dt<=100)||live.some(a=>a&&a!==q.a)){scene.release31=null;return;}
+ if(tr||end||b.range!==3||b.pos!==q.pos||now>q.until||!(dt>0&&dt<=100)||(!view.pair?.release129&&live.some(a=>a&&a!==q.a))){scene.release31=null;return;}
+ if(!q.arm130){
  if(live.some(Boolean)||!scene.last)return;
  const limit=6.8*sc*C(dt/16.667,.25,3)*Math.sqrt(Math.sqrt(b.speed34||1));
  const points=f=>[head(f,b,sc),...[false,true].flatMap(lower=>[0,1].flatMap(j=>{const l=limb(f,j,b,sc,lower);return [l.midWorld,l.tipWorld]}))];
@@ -11612,6 +11613,23 @@ function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
    if(delta()<=limit)break;u*=.7;
  }
  tallyM31.handoffs++;
+   return;
+ }
+ // M130: active armbar release and the following idle handoff share one
+ // pair-wide travel budget. Other live techniques remain protected.
+ const active=!!view.pair?.release129;
+ if((live.some(Boolean)&&!active)||!scene.last)return;
+ const limit=(active||q.arm130?5.4:6.8)*sc*C(dt/16.667,.25,3)*Math.sqrt(Math.sqrt(b.speed34||1));
+ const points=f=>[head(f,b,sc),contact56(f,R.hip,sc,b),contact56(f,R.neck,sc,b),...[false,true].flatMap(lower=>[0,1].flatMap(j=>{const l=limb(f,j,b,sc,lower);return [l.midWorld,l.tipWorld]}))];
+ const prior=scene.last.map(points),dest=fs.map(captureActor);
+ const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
+ const d=delta();if(!Number.isFinite(d))return;
+ if(d<=limit){if(!active)scene.release31=null;return;}
+ const apply=u=>{for(const f of fs){const z=dest[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);blendActor(f,scene.last[f.i],1-u);}};
+ // Search the common interpolation fraction; the IK geometry is nonlinear.
+ // Starting from the previous painted pair guarantees a feasible fallback.
+ let lo=0,hi=1;for(let k=0;k<9;k++){const u=(lo+hi)/2;apply(u);if(delta()<=limit)lo=u;else hi=u;}
+ apply(lo);tallyM31.handoffs++;
 }
 function softenFinishM4(fs,b,sc,dt){
  if(!view.pair?.stop||!scene.last||!(dt>0&&dt<=100))return;
@@ -12261,7 +12279,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M129';document.title='FIGHT CAMP — Ver.222-M129';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M130';document.title='FIGHT CAMP — Ver.222-M130';
 })();
 
 </script>
