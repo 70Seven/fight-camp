@@ -1,0 +1,59 @@
+name: Reconstruct M111 verified candidate
+on:
+  push:
+    branches: ['candidate/222-M111']
+    paths: ['.github/workflows/reconstruct-m111.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply verified patch
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          base=Path('index.html').read_bytes()
+          assert hashlib.sha256(base).hexdigest()=='16b74c5a6a727181d03baafc0ca31b81e989a4038146bd54a9d0e0f9b40f397b'
+          s=base.decode('utf8')
+          def edit(a,b,n=1):
+              global s
+              assert s.count(a)==n,(a[:80],s.count(a))
+              s=s.replace(a,b)
+          edit('const hip=contact56(v,R.hip,sc,b);for(let j=0;j<2;j++)grip(a,j,P(hip,contact56(v,R.th[j],sc,b),.75),w*.87,sc,b);stats.grip++;', '''const hip=contact56(v,R.hip,sc,b);for(let j=0;j<2;j++){
+              const target=window.ringsideGripM111?.goal(a,v,j,b,sc)||P(hip,contact56(v,R.th[j],sc,b),.75);
+              grip(a,j,target,w*.87,sc,b);
+             }stats.grip++;''')
+          edit('function reach(f,j,point,b,sc,k){arm(f.p,j,loc(f,b,sc,point),k)}','''function reach(f,j,point,b,sc,k){arm(f.p,j,loc(f,b,sc,point),k)}
+          // M111: one anatomical contact rail for V87, M11 and M91. The receiving
+          // knee is solved from the current pose, not a static rest-pose landmark.
+          // Each pass can recompute the same target after pelvis/leg adjustments.
+          function gripGoal111(a,v,j,b,sc){
+           const hip=contact56(v,R.hip,sc,b),knee=limb(v,j,b,sc,true).midWorld;
+           return shift(P(hip,knee,j?.21:.39),a.dir*(j?7:-3)*sc,1.8*sc);
+          }
+          window.ringsideGripM111={goal:gripGoal111};''')
+          edit(''' const hip=contact56(v,R.hip,sc,b);
+           for(let j=0;j<2;j++){
+             const knee=limb(v,j,b,sc,true).midWorld;
+             const goal=shift(P(hip,knee,j?.21:.39),a.dir*(j?7:-3)*sc,1.8*sc);''',''' for(let j=0;j<2;j++){
+             const goal=gripGoal111(a,v,j,b,sc);''',2)
+          edit('const weight=.78*gate(u,.23,.39,.56,.72);','const weight=.78*gate(u,.18,.34,.56,.72);')
+          edit('const u=C((now-tr.t)/tr.d),w=gate(u,.25,.39,.55,.70);','const u=C((now-tr.t)/tr.d),w=gate(u,.20,.34,.55,.70);')
+          edit("logo.textContent='222 M110';document.title='FIGHT CAMP — Ver.222-M110'","logo.textContent='222 M111';document.title='FIGHT CAMP — Ver.222-M111'")
+          b=s.encode()
+          assert len(b)==8022258
+          assert hashlib.sha256(b).hexdigest()=='8b8bc0164773ad87e080bc5d842dd9063518f5de49a79c8fd97af0ffa1187a53'
+          assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()=='ad251043530dc53b2b462a56d3f1e16620cdc8f0'
+          Path('mma-career-v222-M111.html').write_bytes(b)
+          PY
+      - name: Archive verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M111.html
+          git commit -m 'Archive exact locally tested M111 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M111
