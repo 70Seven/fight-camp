@@ -1767,7 +1767,16 @@ updateBattle=function(){u0();const b=bout,a=document.querySelector('.fight16 .ar
   if(k==='takedown'&&hit&&b.range===3&&scene42.transition?.from!==3&&scene42.transition&&!scene42.transition.kind51){let tr=scene42.transition;tr.kind56='takedown';tr.actor56=w;tr.t=a.t;tr.d=Math.max(300,a.d+160/Math.sqrt(b.speed34||1));state.counts.tackle++;}
  };
  // Render tackle as a linked level change, brace and fall rather than two independent rotations.
- window.takePose56=function(old,p,tr,i,t){let actor=i===tr.actor56,mid=clone(old);mid.angle=actor?.52:-.20;mid.dx=actor?38:-23;mid.dy=actor?92:32;mid.root=0;mid.arms=actor?[{target:[380,378],hint:[285,338]},{target:[423,374],hint:[350,320]}]:[{target:[290,300],hint:[205,269]},{target:[365,325],hint:[341,278]}];mid.legs=[{target:[R.ank[0][0]-18,R.ank[0][1]],hint:[145,560]},{target:[R.ank[1][0]+18,R.ank[1][1]],hint:[358,560]}];return t<.44?blend(old,mid,ease(t/.44)):blend(mid,p,ease((t-.44)/.56));};
+ window.takePose56=function(old,p,tr,i,t){let actor=i===tr.actor56,mid=clone(old);mid.angle=actor?.52:-.20;mid.dx=actor?38:-23;mid.dy=actor?92:32;mid.root=0;mid.arms=actor?[{target:[380,378],hint:[285,338]},{target:[423,374],hint:[350,320]}]:[{target:[290,300],hint:[205,269]},{target:[365,325],hint:[341,278]}];mid.legs=[{target:[R.ank[0][0]-18,R.ank[0][1]],hint:[145,560]},{target:[R.ank[1][0]+18,R.ank[1][1]],hint:[358,560]}];// M109: author the intermediate fall as a full-body pose. The receiver
+  // rotates through a seated hip catch before the shoulders settle, while
+  // the shooter folds the trailing knee underneath instead of floating both
+  // feet toward the final ground pose. Retain the old approach and end poses.
+  if(t<.44)return blend(old,mid,ease(t/.44));
+  const fall=blend(mid,p,.54);
+  Object.assign(fall,actor?{angle:.70,dx:25,dy:162,root:9,headTurn:-.09}:{angle:-1.02,dx:-15,dy:224,root:-2,headTurn:.12});
+  fall.legs=actor?[{target:[125,700],hint:[177,635]},{target:[343,690],hint:[300,575]}]:[{target:[369,669],hint:[340,528]},{target:[460,701],hint:[425,565]}];
+  fall.arms=actor?[{target:[350,500],hint:[281,444]},{target:[401,494],hint:[348,439]}]:[{target:[183,557],hint:[159,452]},{target:[302,462],hint:[280,414]}];
+  return t<.70?blend(mid,fall,ease((t-.44)/.26)):blend(fall,p,ease((t-.70)/.30));};
  const world=(f,source,sc,b)=>{const id=body46(f.i,b.o),q=rig41.rot(source,R.hip,f.p.angle,f.p.dx,f.p.dy);return [f.x+f.dir*sc*id.height*id.width/6.35*(q[0]-256+f.p.root),f.y+sc*id.height/6.35*(q[1]-758)]};
  window.contact56=world;
  function defense(f,k,t,mode){const p=f.p,low=k==='kick',body=k==='knee';if(mode==='block'){p.angle+=(low?.025:-.045)*t;p.dy+=(low?7:9)*t;setArm(p,0,body?[257,286]:[246,103],t);setArm(p,1,body?[309,270]:[304,107],t);if(low){p.legs[1]={target:pt(p.legs[1]?.target||R.ank[1],[329,600],t*.8),hint:[349,505]};}state.counts.block++;}
@@ -12115,7 +12124,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M108';document.title='FIGHT CAMP — Ver.222-M108';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M109';document.title='FIGHT CAMP — Ver.222-M109';
 })();
 
 </script>
