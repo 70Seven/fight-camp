@@ -1,0 +1,28 @@
+name: Verify public M120 bytes
+on:
+  push:
+    branches: ["candidate/222-M120"]
+    paths: [".github/workflows/verify-pages-m120.yml"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Fetch public URL and compare exact bytes
+        run: |
+          set -eu
+          for attempt in $(seq 1 24); do
+            if curl -fLsS --max-time 15 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?verify=M120-${GITHUB_RUN_ID}-$attempt" -o /tmp/fc.html; then
+              sha=$(sha256sum /tmp/fc.html | cut -d' ' -f1)
+              size=$(wc -c < /tmp/fc.html | tr -d ' ')
+              echo "Attempt $attempt: bytes=$size sha256=$sha"
+              if [ "$sha" = "e3b7ea08690fa9f7c23094ecaef60e7a6a862fcb4891e2a104a8748478db0604" ] && [ "$size" = 8025261 ]; then
+                echo 'PUBLIC M120 exact candidate verified'
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          exit 1
