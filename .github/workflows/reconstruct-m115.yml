@@ -1,0 +1,32 @@
+name: Reconstruct verified M115
+on:
+  push:
+    branches: ['candidate/222-M115']
+    paths: ['.github/workflows/reconstruct-m115.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: candidate/222-M115
+      - name: Verify exact base and candidate
+        run: |
+          set -euo pipefail
+          echo '9670b26eaa4790c34c6d289535bff5f7f425bf838957704ecf4db0da4f219337  index.html' | sha256sum -c -
+          git apply --check M115.patch
+          git apply M115.patch
+          echo '18965f5072b04c31c113433976a0e9b5036adb331e2f472efe70cac4218777c2  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 99b729a5060136915560ddfc1031763ea4abea65
+          test "$(wc -c < index.html)" = 8022786
+          mv index.html mma-career-v222-M115.html
+          git restore index.html
+      - name: Preserve exact tested candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M115.html
+          git commit -m 'Archive exact locally tested M115 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M115
