@@ -9416,6 +9416,8 @@ const tallyM67={top:0,bottom:0};
 // Update once per animation frame, not per render pass or partial body layer.
 const tallyM68={frames:0,transition:0,intermediate:0,maxStep:0};
 const tallyM118={seamFrames:0,rigSolves:0,reusedSolves:0};
+const tallyM119={pairFrames:0,standingDepthFrames:0,standingDepthSwitches:0};
+window.ringsideMotionM119={diagnostics:()=>({...tallyM119})};
 window.ringsideMotionM118={diagnostics:()=>({...tallyM118})};
 function seamFlow68(now,dt){
  const old=scene.seam68;
@@ -10247,10 +10249,20 @@ function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearAr
  torso();
  // M18: a continuous depth handoff for the lead glove at the face.
  // Only upright exchanges use the soft crossing; mat layering stays exact.
- const depth=scene.inStand7&&!view.tr&&!view.end?step(p.turnM1||0,24,46):+(p.turnM1>35);
- if(!farSide&&depth>0)farPass(()=>lower(1));
+ // M119: one opaque distal arm, never a full arm plus a translucent copy.
+ const standing=scene.inStand7&&!view.tr&&!view.end&&!view.rm;
+ let behindFace=(p.turnM1||0)>35;
+ if(standing){
+   const turn=p.turnM1||0, slots=scene.armDepth119??=[];
+   const old=slots[f.i], valid=old&&old.round===b.r&&view.now>=old.now&&view.now-old.now<=100;
+   behindFace=valid?(old.behind?turn>32:turn>=38):behindFace;
+   if(valid&&old.behind!==behindFace)tallyM119.standingDepthSwitches++;
+   slots[f.i]={behind:behindFace,round:b.r,now:view.now};
+   if(farOpacity>0)tallyM119.standingDepthFrames++;
+ }else if(scene.armDepth119)scene.armDepth119[f.i]=null;
+ if(!farSide&&behindFace)farPass(()=>lower(1));
  part('head',R.neck,R.head,n,face,1);
- if(!farSide&&depth<1)farPass(()=>{ctx.save();ctx.globalAlpha*=1-depth;lower(1);ctx.restore()});
+ if(!farSide&&!behindFace)farPass(()=>lower(1));
  if(nearArm){upper(0);if(nearArm!=='upper')lower(0);}ctx.restore()
 }
 // M25: retain the stable M24 whole-body order, but locally reveal a rear
@@ -10394,7 +10406,10 @@ rig41.draw=function(ctx,x,y,dir,sc,p,col,i,opp){
    if(atlas&&other){
      if(++view.drawn===1)return;
      const draw=(j,l)=>renderSkin(ctx,view.fs[j],j===a?atlas:other,view.b,sc,l);
-     draw(a,1);draw(v,0);draw(a,2);draw(v,3);
+     // M119: receiver's near forearm belongs to the foreground pass only.
+     // Draw its shoulder/upper arm with the body, then the distal limb once.
+     draw(a,1);renderSkin(ctx,view.fs[v],other,view.b,sc,0,1,1,'upper');draw(a,2);draw(v,3);
+     tallyM119.pairFrames++;
      afterActors(ctx,view);return
    }
  }
@@ -12147,7 +12162,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M118';document.title='FIGHT CAMP — Ver.222-M118';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M119';document.title='FIGHT CAMP — Ver.222-M119';
 })();
 
 </script>
