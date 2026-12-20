@@ -1,0 +1,29 @@
+{
+  "base_sha256": "998ad7107adb24bc5ba40ea619eb95ebe6b64c7f18666be2ff57199b32d55fd8",
+  "base_blob": "2c85df2e71abe82edd56e739b0abaf8c01a143ec",
+  "sha256": "035a7b705d1539a26c5829d321933de0f21141b3825485e3f02f9068bdb83db7",
+  "blob": "15fcdab42876e7cc896019ef3c6827ad5636a887",
+  "bytes": 8031829,
+  "changes": [
+    [
+      " if(settled){tallyM31.releaseFrames++;if(release>=1)tallyM31.settled++;scene.matReturn=now-120*release;scene.release31={a:m,pos:b.pos,until:m.t+m.d+160};}\n for(const f of fs){",
+      " if(settled){tallyM31.releaseFrames++;if(release>=1)tallyM31.settled++;scene.matReturn=now-120*release;scene.release31={a:m,pos:b.pos,until:m.t+m.d+160};}\n // M129: the release owns one complete pair pose. Do not unwind the\n // extension back through the entry pose while also blending to mount.\n // Start with the last actually painted pair, including both grip solves.\n if(bar&&!stop&&settled&&(hit||t>=.58)&&q.lastPhase!==undefined&&scene.last){\n   if(!q.release129){q.release129={pose:scene.last.map(captureActor),from:Math.min(t,hit?.90:.806),load:gate(q.lastPhase,0,.46,hit?.653:.443,hit?.99:.836)};tallyM129.starts++;}\n   const r=q.release129,u=step(t,Math.max(hit?.653:.58,r.from),hit?.93:.836);\n   for(const f of fs){const start=r.pose[f.i];f.x=start.x;f.y=start.y;f.p=clone(start.p);blendActor(f,settled[f.i],u);}\n   view.pair={w:i,kind,load:r.load*(1-u),layer:r.load*(1-u)>.42,pulse:0,hit,stop,t,release129:true};\n   tallyM129.frames++;if(u>=1)tallyM129.settled++;q.lastPhase=t;return;\n }\n for(const f of fs){"
+    ],
+    [
+      " view.pair={w:i,kind,load,layer:(back||bar||!top)&&load>.42,pulse,hit,stop,t};",
+      " q.lastPhase=t;\n view.pair={w:i,kind,load,layer:(back||bar||!top)&&load>.42,pulse,hit,stop,t};"
+    ],
+    [
+      "const holdsM2=new WeakMap();",
+      "const holdsM2=new WeakMap();\nconst tallyM129={starts:0,frames:0,settled:0};\nwindow.ringsideMotionM129={diagnostics:()=>({...tallyM129})};"
+    ],
+    [
+      "const q=view.pair;if(!q||q.stop||view.rm||!(sc>0)||!(dt>0&&dt<=100))return;",
+      "const q=view.pair;if(!q||q.stop||q.release129||view.rm||!(sc>0)||!(dt>0&&dt<=100))return;"
+    ],
+    [
+      "logo.textContent='222 M128';document.title='FIGHT CAMP — Ver.222-M128';",
+      "logo.textContent='222 M129';document.title='FIGHT CAMP — Ver.222-M129';"
+    ]
+  ]
+}
