@@ -1,0 +1,37 @@
+name: Verify deployed M127 bytes
+on:
+  push:
+    branches: ['candidate/222-M127']
+    paths: ['.github/workflows/verify-m127-pages.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch published Pages HTML and compare exact bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=7c133873db19665131bdf574dd0bd2b1a75b12037f0b7f201a66e7f2b4fbea8a
+          for i in {1..8}; do
+            if curl --fail --silent --show-error --location --max-time 20 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?v=222-M127&verify=$i-$(date +%s)" -o /tmp/fc127-public.html && test "$(sha256sum /tmp/fc127-public.html | cut -d' ' -f1)" = "$expected"; then
+              {
+                date -u +%FT%TZ
+                wc -c /tmp/fc127-public.html
+                sha256sum /tmp/fc127-public.html
+                git hash-object /tmp/fc127-public.html
+              } | tee PAGES-M127-verified.txt
+              test "$(git hash-object /tmp/fc127-public.html)" = f2685d4d22b548a144bdcf144f3bff9da6d6bcf9
+              git config user.name 'github-actions[bot]'
+              git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+              git add PAGES-M127-verified.txt
+              git commit -m 'Record verified deployed M127 bytes'
+              git push origin HEAD:refs/heads/candidate/222-M127
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'Published bytes did not match expected M127' >&2
+          exit 1
