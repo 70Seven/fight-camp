@@ -1,0 +1,34 @@
+name: Verify public M129
+on:
+  push:
+    branches: ['candidate/222-M129']
+    paths: ['.github/workflows/fc-verify-pages-m129.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch published game and compare exact hash
+        run: |
+          set -eu
+          expected=035a7b705d1539a26c5829d321933de0f21141b3825485e3f02f9068bdb83db7
+          for i in $(seq 1 12); do
+            if curl --fail --silent --show-error --max-time 20 "https://70seven.github.io/fight-camp/?v=222-M129&verify=$i" -o /tmp/fc129-public.html; then
+              if test "$(sha256sum /tmp/fc129-public.html | cut -d' ' -f1)" = "$expected"; then
+                test "$(git hash-object /tmp/fc129-public.html)" = 15fcdab42876e7cc896019ef3c6827ad5636a887
+                test "$(wc -c < /tmp/fc129-public.html)" = 8031829
+                { date -u +%FT%TZ; wc -c /tmp/fc129-public.html; sha256sum /tmp/fc129-public.html; git hash-object /tmp/fc129-public.html; } > PAGES-M129-verified.txt
+                cat PAGES-M129-verified.txt
+                git config user.name 'github-actions[bot]'
+                git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+                git add PAGES-M129-verified.txt
+                git commit -m 'Record exact Pages verification M129'
+                git push origin HEAD:refs/heads/candidate/222-M129
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          exit 1
