@@ -1,0 +1,46 @@
+name: Verify published M133 bytes
+on:
+  push:
+    branches: ['candidate/222-M133']
+    paths: ['.github/workflows/verify-pages-m133.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare public Pages response to the verified artifact
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, urllib.request, time, datetime
+          expected=Path('mma-career-v222-M133.html').read_bytes()
+          sha='87ca898272750bec3b0aad302f5bfa41d36712086bf9c61bd425431653a05f87'
+          blob='c254031dbbc8afc9c2712604ce07c6d54f23d647'
+          assert len(expected)==8033774 and hashlib.sha256(expected).hexdigest()==sha
+          url='https://70seven.github.io/fight-camp/?v=222-M133'
+          for i in range(12):
+            try:
+              req=urllib.request.Request(url+'&check='+str(int(time.time())),headers={'Cache-Control':'no-cache','User-Agent':'FIGHT-CAMP-Release-Verification'})
+              with urllib.request.urlopen(req,timeout=20) as response:
+                data=response.read()
+              if data==expected:
+                assert hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()==blob
+                now=datetime.datetime.now(datetime.timezone.utc).isoformat()
+                Path('PAGES-M133-verified.txt').write_text(f'URL: {url}\nVerified UTC: {now}\nmain: 1de04577b64db0ea370d3064119b27690a715790\nBytes: {len(data)}\nSHA-256: {sha}\nGit blob: {blob}\nResult: exact published response match\n')
+                print('Exact public response match',len(data),sha,now)
+                break
+              print('Not matched yet',len(data),hashlib.sha256(data).hexdigest())
+            except Exception as e:
+              print(type(e).__name__,str(e))
+            time.sleep(8)
+          else:
+            raise SystemExit('Public Pages response did not match expected artifact')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add PAGES-M133-verified.txt
+          git commit -m 'Record exact M133 public Pages verification'
+          git push origin HEAD:refs/heads/candidate/222-M133
