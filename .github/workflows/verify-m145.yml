@@ -1,0 +1,37 @@
+name: Verify published M145
+on:
+  push:
+    branches: ['candidate/222-M145']
+    paths: ['.github/workflows/verify-m145.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check exact public bytes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request, hashlib, time, datetime, pathlib
+          url='https://70seven.github.io/fight-camp/'
+          expected='1a185c40b9efbef3c5ed4e4913f6100a6471f030b752acb17e47d6e2aac4116e'
+          for i in range(20):
+              try:
+                  request=urllib.request.Request(url+'?verify=M145-'+str(time.time_ns()),headers={'Cache-Control':'no-cache'})
+                  with urllib.request.urlopen(request,timeout=15) as r:
+                      raw=r.read(); digest=hashlib.sha256(raw).hexdigest()
+                      print(i,r.status,len(raw),digest,flush=True)
+                      if r.status==200 and len(raw)==8042639 and digest==expected:
+                          pathlib.Path('PAGES-M145-verified.txt').write_text(f'UTC: {datetime.datetime.now(datetime.timezone.utc).isoformat()}\nURL: {url}\nHTTP: {r.status}\nBytes: {len(raw)}\nSHA-256: {digest}\n')
+                          break
+              except Exception as e: print(type(e).__name__,str(e),flush=True)
+              time.sleep(12)
+          else: raise SystemExit('Public deployment not verified')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add PAGES-M145-verified.txt
+          git commit -m 'Record exact M145 Pages response'
+          git push origin HEAD:refs/heads/candidate/222-M145
