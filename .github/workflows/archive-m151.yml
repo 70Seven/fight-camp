@@ -1,0 +1,41 @@
+name: Archive tested M151
+on:
+  push:
+    branches: ['candidate/222-M151']
+    paths: ['.github/workflows/archive-m151.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested candidate
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, subprocess
+          base=subprocess.check_output(['git','show','1784768a946f0216ceecd45f08b2074959ec193f:index.html'])
+          assert hashlib.sha256(base).hexdigest()=='18d24c6f1ea2f645897fc307b3db31854adc359275cdd742af199ed286cbd1cb'
+          s=base.decode()
+          def replace(a,b):
+              global s
+              assert s.count(a)==1, a[:120]
+              s=s.replace(a,b)
+          a='function mount(fs,live,b,sc,now,weight,preview=false){'
+          replace(a,"// M151: the bottom fighter braces with the whole body, not only the gloves.\n// The existing guard/recovery envelope owns this motion. Both ankle targets\n// stay fixed; the pelvis rises while the back stays close to the mat. The\n// rider's posting and striking hands are solved against the resulting pose.\nconst tallyM151={frames:0,accepted:0,rejected:0,player:0,enemy:0,peakHipLift:0,maxFootDrift:0,maxHeadDrift:0,maxKneeShift:0};\nwindow.ringsideMotionM151={diagnostics:()=>({...tallyM151})};\nfunction groundBrace151(v,b,sc,weight,pre){\n if(view.tr||view.end||view.rm||!view.support66||view.support66.bottom!==v.i||weight<.999||pre<.01)return;\n const base=captureActor(v),hip=world(base,b,sc,rot(base.p,R.hip)),face=head(base,b,sc),neck=world(base,b,sc,rot(base.p,R.neck));\n const feet=[0,1].map(j=>limb(base,j,b,sc,true)),floor=view.h*.916;\n tallyM151.frames++;\n // Candidate uses fixed continuous envelope and fixed torso angle. No new\n // timer, per-frame noise or change in guard odds. The final pose is only\n // used if the foot, head and knee movement remain anatomically bounded.\n const q=captureActor(base),neckLocal=rot(base.p,R.neck),hipLocal=rot(base.p,R.hip);\n q.p.angle+=Math.sign(neckLocal[0]-hipLocal[0])*.095*pre;\n // Rotate around the back-of-neck support, not around a floating hip.\n // Preserve the original neck in local coordinates exactly; both feet\n // are still solved from the unchanged ankle targets.\n const newNeck=rot(q.p,R.neck);\n q.p.dx+=neckLocal[0]-newNeck[0];q.p.dy+=neckLocal[1]-newNeck[1];\n const nHip=world(q,b,sc,rot(q.p,R.hip)),nFace=head(q,b,sc),legs=[0,1].map(j=>limb(q,j,b,sc,true));\n const lift=(hip[1]-nHip[1])/sc,drift=Math.max(...legs.map((l,j)=>D(l.tipWorld,feet[j].tipWorld)/sc)),headDrift=D(nFace,face)/sc,kneeShift=Math.max(...legs.map((l,j)=>D(l.midWorld,feet[j].midWorld)/sc));\n if(!Number.isFinite(lift+drift+headDrift+kneeShift)||lift<=0||drift>.8||headDrift>6.2||kneeShift>6||legs.some((l,j)=>l.midWorld[1]>Math.max(floor-2*sc,feet[j].midWorld[1])+.1*sc)||nFace[1]>Math.max(face[1],floor-6*sc)+.1*sc){tallyM151.rejected++;return;}\n v.p=q.p;tallyM151.accepted++;tallyM151[v.i?'enemy':'player']++;\n tallyM151.peakHipLift=Math.max(tallyM151.peakHipLift,lift);tallyM151.maxFootDrift=Math.max(tallyM151.maxFootDrift,drift);tallyM151.maxHeadDrift=Math.max(tallyM151.maxHeadDrift,headDrift);tallyM151.maxKneeShift=Math.max(tallyM151.maxKneeShift,kneeShift);\n}\n"+a)
+          replace(" const defend=['idle','guard','recoil'].includes(v.k);\n const clean=hit&&act.hit&&!block,absorbed=hit&&act.hit&&block,missed=hit&&!act.hit;"," const defend=['idle','guard','recoil'].includes(v.k);\n const brace=defend?matBrace64(v,b,now):{value:0,active:false},pre=brace.value*(hit?braceEnvelope65(p,c):1);\n if(defend&&!preview)groundBrace151(v,b,sc,weight,pre);\n const clean=hit&&act.hit&&!block,absorbed=hit&&act.hit&&block,missed=hit&&!act.hit;")
+          replace('   const brace=matBrace64(v,b,now),pre=brace.value*(hit?braceEnvelope65(p,c):1);\n','')
+          out=s.replace('222-M150','222-M151').replace('222 M150','222 M151').encode()
+          assert len(out)==8050311
+          assert hashlib.sha256(out).hexdigest()=='0d189b968012b8b79f6112c6f4b1185a943e98efacc965057644518a4546cfa8'
+          pathlib.Path('mma-career-v222-M151.html').write_bytes(out)
+          PY
+          test "$(git hash-object mma-career-v222-M151.html)" = c56fcd0cd7ec8b9b5d921a0691a26892d3703e60
+          echo "BASE_TREE=$(git rev-parse 1784768a946f0216ceecd45f08b2074959ec193f^{tree})"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M151.html
+          git commit -m 'Archive exact browser-tested M151 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M151
