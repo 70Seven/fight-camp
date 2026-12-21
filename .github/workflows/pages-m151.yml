@@ -1,0 +1,35 @@
+name: Verify M151 Pages
+on:
+  push:
+    branches: ['candidate/222-M151']
+    paths: ['.github/workflows/pages-m151.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm deployed bytes match tested HTML
+        run: |
+          set -eu
+          for i in $(seq 1 12); do
+            if curl --fail --location --silent --show-error --max-time 12 "https://70seven.github.io/fight-camp/?v=222-M151&verify=$i" -o /tmp/fightcamp-m151.html; then
+              if [ "$(sha256sum /tmp/fightcamp-m151.html | cut -d' ' -f1)" = 0d189b968012b8b79f6112c6f4b1185a943e98efacc965057644518a4546cfa8 ]; then
+                test "$(wc -c </tmp/fightcamp-m151.html)" = 8050311
+                test "$(git hash-object /tmp/fightcamp-m151.html)" = c56fcd0cd7ec8b9b5d921a0691a26892d3703e60
+                printf 'UTC: %s\nURL: https://70seven.github.io/fight-camp/\nHTTP: 200\nBytes: 8050311\nSHA-256: 0d189b968012b8b79f6112c6f4b1185a943e98efacc965057644518a4546cfa8\nGit blob: c56fcd0cd7ec8b9b5d921a0691a26892d3703e60\n' "$(date -u +%FT%TZ)" > PAGES-M151-verified.txt
+                cat PAGES-M151-verified.txt
+                git config user.name 'github-actions[bot]'
+                git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+                git add PAGES-M151-verified.txt
+                git commit -m 'Record exact M151 Pages verification'
+                git push origin HEAD:refs/heads/candidate/222-M151
+                exit 0
+              fi
+            fi
+            sleep 8
+          done
+          echo 'Pages does not yet match the tested HTML'
+          exit 1
