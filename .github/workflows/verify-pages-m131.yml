@@ -1,0 +1,45 @@
+name: Verify published M131
+on:
+  push:
+    branches: [candidate/222-M131]
+    paths: ['.github/workflows/verify-pages-m131.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify public Pages bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=cbeae0479c6800853d20a1e5a3a4ecfdc830aedb3be8ee89ebb847b8e437fa03
+          ok=0
+          for i in $(seq 1 24); do
+            if curl --fail --silent --show-error --location --max-time 20 "https://70seven.github.io/fight-camp/?v=222-M131&check=$i" -o /tmp/fc-m131.html; then
+              actual=$(sha256sum /tmp/fc-m131.html | cut -d' ' -f1)
+              echo "attempt $i: $actual"
+              if [ "$actual" = "$expected" ]; then ok=1; break; fi
+            fi
+            sleep 5
+          done
+          test "$ok" = 1
+          test "$(wc -c < /tmp/fc-m131.html)" = 8033411
+          test "$(git hash-object /tmp/fc-m131.html)" = 847560d57c4391a77d9a453e6615a9c5351fec03
+          grep -q 'FIGHT CAMP — Ver.222-M131' /tmp/fc-m131.html
+          {
+            echo 'URL: https://70seven.github.io/fight-camp/?v=222-M131'
+            echo "Verified UTC: $(date -u +%FT%TZ)"
+            echo 'main: f3e249aa56c33db50afc565f2301e99c2971f920'
+            echo 'Bytes: 8033411'
+            echo "SHA-256: $actual"
+            echo 'Git blob: 847560d57c4391a77d9a453e6615a9c5351fec03'
+            echo 'Result: exact published response match'
+          } > PAGES-M131-verified.txt
+          cat PAGES-M131-verified.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add PAGES-M131-verified.txt
+          git commit -m 'Record exact M131 public Pages verification'
+          git push origin HEAD:"$GITHUB_REF_NAME"
