@@ -1,0 +1,74 @@
+name: M135 verified reconstruction
+on:
+  push:
+    branches: ['candidate/222-M135']
+    paths: ['.github/workflows/reconstruct-M135.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git show fd6bbc2d7f19bb4c6af14c785c14329d636ec0c6:index.html > /tmp/M134.html
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          s=Path('/tmp/M134.html').read_bytes()
+          assert hashlib.sha256(s).hexdigest()=='7fdf4b75a958e0c6b3bf6714873ac82a21fc5e6f99a9ca117c66bec9c84b91c7'
+          changes=[
+          ("const drawBase=rig41.draw;", """// M135: retain the established opaque mount depth on the low-load edges
+          // of a successful top armbar. The paired grip owns the middle of the action;
+          // the normal full-actor fallback would otherwise paint the far leg twice in
+          // front of the receiver across entry/release (once on each edge).
+          const tallyM135={entry:0,release:0,player:0,enemy:0};
+          window.ringsideMotionM135={diagnostics:()=>({...tallyM135})};
+          const drawBase=rig41.draw;"""),
+          (" if(view.mount61!=null&&!view.tr&&!view.end&&!view.rm&&!view.pair){\n   const a=view.mount61,v=1-a,b=view.b,artA=art(a,b.o),artV=art(v,b.o);", """ const pairEdge135=view.pair?.kind==='arm'&&view.pair.hit&&!view.pair.stop&&!view.pair.layer&&view.b.pos===(view.pair.w===0?1:-1);
+           const mountOwner135=pairEdge135?view.pair.w:!view.pair?view.mount61:null;
+           if(mountOwner135!=null&&!view.tr&&!view.end&&!view.rm){
+             const a=mountOwner135,v=1-a,b=view.b,artA=art(a,b.o),artV=art(v,b.o);"""),
+          ("     if(++view.drawn===1)return;\n     renderSkin(ctx,view.fs[a],artA,b,sc,7);", """     if(++view.drawn===1)return;
+               if(pairEdge135){tallyM135[view.pair.t<.5?'entry':'release']++;tallyM135[a?'enemy':'player']++;}
+               renderSkin(ctx,view.fs[a],artA,b,sc,7);"""),
+          ("222 M134';document.title='FIGHT CAMP — Ver.222-M134'","222 M135';document.title='FIGHT CAMP — Ver.222-M135'")]
+          for a,b in changes:
+              a,b=a.encode(),b.encode()
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          assert len(s)==8034679
+          assert hashlib.sha256(s).hexdigest()=='1314f6e496ea6160e155634eec31c9aeac0714c9cfe38e2e64319e03df411877'
+          assert hashlib.sha1(f'blob {len(s)}\0'.encode()+s).hexdigest()=='c9d57d2b98110a78998ee6bd69fa6cbef866bec1'
+          Path('mma-career-v222-M135.html').write_bytes(s)
+          PY
+          git add mma-career-v222-M135.html
+          git commit -m 'Archive exact verified M135 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M135
+          git worktree add --detach /tmp/m135-main fd6bbc2d7f19bb4c6af14c785c14329d636ec0c6
+          cp mma-career-v222-M135.html /tmp/m135-main/index.html
+          cd /tmp/m135-main
+          cat > /tmp/M135-log <<'EOF'
+          ## 222-M135 CONTINUOUS MOUNT DEPTH — 2026-12-21 JST
+          Base main fd6bbc2d7f19bb4c6af14c785c14329d636ec0c6 / index 063e87b82b45e95e0550745c27fb655bb19574fc.
+          Candidate 8,034,679 bytes / SHA-256 1314f6e496ea6160e155634eec31c9aeac0714c9cfe38e2e64319e03df411877 / Git blob c9d57d2b98110a78998ee6bd69fa6cbef866bec1.
+          - During successful non-finishing top armbar entry and release, keep the established opaque mount depth when the paired grip layer is inactive. The far leg stays behind the defender rather than using whole-actor fallback. The middle grip, miss, finish, reduced motion, fight logic, save schema and all 76 image payloads are unchanged. All 165 JS scripts parsed; one changed.
+          - Chromium fixed-clock actual attack resolver with test-only learned armbar, 66 requested frames per trial. 390x844 grappler and 320x568 wrestler success: 11 entry and 9 release frames used the new layering in each. Mean RGB per-channel frame delta at the two grip-layer boundaries 8.648->8.365 / 6.726->6.523 and 9.849->9.530 / 9.009->8.796 respectively. These are full-canvas pixel proxies, not physical collision or perceived quality. Peak delta across action not improved. All eight old/new trials (two successes, striker miss, reduced motion) exact matching combat outcomes, career and memory save restored, no page errors. Miss and reduced motion did not enter the new branch.
+          - Ordinary random combat AUTO 4x versus wrestler completed KO/TKO win in 13 game seconds, HP100 ST57, 6/6 hits. Career and memory save unchanged; no page errors. Native file navigation blocked, memory storage substituted. Old-save reload, official matches, injury, weigh-in, succession, enemy armbar, finishes and real iPhone performance not re-tested.
+          - V242 original absent in mounted files and 214 library HTML entries; branch search for ver-242 empty. Bytes/hash unknown, zero parts, not integrated. Pinned transfer helper retrieved by expected blob but not run. Exact small-patch reconstruction archived on candidate/222-M135; Pages verification separate.
+          - Next: move beyond depth edge handoffs to coordinated full-body poses, improve actual contact silhouettes, and test official matches and native storage.
+          
+          EOF
+          cat /tmp/M135-log CHANGELOG.md > /tmp/M135-changelog
+          mv /tmp/M135-changelog CHANGELOG.md
+          test "$(git hash-object index.html)" = c9d57d2b98110a78998ee6bd69fa6cbef866bec1
+          git add index.html CHANGELOG.md
+          git commit -m 'M135: retain opaque mount depth during armbar entry and release'
+          git push origin HEAD:refs/heads/publish-ready/222-M135
