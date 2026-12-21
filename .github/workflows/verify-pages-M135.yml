@@ -1,0 +1,33 @@
+name: M135 Pages exact verification
+on:
+  push:
+    branches: ['candidate/222-M135']
+    paths: ['.github/workflows/verify-pages-M135.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check published response
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=0
+          for i in $(seq 1 12); do
+            if curl -fsSL --max-time 30 'https://70seven.github.io/fight-camp/?v=222-M135' -o /tmp/pages-M135.html && test "$(sha256sum /tmp/pages-M135.html | cut -d' ' -f1)" = 1314f6e496ea6160e155634eec31c9aeac0714c9cfe38e2e64319e03df411877; then
+              ok=1
+              break
+            fi
+            sleep 10
+          done
+          test "$ok" = 1
+          test "$(wc -c < /tmp/pages-M135.html | tr -d ' ')" = 8034679
+          test "$(git hash-object /tmp/pages-M135.html)" = c9d57d2b98110a78998ee6bd69fa6cbef866bec1
+          printf '%s\n' 'URL: https://70seven.github.io/fight-camp/?v=222-M135' "Verified UTC: $(date -u +%FT%TZ)" 'main: 8a13a92b37e1d5fa43da85d93971199253a85d64' 'Bytes: 8034679' 'SHA-256: 1314f6e496ea6160e155634eec31c9aeac0714c9cfe38e2e64319e03df411877' 'Git blob: c9d57d2b98110a78998ee6bd69fa6cbef866bec1' 'Result: exact published response match' > PAGES-M135-verified.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add PAGES-M135-verified.txt
+          git commit -m 'Record exact Pages verification for M135'
+          git push origin HEAD:refs/heads/candidate/222-M135
