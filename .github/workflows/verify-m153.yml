@@ -1,0 +1,34 @@
+name: Verify live M153 GitHub Pages
+on:
+  push:
+    branches: ['candidate/222-M153']
+    paths: ['.github/workflows/verify-m153.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check exact published bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=ba4fdf4bfb49ade22db68b1a6d4d2b39b59ad059eb00637851542618110186de
+          for n in $(seq 1 12); do
+            code=$(curl --location --silent --show-error --max-time 30 --output /tmp/pages-m153.html --write-out '%{http_code}' "https://70seven.github.io/fight-camp/?verify=M153-$n" || true)
+            if [ "$code" = 200 ] && [ "$(sha256sum /tmp/pages-m153.html | cut -d' ' -f1)" = "$expected" ]; then
+              test "$(wc -c </tmp/pages-m153.html | tr -d ' ')" = 8052161
+              test "$(git hash-object /tmp/pages-m153.html)" = d8b5b4cbfc11359c54d364168b794877a914da33
+              printf 'UTC: %s\nURL: https://70seven.github.io/fight-camp/\nHTTP: 200\nBytes: 8052161\nSHA-256: %s\nGit blob: d8b5b4cbfc11359c54d364168b794877a914da33\n' "$(date -u +%FT%TZ)" "$expected" > PAGES-M153-verified.txt
+              git config user.name 'github-actions[bot]'
+              git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+              git add PAGES-M153-verified.txt
+              git commit -m 'Record exact M153 Pages verification'
+              git push origin HEAD:refs/heads/candidate/222-M153
+              exit 0
+            fi
+            echo "Attempt $n: HTTP $code; expected content not verified"
+            sleep 10
+          done
+          exit 1
