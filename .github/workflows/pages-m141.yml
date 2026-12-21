@@ -1,0 +1,41 @@
+name: Verify exact M141 Pages response
+on:
+  push:
+    branches: ['candidate/222-M141']
+    paths: ['.github/workflows/pages-m141.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify public HTML byte for byte
+        run: |
+          python3 - <<'PY'
+          import hashlib, time, urllib.request, datetime, pathlib
+          expected='83331051a59e74ec98f71a44f483619f8fcd1b6b21cc18dcf828a51974a3a72d'
+          url='https://70seven.github.io/fight-camp/'
+          for i in range(15):
+              try:
+                  q=url+'?verify=M141-'+str(int(time.time()))
+                  with urllib.request.urlopen(q,timeout=20) as r:
+                      data=r.read()
+                      status=r.status
+                  digest=hashlib.sha256(data).hexdigest()
+                  print(i,status,len(data),digest,flush=True)
+                  if status==200 and len(data)==8038303 and digest==expected:
+                      record=f'UTC: {datetime.datetime.now(datetime.timezone.utc).isoformat()}\nURL: {url}\nHTTP: {status}\nBytes: {len(data)}\nSHA-256: {digest}\n'
+                      pathlib.Path('PAGES-M141-verified.txt').write_text(record)
+                      break
+              except Exception as e:
+                  print(type(e).__name__,str(e),flush=True)
+              time.sleep(12)
+          else:
+              raise SystemExit('Public deployment not yet verified')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add PAGES-M141-verified.txt
+          git commit -m 'Record exact M141 Pages response'
+          git push origin HEAD:refs/heads/candidate/222-M141
