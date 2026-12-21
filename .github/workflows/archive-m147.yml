@@ -1,0 +1,54 @@
+name: Archive verified M147 candidate
+on:
+  push:
+    branches: ['candidate/222-M147']
+    paths: ['.github/workflows/archive-m147.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact locally tested candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, hashlib, subprocess
+          base='ab37fffa867fe289f505a2446e99b78071509386'
+          raw=subprocess.check_output(['git','show',base+':index.html'])
+          assert hashlib.sha256(raw).hexdigest()=='9c1a7277ba3fa6770b9b0675da8174f0b3ecfa4e701b1c0de29da977aecc249e'
+          s=raw.decode('utf-8')
+          changes=[
+           ('   if(low)leg(r,1,[260,594],avoidWeight);', '''   // M147: a missed low kick retracts from the actual gait target, not a
+             // fixed neutral stance. Preserve swing height and the rear support foot.
+             if(low){
+               const rest=restFoot7(1,b.range),room=Math.max(0,lead39[1]-(rest[1]-101)),
+                 retreat=Math.max(0,Math.min(rest[0]-260,lead39[0]-r.legs[0].target[0]-75));
+               leg(r,1,shift(lead39,-retreat*avoidWeight,-Math.min(room,101)*avoidWeight));
+             }'''),
+           ('222 M146','222 M147'),('Ver.222-M146','Ver.222-M147')]
+          for a,b in changes:
+              # YAML indentation is stripped consistently; restore exact JS indentation.
+              if a.startswith('   if(low)'):
+                  b='\n'.join([b.splitlines()[0]]+[line[2:] for line in b.splitlines()[1:]])
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          out=s.encode('utf-8')
+          sha=hashlib.sha256(out).hexdigest()
+          assert len(out)==8043029 and sha=='2cb97dc8ac1feb5b07fe36dee9e6b82e93b9d5398261d2226ff96c6e45873aa0',(len(out),sha)
+          p=pathlib.Path('mma-career-v222-M147.html')
+          if p.exists(): assert p.read_bytes()==out
+          else: p.write_bytes(out)
+          tree=subprocess.check_output(['git','rev-parse',base+'^{tree}'],text=True).strip()
+          blob=subprocess.check_output(['git','hash-object',str(p)],text=True).strip()
+          assert blob=='b3dab6dfa0c4928a64e7c7e5e4d1e95aac45cd32'
+          pathlib.Path('M147-archive.txt').write_text(f'base={base}\nbase_tree={tree}\nbytes={len(out)}\nsha256={sha}\nblob={blob}\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M147.html M147-archive.txt
+          git diff --cached --quiet || git commit -m 'Archive exact M147 verified candidate'
+          git push origin HEAD:refs/heads/candidate/222-M147
