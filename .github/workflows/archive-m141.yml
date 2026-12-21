@@ -1,0 +1,21 @@
+name: Archive exact tested M141
+on:
+  push:
+    branches: ['candidate/222-M141']
+    paths: ['.github/workflows/archive-m141.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify candidate
+        run: |
+          python3 RECONSTRUCT-M141.py
+          test "$(git hash-object mma-career-v222-M141.html)" = 1b579db78f0a2c6bb5444ceea29e1f192c379505
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mma-career-v222-M141.html
+          git commit -m 'Archive exact tested M141 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M141
