@@ -1,0 +1,41 @@
+name: Verify published M147 bytes
+on:
+  push:
+    branches: ['candidate/222-M147']
+    paths: ['.github/workflows/pages-m147.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify public Pages response
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import datetime, hashlib, pathlib, time, urllib.request
+          url='https://70seven.github.io/fight-camp/'
+          want='2cb97dc8ac1feb5b07fe36dee9e6b82e93b9d5398261d2226ff96c6e45873aa0'
+          for i in range(12):
+              try:
+                  request=urllib.request.Request(url+'?v=222-M147&verify='+str(i),headers={'Cache-Control':'no-cache','User-Agent':'FIGHT-CAMP-release-verifier'})
+                  with urllib.request.urlopen(request,timeout=15) as response:
+                      raw=response.read(); code=response.status
+                  digest=hashlib.sha256(raw).hexdigest()
+                  if code==200 and len(raw)==8043029 and digest==want:
+                      stamp=datetime.datetime.now(datetime.timezone.utc).isoformat()
+                      pathlib.Path('PAGES-M147-verified.txt').write_text(f'UTC: {stamp}\nURL: {url}\nHTTP: {code}\nBytes: {len(raw)}\nSHA-256: {digest}\n')
+                      break
+                  print('not yet exact',code,len(raw),digest,flush=True)
+              except Exception as exc:
+                  print(type(exc).__name__,str(exc),flush=True)
+              time.sleep(10)
+          else:
+              raise SystemExit('Public bytes did not match; do not mark verified.')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add PAGES-M147-verified.txt
+          git diff --cached --quiet || git commit -m 'Record exact M147 Pages response'
+          git push origin HEAD:refs/heads/candidate/222-M147
