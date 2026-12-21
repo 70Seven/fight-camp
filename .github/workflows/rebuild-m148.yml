@@ -1,0 +1,48 @@
+name: Exact M148 reconstruction
+on:
+  push:
+    branches: ['candidate/222-M148']
+    paths: ['.github/workflows/rebuild-m148.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify base and generate exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c release/222-M148 5edec0f7bace55c8402cd5ccbeeb6af8bf837bc6
+          python3 - <<'PY'
+          import json, hashlib, pathlib, subprocess
+          p=pathlib.Path('index.html')
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='2cb97dc8ac1feb5b07fe36dee9e6b82e93b9d5398261d2226ff96c6e45873aa0'
+          s=b.decode('utf-8')
+          changes=json.loads("[[\"else if(q.hit){\\n     const f=fs[j],t=beats[q.i],own=beats[j],k=gate(t.p,t.t,t.t+.16,t.t+.17,.98)*(1-own.extension*.79);\\n     f.p.headTurn-=k*.142;f.p.angle-=k*.062;f.p.dy+=k*9\\n   }\",\"else if(q.hit||q.blocked){\\n     exchangeRecoil148(fs[j],q,beats[q.i],current[j],beats[j]);\\n   }\"],[\"function standing7(fs,b,sc,now,live,dt,target){\",\"// M148: coupled receiving reaction in a simultaneous exchange. The incoming\\n// hit type determines recoil, while the outgoing strike keeps its own clock.\\n// Only the spare glove follows the torso; the striking limb and both authored\\n// ankle targets remain under the existing contact/footwork solvers.\\nconst tallyM148={frames:0,head:0,body:0,low:0,guard:0};\\nfunction exchangeRecoil148(f,q,t,ownQ,own){\\n if(q.feint||q.avoid||!(q.hit||q.blocked))return;\\n const p=f.p,low=q.low,knee=q.knee,guard=q.blocked;\\n const drive=gate(t.p,t.t,t.t+.16,t.t+.17,.98)*(1-own.extension*.79)*C(q.force,.48,1.22)*(guard?.34:1);\\n if(drive<=0)return;\\n const n=rot(p,R.neck);\\n p.headTurn+=drive*(low?-.024:knee?.048:-.142);\\n p.angle+=drive*(low?.036:knee?.105:-.062);\\n p.dx-=drive*(low?7:knee?12:6);\\n p.dy+=drive*(low?13:knee?19:9);\\n sit7(p,ownQ.leggy);\\n const after=rot(p,R.neck),dx=after[0]-n[0],dy=after[1]-n[1];\\n for(let j=0;j<2;j++)if(ownQ.leggy||j!==ownQ.hand){\\n   arm(p,j,shift(p.arms[j].target,dx,dy));\\n }\\n tallyM148.frames++;tallyM148[guard?'guard':low?'low':knee?'body':'head']++;\\n}\\nwindow.ringsideMotionM148={diagnostics:()=>({...tallyM148})};\\nfunction standing7(fs,b,sc,now,live,dt,target){\"],[\"logo.textContent='222 M147';document.title='FIGHT CAMP — Ver.222-M147';\",\"logo.textContent='222 M148';document.title='FIGHT CAMP — Ver.222-M148';\"],[\"<title>FIGHT CAMP V222-M128 — SAFE FRAME</title>\",\"<title>FIGHT CAMP V222-M148 — EXCHANGE RESPONSE</title>\"]]")
+          for a,z in changes:
+              assert s.count(a)==1, a[:60]
+              s=s.replace(a,z,1)
+          out=s.encode('utf-8')
+          assert len(out)==8044084
+          assert hashlib.sha256(out).hexdigest()=='f2c3e267074af41090e11dd7a0e8de74073accb3ccb874b47ae03b4109205768'
+          p.write_bytes(out)
+          assert subprocess.check_output(['git','hash-object','index.html']).decode().strip()=='d113cc421e4eb7c4fa21e3c97ee96107e36cbde2'
+          q=pathlib.Path('CHANGELOG.md')
+          q.write_bytes("## 222-M148 EXCHANGE RESPONSE — 2026-12-22 JST\nBase main 5edec0f7bace55c8402cd5ccbeeb6af8bf837bc6 / index b3dab6dfa0c4928a64e7c7e5e4d1e95aac45cd32.\nCandidate 8,044,084 bytes / SHA-256 f2c3e267074af41090e11dd7a0e8de74073accb3ccb874b47ae03b4109205768 / Git blob d113cc421e4eb7c4fa21e3c97ee96107e36cbde2.\n- Simultaneous exchange recoil distinguishes head strikes, low kicks, knee strikes and guarded contact, scaling by incoming receipt force and outgoing extension. Non-striking gloves follow the torso; existing contact and ankle targets remain authoritative. Rendering only. Corrected stale static HTML title. Existing 76 embedded image strings unchanged; all 165 inline scripts parse in Node.\n- Chromium exact candidate loaded via set_content, old M147 generated save fixture, eight stats 95, normal RNG, 4x AUTO: 390x844 wrestler KO/TKO win 22s HP98/ST68, hits 7/9; 320x568 striker KO/TKO win 29s HP76/ST75, hits 7/11. Career and emulated storage equal before/after both, zero page errors. New recoil activated naturally: 17 and 69 receiver-frame invocations, including guarded and head responses (not counts of distinct hits).\n- Synthetic simultaneous actions rendered head, low and knee responses in 390x844, no page errors; fourth guard-specific synthetic run did not finish, ordinary AUTO guard response did occur. No measured new/old contact-error or visual-smoothness superiority claimed. Native browser storage/navigation blocked; official match, weigh-in, injury, succession, reduced-motion, iPhone hardware not revalidated.\n- V242 absent locally, library HTML list 214 with no matching filename, archive/transfer branch search empty. Original bytes/hash unknown, zero parts; not integrated. Pinned transfer script fetched by Git blob, not executed. Direct blob transfer failed HTTP/2; exact patch applied with SHA-256 and blob guards. Next: measure coupled attack contact and visual continuity across opponent types; broaden career regression.\n\n".encode('utf-8')+q.read_bytes())
+          PY
+          git add index.html CHANGELOG.md
+          git commit -m '222-M148: differentiated simultaneous exchange response'
+          git push origin HEAD:refs/heads/release/222-M148
+          git switch candidate/222-M148
+          git show release/222-M148:index.html > mma-career-v222-M148.html
+          test "$(git hash-object mma-career-v222-M148.html)" = d113cc421e4eb7c4fa21e3c97ee96107e36cbde2
+          git add mma-career-v222-M148.html
+          git commit -m 'Archive exact verified M148 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M148
