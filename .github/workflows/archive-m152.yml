@@ -1,0 +1,35 @@
+name: Archive tested M152
+on:
+  push:
+    branches: ['candidate/222-M152']
+    paths: ['.github/workflows/archive-m152.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested candidate
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, subprocess
+          base=subprocess.check_output(['git','show','2dfeb5c81e2b84843db6180c2572ba570529b6e4:index.html'])
+          assert hashlib.sha256(base).hexdigest()=='0d189b968012b8b79f6112c6f4b1185a943e98efacc965057644518a4546cfa8'
+          s=base.decode()
+          for a,b in [["const tallyM75={frames:0,accepted:0,player:0,enemy:0,strikeRejected:0,postRejected:0,footRejected:0,peakStrikeError:0,peakPostError:0};","const tallyM75={frames:0,accepted:0,player:0,enemy:0,strikeRejected:0,postRejected:0,footRejected:0,peakStrikeError:0,peakPostError:0};\n// M152: first mount strike can interrupt the takedown landing. Reuse the\n// validated paired attack bridge, without stacking the older entry mixer.\nconst tallyM152={starts:0,frames:0,accepted:0,player:0,enemy:0,before:0,after:0,peakBefore:0,peakAfter:0};\nwindow.ringsideMotionM152={diagnostics:()=>({...tallyM152})};"],["if(!scene.settle73&&!fromSweep&&!fromRecovery&&!fromDirect)return;","const take=scene.take9;\n const shot=take?.tr;\n const fromTake=!!shot&&shot.kind56==='takedown'&&!shot.kind51&&shot.to===3&&shot.toPos===b.pos&&shot.actor56===i&&now>=shot.t+shot.d&&now-shot.t-shot.d<=300&&(!take.land||now-take.land.at<=take.land.d+180)&&a.t>=shot.t+shot.d-80;\n if(!scene.settle73&&!fromSweep&&!fromRecovery&&!fromDirect&&!fromTake)return;"],["recovery:fromRecovery,direct:fromDirect};","recovery:fromRecovery,direct:fromDirect,fromTake};\n if(fromTake){scene.flow=[null,null];tallyM152.starts++;tallyM152[i?'enemy':'player']++;}"],["const phase=C((now-a.t)/a.d),until=Math.min(.30,a.contact-.14);","if(scene.attack74?.fromTake&&scene.attack74.a===a){scene.ground30=null;return;}\n const phase=C((now-a.t)/a.d),until=Math.min(.30,a.contact-.14);"],["tallyM74.frames++;tallyM74.peakRaw=Math.max(tallyM74.peakRaw,before);tallyM74.peakShown=Math.max(tallyM74.peakShown,value);","tallyM74.frames++;tallyM74.peakRaw=Math.max(tallyM74.peakRaw,before);tallyM74.peakShown=Math.max(tallyM74.peakShown,value);\n if(q.fromTake){tallyM152.frames++;if(best)tallyM152.accepted++;tallyM152.before+=before;tallyM152.after+=value;tallyM152.peakBefore=Math.max(tallyM152.peakBefore,before);tallyM152.peakAfter=Math.max(tallyM152.peakAfter,value);}"],["if(scene.finish!==e){\n   scene.finish=e;stats.finishes++;\n   scene.final7={at:v.x,foot:a.x,base:a.y,face:clone(v.p)};\n }","if(scene.final7?.token!==e){\n   if(scene.finish!==e){scene.finish=e;stats.finishes++;}\n   scene.final7={token:e,at:v.x,foot:a.x,base:a.y,face:clone(v.p)};\n }"]]:
+              assert s.count(a)==1, a[:120]
+              s=s.replace(a,b)
+          out=s.replace('222-M151','222-M152').replace('222 M151','222 M152').replace('222-M152 — CONTACT WINDOW','222-M152 — FIRST GROUND STRIKE').encode()
+          assert len(out)==8051369
+          assert hashlib.sha256(out).hexdigest()=='89bea1f82d50a17be53338dcceca2352ac3f4143b0147478dfddf004276d24ab'
+          pathlib.Path('mma-career-v222-M152.html').write_bytes(out)
+          PY
+          test "$(git hash-object mma-career-v222-M152.html)" = f3b7d620354e5de48600205747d06165014fa30a
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M152.html
+          git commit -m 'Archive exact browser-tested M152 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M152
