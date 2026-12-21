@@ -31,9 +31,6 @@ jobs:
              }'''),
            ('222 M146','222 M147'),('Ver.222-M146','Ver.222-M147')]
           for a,b in changes:
-              # YAML indentation is stripped consistently; restore exact JS indentation.
-              if a.startswith('   if(low)'):
-                  b='\n'.join([b.splitlines()[0]]+[line[2:] for line in b.splitlines()[1:]])
               assert s.count(a)==1
               s=s.replace(a,b)
           out=s.encode('utf-8')
