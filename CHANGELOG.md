@@ -1,3 +1,11 @@
+## 222-M148 EXCHANGE RESPONSE — 2026-12-22 JST
+Base main 5edec0f7bace55c8402cd5ccbeeb6af8bf837bc6 / index b3dab6dfa0c4928a64e7c7e5e4d1e95aac45cd32.
+Candidate 8,044,084 bytes / SHA-256 f2c3e267074af41090e11dd7a0e8de74073accb3ccb874b47ae03b4109205768 / Git blob d113cc421e4eb7c4fa21e3c97ee96107e36cbde2.
+- Simultaneous exchange recoil distinguishes head strikes, low kicks, knee strikes and guarded contact, scaling by incoming receipt force and outgoing extension. Non-striking gloves follow the torso; existing contact and ankle targets remain authoritative. Rendering only. Corrected stale static HTML title. Existing 76 embedded image strings unchanged; all 165 inline scripts parse in Node.
+- Chromium exact candidate loaded via set_content, old M147 generated save fixture, eight stats 95, normal RNG, 4x AUTO: 390x844 wrestler KO/TKO win 22s HP98/ST68, hits 7/9; 320x568 striker KO/TKO win 29s HP76/ST75, hits 7/11. Career and emulated storage equal before/after both, zero page errors. New recoil activated naturally: 17 and 69 receiver-frame invocations, including guarded and head responses (not counts of distinct hits).
+- Synthetic simultaneous actions rendered head, low and knee responses in 390x844, no page errors; fourth guard-specific synthetic run did not finish, ordinary AUTO guard response did occur. No measured new/old contact-error or visual-smoothness superiority claimed. Native browser storage/navigation blocked; official match, weigh-in, injury, succession, reduced-motion, iPhone hardware not revalidated.
+- V242 absent locally, library HTML list 214 with no matching filename, archive/transfer branch search empty. Original bytes/hash unknown, zero parts; not integrated. Pinned transfer script fetched by Git blob, not executed. Direct blob transfer failed HTTP/2; exact patch applied with SHA-256 and blob guards. Next: measure coupled attack contact and visual continuity across opponent types; broaden career regression.
+
 ## 222-M147 LOW KICK FOOTWORK — 2026-12-22 JST
 Base main ab37fffa867fe289f505a2446e99b78071509386 / index 14a00a067cb529da9d7621c19c5e8d7caad28b6a.
 Candidate 8,043,029 bytes / SHA-256 2cb97dc8ac1feb5b07fe36dee9e6b82e93b9d5398261d2226ff96c6e45873aa0 / Git blob b3dab6dfa0c4928a64e7c7e5e4d1e95aac45cd32.
