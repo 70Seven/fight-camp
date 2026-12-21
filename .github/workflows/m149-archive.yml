@@ -1,0 +1,32 @@
+name: M149 archive exact tested candidate
+on:
+  push:
+    branches: ['candidate/222-M149']
+    paths: ['.github/workflows/m149-archive.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild and verify
+        run: |
+          set -euo pipefail
+          base=1e0d692320c55f63b5494cbb25ee92afb6da2c98
+          test "$(git rev-parse "$base:index.html")" = d113cc421e4eb7c4fa21e3c97ee96107e36cbde2
+          test "$(git hash-object index.html)" = d113cc421e4eb7c4fa21e3c97ee96107e36cbde2
+          git apply --unidiff-zero M149.patch
+          test "$(wc -c < index.html)" = 8046019
+          echo '4c7db697d7ec5eb97705d41732511c8d0291c10a386044aba2801998d4e8bd98  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 74adcb2425e0981c452c055c65b508a5ecc51394
+          mv index.html mma-career-v222-M149.html
+          git checkout "$base" -- index.html
+          printf 'Base commit: %s\nBase tree: %s\nCandidate blob: %s\nSHA-256: %s\nBytes: 8046019\n' "$base" "$(git rev-parse "$base^{tree}")" 74adcb2425e0981c452c055c65b508a5ecc51394 4c7db697d7ec5eb97705d41732511c8d0291c10a386044aba2801998d4e8bd98 > ARCHIVE-M149.txt
+          git config user.name 'FIGHT CAMP archive'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M149.html ARCHIVE-M149.txt
+          git commit -m 'Archive exact tested M149 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M149
