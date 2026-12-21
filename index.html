@@ -9049,6 +9049,44 @@ window.ringsideMotionM104={diagnostics:()=>({...tallyM104})};
 // handoff; never retain a pose across a new committed action or a camera cut.
 const tallyM144={starts:0,frames:0,completed:0,interrupted:0};
 window.ringsideMotionM144={diagnostics:()=>({...tallyM144})};
+// M145: stabilize the defender's support ankle during the strike-to-sprawl
+// handoff. A lower, closer foot retains its prior position during the transfer.
+// Solve against the same skin rig; never force an unreachable knee or ankle.
+const tallyM145={frames:0,accepted:0,rejected:0,sourceTravel:0,stagedTravel:0};
+window.ringsideMotionM145={diagnostics:()=>({...tallyM145})};
+function sprawlFeet145(f,q,u,b,sc){
+ const raw=[0,1].map(j=>limb(f,j,b,sc,true).tipWorld);
+ const src=[0,1].map(j=>limb(q.pose,j,b,sc,true).tipWorld);
+ if(q.support145==null){
+   const cost=j=>D(src[j],raw[j])+Math.max(0,src[1-j][1]-src[j][1])*2;
+   q.support145=cost(0)<=cost(1)?0:1;
+ }
+ blendActor(f,q.pose,1-u);
+ tallyM145.frames++;
+ for(let j=0;j<2;j++){
+   if(j!==q.support145)continue;
+   // Reduce drift only on the supporting foot, preserving vertical motion
+   // and the other ankle's authored trajectory. Release by the handoff end.
+   const prior=limb(f,j,b,sc,true),old=f.p.legs[j];
+   const goal=[L(prior.tipWorld[0],src[j][0],.68*Math.sin(pi*u)**2),prior.tipWorld[1]];
+   const err=D(prior.tipWorld,goal);
+   if(!(err>.05*sc))continue;
+   const last=limb(scene.last[f.i],j,b,sc,true);
+   const lastKnee=last.midWorld;
+   let accepted=false;
+   for(const k of [1,.5,.25]){
+     f.p.legs[j]=old;
+     leg(f.p,j,loc(f,b,sc,P(prior.tipWorld,goal,k*Math.min(1,5*sc/err))));
+     const z=limb(f,j,b,sc,true),after=D(z.tipWorld,goal);
+     if(!Number.isFinite(after)||after>=err||D(z.midWorld,prior.midWorld)>5*sc||Math.abs(z.tipWorld[1]-prior.tipWorld[1])>.4*sc||D(z.tipWorld,last.tipWorld)>D(prior.tipWorld,last.tipWorld)+.05*sc||D(z.midWorld,lastKnee)>D(prior.midWorld,lastKnee)+.05*sc)continue;
+     if(Math.abs(z.tipWorld[0]-src[j][0])>=Math.abs(prior.tipWorld[0]-src[j][0]))continue;
+     tallyM145.sourceTravel+=Math.abs(prior.tipWorld[0]-src[j][0])/sc;
+     tallyM145.stagedTravel+=Math.abs(z.tipWorld[0]-src[j][0])/sc;
+     tallyM145.accepted++;accepted=true;break;
+   }
+   if(!accepted){f.p.legs[j]=old;tallyM145.rejected++;}
+ }
+}
 function sprawlReply144(fs,b,now,live,current,prev,priorKeys,dt){
  const i=live.findIndex(a=>a?.k==='takedown'&&!a.hit),shot=live[i],j=1-i;
  const valid=i>=0&&b.range===2&&!view.tr&&!view.end&&!scene.reframe7&&dt>0&&dt<=100&&
@@ -9068,7 +9106,7 @@ function sprawlReply144(fs,b,now,live,current,prev,priorKeys,dt){
  if(u>=1){scene.sprawl144=null;tallyM144.completed++;return;}
  // Strike expiry must not also run an independent whole-body link.
  scene.link7[j]=null;scene.recovery23=null;
- blendActor(fs[j],q.pose,1-u);tallyM144.frames++;
+ sprawlFeet145(fs[j],q,u,b,view.sc);tallyM144.frames++;
 }
 function standing7(fs,b,sc,now,live,dt,target){
  const priorKeys=scene.lastKey.slice();
@@ -12392,7 +12430,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M144';document.title='FIGHT CAMP — Ver.222-M144';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M145';document.title='FIGHT CAMP — Ver.222-M145';
 })();
 
 </script>
