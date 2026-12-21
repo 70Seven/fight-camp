@@ -1,3 +1,13 @@
+## 222-M136 COUPLED RECLINE — 2026-12-21 JST
+Base main 8a13a92b37e1d5fa43da85d93971199253a85d64 / index c9d57d2b98110a78998ee6bd69fa6cbef866bec1.
+Candidate 8,034,914 bytes / SHA-256 5b1b8625d9743a64a66beb2a62cc06df9452c88ce9e887936ae993c866bc6e9a / Git blob 2194f9040c569d576395efcef61508deae5b97c3.
+- Reauthor successful non-finishing armbar extension: recline the chest while shifting the pelvis toward the held arm and lowering the hips. Seven alternatives tested. Deep rearward recline B rejected for opening both glove contacts; final G preserves the far grip and reduces near-grip error. Existing timing, miss and finish poses, fight rules, save schema and all 76 image payloads unchanged; 1 of 165 scripts changed; all parse.
+- Chromium 390x844 grappler and 320x568 wrestler successful attack with test-only learned armbar and controlled RNG: 65 active samples per trial, 12 loaded-lock samples. Mean torso angle magnitude 0.396->0.701 rad (22.7->40.1 deg); near glove-to-held-arm target distance 11.70->9.17 and 13.05->10.52, far grip 1.72->1.72. Peak sampled joint displacement 5.291->5.288 and 5.360->5.236; mean displacement increased (2.662->2.792 and 2.678->2.784). Striker miss outcome unchanged. Absolute animation start clocks differed, so travel comparisons are approximate. Centerline metrics are not physical collision guarantees. All six instrumented trials matched game HP and ST across versions, no page errors.
+- Unmodified candidate: new registration, M135 memory save reload exact, ordinary RNG AUTO 4x vs wrestler KO/TKO win 14 game seconds, HP100 ST62, 6/6 hits, career and memory save unchanged, no page errors. Official weigh-in modal displayed on 320x568 with a controlled competition-week fixture. Native storage blocked by browser policy; official bout completion, injury, succession, finish, enemy armbar, reduced motion, real iPhone not re-tested.
+- V242 original absent from mounted files and 214 library HTML entries, branch search ver-242 empty. Bytes/hash unknown, zero parts, no archive or integration. Pinned helper retrieved but not executed without original. Direct large blob failed HTTP/2; exact patch reconstruction on candidate branch.
+- Next: coordinated lower-body contact and defense through full sequence, official match and storage regressions.
+
+
 ## 222-M135 CONTINUOUS MOUNT DEPTH — 2026-12-21 JST
 Base main fd6bbc2d7f19bb4c6af14c785c14329d636ec0c6 / index 063e87b82b45e95e0550745c27fb655bb19574fc.
 Candidate 8,034,679 bytes / SHA-256 1314f6e496ea6160e155634eec31c9aeac0714c9cfe38e2e64319e03df411877 / Git blob c9d57d2b98110a78998ee6bd69fa6cbef866bec1.

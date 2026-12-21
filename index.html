@@ -11001,7 +11001,10 @@ function pairedMat(fs,b,sc,now,tr,live,end){
    // M131: keep the pelvis seated, but rotate the chest toward the held
    // forearm under load. The old deep recline left the near glove outside
    // the two-bone reach envelope even though the lock was visually active.
-   A0=place(a,-7-9*escape+(stop?-1.5:1.5)*extend,16-3*extend,-.227-(stop?.166:.10)*strain-(stop?.36:.095)*extend+.46*escape,.25-.12*extend,
+    // M136: couple the live lock recline to a lower pelvis shifted toward the grip.
+    // The existing lock envelope and captured-pair release own the timing.
+    // Finish and miss retain their authored poses and game rules.
+   A0=place(a,-7-9*escape+(stop?-1.5:11)*extend,16-(stop?3:5)*extend,-.227-(stop?.166:.10)*strain-(stop?.36:0.4)*extend+.46*escape,.25-.12*extend,
      [[L(523,stop?460:460,extend)-44*escape,L(550,stop?590:550,extend)+63*escape],[L(572,stop?515:520,extend)-35*escape,L(623,stop?680:580,extend)+45*escape]]);
    // M133: lift the near ankle away from the receiver’s free glove and chest.
    // Only the successful live extension changes; finishing and escape poses stay intact.
@@ -12298,7 +12301,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M135';document.title='FIGHT CAMP — Ver.222-M135';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M136';document.title='FIGHT CAMP — Ver.222-M136';
 })();
 
 </script>
