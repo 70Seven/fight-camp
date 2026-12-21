@@ -1,0 +1,9 @@
+URL: https://70seven.github.io/fight-camp/?v=222-M139
+Verified UTC: 2026-12-21T08:42:52Z
+main: d3a48a247c17762cc18632cb3bbbac70623da170
+Bytes: 8035800
+SHA-256: 93de9397b84fffd05fc91150edd23a924a39b8d8a9df23bd98a023778e41b400
+Git blob: e9032ccc4c045a3422497e10de3cefe34da2c827
+Result: exact published response match (GitHub Actions run 50762563979, job 156645311615).
+Attempt 1: M138; attempt 2: M139 exact. Direct public web access unavailable in this environment.
+Supplemental official bout: after main game commit, Chromium 320x568 via UI (controlled week 4 and in-limit weight, memory storage). Selected 神崎 蓮, contract, weigh-in, striking tactic, entrance, gong. AUTO 4x with ordinary RNG. KO/TKO victory, 6/6 hits, 3 techniques, 4 guards. Week 4->5, W 0->1, money 300000->380000, result recorded. Zero page errors. Not a native localStorage or physical iPhone test.
