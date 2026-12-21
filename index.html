@@ -10780,7 +10780,12 @@ function afterActors(ctx,v){
 const baseStage=director101.stage;
 director101.stage=function(ctx,img,w,h,cam){
  if(!view||view.rm||!img)return baseStage.apply(this,arguments);
- if(cam.mat127){tallyM127.stageFrames++;ctx.drawImage(img,cam.tx,cam.ty,w*cam.zoom,h*cam.zoom);return;}
+ // M143: the mat camera can intentionally expose a few pixels of the stage
+ // outside its original bounds. Reuse the director's edge-fill path instead
+ // of leaving a transparent strip. A genuine wide shot must also retain the
+ // same projection as the actors; never force its background above 1x.
+ if(cam.mat127){tallyM127.stageFrames++;return baseStage.call(this,ctx,img,w,h,cam);}
+ if(cam.zoom<=1.006)return baseStage.call(this,ctx,img,w,h,cam);
  const z=Math.max(1.006,cam.zoom),x=C(cam.tx+cam.shake,w*(1-z)+.25,-.25),y=C(cam.ty,h*(1-z)+.25,-.25);
  ctx.drawImage(img,x,y,w*z,h*z)
 };
@@ -12359,7 +12364,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M142';document.title='FIGHT CAMP — Ver.222-M142';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M143';document.title='FIGHT CAMP — Ver.222-M143';
 })();
 
 </script>
