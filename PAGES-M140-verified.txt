@@ -1,0 +1,10 @@
+URL: https://70seven.github.io/fight-camp/?v=222-M140
+Verified UTC: 2026-12-21T09:34:55Z
+main: a467041985cca7bcc598483f0ae236d7af5213fc
+Bytes: 8037970
+SHA-256: 8a270dec0f67cf48cbebe9c81d856726847220f503afcc943c16a503c9a2fec5
+Git blob: 20b4815a0c97e0b1247001221683b17eb4aa5eee
+Result: exact published response match (Actions run 50771232968, job 156674166101). Attempt 1 M139; attempt 2 M140 exact.
+Main verified; commit modifies only index.html and CHANGELOG.md; .nojekyll remains.
+Test: controlled real resolver, player and enemy successful takedown; M140 late descent pass reduced mean weighted wrist/elbow step from 13.895 to 13.298 and 9.452 to 8.902 CSS px; peak 29.663 to 28.605 and 19.185 to 17.617. Landing trigger phase .793 unchanged. Normal RNG 4x AUTO 19 seconds, KO/TKO, 7/9 hits, HP100 ST56; takedown mission not cleared. Memory save exact, reduced-motion pass bypassed. No page errors in completed final tests. Native storage, iPhone, official match, injury, succession and weigh-in not re-tested.
+V242 unavailable by filename in current mounted files and 214 library HTML entries; ver-242 branch search empty. Size and SHA unknown; no parts or integration.
