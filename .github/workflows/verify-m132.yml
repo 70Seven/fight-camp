@@ -1,0 +1,43 @@
+name: Verify published M132 bytes
+on:
+  push:
+    branches: ['candidate/222-M132']
+    paths: ['.github/workflows/verify-m132.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare Pages response to archived candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=c6cc826d6195683a801340699fdda3099ee1762847771e61cb6c2f046160ce88
+          url='https://70seven.github.io/fight-camp/?v=222-M132'
+          test "$(sha256sum mma-career-v222-M132.html | cut -d' ' -f1)" = "$expected"
+          for attempt in $(seq 1 12); do
+            if curl -fsSL --max-time 15 "$url&check=$attempt" -o /tmp/published.html && test "$(sha256sum /tmp/published.html | cut -d' ' -f1)" = "$expected"; then
+              cmp /tmp/published.html mma-career-v222-M132.html
+              test "$(git hash-object /tmp/published.html)" = c5b1a11dcbb57b4d343a3a0f57852c061bcd7ee7
+              {
+                printf 'URL: %s\n' "$url"
+                printf 'Verified UTC: %s\n' "$(date -u +%FT%TZ)"
+                printf 'main: 90df27da1dbcc0639213cc837c28f08ecf39d6ae\n'
+                printf 'Bytes: %s\n' "$(wc -c </tmp/published.html)"
+                printf 'SHA-256: %s\n' "$expected"
+                printf 'Git blob: c5b1a11dcbb57b4d343a3a0f57852c061bcd7ee7\n'
+                printf 'Result: exact published response match\n'
+              } > PAGES-M132-verified.txt
+              git config user.name 'github-actions[bot]'
+              git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+              git add PAGES-M132-verified.txt
+              git commit -m 'Record exact M132 public Pages verification'
+              git push origin HEAD:refs/heads/candidate/222-M132
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'Expected version not yet available'; exit 1
