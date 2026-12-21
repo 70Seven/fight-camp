@@ -9068,7 +9068,7 @@ function sprawlFeet145(f,q,u,b,sc){
    // Reduce drift only on the supporting foot, preserving vertical motion
    // and the other ankle's authored trajectory. Release by the handoff end.
    const prior=limb(f,j,b,sc,true),old=f.p.legs[j];
-   const goal=[L(prior.tipWorld[0],src[j][0],.68*Math.sin(pi*u)**2),prior.tipWorld[1]];
+   const goal=[L(prior.tipWorld[0],src[j][0],.68*gate(u,0,.27,.34,.86)),prior.tipWorld[1]];
    const err=D(prior.tipWorld,goal);
    if(!(err>.05*sc))continue;
    const last=limb(scene.last[f.i],j,b,sc,true);
@@ -9097,7 +9097,7 @@ function sprawlReply144(fs,b,now,live,current,prev,priorKeys,dt){
  if(!q&&valid&&prev[j]&&scene.last&&scene.inStand7&&priorKeys[i]===shot){
    const end=shot.t+shot.d,remaining=end-now;
    if(remaining>Math.max(35,dt)){
-     q=scene.sprawl144={shot,j,pose:captureActor(scene.last[j]),at:now,d:Math.min(140/Math.sqrt(b.speed34||1),remaining)};
+     q=scene.sprawl144={shot,j,pose:captureActor(scene.last[j]),at:now,d:Math.min(180/Math.sqrt(b.speed34||1),remaining-Math.min(dt,16))};
      tallyM144.starts++;
    }
  }
@@ -12430,7 +12430,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M145';document.title='FIGHT CAMP — Ver.222-M145';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M146';document.title='FIGHT CAMP — Ver.222-M146';
 })();
 
 </script>
