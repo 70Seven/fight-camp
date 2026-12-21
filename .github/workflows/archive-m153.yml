@@ -1,0 +1,76 @@
+name: Archive verified M153 candidate
+on:
+  push:
+    branches: ['candidate/222-M153']
+    paths: ['.github/workflows/archive-m153.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, subprocess
+          base='78b13222195969122c1e0381b5487123647a8db2'
+          source=subprocess.check_output(['git','show',base+':index.html'])
+          assert hashlib.sha256(source).hexdigest()=='89bea1f82d50a17be53338dcceca2352ac3f4143b0147478dfddf004276d24ab'
+          s=source.decode()
+          changes=[('V222-M152 — FIRST GROUND STRIKE','V222-M153 — LANDING HANDOFF'),("logo.textContent='222 M152';document.title='FIGHT CAMP — Ver.222-M152'","logo.textContent='222 M153';document.title='FIGHT CAMP — Ver.222-M153'"),('const tallyM30={entries:0,frames:0,released:0};','''const tallyM30={entries:0,frames:0,released:0};
+          // M153: the takedown-to-pound bridge lasts ~85ms, shorter than the
+          // legacy wind-up window. Remember its exact action after the bridge ends
+          // so the old mixer cannot restart and pull both fighters backwards.
+          const tallyM153={owned:0,activeSkipped:0,lateSkipped:0,cleared:0};
+          window.ringsideMotionM153={diagnostics:()=>({...tallyM153})};'''),('if(scene.attack74?.fromTake&&scene.attack74.a===a){scene.ground30=null;return;}','''if(scene.takeOwner153===a){
+             scene.ground30=null;
+             if(scene.attack74?.a===a)tallyM153.activeSkipped++;
+             else if((now-a.t)/a.d<Math.min(.30,a.contact-.14))tallyM153.lateSkipped++;
+             return;
+           }'''),('const i=b.pos===1?0:1;\n const q=scene.attack74;','''const i=b.pos===1?0:1;
+           if(scene.takeOwner153&&(tr||end||b.range!==3||Math.abs(b.pos)!==1||live[i]!==scene.takeOwner153)){scene.takeOwner153=null;tallyM153.cleared++;}
+           const q=scene.attack74;'''),('if(fromTake){scene.flow=[null,null];tallyM152.starts++;','if(fromTake){scene.takeOwner153=a;tallyM153.owned++;scene.flow=[null,null];tallyM152.starts++;'),('const deadline=a?Math.min(a.t+105,a.t+a.d*Math.max(0,(a.contact??.47)-.14)):0;', 'const deadline=a?Math.min(a.t+(scene.attack74?.fromTake&&scene.attack74.a===a?165:105),a.t+a.d*Math.max(0,(a.contact??.47)-.14)):0;'),('const until=Math.min(deadline,now+85);if(until-now<20)return;', 'const until=fromTake?Math.min(a.t+165,a.t+a.d*Math.max(0,(a.contact??.47)-.14),now+140):Math.min(deadline,now+85);if(until-now<20)return;'),('if(rm){scene.settle73=null;scene.attack74=null;scene.recovery76=null;}','if(rm){scene.settle73=null;scene.attack74=null;scene.recovery76=null;scene.takeOwner153=null;}')]
+          for a,b in changes:
+              assert s.count(a)==1,(a,s.count(a))
+              s=s.replace(a,b,1)
+          data=s.encode()
+          assert len(data)==8052161
+          assert hashlib.sha256(data).hexdigest()=='ba4fdf4bfb49ade22db68b1a6d4d2b39b59ad059eb00637851542618110186de'
+          p=Path('mma-career-v222-M153.html');p.write_bytes(data)
+          assert subprocess.check_output(['git','hash-object',str(p)]).decode().strip()=='d8b5b4cbfc11359c54d364168b794877a914da33'
+          PY
+          cat > TEST-M153.md <<'EOF'
+          ## 222-M153 LANDING HANDOFF — 2026-12-22 JST
+          Base main 78b13222195969122c1e0381b5487123647a8db2 / index f3b7d620354e5de48600205747d06165014fa30a.
+          Exact candidate 8,052,161 bytes / SHA-256 ba4fdf4bfb49ade22db68b1a6d4d2b39b59ad059eb00637851542618110186de / Git blob d8b5b4cbfc11359c54d364168b794877a914da33.
+          - Fix overlapping legacy groundEntry30 restarting after the paired takedown-to-first-pound handoff expires. Bind ownership to the exact action; extend only this paired bridge from up to 85ms to 140ms, bounded by 165ms from action start and pre-contact margin. Clear on new action/transition/finish. Other ground bridges, combat rules and save schema unchanged.
+          - Exact M152 vs M153 Chromium controlled real resolver and paused virtual clock, forced range/wait/ST/RNG, same takedown and pound on both sides. 390x844 player and 320x568 enemy. Legacy entry restarts 1→0 each; 6/6 versus 8/9 paired accepted frames. Final-pose head/elbow/wrist/knee/ankle peak travel over first 400ms of pound: 27.994→17.910 and 26.301→16.380 rig-scale units; sums of per-frame peak 120.560→117.978 and 118.250→116.434 (25 frames each). Identical HP/pos/action time. Zero page errors. This is controlled rendering, not physical collision or whole-fight improvement. Broader suppression and suppression alone were rejected due to worse motion.
+          - Final exact HTML 3 ordinary RNG AUTO grappler top-control sparring matches at 4x (390x844 normal, 320x568 normal, 390x844 reduced): KO in 34s (HP75/ST80), KO in 27s (HP94/ST64), submission in 22s (HP91/ST58); all missions 8/8, career and emulated save unchanged, zero errors. No natural M153 activation in these matches. All 165 scripts parse, 76 embedded image strings unchanged. Native file navigation blocked, memory storage substitute. Old-save reload, official match, injury, weigh-in, succession, iPhone and controlled 4x handoff not revalidated.
+          - V242 absent from mounted files and 214 library HTML entries; branch search empty. Original bytes/hash unknown, 0 parts, not integrated. Main M152 matched local Git blob. Direct large write failed HTTP/2; reconstruct exact candidate with guards.
+          EOF
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M153.html TEST-M153.md
+          git commit -m 'Archive hash-verified M153 candidate and test notes'
+          git push origin HEAD:refs/heads/candidate/222-M153
+          # Prepare a release that contains only the requested changes on the exact main parent.
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = 78b13222195969122c1e0381b5487123647a8db2
+          git worktree add --detach /tmp/fc-release-153 78b13222195969122c1e0381b5487123647a8db2
+          cp mma-career-v222-M153.html /tmp/fc-release-153/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('/tmp/fc-release-153/CHANGELOG.md')
+          p.write_bytes(Path('TEST-M153.md').read_bytes()+b'\n'+p.read_bytes())
+          PY
+          cd /tmp/fc-release-153
+          test "$(git hash-object index.html)" = d8b5b4cbfc11359c54d364168b794877a914da33
+          git add index.html CHANGELOG.md
+          git commit -m 'M153: unify takedown landing and first pound wind-up'
+          git push origin HEAD:refs/heads/release/222-M153
