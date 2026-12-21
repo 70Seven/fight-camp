@@ -1,0 +1,38 @@
+--- a/index.html
++++ b/index.html
+@@ -80 +80 @@
+-<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M148 — EXCHANGE RESPONSE</title><style>
++<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M149 — CONTACT WINDOW</title><style>
+@@ -9139,0 +9140,27 @@
++// M149: a simultaneous clean punch tracks the final receiving cheek during
++// the short impact window. The authored frozen goal still owns the trajectory;
++// a bounded IK correction cannot chase a retreating opponent through recovery.
++// No root, leg, attack clock, damage or saved-state changes.
++const tallyM149={samples:0,accepted:0,before:0,after:0,maxShift:0,rejected:0};
++function exchangeContact149(fs,b,sc,dt){
++ if(view.rm||view.tr||view.end||!scene.inStand7||!view.duel21||!(sc>0)||!(dt>0&&dt<=100))return;
++ const qs=scene.current7;if(!qs?.every(Boolean))return;
++ for(const {q,t} of view.struck){
++   if(q.leggy||q.feint||q.avoid||q.blocked||!q.hit||!qs[1-q.i]||t.extension<.85)continue;
++   const w=gate(t.p,t.t-.055,t.t-.006,t.until+.012,t.until+.095);
++   if(w<.015)continue;
++   const a=fs[q.i],v=fs[1-q.i],j=q.hand,old=a.p.arms[j],mark=target7(q,v,b,sc);
++   const raw=limb(a,j,b,sc),before=D(raw.tipWorld,mark);
++   if(!Number.isFinite(before)||before<.25*sc)continue;
++   // The maximum is three rig-scale pixels, rather than a fixed CSS distance.
++   const limit=3*sc*w,delta=Math.min(.72*w,limit/before);
++   reach(a,j,P(raw.tipWorld,mark,delta),b,sc,1);
++   const next=limb(a,j,b,sc),after=D(next.tipWorld,mark),move=D(next.tipWorld,raw.tipWorld);
++   const prior=scene.last?.[q.i]&&limb(scene.last[q.i],j,b,sc);
++   const smooth=!prior||(D(next.tipWorld,prior.tipWorld)<=D(raw.tipWorld,prior.tipWorld)+.85*sc&&D(next.midWorld,prior.midWorld)<=D(raw.midWorld,prior.midWorld)+.85*sc);
++   const ok=Number.isFinite(after)&&after<before&&move<=limit+.08*sc&&D(next.midWorld,raw.midWorld)<=3.2*sc*w+.08*sc&&smooth;
++   tallyM149.samples++;tallyM149.before+=before/sc;tallyM149.after+=(ok?after:before)/sc;
++   if(ok){tallyM149.accepted++;tallyM149.maxShift=Math.max(tallyM149.maxShift,move/sc)}else{a.p.arms[j]=old;tallyM149.rejected++}
++ }
++}
++window.ringsideMotionM149={diagnostics:()=>({...tallyM149})};
+@@ -12345,0 +12373 @@
++   exchangeContact149(fs,b,sc,dt);
+@@ -12461 +12489 @@
+-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M148';document.title='FIGHT CAMP — Ver.222-M148';
++const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M149';document.title='FIGHT CAMP — Ver.222-M149';
