@@ -1,0 +1,5 @@
+# M149 official match regression (2026-12-22 JST)
+Exact 8,046,019-byte M149 HTML, SHA-256 4c7db697d7ec5eb97705d41732511c8d0291c10a386044aba2801998d4e8bd98.
+Chromium 390x844, new fighter, eight stats 95 and week 4 as test setup, memory-storage substitute. Selected tournament / Kanzaki Ren / contract / official weigh-in. 67.8 kg vs 65.8 kg limit; chose staff assist and temporarily set RNG to .1 only during weigh-in to exercise success branch (60% game probability). Result: weigh-in passed, starting ST 88, fatigue 0→6. Selected striking plan, entry, gong, normal RNG 4x AUTO.
+KO/TKO victory, 4/4 hits, career week 4→5, money 300000→380000, 1 win 0 losses 0 draws, one history record, bout cleared, zero page errors. Four contact samples, three corrections accepted, raw/corrected target error sum 6.65782→5.85282, one rejected. This is a controlled career fixture, not ordinary progression or a native-storage test. Weigh-in failure, injuries, succession and iPhone hardware not tested.
+Archive workflow 50870870924 success; main 3f5971dc1d757f1e9c61468db6f121b3cd350d33; Pages verification workflow 50871196677 success and PAGES-M149-verified.txt confirms exact hash.
