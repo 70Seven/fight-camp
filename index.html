@@ -12122,8 +12122,13 @@ const tallyM127={frames:0,closeFrames:0,maxZoom:1,maxBase:1,maxOverflow:0,stageF
 window.ringsideMotionM127={diagnostics:()=>({...tallyM127})};
 function matCamera127(cam,b,fs,w,h,sc,dt,rm,end,tr){
  if(rm||end||!(sc>0)||!(dt>=0&&dt<=100)){scene.matShot127=null;return cam;}
- const active=b.range===3&&!tr,old=scene.matShot127||{weight:0,z:cam.zoom,tx:cam.tx,ty:cam.ty};
- const weight=L(old.weight,active?1:0,1-Math.exp(-dt/(active?240:125)));
+ // M141: begin the same mat shot during the visible descent, not after
+ // the transition token disappears. The continuous weight survives landing.
+ const shot=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3;
+ const u=shot?C((view.now-tr.t)/Math.max(1,tr.d)):0;
+ const active=b.range===3&&(!tr||shot&&u>.40),old=scene.matShot127||{weight:0,z:cam.zoom,tx:cam.tx,ty:cam.ty};
+ const intent=active?(shot?step(u,.40,.85):1):0;
+ const weight=L(old.weight,intent,1-Math.exp(-dt/(active?(shot?160:240):125)));
  if(weight<.008&&!active){scene.matShot127=null;return cam;}
  const boxes=fs.map(f=>director101.bounds(f,b,sc));
  const l=Math.min(...boxes.map(x=>x.l)),r=Math.max(...boxes.map(x=>x.r)),t=Math.min(...boxes.map(x=>x.t)),bt=Math.max(...boxes.map(x=>x.b));
@@ -12346,7 +12351,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M140';document.title='FIGHT CAMP — Ver.222-M140';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M141';document.title='FIGHT CAMP — Ver.222-M141';
 })();
 
 </script>

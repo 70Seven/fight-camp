@@ -1,3 +1,12 @@
+## 222-M141 CONTINUOUS LANDING CAMERA — 2026-12-21 JST
+Base main a467041985cca7bcc598483f0ae236d7af5213fc / index 20b4815a0c97e0b1247001221683b17eb4aa5eee.
+Candidate 8,038,303 bytes / SHA-256 83331051a59e74ec98f71a44f483619f8fcd1b6b21cc18dcf828a51974a3a72d / Git blob 1b579db78f0a2c6bb5444ceea29e1f192c379505.
+- Begin the existing mat-camera blend during the latter part of a successful takedown, with phase-weighted intent, instead of waiting for the transition token to disappear. Preserve the existing full-body fitting, stage bounds, ground camera smoothing, reduced-motion bypass, choreography, rules, saves and image payloads. Only script 163 of 165 changed and parsed.
+- Chromium controlled player takedown via real attack resolver, 390x844 and 320x568: 42 sampled renders per trial (33.333 ms), 14 late-descent samples per version. Mean zoom 1.2130->1.3018 and 1.0349->1.1827; horizontal body-bounds coverage 72.84%->78.13% and 48.72%->55.62%. No body-bounds overflow in these four trials; peak zoom step slightly increased (.0172->.0174, .0256->.0291). Same combat state HP100/97 ST85, ground/top, same landing contact count and phase .8091. Absolute clocks differ; this measures camera framing, not collision improvement.
+- Uninstrumented candidate 320x568: M140 memory-save reload exact, ordinary RNG AUTO 4x vs wrestler KO/TKO win 17 game seconds HP100 ST55, 6/8 hits; career and stored JSON restored exactly, no page errors. Mission not cleared. Native navigation blocked; used set_content and memory storage. Enemy-side success, missed takedown, reduced motion, official match, injury, weigh-in, succession and iPhone hardware not re-tested.
+- V242 original absent in mounted files and 214 library HTML entries; branch search empty. Size/hash unknown, zero parts, not integrated. Pinned helper path 404; blob obtained but not run. Direct large blob failed HTTP/2; exact reconstruction archived at ad7ebabd00ba10bf6570c3007f1cc477fb170043, workflow 50781796194 completed successfully.
+- Next: verify enemy-side and interrupted camera transitions, improve broader combat choreography and actual-device performance.
+
 ## 222-M140 LANDING BRACE — 2026-12-21 JST
 Base main d3a48a247c17762cc18632cb3bbbac70623da170 / index e9032ccc4c045a3422497e10de3cefe34da2c827.
 Candidate 8,037,970 bytes / SHA-256 8a270dec0f67cf48cbebe9c81d856726847220f503afcc943c16a503c9a2fec5 / Git blob 20b4815a0c97e0b1247001221683b17eb4aa5eee.
