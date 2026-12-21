@@ -1,0 +1,60 @@
+name: M136 verified reconstruction
+on:
+  push:
+    branches: ['candidate/222-M136']
+    paths: ['.github/workflows/reconstruct-M136.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git show 8a13a92b37e1d5fa43da85d93971199253a85d64:index.html > /tmp/M135.html
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          s=Path('/tmp/M135.html').read_bytes()
+          assert hashlib.sha256(s).hexdigest()=='1314f6e496ea6160e155634eec31c9aeac0714c9cfe38e2e64319e03df411877'
+          changes=[("   A0=place(a,-7-9*escape+(stop?-1.5:1.5)*extend,16-3*extend,-.227-(stop?.166:.10)*strain-(stop?.36:.095)*extend+.46*escape,.25-.12*extend,", "    // M136: couple the live lock recline to a lower pelvis shifted toward the grip.\n    // The existing lock envelope and captured-pair release own the timing.\n    // Finish and miss retain their authored poses and game rules.\n   A0=place(a,-7-9*escape+(stop?-1.5:11)*extend,16-(stop?3:5)*extend,-.227-(stop?.166:.10)*strain-(stop?.36:0.4)*extend+.46*escape,.25-.12*extend,"),("222 M135","222 M136"),("Ver.222-M135","Ver.222-M136")]
+          for a,b in changes:
+              a,b=a.encode(),b.encode()
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          assert len(s)==8034914
+          assert hashlib.sha256(s).hexdigest()=='5b1b8625d9743a64a66beb2a62cc06df9452c88ce9e887936ae993c866bc6e9a'
+          assert hashlib.sha1(f'blob {len(s)}\0'.encode()+s).hexdigest()=='2194f9040c569d576395efcef61508deae5b97c3'
+          Path('mma-career-v222-M136.html').write_bytes(s)
+          PY
+          git add mma-career-v222-M136.html
+          git commit -m 'Archive exact verified M136 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M136
+          git worktree add --detach /tmp/m136-main 8a13a92b37e1d5fa43da85d93971199253a85d64
+          cp mma-career-v222-M136.html /tmp/m136-main/index.html
+          cd /tmp/m136-main
+          cat > /tmp/M136-log <<'EOF'
+          ## 222-M136 COUPLED RECLINE — 2026-12-21 JST
+          Base main 8a13a92b37e1d5fa43da85d93971199253a85d64 / index c9d57d2b98110a78998ee6bd69fa6cbef866bec1.
+          Candidate 8,034,914 bytes / SHA-256 5b1b8625d9743a64a66beb2a62cc06df9452c88ce9e887936ae993c866bc6e9a / Git blob 2194f9040c569d576395efcef61508deae5b97c3.
+          - Reauthor successful non-finishing armbar extension: recline the chest while shifting the pelvis toward the held arm and lowering the hips. Seven alternatives tested. Deep rearward recline B rejected for opening both glove contacts; final G preserves the far grip and reduces near-grip error. Existing timing, miss and finish poses, fight rules, save schema and all 76 image payloads unchanged; 1 of 165 scripts changed; all parse.
+          - Chromium 390x844 grappler and 320x568 wrestler successful attack with test-only learned armbar and controlled RNG: 65 active samples per trial, 12 loaded-lock samples. Mean torso angle magnitude 0.396->0.701 rad (22.7->40.1 deg); near glove-to-held-arm target distance 11.70->9.17 and 13.05->10.52, far grip 1.72->1.72. Peak sampled joint displacement 5.291->5.288 and 5.360->5.236; mean displacement increased (2.662->2.792 and 2.678->2.784). Striker miss outcome unchanged. Absolute animation start clocks differed, so travel comparisons are approximate. Centerline metrics are not physical collision guarantees. All six instrumented trials matched game HP and ST across versions, no page errors.
+          - Unmodified candidate: new registration, M135 memory save reload exact, ordinary RNG AUTO 4x vs wrestler KO/TKO win 14 game seconds, HP100 ST62, 6/6 hits, career and memory save unchanged, no page errors. Official weigh-in modal displayed on 320x568 with a controlled competition-week fixture. Native storage blocked by browser policy; official bout completion, injury, succession, finish, enemy armbar, reduced motion, real iPhone not re-tested.
+          - V242 original absent from mounted files and 214 library HTML entries, branch search ver-242 empty. Bytes/hash unknown, zero parts, no archive or integration. Pinned helper retrieved but not executed without original. Direct large blob failed HTTP/2; exact patch reconstruction on candidate branch.
+          - Next: coordinated lower-body contact and defense through full sequence, official match and storage regressions.
+          
+          
+          EOF
+          cat /tmp/M136-log CHANGELOG.md > /tmp/M136-changelog
+          mv /tmp/M136-changelog CHANGELOG.md
+          test "$(git hash-object index.html)" = 2194f9040c569d576395efcef61508deae5b97c3
+          git add index.html CHANGELOG.md
+          git commit -m 'M136: couple armbar recline and pelvis translation'
+          git push origin HEAD:refs/heads/publish-ready/222-M136
