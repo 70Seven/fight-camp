@@ -1,0 +1,31 @@
+name: Verify M149 Pages bytes
+on:
+  push:
+    branches: ['candidate/222-M149']
+    paths: ['.github/workflows/m149-pages.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify deployed bytes
+        run: |
+          set -euo pipefail
+          expected=4c7db697d7ec5eb97705d41732511c8d0291c10a386044aba2801998d4e8bd98
+          for i in $(seq 1 18); do
+            code=$(curl --max-time 20 -sSL -w '%{http_code}' -o /tmp/published.html "https://70seven.github.io/fight-camp/?verify=M149-$i" || true)
+            if test "$code" = 200 && test "$(sha256sum /tmp/published.html | cut -d' ' -f1)" = "$expected"; then
+              printf 'UTC: %s\nURL: https://70seven.github.io/fight-camp/\nHTTP: %s\nBytes: %s\nSHA-256: %s\n' "$(date -u +%FT%TZ)" "$code" "$(wc -c < /tmp/published.html)" "$expected" > PAGES-M149-verified.txt
+              git config user.name 'FIGHT CAMP verification'
+              git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+              git add PAGES-M149-verified.txt
+              git commit -m 'Verify exact M149 Pages content'
+              git push origin HEAD:refs/heads/candidate/222-M149
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'M149 Pages exact hash not confirmed' >&2
+          exit 1
