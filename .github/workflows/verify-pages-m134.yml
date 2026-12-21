@@ -1,0 +1,44 @@
+name: Verify published M134 bytes
+on:
+  push:
+    branches: ['candidate/222-M134']
+    paths: ['.github/workflows/verify-pages-m134.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare deployed response with tested archive
+        run: |
+          python3 - <<'PY'
+          import hashlib, time, urllib.request
+          from pathlib import Path
+          from datetime import datetime, timezone
+          expected='7fdf4b75a958e0c6b3bf6714873ac82a21fc5e6f99a9ca117c66bec9c84b91c7'
+          archived=Path('mma-career-v222-M134.html').read_bytes()
+          assert hashlib.sha256(archived).hexdigest()==expected
+          url='https://70seven.github.io/fight-camp/?v=222-M134'
+          for i in range(24):
+              try:
+                  req=urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'FIGHT-CAMP-Pages-Verification'})
+                  with urllib.request.urlopen(req, timeout=15) as resp: raw=resp.read()
+                  digest=hashlib.sha256(raw).hexdigest()
+                  if raw==archived: break
+                  print(f'attempt {i+1}: {len(raw)} bytes, {digest}',flush=True)
+              except Exception as exc:
+                  print(f'attempt {i+1}: {exc}',flush=True)
+              time.sleep(5)
+          else: raise SystemExit('Published bytes not yet confirmed')
+          blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+          assert blob=='063e87b82b45e95e0550745c27fb655bb19574fc'
+          record=f'URL: {url}\nVerified UTC: {datetime.now(timezone.utc).isoformat()}\nmain: fd6bbc2d7f19bb4c6af14c785c14329d636ec0c6\nBytes: {len(raw)}\nSHA-256: {digest}\nGit blob: {blob}\nResult: exact published response match\n'
+          print(record)
+          Path('PAGES-M134-verified.txt').write_text(record,encoding='utf-8')
+          PY
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add PAGES-M134-verified.txt
+          git commit -m 'Record exact Pages verification for M134'
+          git push origin HEAD:refs/heads/candidate/222-M134
