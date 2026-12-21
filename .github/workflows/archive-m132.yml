@@ -1,0 +1,43 @@
+name: Reconstruct exact M132 candidate
+on:
+  push:
+    branches: ['candidate/222-M132']
+    paths: ['.github/workflows/archive-m132.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, subprocess
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='cbeae0479c6800853d20a1e5a3a4ecfdc830aedb3be8ee89ebb847b8e437fa03'
+          s=raw.decode('utf-8')
+          changes=[
+            ('[L(572,515,extend)-35*escape,L(623,680,extend)+45*escape]','[L(572,stop?515:520,extend)-35*escape,L(623,stop?680:580,extend)+45*escape]'),
+            ('   if(hit&&!stop)A0.p.turnM1=32*extend;', '   // M132: lift the rear ankle during the loaded live lock, separating the two\n   // ankle silhouettes without moving the pelvis, grip, or finishing pose.\n   if(hit&&!stop)A0.p.turnM1=32*extend;'),
+            ("logo.textContent='222 M131';document.title='FIGHT CAMP — Ver.222-M131'","logo.textContent='222 M132';document.title='FIGHT CAMP — Ver.222-M132'"),
+          ]
+          for a,b in changes:
+            assert s.count(a)==1
+            s=s.replace(a,b)
+          data=s.encode('utf-8')
+          assert len(data)==8033585
+          assert hashlib.sha256(data).hexdigest()=='c6cc826d6195683a801340699fdda3099ee1762847771e61cb6c2f046160ce88'
+          path=Path('mma-career-v222-M132.html')
+          assert not path.exists()
+          path.write_bytes(data)
+          assert subprocess.check_output(['git','hash-object',str(path)],text=True).strip()=='c5b1a11dcbb57b4d343a3a0f57852c061bcd7ee7'
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M132.html
+          git commit -m 'Archive exact tested M132 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M132
