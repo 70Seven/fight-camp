@@ -1,3 +1,13 @@
+## 222-M137 COUPLED DEFENSE — 2026-12-21 JST
+Base main 60d268e0f910a061420a53364cdef2478988de37 / index 2194f9040c569d576395efcef61508deae5b97c3.
+Candidate 8,035,174 bytes / SHA-256 3e4edbd6c51f5394a383c28db5bbee93092164861b6e6992cc55ba813d9b29a3 / Git blob 7daee96407240755fde62454e939903ca79e7d5f.
+- Reauthor both receiver leg targets during successful live armbar: lower raised knee and extend opposite leg. Ten alternatives tested; selected J to increase separation of both ankles while retaining grip and existing envelope. Miss and finish targets, simulation rules and schema unchanged. One of 165 JS blocks changed, all parsed; all 76 embedded image payloads identical.
+- Chromium 390x844 grappler/wrestler, 320x568 striker: 66 requested frames per trial with controlled action clock and RNG, test-only armbar. Loaded phase sample indices 24–38: receiver ankle separation 16.61->22.08, 17.63->24.92, 17.79->23.60 respectively; knee-to-attacker glove distance 22.18->25.38,24.51->28.41,23.53->26.67. Knee-to-chest axis clearance improved in grappler/wrestler, worsened in striker (4.66->3.92). Grip and sampled peak displacement unchanged, exact combat outcomes, no page errors. Miss separately confirmed identical metrics and outcome. These are draw-coordinate proxies, not physical collision guarantees. Some timing/paint differences remain.
+- Unmodified M137: M136 memory save loaded exactly; normal RNG AUTO vs wrestler KO/TKO 15 game seconds, HP100 ST55, 7/7 hits. Career and stored JSON restoration checked. Native file navigation blocked; used set_content and memory storage. Official bout, weigh-in, injury, succession, enemy armbar, finish, reduced motion and actual iPhone not retested.
+- V242 original not found in mounted files or exact-title library/conversation search; ver-242 branch search empty. Size/hash unknown, zero parts, no integration. Helper path 404, blob fetched, not executed. Large blob transfer failed HTTP/2, exact small patch reconstruction.
+- Next: broaden beyond armbar refinements, improve transition and visual quality across attacks; official match and native storage regression.
+
+
 ## 222-M136 COUPLED RECLINE — 2026-12-21 JST
 Base main 8a13a92b37e1d5fa43da85d93971199253a85d64 / index c9d57d2b98110a78998ee6bd69fa6cbef866bec1.
 Candidate 8,034,914 bytes / SHA-256 5b1b8625d9743a64a66beb2a62cc06df9452c88ce9e887936ae993c866bc6e9a / Git blob 2194f9040c569d576395efcef61508deae5b97c3.
