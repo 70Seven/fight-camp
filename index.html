@@ -9029,8 +9029,9 @@ function shotPose104(f,act,attacker,b,sc,now){
  [.90,.06,-5,6,0,0,-18,15],[1,0,0,0,0,0,0,0]
  ];
  let n=1;while(n<shape.length-1&&t>shape[n][0])n++;
- const a=shape[n-1],z=shape[n],u=S((t-a[0])/(z[0]-a[0]));
- const [tilt,dx,dy,rx,ry,lx,ly]=a.slice(1).map((v,j)=>L(v,z[j+1],u));
+ // M138: carry velocity through monotone shot/sprawl keys. Keep extrema,
+ // stance endpoints and planted-foot plateaus fixed, without stop-start easing.
+ const [tilt,dx,dy,rx,ry,lx,ly]=sampleDrive108(shape,n,t);
  p.angle+=tilt;p.dx+=dx;p.dy+=dy;p.headTurn-=tilt*.52;
  leg(p,0,shift(old[0],rx,-ry));leg(p,1,shift(old[1],lx,-ly));
  sit7(p);
@@ -12304,7 +12305,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M137';document.title='FIGHT CAMP — Ver.222-M137';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M138';document.title='FIGHT CAMP — Ver.222-M138';
 })();
 
 </script>

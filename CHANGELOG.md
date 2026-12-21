@@ -1,3 +1,12 @@
+## 222-M138 CONTINUOUS SHOT — 2026-12-21 JST
+Base main 15c123713b65572b4964046387da2c601e2dcaad / index 7daee96407240755fde62454e939903ca79e7d5f.
+Candidate 8,035,260 bytes / SHA-256 058edf94d174e6fd607bbefc1caeca877fd795a781968f18ee2d8ad2b5966976 / Git blob a28ebc52d9eb2c79695efdfd8ee480672cdbe6c8.
+- Failed isolated close-range takedown and defender sprawl: use existing shape-preserving C1 sampler instead of stopping at every authored knot. Keep stance endpoints, extrema, foot plateaus, contact envelope, simulation, save schema and 76 embedded image occurrences intact. 165 JS blocks passed Node syntax; one changed.
+- Chromium controlled missed player tackle vs wrestler, 390x844 and 320x568. 61 requested renders per test, 60 active per athlete. Mean absolute frame-to-frame core point speed-change proxy (hip, neck, head) 0.42745->0.21848 and 0.21777->0.11166. Peak core point step 8.153->7.384 and 4.261->3.769. Different absolute animation clocks; approximate draw-coordinate indicators, not a physical acceleration or collision guarantee. Same HP100/100, ST85, range2; no page errors.
+- Unmodified candidate, new registration and M137 memory save loaded, ordinary random AUTO against wrestler at 320x568, KO/TKO victory 24 game seconds, HP100 ST48, 6/10 hits, stored JSON and career exact after restoration; no page errors. Native navigation blocked; set_content and memory storage used. AUTO flag/speed set programmatically. Successful shots, mixed exchanges, enemy shots, official bout, weigh-in, injury, succession, reduced motion, native save and actual iPhone not re-tested.
+- Original V242 absent in mounted files and 214 library HTML entries; archive/transfer refs 404. Bytes/hash unknown, zero parts, not integrated. Pinned helper obtained by path with matching Git blob, not run without original. Main index blob verified against mounted M137 before modification.
+- Next: broaden actual playtest to successful shots and mixed striking/shot transitions, native storage and official match.
+
 ## 222-M137 COUPLED DEFENSE — 2026-12-21 JST
 Base main 60d268e0f910a061420a53364cdef2478988de37 / index 2194f9040c569d576395efcef61508deae5b97c3.
 Candidate 8,035,174 bytes / SHA-256 3e4edbd6c51f5394a383c28db5bbee93092164861b6e6992cc55ba813d9b29a3 / Git blob 7daee96407240755fde62454e939903ca79e7d5f.
