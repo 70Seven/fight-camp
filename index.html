@@ -9014,6 +9014,8 @@ function riseReply49(b,now,live,current,dt,blocked){
 // shooter takes a penetration step and lowers the pelvis; the defender
 // retracts the rear leg first, then the lead leg, and both recover the stance.
 // Pure rendering; successful shots and mixed exchanges keep their directors.
+const tallyM139={mixedShooter:0};
+window.ringsideMotionM139={diagnostics:()=>({...tallyM139})};
 const tallyM104={frames:0,shooter:0,defender:0,contactFrames:0,maxAnkleError:0};
 function shotPose104(f,act,attacker,b,sc,now){
  const t=phase7(act,now),p=f.p,old=[0,1].map(j=>[...p.legs[j].target]);
@@ -9077,8 +9079,14 @@ function standing7(fs,b,sc,now,live,dt,target){
    }
    const shot104=live.find(x=>x?.k==='takedown'&&!x.hit);
    const solo104=shot104&&b.range===2&&!view.tr&&!view.end&&!current.some(Boolean)&&live.filter(x=>x?.k==='takedown').length===1&&live.every(x=>!x||x===shot104||x.k==='guard'||x.k==='recoil');
-   if(solo104){
+   // M139: a missed shot retains its penetration-step track even when the
+   // opponent strikes. Do not swap the shooter's whole pose at strike expiry.
+   // The striking athlete still owns their own attack; receive7 adds recoil.
+   const mixed139=shot104&&b.range===2&&!view.tr&&!view.end&&
+     live[i]===shot104&&!!current[o]&&!current[i]&&live.filter(x=>x?.k==='takedown').length===1;
+   if(solo104||mixed139){
      shotPose104(f,shot104,live[i]===shot104,b,sc,now);
+     if(mixed139)tallyM139.mixedShooter++;
    }else if(k==='takedown'&&!live[i].hit){
      const u=phase7(live[i],now),drive=gate(u,.025,.399,.48,.94);
      f.p.angle+=.68*drive;f.p.dy+=115*drive;f.p.dx+=26*drive;f.p.headTurn-=.36*drive;
@@ -12305,7 +12313,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M138';document.title='FIGHT CAMP — Ver.222-M138';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M139';document.title='FIGHT CAMP — Ver.222-M139';
 })();
 
 </script>
