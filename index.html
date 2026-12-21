@@ -12141,7 +12141,15 @@ function matCamera127(cam,b,fs,w,h,sc,dt,rm,end,tr){
  if(!Number.isFinite(z)||z<1.001||z<cam.zoom-.02)return fallback();
  function axis(size,min,max,margin){
    const lo=Math.max(size*(1-z),-min*z),hi=Math.min(0,size-max*z);
-   if(lo>hi+1e-6)return null;
+   if(lo>hi+1e-6){
+     // M142: if a landing extremity crosses the painted stage edge, keep
+     // the fitted subject in frame. The existing stage renderer fills only
+     // the necessary overscan, instead of cutting abruptly to the wide shot.
+     const bodyLo=-min*z,bodyHi=size-max*z;
+     if(!shot||bodyLo>bodyHi+1e-6)return null;
+     const near=C(size*(1-z),bodyLo,bodyHi),far=C(0,bodyLo,bodyHi);
+     return {lo:Math.min(near,far),hi:Math.max(near,far),soft:true};
+   }
    const hardHi=Math.max(lo,hi),softLo=Math.max(lo,margin-min*z),softHi=Math.min(hardHi,size-margin-max*z);
    // Relax only the padding, not the actual body or background boundary.
    if(softLo<=softHi)return {lo:softLo,hi:softHi,soft:false};
@@ -12351,7 +12359,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M141';document.title='FIGHT CAMP — Ver.222-M141';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M142';document.title='FIGHT CAMP — Ver.222-M142';
 })();
 
 </script>
