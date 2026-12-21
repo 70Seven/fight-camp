@@ -1,0 +1,40 @@
+name: Archive exact tested M134 candidate
+on:
+  push:
+    branches: ['candidate/222-M134']
+    paths: ['.github/workflows/archive-m134.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='87ca898272750bec3b0aad302f5bfa41d36712086bf9c61bd425431653a05f87'
+          s=raw.decode('utf-8')
+          changes=[
+            ('reach(v,0,offset(l.midWorld,2,4),b,sc,hold);','// M134: the free glove braces beside the held elbow, clear of the lifted near ankle.\n    // Keep the escape and tap choreography on their established paths.\n    reach(v,0,hit&&!stop?offset(l.midWorld,-4,7):offset(l.midWorld,2,4),b,sc,hold);'),
+            ("logo.textContent='222 M133';document.title='FIGHT CAMP — Ver.222-M133'","logo.textContent='222 M134';document.title='FIGHT CAMP — Ver.222-M134'")
+          ]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          data=s.encode('utf-8')
+          assert len(data)==8033971
+          assert hashlib.sha256(data).hexdigest()=='7fdf4b75a958e0c6b3bf6714873ac82a21fc5e6f99a9ca117c66bec9c84b91c7'
+          assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()=='063e87b82b45e95e0550745c27fb655bb19574fc'
+          Path('mma-career-v222-M134.html').write_bytes(data)
+          PY
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M134.html
+          git commit -m 'Archive exact tested M134 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M134
