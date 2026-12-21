@@ -1,0 +1,38 @@
+name: Archive exact tested M146
+on:
+  push:
+    branches: ['candidate/222-M146']
+    paths: ['.github/workflows/archive-m146.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify tested HTML
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib
+          raw=pathlib.Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='1a185c40b9efbef3c5ed4e4913f6100a6471f030b752acb17e47d6e2aac4116e'
+          s=raw.decode('utf-8')
+          pairs=[
+            ('Math.min(140/Math.sqrt(b.speed34||1),remaining)','Math.min(180/Math.sqrt(b.speed34||1),remaining-Math.min(dt,16))'),
+            ('.68*Math.sin(pi*u)**2','.68*gate(u,0,.27,.34,.86)'),
+            ('222 M145','222 M146'),('222-M145','222-M146')]
+          for a,b in pairs:
+              assert s.count(a)==1,a
+              s=s.replace(a,b)
+          raw=s.encode('utf-8')
+          assert len(raw)==8042659
+          assert hashlib.sha256(raw).hexdigest()=='9c1a7277ba3fa6770b9b0675da8174f0b3ecfa4e701b1c0de29da977aecc249e'
+          pathlib.Path('mma-career-v222-M146.html').write_bytes(raw)
+          PY
+          test "$(git hash-object mma-career-v222-M146.html)" = 14a00a067cb529da9d7621c19c5e8d7caad28b6a
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mma-career-v222-M146.html
+          git commit -m 'Archive exact tested M146 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M146
