@@ -1,0 +1,38 @@
+name: Archive verified M131
+on:
+  push:
+    branches: [candidate/222-M131]
+    paths: ['.github/workflows/archive-m131.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          raw=Path("index.html").read_bytes()
+          assert len(raw)==8033112
+          assert hashlib.sha256(raw).hexdigest()=="2d9d335fbc94ac844cbe7a3a76aaf97adc8589a85d9418de9a57dfee534cb614"
+          s=raw.decode("utf-8")
+          for old,new in json.loads("[[\"A0=place(a,-7-9*escape-1.5*extend,16-3*extend,-.227-.166*strain-.36*extend+.46*escape,.25-.12*extend,\",\"// M131: keep the pelvis seated, but rotate the chest toward the held\\n   // forearm under load. The old deep recline left the near glove outside\\n   // the two-bone reach envelope even though the lock was visually active.\\n   A0=place(a,-7-9*escape+(stop?-1.5:1.5)*extend,16-3*extend,-.227-(stop?.166:.10)*strain-(stop?.36:.095)*extend+.46*escape,.25-.12*extend,\"],[\"   // M123: uncross the receiver's silhouette during the hold.\",\"   if(hit&&!stop)A0.p.turnM1=32*extend;\\n   // M123: uncross the receiver's silhouette during the hold.\"],[\"logo.textContent='222 M130';document.title='FIGHT CAMP — Ver.222-M130'\",\"logo.textContent='222 M131';document.title='FIGHT CAMP — Ver.222-M131'\"]]"):
+              assert s.count(old)==1, old
+              s=s.replace(old,new)
+          data=s.encode("utf-8")
+          assert len(data)==8033411
+          assert hashlib.sha256(data).hexdigest()=="cbeae0479c6800853d20a1e5a3a4ecfdc830aedb3be8ee89ebb847b8e437fa03"
+          assert hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()=="847560d57c4391a77d9a453e6615a9c5351fec03"
+          Path("mma-career-v222-M131.html").write_bytes(data)
+          print("Verified M131: "+hashlib.sha256(data).hexdigest())
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M131.html
+          git commit -m 'Archive exact verified M131 candidate'
+          git push origin HEAD:"$GITHUB_REF_NAME"
