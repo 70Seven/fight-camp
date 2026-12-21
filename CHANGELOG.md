@@ -1,3 +1,12 @@
+## 222-M132 STAGGERED LEGS — 2026-12-21 JST
+Base main f3e249aa56c33db50afc565f2301e99c2971f920 / index 847560d57c4391a77d9a453e6615a9c5351fec03.
+Candidate 8,033,585 bytes / SHA-256 c6cc826d6195683a801340699fdda3099ee1762847771e61cb6c2f046160ce88 / Git blob c5b1a11dcbb57b4d343a3a0f57852c061bcd7ee7.
+- Reauthor the rear ankle target of the loaded live successful armbar (520,580 instead of 515,680). The finishing target and misses are unchanged; no new solver, rules, save schema, or image payload changes. Four prototypes inspected visually, selected staggered lift. All 165 JS blocks parsed; one changed.
+- Chromium fixed-clock paired comparison (66 samples, registration RNG .42, attack RNG .01/.99; detached spar, learned armbar granted only in test): average nearest opposing ankle gap at phase .40-.64, normalized drawing coordinates, grappler 390x844 10.644->14.743 (+38.5%), striker 320x568 8.410->12.915 (+53.6%). Peak sampled joint displacement unchanged 6.832/6.840 respectively; wrestler miss at 320x568 unchanged gap 16.317 and peak 8.651. Same fight HP/ST/position and exact career/save restoration in all six trials, zero page errors. This is an ankle-center distance proxy, not a physical collision guarantee; some lower-body overlap remains. Successful wrestler controlled trial was not completed within time limit.
+- Ordinary RNG 4x AUTO vs wrestler completed KO/TKO win 22s, HP100 ST51 6/10 hits, exact career restoration, zero page errors. Browser navigation blocked; memory storage and set_content. Native persistence, old-save reload, opponent armbar, official bouts, weigh-in, injury, succession, reduced motion, finish and iPhone hardware not re-tested.
+- V242 original not in mounted files; exact-name library search only returned V222; 242 branch search empty. Original size/hash unknown, zero parts transferred, unmerged. Pinned helper fetched by expected Git blob, not executed. Direct blob transfer failed HTTP/2; isolated archive reconstruction workflow 50708454040 succeeded, exact Git blob verified.
+- Next: improve leg/torso contact and depth, test enemy-side and finishing poses, official match and native save regressions. Pages verification separate.
+
 ## 222-M131 CONNECTED GRIP — 2026-12-21 JST
 Base main afa52c08bc439a7531d68c7aac72c02addbcf0cb / index 1f5d3b308d16e11315c8ffd57f30bfc8b2dbd238.
 Candidate 8,033,411 bytes / SHA-256 cbeae0479c6800853d20a1e5a3a4ecfdc830aedb3be8ee89ebb847b8e437fa03 / Git blob 847560d57c4391a77d9a453e6615a9c5351fec03.

@@ -10993,7 +10993,9 @@ function pairedMat(fs,b,sc,now,tr,live,end){
    // forearm under load. The old deep recline left the near glove outside
    // the two-bone reach envelope even though the lock was visually active.
    A0=place(a,-7-9*escape+(stop?-1.5:1.5)*extend,16-3*extend,-.227-(stop?.166:.10)*strain-(stop?.36:.095)*extend+.46*escape,.25-.12*extend,
-     [[L(523,460,extend)-44*escape,L(550,590,extend)+63*escape],[L(572,515,extend)-35*escape,L(623,680,extend)+45*escape]]);
+     [[L(523,460,extend)-44*escape,L(550,590,extend)+63*escape],[L(572,stop?515:520,extend)-35*escape,L(623,stop?680:580,extend)+45*escape]]);
+   // M132: lift the rear ankle during the loaded live lock, separating the two
+   // ankle silhouettes without moving the pelvis, grip, or finishing pose.
    if(hit&&!stop)A0.p.turnM1=32*extend;
    // M123: uncross the receiver's silhouette during the hold. One leg
    // extends along the mat; the other remains flexed, then both release.
@@ -12283,7 +12285,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M131';document.title='FIGHT CAMP — Ver.222-M131';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M132';document.title='FIGHT CAMP — Ver.222-M132';
 })();
 
 </script>
