@@ -1,0 +1,25 @@
+name: Reconstruct tested M139 candidate
+on:
+  push:
+    branches: ['candidate/222-M139']
+    paths: ['.github/workflows/reconstruct-m139.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild and verify candidate
+        run: |
+          set -eu
+          git show 82856f8b4164a35d4b38e0236a9bbd0685e61b85:index.html > /tmp/fc-base.html
+          python3 RECONSTRUCT-M139.py /tmp/fc-base.html mma-career-v222-M139.html
+          test "$(git hash-object mma-career-v222-M139.html)" = e9032ccc4c045a3422497e10de3cefe34da2c827
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M139.html
+          git commit -m 'Archive exact tested M139 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M139
