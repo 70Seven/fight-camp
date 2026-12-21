@@ -8524,7 +8524,13 @@ function receive7(v,q,t,b,sc){
  }else if(avoid){
    r.angle-=(headshot?.203:.106)*avoidWeight;r.dx-=26*avoidWeight;
    r.dy+=(high?57:headshot?22:9)*avoidWeight;r.headTurn+=.098*avoidWeight;
-   if(low)leg(r,1,[260,594],avoidWeight);
+   // M147: a missed low kick retracts from the actual gait target, not a
+   // fixed neutral stance. Preserve swing height and the rear support foot.
+   if(low){
+     const rest=restFoot7(1,b.range),room=Math.max(0,lead39[1]-(rest[1]-101)),
+       retreat=Math.max(0,Math.min(rest[0]-260,lead39[0]-r.legs[0].target[0]-75));
+     leg(r,1,shift(lead39,-retreat*avoidWeight,-Math.min(room,101)*avoidWeight));
+   }
  }else{
    if(high){r.dy+=13*brace;r.angle+=.042*brace}
    if(knee&&!blocked){
@@ -12430,7 +12436,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M146';document.title='FIGHT CAMP — Ver.222-M146';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M147';document.title='FIGHT CAMP — Ver.222-M147';
 })();
 
 </script>
