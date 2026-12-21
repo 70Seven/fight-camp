@@ -1,0 +1,60 @@
+name: M137 verified reconstruction
+on:
+  push:
+    branches: ['candidate/222-M137']
+    paths: ['.github/workflows/reconstruct-M137.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git show 60d268e0f910a061420a53364cdef2478988de37:index.html > /tmp/M136.html
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          s=Path('/tmp/M136.html').read_bytes()
+          assert hashlib.sha256(s).hexdigest()=='5b1b8625d9743a64a66beb2a62cc06df9452c88ce9e887936ae993c866bc6e9a'
+          changes=[["[[L(428,550,extend)+55*escape,L(709,730,extend)-20*escape],[L(548,472,extend)-31*escape,L(688,650,extend)-42*escape]]);","[[L(428,stop?550:590,extend)+55*escape,L(709,stop?730:725,extend)-20*escape],[L(548,stop?472:420,extend)-31*escape,L(688,stop?650:725,extend)-42*escape]]);"],["   B0=place(v,5+11*escape+1.5*extend,14+3*escape,-1.245+.42*escape-.104*strain,.20-.12*escape,","   // M137: lower the receiver's raised knee out of the attacker's chest while\n   // extending the opposite leg along the mat. Both leg targets share the lock\n   // envelope; keep the finish and miss choreography unchanged.\n   B0=place(v,5+11*escape+1.5*extend,14+3*escape,-1.245+.42*escape-.104*strain,.20-.12*escape,"],["222 M136","222 M137"],["Ver.222-M136","Ver.222-M137"]]
+          for a,b in changes:
+              a,b=a.encode(),b.encode()
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          assert len(s)==8035174
+          assert hashlib.sha256(s).hexdigest()=='3e4edbd6c51f5394a383c28db5bbee93092164861b6e6992cc55ba813d9b29a3'
+          assert hashlib.sha1(f'blob {len(s)}\0'.encode()+s).hexdigest()=='7daee96407240755fde62454e939903ca79e7d5f'
+          Path('mma-career-v222-M137.html').write_bytes(s)
+          PY
+          git add mma-career-v222-M137.html
+          git commit -m 'Archive exact verified M137 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M137
+          git worktree add --detach /tmp/m137-main 60d268e0f910a061420a53364cdef2478988de37
+          cp mma-career-v222-M137.html /tmp/m137-main/index.html
+          cd /tmp/m137-main
+          cat > /tmp/M137-log <<'EOF'
+          ## 222-M137 COUPLED DEFENSE — 2026-12-21 JST
+          Base main 60d268e0f910a061420a53364cdef2478988de37 / index 2194f9040c569d576395efcef61508deae5b97c3.
+          Candidate 8,035,174 bytes / SHA-256 3e4edbd6c51f5394a383c28db5bbee93092164861b6e6992cc55ba813d9b29a3 / Git blob 7daee96407240755fde62454e939903ca79e7d5f.
+          - Reauthor both receiver leg targets during successful live armbar: lower raised knee and extend opposite leg. Ten alternatives tested; selected J to increase separation of both ankles while retaining grip and existing envelope. Miss and finish targets, simulation rules and schema unchanged. One of 165 JS blocks changed, all parsed; all 76 embedded image payloads identical.
+          - Chromium 390x844 grappler/wrestler, 320x568 striker: 66 requested frames per trial with controlled action clock and RNG, test-only armbar. Loaded phase sample indices 24–38: receiver ankle separation 16.61->22.08, 17.63->24.92, 17.79->23.60 respectively; knee-to-attacker glove distance 22.18->25.38,24.51->28.41,23.53->26.67. Knee-to-chest axis clearance improved in grappler/wrestler, worsened in striker (4.66->3.92). Grip and sampled peak displacement unchanged, exact combat outcomes, no page errors. Miss separately confirmed identical metrics and outcome. These are draw-coordinate proxies, not physical collision guarantees. Some timing/paint differences remain.
+          - Unmodified M137: M136 memory save loaded exactly; normal RNG AUTO vs wrestler KO/TKO 15 game seconds, HP100 ST55, 7/7 hits. Career and stored JSON restoration checked. Native file navigation blocked; used set_content and memory storage. Official bout, weigh-in, injury, succession, enemy armbar, finish, reduced motion and actual iPhone not retested.
+          - V242 original not found in mounted files or exact-title library/conversation search; ver-242 branch search empty. Size/hash unknown, zero parts, no integration. Helper path 404, blob fetched, not executed. Large blob transfer failed HTTP/2, exact small patch reconstruction.
+          - Next: broaden beyond armbar refinements, improve transition and visual quality across attacks; official match and native storage regression.
+          
+          
+          EOF
+          cat /tmp/M137-log CHANGELOG.md > /tmp/M137-changelog
+          mv /tmp/M137-changelog CHANGELOG.md
+          test "$(git hash-object index.html)" = 7daee96407240755fde62454e939903ca79e7d5f
+          git add index.html CHANGELOG.md
+          git commit -m 'M137: coordinated receiver leg extension'
+          git push origin HEAD:refs/heads/publish-ready/222-M137
