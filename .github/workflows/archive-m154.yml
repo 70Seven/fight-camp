@@ -1,0 +1,62 @@
+name: Archive tested M154 candidate
+on:
+  push:
+    branches: ['candidate/222-M154']
+    paths: ['.github/workflows/archive-m154.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, subprocess
+          source=subprocess.check_output(['git','show','e4032560d8df4ea4765ca04c0c4a0104b542930d:index.html'])
+          assert hashlib.sha256(source).hexdigest()=='ba4fdf4bfb49ade22db68b1a6d4d2b39b59ad059eb00637851542618110186de'
+          s=source.decode()
+          changes=[["     reach(v,0,offset(an,3,3),b,sc,escape);\n     reach(a,0,offset(an,2,20),b,sc,escape);\n     reach(a,1,offset(an,10,11),b,sc,escape);","     // M154: failed choke/back lock separates the gloves before returning to mount.\n     // Fade the push and the guard together with the existing idle release.\n     const recover=escape*(1-release),push=1-step(t,.46,.60);\n     const guard=(f,j)=>shift(world(f,b,sc,sh(f.p,j)),f.dir*(j?8:4)*sc,(j?9:15)*sc);\n     reach(v,0,P(guard(v,0),offset(an,3,3),push),b,sc,recover);\n     reach(v,1,guard(v,1),b,sc,recover*(1-push));\n     reach(a,0,guard(a,0),b,sc,recover);\n     reach(a,1,guard(a,1),b,sc,recover);\n     if(recover>.01)tallyM154.escapeFrames++;"],[" if(q.kind==='arm'&&!q.hit&&q.t>=.351){tallyM126.regripSuppressed++;return;}"," if(!q.hit&&q.t>=(q.kind==='arm'?.351:.443)){if(q.kind==='arm')tallyM126.regripSuppressed++;else tallyM154.regripSuppressed++;return;}"],["const tallyM126={guardFrames:0,regripSuppressed:0};","const tallyM126={guardFrames:0,regripSuppressed:0};\nconst tallyM154={escapeFrames:0,regripSuppressed:0};\nwindow.ringsideMotionM154={diagnostics:()=>({...tallyM154})};"],["222-M153 — LANDING HANDOFF","222-M154 — LOCK RELEASE"],["logo.textContent='222 M153';document.title='FIGHT CAMP — Ver.222-M153'","logo.textContent='222 M154';document.title='FIGHT CAMP — Ver.222-M154'"]]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          data=s.encode()
+          assert len(data)==8052747
+          assert hashlib.sha256(data).hexdigest()=='8bc0a0b1c088bb739892e0ee2c2cd14c25419e512d0eabe3e88cd3a2a3dd4b95'
+          p=Path('mma-career-v222-M154.html');p.write_bytes(data)
+          assert subprocess.check_output(['git','hash-object',str(p)]).decode().strip()=='c62fa4663116ace901928e837e9867bcb54fa4b6'
+          PY
+          cat > TEST-M154.md <<'EOF'
+          ## 222-M154 LOCK RELEASE — 2026-12-22 JST
+          Base main e4032560d8df4ea4765ca04c0c4a0104b542930d / index d8b5b4cbfc11359c54d364168b794877a914da33.
+          Exact candidate 8,052,747 bytes / SHA-256 8bc0a0b1c088bb739892e0ee2c2cd14c25419e512d0eabe3e88cd3a2a3dd4b95 / Git blob c62fa4663116ace901928e837e9867bcb54fa4b6.
+          - Failed back and choke submission poses now separate gloves, push off and return to shoulder-relative guard with the existing release envelope. Suppress the legacy grip solver only from failed choke release phase .443; armbar and successful locks unchanged. Rendering only, no odds, damage, AI or save changes.
+          - Chromium exact M153 and M154 controlled real resolver: player back choke (390x844; technique unlocked for test), enemy choke (320x568), forced wait/ST/intent and RNG miss. Both versions had identical HP100/100, range3/pos1 and 820ms action duration. M154 escape authored 21 frames each; suppressed 27/28 late grip passes. M153 grip solver continued through release. Real-time rendering, not fixed frame replay or measured visual superiority. No page errors.
+          - Two ordinary RNG 4x AUTO grappler matches with newly registered initial-stat fighter, 390x844 normal KO/TKO at 26s HP93/ST52, 6/9 hits, mission 6/8; 320x568 reduced KO/TKO at 28s HP90/ST69, 7/9 hits, mission 8/8. Career and emulated storage identical before/after, zero page errors; new escape branch did not naturally activate. All 165 inline scripts parse, embedded images unchanged. Native storage, old-save boot, official match, injury, weigh-in, succession, iPhone and successful-lock controlled comparisons not revalidated.
+          - V242 absent from mounted files, 214 library HTML entries and specified branch searches. Original size/hash unknown, zero parts, not integrated. Pinned helper Git blob found; not executed. Direct large blob write failed HTTP/2. Reconstruct exact tested candidate with guards.
+          EOF
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M154.html TEST-M154.md
+          git commit -m 'Archive hash-verified M154 candidate and test notes'
+          git push origin HEAD:refs/heads/candidate/222-M154
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = e4032560d8df4ea4765ca04c0c4a0104b542930d
+          git worktree add --detach /tmp/fc-release-154 e4032560d8df4ea4765ca04c0c4a0104b542930d
+          cp mma-career-v222-M154.html /tmp/fc-release-154/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('/tmp/fc-release-154/CHANGELOG.md')
+          p.write_bytes(Path('TEST-M154.md').read_bytes()+b'\n'+p.read_bytes())
+          PY
+          cd /tmp/fc-release-154
+          test "$(git hash-object index.html)" = c62fa4663116ace901928e837e9867bcb54fa4b6
+          git add index.html CHANGELOG.md
+          git commit -m 'M154: separate failed choke locks and restore guard'
+          git push origin HEAD:refs/heads/release/222-M154
