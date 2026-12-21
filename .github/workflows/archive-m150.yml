@@ -1,0 +1,37 @@
+name: Archive verified M150
+on:
+  push:
+    branches: ['candidate/222-M150']
+    paths: ['.github/workflows/archive-m150.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib,base64,zlib,subprocess
+          from pathlib import Path
+          base=subprocess.check_output(['git','show','3f5971dc1d757f1e9c61468db6f121b3cd350d33:index.html'])
+          assert hashlib.sha256(base).hexdigest()=='4c7db697d7ec5eb97705d41732511c8d0291c10a386044aba2801998d4e8bd98'
+          s=base.decode()
+          i=s.index('// M149: a simultaneous clean punch')
+          j=s.index('function standing7(',i)
+          patch=zlib.decompress(base64.b64decode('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')).decode()
+          out=(s[:i]+patch+s[j:]).replace('222 M149','222 M150').replace('222-M149','222-M150').encode()
+          assert len(out)==8047819
+          assert hashlib.sha256(out).hexdigest()=='18d24c6f1ea2f645897fc307b3db31854adc359275cdd742af199ed286cbd1cb'
+          assert hashlib.sha1(('blob '+str(len(out))+'\0').encode()+out).hexdigest()=='f1d26a320a57519c43342e2567bf9913f8889abd'
+          Path('mma-career-v222-M150.html').write_bytes(out)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M150.html
+          git commit -m 'Archive exact browser-tested M150 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M150
