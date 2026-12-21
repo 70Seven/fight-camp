@@ -1,0 +1,1 @@
+Additional Chromium controlled comparison (390x844, grappler partner): real attack(5) with RNG .001, 71 requested renders, successful takedown both versions. HP100/97, ST85, range3, pos1; failed-shot branch not entered; zero page errors. Test uses manual animation clock, memory storage. No pixel-exact visual equivalence claimed.
