@@ -1,0 +1,36 @@
+name: Archive exact M145 candidate
+on:
+  push:
+    branches: ['candidate/222-M145']
+    paths: ['.github/workflows/archive-m145.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib
+          raw=pathlib.Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='a2f6e180cdb02142210e7e51446b21c224840af1d30361cca5f74d0d2d8b581c'
+          s=raw.decode('utf-8')
+          pairs=[["function sprawlReply144(","// M145: stabilize the defender's support ankle during the strike-to-sprawl\n// handoff. A lower, closer foot retains its prior position during the transfer.\n// Solve against the same skin rig; never force an unreachable knee or ankle.\nconst tallyM145={frames:0,accepted:0,rejected:0,sourceTravel:0,stagedTravel:0};\nwindow.ringsideMotionM145={diagnostics:()=>({...tallyM145})};\nfunction sprawlFeet145(f,q,u,b,sc){\n const raw=[0,1].map(j=>limb(f,j,b,sc,true).tipWorld);\n const src=[0,1].map(j=>limb(q.pose,j,b,sc,true).tipWorld);\n if(q.support145==null){\n   const cost=j=>D(src[j],raw[j])+Math.max(0,src[1-j][1]-src[j][1])*2;\n   q.support145=cost(0)<=cost(1)?0:1;\n }\n blendActor(f,q.pose,1-u);\n tallyM145.frames++;\n for(let j=0;j<2;j++){\n   if(j!==q.support145)continue;\n   // Reduce drift only on the supporting foot, preserving vertical motion\n   // and the other ankle's authored trajectory. Release by the handoff end.\n   const prior=limb(f,j,b,sc,true),old=f.p.legs[j];\n   const goal=[L(prior.tipWorld[0],src[j][0],.68*Math.sin(pi*u)**2),prior.tipWorld[1]];\n   const err=D(prior.tipWorld,goal);\n   if(!(err>.05*sc))continue;\n   const last=limb(scene.last[f.i],j,b,sc,true);\n   const lastKnee=last.midWorld;\n   let accepted=false;\n   for(const k of [1,.5,.25]){\n     f.p.legs[j]=old;\n     leg(f.p,j,loc(f,b,sc,P(prior.tipWorld,goal,k*Math.min(1,5*sc/err))));\n     const z=limb(f,j,b,sc,true),after=D(z.tipWorld,goal);\n     if(!Number.isFinite(after)||after>=err||D(z.midWorld,prior.midWorld)>5*sc||Math.abs(z.tipWorld[1]-prior.tipWorld[1])>.4*sc||D(z.tipWorld,last.tipWorld)>D(prior.tipWorld,last.tipWorld)+.05*sc||D(z.midWorld,lastKnee)>D(prior.midWorld,lastKnee)+.05*sc)continue;\n     if(Math.abs(z.tipWorld[0]-src[j][0])>=Math.abs(prior.tipWorld[0]-src[j][0]))continue;\n     tallyM145.sourceTravel+=Math.abs(prior.tipWorld[0]-src[j][0])/sc;\n     tallyM145.stagedTravel+=Math.abs(z.tipWorld[0]-src[j][0])/sc;\n     tallyM145.accepted++;accepted=true;break;\n   }\n   if(!accepted){f.p.legs[j]=old;tallyM145.rejected++;}\n }\n}\nfunction sprawlReply144("],[" blendActor(fs[j],q.pose,1-u);tallyM144.frames++;"," sprawlFeet145(fs[j],q,u,b,view.sc);tallyM144.frames++;"],["logo.textContent='222 M144';document.title='FIGHT CAMP — Ver.222-M144'","logo.textContent='222 M145';document.title='FIGHT CAMP — Ver.222-M145'"]]
+          for a,b in pairs:
+              assert s.count(a)==1, a
+              s=s.replace(a,b)
+          raw=s.encode('utf-8')
+          assert len(raw)==8042639
+          assert hashlib.sha256(raw).hexdigest()=='1a185c40b9efbef3c5ed4e4913f6100a6471f030b752acb17e47d6e2aac4116e'
+          pathlib.Path('mma-career-v222-M145.html').write_bytes(raw)
+          print('Verified candidate SHA256',hashlib.sha256(raw).hexdigest())
+          PY
+          test "$(git hash-object mma-career-v222-M145.html)" = 7b412e8f11b8d1364ada969d8872dd29eb420510
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mma-career-v222-M145.html
+          git commit -m 'Archive exact tested M145 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M145
