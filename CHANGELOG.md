@@ -1,3 +1,12 @@
+## 222-M135 CONTINUOUS MOUNT DEPTH — 2026-12-21 JST
+Base main fd6bbc2d7f19bb4c6af14c785c14329d636ec0c6 / index 063e87b82b45e95e0550745c27fb655bb19574fc.
+Candidate 8,034,679 bytes / SHA-256 1314f6e496ea6160e155634eec31c9aeac0714c9cfe38e2e64319e03df411877 / Git blob c9d57d2b98110a78998ee6bd69fa6cbef866bec1.
+- During successful non-finishing top armbar entry and release, keep the established opaque mount depth when the paired grip layer is inactive. The far leg stays behind the defender rather than using whole-actor fallback. The middle grip, miss, finish, reduced motion, fight logic, save schema and all 76 image payloads are unchanged. All 165 JS scripts parsed; one changed.
+- Chromium fixed-clock actual attack resolver with test-only learned armbar, 66 requested frames per trial. 390x844 grappler and 320x568 wrestler success: 11 entry and 9 release frames used the new layering in each. Mean RGB per-channel frame delta at the two grip-layer boundaries 8.648->8.365 / 6.726->6.523 and 9.849->9.530 / 9.009->8.796 respectively. These are full-canvas pixel proxies, not physical collision or perceived quality. Peak delta across action not improved. All eight old/new trials (two successes, striker miss, reduced motion) exact matching combat outcomes, career and memory save restored, no page errors. Miss and reduced motion did not enter the new branch.
+- Ordinary random combat AUTO 4x versus wrestler completed KO/TKO win in 13 game seconds, HP100 ST57, 6/6 hits. Career and memory save unchanged; no page errors. Native file navigation blocked, memory storage substituted. Old-save reload, official matches, injury, weigh-in, succession, enemy armbar, finishes and real iPhone performance not re-tested.
+- V242 original absent in mounted files and 214 library HTML entries; branch search for ver-242 empty. Bytes/hash unknown, zero parts, not integrated. Pinned transfer helper retrieved by expected blob but not run. Exact small-patch reconstruction archived on candidate/222-M135; Pages verification separate.
+- Next: move beyond depth edge handoffs to coordinated full-body poses, improve actual contact silhouettes, and test official matches and native storage.
+
 ## 222-M134 FREE ARM BRACE — 2026-12-21 JST
 Base main 1de04577b64db0ea370d3064119b27690a715790 / index c254031dbbc8afc9c2712604ce07c6d54f23d647.
 Candidate 8,033,971 bytes / SHA-256 7fdf4b75a958e0c6b3bf6714873ac82a21fc5e6f99a9ca117c66bec9c84b91c7 / Git blob 063e87b82b45e95e0550745c27fb655bb19574fc.

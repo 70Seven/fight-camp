@@ -10388,6 +10388,12 @@ function receiverFrame107(a,v,b,sc){
  return q.split;
 }
 window.ringsideMotionM26={diagnostics:()=>({...tallyM26})};
+// M135: retain the established opaque mount depth on the low-load edges
+// of a successful top armbar. The paired grip owns the middle of the action;
+// the normal full-actor fallback would otherwise paint the far leg twice in
+// front of the receiver across entry/release (once on each edge).
+const tallyM135={entry:0,release:0,player:0,enemy:0};
+window.ringsideMotionM135={diagnostics:()=>({...tallyM135})};
 const drawBase=rig41.draw;
 rig41.draw=function(ctx,x,y,dir,sc,p,col,i,opp){
  const use=view&&ctx.canvas===scene35.canvas&&view.b===bout&&view.fs[i]?.p===p;
@@ -10430,10 +10436,13 @@ rig41.draw=function(ctx,x,y,dir,sc,p,col,i,opp){
  // Opaque mount depth: the controlling athlete straddles the lower one.
  // Preserve the near leg and the entire upper body in the foreground. Do not
  // use alpha crossfades (double-painted limbs) or change the attack geometry.
- if(view.mount61!=null&&!view.tr&&!view.end&&!view.rm&&!view.pair){
-   const a=view.mount61,v=1-a,b=view.b,artA=art(a,b.o),artV=art(v,b.o);
+ const pairEdge135=view.pair?.kind==='arm'&&view.pair.hit&&!view.pair.stop&&!view.pair.layer&&view.b.pos===(view.pair.w===0?1:-1);
+ const mountOwner135=pairEdge135?view.pair.w:!view.pair?view.mount61:null;
+ if(mountOwner135!=null&&!view.tr&&!view.end&&!view.rm){
+   const a=mountOwner135,v=1-a,b=view.b,artA=art(a,b.o),artV=art(v,b.o);
    if(artA&&artV){
      if(++view.drawn===1)return;
+     if(pairEdge135){tallyM135[view.pair.t<.5?'entry':'release']++;tallyM135[a?'enemy':'player']++;}
      renderSkin(ctx,view.fs[a],artA,b,sc,7);
      // M71: the receiver's near arm can frame the rider rather than being
      // swallowed by the rider's body. Keep the rider's striking arm foremost.
@@ -12289,7 +12298,7 @@ window.ringsideMotionM1={diagnostics:()=>({...stats,byMove:{...stats.byMove}})};
 window.ringsideMotionM4={diagnostics:()=>({...tallyM4})};
 window.ringsideMotionM5={diagnostics:()=>({...tallyM5})};
 window.ringsideMotionM6={diagnostics:()=>({...tallyM6})};
-const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M134';document.title='FIGHT CAMP — Ver.222-M134';
+const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M135';document.title='FIGHT CAMP — Ver.222-M135';
 })();
 
 </script>
