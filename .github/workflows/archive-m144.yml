@@ -1,0 +1,38 @@
+name: Archive exact M144 candidate
+on:
+  push:
+    branches: ['candidate/222-M144']
+    paths: ['.github/workflows/archive-m144.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and check byte identity
+        shell: bash
+        run: |
+          echo "BASE_TREE $(git rev-parse 04f610dcccf71af6156c162ff1a8eda4e45f4e73^{tree})"
+          python3 - <<'PY'
+          import hashlib, pathlib
+          p=pathlib.Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='6e174f4669ece29cbaa3f57622367de47bc233a433df56e559d84200a598e688'
+          s=raw.decode('utf-8')
+          pairs=[["function standing7(fs,b,sc,now,live,dt,target){","// M144: preserve the defender's last painted recovery pose when their strike\n// ends while an opposing missed shot is still active. One bounded, render-only\n// handoff; never retain a pose across a new committed action or a camera cut.\nconst tallyM144={starts:0,frames:0,completed:0,interrupted:0};\nwindow.ringsideMotionM144={diagnostics:()=>({...tallyM144})};\nfunction sprawlReply144(fs,b,now,live,current,prev,priorKeys,dt){\n const i=live.findIndex(a=>a?.k==='takedown'&&!a.hit),shot=live[i],j=1-i;\n const valid=i>=0&&b.range===2&&!view.tr&&!view.end&&!scene.reframe7&&dt>0&&dt<=100&&\n   !current.some(Boolean)&&(!live[j]||['guard','recoil'].includes(live[j].k))&&\n   !scene.shot42?.source;\n let q=scene.sprawl144;\n if(q&&(!valid||q.shot!==shot)){scene.sprawl144=null;q=null;tallyM144.interrupted++;}\n if(!q&&valid&&prev[j]&&scene.last&&scene.inStand7&&priorKeys[i]===shot){\n   const end=shot.t+shot.d,remaining=end-now;\n   if(remaining>Math.max(35,dt)){\n     q=scene.sprawl144={shot,j,pose:captureActor(scene.last[j]),at:now,d:Math.min(140/Math.sqrt(b.speed34||1),remaining)};\n     tallyM144.starts++;\n   }\n }\n if(!q)return;\n const u=step(now-q.at,0,q.d);\n if(u>=1){scene.sprawl144=null;tallyM144.completed++;return;}\n // Strike expiry must not also run an independent whole-body link.\n scene.link7[j]=null;scene.recovery23=null;\n blendActor(fs[j],q.pose,1-u);tallyM144.frames++;\n}\nfunction standing7(fs,b,sc,now,live,dt,target){\n const priorKeys=scene.lastKey.slice();"],["if(mixed44||reply49)scene.recovery23=null;else recoveryBridge23(fs,b,sc,now,dt,prev,current,beats);","if(mixed44||reply49)scene.recovery23=null;else recoveryBridge23(fs,b,sc,now,dt,prev,current,beats);\n sprawlReply144(fs,b,now,live,current,prev,priorKeys,dt);"],["scene.shot42=null;scene.riseReply49=null;","scene.shot42=null;scene.riseReply49=null;scene.sprawl144=null;"],["logo.textContent='222 M143';document.title='FIGHT CAMP — Ver.222-M143';","logo.textContent='222 M144';document.title='FIGHT CAMP — Ver.222-M144';"]]
+          for a,b in pairs:
+              assert s.count(a)==1, a
+              s=s.replace(a,b)
+          raw=s.encode('utf-8')
+          assert len(raw)==8040607
+          assert hashlib.sha256(raw).hexdigest()=='a2f6e180cdb02142210e7e51446b21c224840af1d30361cca5f74d0d2d8b581c'
+          pathlib.Path('mma-career-v222-M144.html').write_bytes(raw)
+          print('Verified exact local candidate SHA256',hashlib.sha256(raw).hexdigest())
+          PY
+          test "$(git hash-object mma-career-v222-M144.html)" = eec71492b55f704e77f215166da8889a0b3e8323
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mma-career-v222-M144.html
+          git commit -m 'Archive exact tested M144 HTML'
+          git push origin HEAD:refs/heads/candidate/222-M144
