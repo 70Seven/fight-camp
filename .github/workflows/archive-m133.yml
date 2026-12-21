@@ -1,0 +1,42 @@
+name: Reconstruct exact M133 candidate
+on:
+  push:
+    branches: ['candidate/222-M133']
+    paths: ['.github/workflows/archive-m133.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, subprocess
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='c6cc826d6195683a801340699fdda3099ee1762847771e61cb6c2f046160ce88'
+          s=raw.decode('utf-8')
+          changes=[
+            ('L(523,460,extend)-44*escape,L(550,590,extend)+63*escape','L(523,stop?460:460,extend)-44*escape,L(550,stop?590:550,extend)+63*escape'),
+            ('   // M132: lift the rear ankle during the loaded live lock, separating the two','   // M133: lift the near ankle away from the receiver’s free glove and chest.\n   // Only the successful live extension changes; finishing and escape poses stay intact.\n   // M132: lift the rear ankle during the loaded live lock, separating the two'),
+            ("logo.textContent='222 M132';document.title='FIGHT CAMP — Ver.222-M132'","logo.textContent='222 M133';document.title='FIGHT CAMP — Ver.222-M133'"),
+          ]
+          for a,b in changes:
+            assert s.count(a)==1
+            s=s.replace(a,b)
+          data=s.encode('utf-8')
+          assert len(data)==8033774
+          assert hashlib.sha256(data).hexdigest()=='87ca898272750bec3b0aad302f5bfa41d36712086bf9c61bd425431653a05f87'
+          path=Path('mma-career-v222-M133.html')
+          assert not path.exists()
+          path.write_bytes(data)
+          assert subprocess.check_output(['git','hash-object',str(path)],text=True).strip()=='c254031dbbc8afc9c2712604ce07c6d54f23d647'
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M133.html
+          git commit -m 'Archive exact tested M133 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M133
