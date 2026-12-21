@@ -1,0 +1,7 @@
+URL: https://70seven.github.io/fight-camp/?v=222-M138
+Verified UTC: 2026-12-21T07:33:25Z
+main: 82856f8b4164a35d4b38e0236a9bbd0685e61b85
+Bytes: 8035260
+SHA-256: 058edf94d174e6fd607bbefc1caeca877fd795a781968f18ee2d8ad2b5966976
+Git blob: a28ebc52d9eb2c79695efdfd8ee480672cdbe6c8
+Result: exact published response match
