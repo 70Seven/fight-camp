@@ -1,3 +1,11 @@
+## 222-M173 WEIGHT TRANSFER — 2026-12-23 JST
+Base main cff417ee391d9ccde6c8d25ebfb676cce2cf2665; base index 45953943da2dbea57cb9beea5b00fb67a157749b.
+Exact candidate 8,786,161 bytes; SHA-256 2aab9da5f3a56235daf3720523acc3baa8edae4e183ce504a4bb610d8fc8c35d; Git blob 036ead089072ae959aa9c25f6cccc4cad0168bf3.
+- Newly observed step starts at the last rendered stance instead of backdating to an already elapsed action clock. Per-corner torso weight transfer and dip now scale with actual ankle travel or a carried airborne foot; stationary corner does not perform a full body bob. Preserve M172 foot arc, all 86 embedded images, rules, save schema and fully automatic match.
+- Extracted actual travel7 solver regression (Node): delayed observation by 150ms moved old root 36.21 local units in first frame, new root 0; 0/6/100-unit travel yields stride 0/.17647/1; mid-swing range redirect preserves both feet and lift at boundary; end anchors reached. Synthetic geometry, not visual-quality score. 167 scripts compile.
+- Exact candidate in Chromium 390x844 via set_content and memory-backed storage: new registration, 1x automatic rival match, switched to 4x, KO/TKO win in 21s, HP93/ST70, no JS page errors; official record 0/0 and week 1 unchanged. Inspected live screenshot. Native origin navigation blocked by administrator policy; iPhone hardware, official weigh-in, injury, existing save reload and long-term play not retested this run.
+- V242 original still absent from mounted files and targeted Library listing; archive/transfer paths 404; original bytes and hash unknown, zero new parts. Pinned fc_delta.py blob identified but not executed without original. Direct large blob transfer failed h2; reconstructed exact SHA-256 and Git blob via isolated candidate branch workflow 51110581840. No workflow added to main.
+
 ## 222-M172 FOOTWORK — 2026-12-23 JST
 Base main 2f5d0b3069dabd74a53948ff6546c71e6999e949; base index 4ecd4d390568e20268a6a30a18920b88f1ed6ee4.
 Exact locally tested candidate 8,785,801 bytes; SHA-256 697856617b8359fc316274e0ca24519d8df5837328efdd95563244b60eef0db7; Git blob 45953943da2dbea57cb9beea5b00fb67a157749b.

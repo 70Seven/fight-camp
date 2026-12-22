@@ -8451,7 +8451,8 @@ function travel7(fs,b,sc,now,live,target){
    const starter=clock?live.indexOf(clock):travel[0]*travel[1]<=0?(Math.abs(travel[0])>=Math.abs(travel[1])?0:1):travel[0]>0?0:1;
    // Pressure is credited by the sim on input. Wait until impact to yield
    // ground. A kicker needs to put the striking foot down before shuffling.
-   let begin=clock?.t??now;
+   // M173: start a newly observed step from the last rendered stance.
+   let begin=Math.max(now,clock?.t??now);
    if(!clock&&!reframe)for(const a of live)if(a&&kinds.has(a.k)){
      const ready=['kick','highkick','knee'].includes(a.k)?.829:a.contact+.037;
      begin=Math.max(begin,a.t+a.d*ready);
@@ -8473,6 +8474,8 @@ function travel7(fs,b,sc,now,live,target){
    const phase=mv?C((now-mv.t)/mv.d):1,behind=mv&&mv.starter!==i;
    const u=behind?C((phase-.115)/.885):phase,progress=step(u,.065,.915);
    const x=init.x+dx*progress,lift=[0,0],adv=dx*dir>0;
+   // M173: torso weight transfer is proportional to actual ankle travel.
+   const stride=mv?C(Math.max(...init.feet.map((z,j)=>Math.abs(scene.goal7[i]+dir*sx*(restFoot7(j,scene.range7)[0]-256)-z)/sx),...(mv.carry?.[i]?[mv.carry[i].h]:[0]))/34):0;
    const feet=init.feet.map((from,j)=>{
      const carry=mv?.carry?.[i],first=j===(carry?.j??(adv?1:0)),speed=first?C((u-.015)/.427):C((u-.483)/.483);
      const destination=scene.goal7[i]+dir*sx*(restFoot7(j,scene.range7)[0]-256);
@@ -8487,7 +8490,7 @@ function travel7(fs,b,sc,now,live,target){
      if(carry&&first&&blend<1)tallyM34.carryFrames++;
      return L(from,destination,S(speed));
    });
-   f.x=x;f.walk7={u,adv,lift,feet:feet.map((z,j)=>[256+(z-x)*dir/sx,R.ank[j][1]-lift[j]])};
+   f.x=x;f.walk7={u,adv,lift,stride,feet:feet.map((z,j)=>[256+(z-x)*dir/sx,R.ank[j][1]-lift[j]])};
    return {x,feet,lift};
  });
  if(mv&&now>=mv.t+mv.d)scene.walk7=null;
@@ -8506,7 +8509,7 @@ function base7(f,b,now,live,dt){
   identity=i?window.stance82?.profile(b.o):null,tired=C((46-(i?b.est:b.st))/46),style=i?b.o?.style:0,
   time=(now-(scene.paused7||0))*.001,phase=time*(identity?2.2+identity.tempo*.75:i?4.34:4.86)+i*2.6,
   rolling=Math.sin(phase)*.66+Math.sin(phase*.48)*.34,deep=Math.sin(time*2.53+i),
-  shiftWeight=gate(m.u,0,.36,.46,.95),dip=cycle7(m.u,0,.45)+.74*cycle7(m.u,.45,1);
+  shiftWeight=gate(m.u,0,.36,.46,.95)*m.stride,dip=(cycle7(m.u,0,.45)+.74*cycle7(m.u,.45,1))*m.stride;
  const act=live[i],guard=(act?.k==='guard'||(i?b.iq43?.opGuardUntil>b.turn:b.guard>0))&&!kinds.has(act?.k);
  const hold=scene.guard7[i]=L(scene.guard7[i],+guard,1-Math.exp(-dt/(guard?44:67)));
  const shell=near?.25:hold;
@@ -12902,8 +12905,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M172';
- document.title='FIGHT CAMP — Ver.222-M172';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M173';
+ document.title='FIGHT CAMP — Ver.222-M173';
 })();
 </script>
 
