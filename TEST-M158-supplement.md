@@ -1,0 +1,5 @@
+# M158 supplemental verification — 2026-12-22 JST
+
+Exact M157 HTML registered a wrestler in a fresh 320x568 Chromium page with isolated emulated localStorage. The stored data was preloaded before booting exact M158 in a separate browser page. M158 automatically restored the fighter (no load-button click necessary). The full serialized career state and all emulated storage entries matched, fighter name visible, zero page errors. The earlier timeout was a test harness issue: it waited for a load button after automatic restore had already completed. Native storage is not verified due to browser policy.
+
+Main commit 3a0263d52f8e1f1cc1021e7bd19e666023684046 was read back and index blob bea531915b1635fda6799d60ffbab9e66efd5f60 matched. GitHub Actions run 50964420927 retrieved the actual public Pages response and performed exact cmp; see PAGES-M158-verified.txt. UTC 2026-12-22T03:35:35Z / JST 12:35:35. 8,058,371 bytes, SHA-256 41e0679f542d6237d6aeea9f35e5e402900248f2a43b4358d4896223590c78ef. No gameplay or frame-rate improvement claimed.
