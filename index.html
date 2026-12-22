@@ -8416,6 +8416,18 @@ function prepareExchange(b,i,act){
  if(q.hit)stats.impact++;if(blocked)stats.guards++;if(avoid)stats.evades++;if(feint)motion7.feints++;
  return q
 }
+// M177: rear-hand kinetic chain. Hip leads the shoulder before the contact
+// window; the shoulder unloads first afterward. The lead jab keeps its quick
+// original track, and the strike extension, contact dwell and clocks are fixed.
+function chain177(q,p,t,until,hip,shoulder){
+ if(q.leggy||q.feint||q.k==='jab'||!['punch','counter'].includes(q.k))return [hip,shoulder];
+ const c=q.style,early=1-step(p,t-.13,t-.075),late=step(p,until+.065,until+.14);
+ const drive=gate(p,c[3]*.20,t-.048,until+.056,.93);
+ const turn=gate(p,c[3]*1.04,t-.012,until+.044,.859);
+ const settleHip=gate(p,c[3]*.47,t-.048,until+.080,.955);
+ const settleShoulder=gate(p,c[3]*.87,t-.012,until+.044,.829);
+ return [L(L(hip,drive,.70*early),settleHip,.55*late),L(L(shoulder,turn,.70*early),settleShoulder,.55*late)];
+}
 function timing(q,now){
  const {act:a,k,style:c,leggy}=q,p=phase7(a,now),t=a.contact,jab=k==='jab',
   until=t+(q.avoid?3:c[4])/(a.d*Math.sqrt(view.b.speed34||1)),
@@ -8426,7 +8438,8 @@ function timing(q,now){
   extension=gate(p,leggy?t-(q.knee?.195:q.low?.177:.167):jab?.09:c[3]+.025,t,until,
     leggy?q.knee?.751:.729:jab?.72:.762),
   returning=gate(p,until+.027,until+.163,until+.212,.998);
- return {p,t,until,load,hip,shoulder,extension,returning};
+ const [hip177,shoulder177]=chain177(q,p,t,until,hip,shoulder);
+ return {p,t,until,load,hip:hip177,shoulder:shoulder177,extension,returning};
 }
 // Ankle anchors remain fixed in the arena until their own swing phase. Changes
 // of pressure move both stances with a staggered chase step, even between attacks.
@@ -12928,8 +12941,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M176';
- document.title='FIGHT CAMP — Ver.222-M176';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M177';
+ document.title='FIGHT CAMP — Ver.222-M177';
 })();
 </script>
 
