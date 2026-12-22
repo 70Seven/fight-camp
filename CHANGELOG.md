@@ -1,3 +1,11 @@
+## 222-M180 GUARD CONTACT — 2026-12-23 JST
+Base main a8ef0b85ade88b20bdeca3f744d182d798b8e9e3; base index f3d4ed6a25e44723fd025d8df3308150aec5e30d.
+Exact candidate 8,793,369 bytes; SHA-256 7ada3c4f47b882f140ff7155e54265e720c47c2b07acd63af5ab31e6096df2cd; Git blob 97b7d617c8d9c8fa4272c7433ddad46391271ad7.
+- Single blocked mid-range hand strikes: bounded final IK pass towards the live guard contact mark, restricted to the impact beat and small residual errors. Preserve receiver pose, feet, root, opposite arm, damage and timing. Excludes clean hits, feints, misses, kicks, exchanges and mat. Existing M179 retained.
+- Chromium fixture with actual rig: 378 cases, 324 corrected, 54 unchanged, 1,512 exclusions unchanged. Corrected fixture aggregate normalized distance 1544.72 to 960.43; not a video quality metric. 167 scripts parse, embedded image strings identical.
+- Exact candidate Chromium set_content with memory localStorage: new registration and League > auto Kanzaki fight, 1x to 4x; 390x844 KO/TKO 24s HP85/ST59, no page errors, week 1 and official 0/0/0 preserved; live screenshot inspected. 320x568 KO/TKO 17s HP97/ST69. First match correction did not activate; no live correction proof or synchronized A/B. Native save, iPhone, injury, official weigh-in not verified.
+- V242 absent from mounted files and targeted conversation/Library search; archive/transfer refs 404. Pinned helper identified by Git blob, not executed without original. Original bytes/SHA unknown, zero parts, not integrated. Direct large blob failed h2; isolated workflow reconstructs and verifies candidate. Pages confirmation separate.
+
 ## 222-M179 CHEEK CLEARANCE — 2026-12-23 JST
 Base main 91286434568d9c6bf9826af12b1c6f542993440e; base index 379b29d6236d264dcf068b91b15bb2a8e4cc0353.
 Exact candidate 8,791,313 bytes; SHA-256 d49a010feb386849014e2d1b1480829354ed5b5d48fb89bf0e7ee3d0967a89e7; Git blob f3d4ed6a25e44723fd025d8df3308150aec5e30d.
