@@ -1,0 +1,6 @@
+UTC: 2026-12-22T03:35:35Z
+URL: https://70seven.github.io/fight-camp/
+HTTP: successful (curl --fail); exact cmp
+Bytes: 8058371
+SHA-256: 41e0679f542d6237d6aeea9f35e5e402900248f2a43b4358d4896223590c78ef
+Git blob: bea531915b1635fda6799d60ffbab9e66efd5f60
