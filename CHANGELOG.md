@@ -1,3 +1,11 @@
+## 222-M178 ELBOW ARC — 2026-12-23 JST
+Base main e6f1cdbfffbe83eeee2e86e0d59c414cacacd484; base index 2e30ea4c6643a4d2b5feae6ce674fca24753b199.
+Exact candidate 8,789,427 bytes; SHA-256 ce06e25dc69d6ee4d9445f8ac55fa8436d00e5f8f87cc4d21d722db5f7659a35; Git blob 379b29d6236d264dcf068b91b15bb2a8e4cc0353.
+- Shoulder-local soft radial saturation of the punching glove outside the protected impact window, with distinct lead/rear reach limits. Anatomical IK keeps its existing fixed bend side; no fake hint-only adjustment. Short punches and the protected contact remain exact. No AI, damage, action clock, mat code, save schema or embedded images changed.
+- Extracted reach178 geometry: 38,592 samples, 14,304 adjusted; finite, non-increasing radial distance and unchanged protected window. 167 inline scripts parse; embedded image strings identical.
+- Chromium 390x844 actual candidate using set_content and memory-backed localStorage: new fighter, League > automatic rival match vs Kanzaki, 1x to 4x, KO/TKO victory 25s HP78 ST67; 11 punch, 2 kick, 1 jab motion entries; zero page errors; week 1 and official 0/0/0 preserved. Live screenshot inspected. No synchronized A/B video, native storage, actual iPhone, weigh-in, injury or long-term play checked.
+- V242 absent from mounted files and targeted Library/conversation search; archive and transfer refs 404. Pinned helper read but not executed. Original size and SHA unknown, zero parts transferred, not integrated. Pages verification separate.
+
 ## 222-M177 KINETIC CHAIN — 2026-12-23 JST
 Base main 60720c20ceed12f7dc729588faa23029509f0ff0; base index 0ffb88aea7e65ca2c1a4697539f5d73454f0f395.
 Exact candidate 8,788,572 bytes; SHA-256 c87e32432a6b6c32129b1504563e6de5128b6ac89855a022c794c301c08b6f70; Git blob 2e30ea4c6643a4d2b5feae6ce674fca24753b199.

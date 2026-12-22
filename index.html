@@ -8780,6 +8780,21 @@ function applyPlan7(f,q){
  for(let j=0;j<2;j++)arm(r,j,shift(r.arms[j].target,q.adjust,0));
  sit7(r,q.leggy);
 }
+// M178: soften near-lockout outside the protected impact window. The shared
+// anatomical IK chooses a fixed bend side; a hint alone cannot steer that elbow.
+// Round the reach in a shoulder-local frame, leaving short punches unchanged.
+function reach178(o,z,length,p,t,until,jab){
+ const dx=z[0]-o[0],dy=z[1]-o[1],d=Math.hypot(dx,dy);
+ const w=gate(p,.065,.19,t-.105,t-.037)+gate(p,until+.032,until+.12,.79,.96);
+ if(w<=0||d<=0)return z;
+ const start=length*(jab?.90:.88),cap=length*(jab?.966:.95);
+ if(d<=start)return z;
+ const span=cap-start,excess=d-start;
+ // Smooth saturation: derivative 1 at the threshold, approaches 0 at cap.
+ const rounded=start+span*(-Math.expm1(-excess/span));
+ const ratio=L(1,rounded/d,C(w));
+ return [o[0]+dx*ratio,o[1]+dy*ratio];
+}
 function strike7(a,v,q,t,b,sc){
  if(q.feint)return;
  const r=a.p,{high,knee,leggy,hand}=q,{extension:ext,hip,p}=t;
@@ -8801,7 +8816,8 @@ function strike7(a,v,q,t,b,sc){
    const z=P(ready,target,follow),curve=4*follow*(1-follow);
    z[1]+=(p<t.t?(jab?-6:-10):(jab?9:17)*(1-.65*catch175))*curve;
    z[0]=Math.max(z[0],o[0]+18);
-   arm(r,hand,z);
+   const bone178=localBones[0][hand];
+   arm(r,hand,reach178(o,z,bone178.l+bone178.r,p,t.t,t.until,jab));
  }else{
    const o=rot(r,R.th[1]),l=localBones[1][1],from=r.legs[1].target,
     lift=gate(p,.108,t.t-.122,t.until+.051,.849),
@@ -12941,8 +12957,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M177';
- document.title='FIGHT CAMP — Ver.222-M177';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M178';
+ document.title='FIGHT CAMP — Ver.222-M178';
 })();
 </script>
 
