@@ -1,0 +1,52 @@
+name: Reconstruct exact M174 candidate
+on:
+  push:
+    branches: ['candidate/222-M174']
+    paths: ['.github/workflows/reconstruct-m174.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact verified candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 036ead089072ae959aa9c25f6cccc4cad0168bf3
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          pairs=[
+              (" const recover=q.hit&&!blocked&&!q.feint&&headshot&&!high\n   ?gate(p,Math.max(at+.065,until+.018),Math.max(at+.065,until+.018)+.115,.775,.985)*force:0;", """ // M174: let a clean head strike turn the shoulders after contact, then
+           // return the head and rear glove ahead of the chest. Keep contact dwell intact.
+           const cleanHead=q.hit&&!blocked&&!q.feint&&!avoid&&headshot;
+           const release=Math.max(at+.065,until+.018),recover=cleanHead
+             ?gate(p,release,release+.115,Math.max(.775,release+.115),.985)*force:0;
+           const settle=cleanHead?gate(p,release+.035,release+.19,Math.max(.81,release+.19),.99)*force:0;
+           if(cleanHead){
+             r.headTurn+=.082*settle;
+             r.angle+=.045*settle;
+           }"""),
+              (" r.turnM1-=(k==='jab'?12:20)*recover;\n r.dy+=(k==='jab'?6:11)*recover;", """ r.turnM1-=(k==='jab'?12:high?24:20)*recover;
+           r.dy+=(k==='jab'?6:high?15:11)*recover;"""),
+              ("     if(recover)arm(r,j,shift(n,j?102:24,j?9:5),recover*(j?.24:.58));","     if(recover)arm(r,j,shift(n,j?102:24,j?9:5),C(recover*(j?.24:.58)+settle*(j?.32:.23)));"),
+              ("logo.textContent='222 M173'","logo.textContent='222 M174'"),
+              ("document.title='FIGHT CAMP — Ver.222-M173'","document.title='FIGHT CAMP — Ver.222-M174'")]
+          for a,b in pairs:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          data=s.encode('utf-8')
+          assert len(data)==8786569
+          assert hashlib.sha256(data).hexdigest()=='59f2e1529ed20cdc6db73136d6fe70f30f16e1af323a47b66228872cae2fc3d7'
+          p.write_bytes(data)
+          PY
+          test "$(git hash-object index.html)" = 63df90645db4267020940f7807fdc448cbd70460
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m "Reconstruct byte-verified 222-M174 candidate"
+          git push origin HEAD:refs/heads/candidate/222-M174
