@@ -1,0 +1,62 @@
+name: Reconstruct tested M160
+on:
+  push:
+    branches: ['candidate/222-M160']
+    paths: ['.github/workflows/reconstruct-m160.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact locally tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert len(raw)==8060486
+          assert hashlib.sha256(raw).hexdigest()=='37c6682d0ec5a345ed6c1823d92690ccb9d2802da158023b3654fef572931879'
+          s=raw.decode('utf-8')
+          old='function mount(fs,live,b,sc,now,weight,preview=false){'
+          new="""// M160: clean ground strikes transmit a short recoil through the receiver's
+          // shoulders and torso, pivoting at the pelvis. The legs retain their targets.
+          const tallyM160={frames:0,applied:0,player:0,enemy:0,maxShoulder:0,maxFootDrift:0};
+          window.ringsideMotionM160={diagnostics:()=>({...tallyM160})};
+          function matRecoil160(v,b,sc,pulse,preview){
+           if(view.tr||view.end||view.rm||!(sc>0)||pulse<.001)return;
+           const base=captureActor(v),hip=rot(base.p,R.hip),neck=rot(base.p,R.neck),face=head(base,b,sc);
+           const feet=[0,1].map(j=>limb(base,j,b,sc,true));
+           const sign=Math.sign(neck[0]-hip[0]);if(!sign)return;
+           const q=captureActor(base);q.p.angle+=sign*.105*pulse;
+           const pivot=rot(q.p,R.hip);q.p.dx+=hip[0]-pivot[0];q.p.dy+=hip[1]-pivot[1];
+           const target=head(q,b,sc),n=rot(q.p,R.neck),legs=[0,1].map(j=>limb(q,j,b,sc,true));
+           const drift=Math.max(...legs.map((l,j)=>D(l.tipWorld,feet[j].tipWorld)/sc));
+           const shoulder=D(world(q,b,sc,n),world(base,b,sc,neck))/sc;
+           if(!preview)tallyM160.frames++;
+           if(!Number.isFinite(drift+shoulder+target[1])||drift>.65||target[1]>Math.max(face[1],view.h*.916-9*sc)+.1*sc)return;
+           v.p=q.p;
+           if(!preview){tallyM160.applied++;tallyM160[v.i?'enemy':'player']++;tallyM160.maxShoulder=Math.max(tallyM160.maxShoulder,shoulder);tallyM160.maxFootDrift=Math.max(tallyM160.maxFootDrift,drift);}
+          }
+          function mount(fs,live,b,sc,now,weight,preview=false){"""
+          for a,b in [(old,new),('if(clean){tallyM59.clean++;v.p.headTurn+=.148*response*weight;v.p.dy+=3.8*response*weight;}','if(clean){tallyM59.clean++;v.p.headTurn+=.148*response*weight;v.p.dy+=3.8*response*weight;if(weight>.99)matRecoil160(v,b,sc,pulse,preview);}'),('FIGHT CAMP V222-M159 — PLANTED POWER','FIGHT CAMP V222-M160 — BODY RECOIL'),("logo.textContent='222 M159';document.title='FIGHT CAMP — Ver.222-M159'","logo.textContent='222 M160';document.title='FIGHT CAMP — Ver.222-M160'")]:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          raw=s.encode('utf-8')
+          assert len(raw)==8061856
+          assert hashlib.sha256(raw).hexdigest()=='e856fe7fa243e020a5c52d0c6ed58995a47331aad6753909545d63e73cd0f4b3'
+          Path('mma-career-v222-M160.html').write_bytes(raw)
+          PY
+          test "$(git hash-object mma-career-v222-M160.html)" = "79e4b537528756889d00d9f6649a2deeced7c934"
+          git fetch origin main --depth=1
+          test "$(git rev-parse origin/main)" = "e33b88d6d1c3a6aabbfc17721f6d35b14757d4e7"
+          git rev-parse origin/main^{tree} > M160-base-tree.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M160.html M160-base-tree.txt
+          git commit -m 'Archive exact tested M160 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M160
