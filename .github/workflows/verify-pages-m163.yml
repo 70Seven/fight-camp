@@ -1,0 +1,44 @@
+name: Verify M163 public Pages
+on:
+  push:
+    branches: ['candidate/222-M163']
+    paths: ['.github/workflows/verify-pages-m163.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify deployed bytes
+        run: |
+          set -eu
+          expected=b37f297c2fc21c15e630e79b203a869b8dc9a81892abcb0f8c46e34c59afb759
+          target="$(mktemp)"
+          for i in $(seq 1 18); do
+            if curl --fail --location --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?verify=M163-$i-$(date +%s)" -o "$target"; then
+              actual=$(sha256sum "$target" | cut -d' ' -f1)
+              echo "Attempt $i SHA-256 $actual"
+              if [ "$actual" = "$expected" ]; then
+                test "$(wc -c < "$target")" -eq 8063595
+                test "$(git hash-object "$target")" = "e3db2dc10b5d282776625bb4fd8a5b5602e35159"
+                {
+                  echo 'M163 exact public Pages bytes verified'
+                  date -u +%Y-%m-%dT%H:%M:%SZ
+                  echo 'main 6075654d13c251c6109db6d3f976573ccb965e16'
+                  echo "SHA-256 $actual"
+                  echo 'Git blob e3db2dc10b5d282776625bb4fd8a5b5602e35159'
+                  echo 'Bytes 8063595'
+                } > PAGES-M163-verified.txt
+                git config user.name 'github-actions[bot]'
+                git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+                git add PAGES-M163-verified.txt
+                git commit -m 'Verify exact public M163 bytes'
+                git push origin HEAD:refs/heads/candidate/222-M163
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo 'Public bytes not verified'
+          exit 1
