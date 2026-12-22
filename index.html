@@ -8776,11 +8776,17 @@ function strike7(a,v,q,t,b,sc){
    target[0]=Math.min(target[0],edge-28);
  }
  if(!leggy){
-   const o=sh(r,hand),ready=r.arms[hand].target,jab=q.k==='jab';
-   // A changing elbow bend rather than a locked straight arm through the return.
-   const follow=ext+.35*ext*ext*(1-ext);
+   const o=sh(r,hand),jab=q.k==='jab';
+   // M175: after the protected impact, retract through a compact guard lane
+   // in the current shoulder frame. The glove follows the returning torso
+   // instead of lingering at the old contact mark. Fade into the live guard.
+   const catch175=step(p,t.until+.025,t.until+.16)*(1-step(p,.78,.95));
+   const chin=rot(r,R.neck),guard=shift(chin,hand?92:29,hand?-3:-9);
+   const ready=P(r.arms[hand].target,guard,.52*catch175);
+   // Keep the original extension and arc during approach and contact.
+   const follow=(ext+.35*ext*ext*(1-ext))*(1-.18*catch175);
    const z=P(ready,target,follow),curve=4*follow*(1-follow);
-   z[1]+=(p<t.t?(jab?-6:-10):(jab?9:17))*curve;
+   z[1]+=(p<t.t?(jab?-6:-10):(jab?9:17)*(1-.65*catch175))*curve;
    z[0]=Math.max(z[0],o[0]+18);
    arm(r,hand,z);
  }else{
@@ -12913,8 +12919,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M174';
- document.title='FIGHT CAMP — Ver.222-M174';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M175';
+ document.title='FIGHT CAMP — Ver.222-M175';
 })();
 </script>
 
