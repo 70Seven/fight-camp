@@ -1,0 +1,6 @@
+# M167 supplemental verification
+Exact candidate SHA-256 11bc77d0228549b2a770115ff4a20dd4034323e8f4212843c9b0f79ab947ad32.
+- M166 newly registered wrestler, real mental training action with RNG .5: week1→2, mental25→31, no injury; fresh M167 auto-loaded full M166 serialized career and saved data byte-identically, zero page errors. Memory-emulated storage; native persistence not tested.
+- M166 vs M167 live render at 390×844, controlled first takedown (RNG .05). Actual screenshot phases .605/.607, .735/.721, .848/.850, .945/.947. Measured maximum point movement normalized to one 60Hz step for late transition .60–.98: 9.97 vs 9.73; median 5.89 vs 5.75. Only one non-identical-clock trace per version, not a performance or statistical improvement claim; modest visual change. Both roles tested in candidate.
+- Initial combined command timed out after two trials, remaining two separately retried and passed. Native storage, official bout, weigh-in, high-fatigue injury, succession, physical iPhone, exact synchronized frames and rendering load not retested.
+- Pages checksum verified UTC 2026-12-22T14:07:29Z by Actions run 51077518044. Main dd9b101e5241d2aa5cab194a796063663d3ddf11 index blob 09e8267a904697bace9c088c052a8123b4f87f11.
