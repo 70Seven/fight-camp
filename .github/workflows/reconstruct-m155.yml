@@ -1,0 +1,38 @@
+name: Reconstruct exact M155 candidate
+on:
+  push:
+    branches: ['candidate/222-M155']
+    paths: ['.github/workflows/reconstruct-m155.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and reconstruct candidate
+        run: |
+          python3 - <<'PY'
+          import hashlib, subprocess, json
+          from pathlib import Path
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert len(raw)==8052747 and hashlib.sha256(raw).hexdigest()=='8bc0a0b1c088bb739892e0ee2c2cd14c25419e512d0eabe3e88cd3a2a3dd4b95'
+          s=raw.decode()
+          changes=[["V222-M154 — LOCK RELEASE","V222-M155 — RELEASE FLOW"],["'222 M154';document.title='FIGHT CAMP — Ver.222-M154'","'222 M155';document.title='FIGHT CAMP — Ver.222-M155'"],["arm130:bar&&!stop};}","arm130:bar&&!stop,paired155:back&&!hit&&!stop&&!!q.release155};}"],[" const tap=stop?gate(t,.19,.224,.398,.424):0;"," // M155: finish a failed choke escape from the last painted pair rather\n // than blending back through the original lock pose. The push phase above\n // remains intact. Subsequent motion is owned by the same bounded pair solver.\n if(back&&!hit&&!stop&&settled&&t>=.60&&scene.last&&q.lastPhase155!=null){\n   if(!q.release155&&t<.836){q.release155={pose:scene.last.map(captureActor),from:q.lastPhase155,load:gate(q.lastPhase155,0,.46,.443,.836)};tallyM155.starts++;}\n   const r=q.release155;\n   if(r){\n     const u=step(t,Math.max(.57,r.from),.836);\n     for(const f of fs){const start=r.pose[f.i];f.x=start.x;f.y=start.y;f.p=clone(start.p);blendActor(f,settled[f.i],u);}\n     scene.release31.paired155=true;\n     view.pair={w:i,kind,load:r.load*(1-u),layer:r.load*(1-u)>.42,pulse:0,hit,stop,t,release129:true};\n     tallyM155.frames++;if(u>=1)tallyM155.settled++;q.lastPhase155=t;return;\n   }\n }\n q.lastPhase155=t;\n const tap=stop?gate(t,.19,.224,.398,.424):0;"],[" if(!q.arm130){\n if(live.some(Boolean)"," if(!q.arm130&&!q.paired155){\n if(live.some(Boolean)"],["const limit=(active||q.arm130?5.4:6.8)","const limit=(active||q.arm130||q.paired155?5.4:6.8)"],["const tallyM154={escapeFrames:0,regripSuppressed:0};","const tallyM155={starts:0,frames:0,settled:0};\nwindow.ringsideMotionM155={diagnostics:()=>({...tallyM155})};\nconst tallyM154={escapeFrames:0,regripSuppressed:0};"]]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          raw=s.encode()
+          assert len(raw)==8053841 and hashlib.sha256(raw).hexdigest()=='4c562de45aca7e20a5f096ae6c4dc85ac0b2c9ca5d6ddb08a6a7e1773d56a8a7'
+          dest=Path('mma-career-v222-M155.html')
+          assert not dest.exists()
+          dest.write_bytes(raw)
+          assert subprocess.check_output(['git','hash-object',str(dest)]).decode().strip()=='fa3dbf2c7e57834206ea8a1468fa4c8e7ab388b1'
+          print('Exact tested candidate reconstructed')
+          PY
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M155.html
+          git commit -m "Archive exact tested M155 candidate"
+          git push origin HEAD:refs/heads/candidate/222-M155
