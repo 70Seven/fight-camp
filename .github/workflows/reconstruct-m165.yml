@@ -1,0 +1,35 @@
+name: Reconstruct M165 tested candidate
+on:
+  push:
+    branches: ['candidate/222-M165']
+    paths: ['.github/workflows/reconstruct-m165.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify candidate
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='d8afc13d857d82b679664bb8b9080854c19953c26b53c25e357762bd3549804f'
+          s=raw.decode()
+          changes=[[" if(rm||tr||end||b.range!==3)scene.depth72=null;"," // M165: keep the depth latch for the same successful shot and carry it\n // into the first stable mount frame. Other transitions clear it immediately.\n const take165=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3;\n if(rm||end||b.range!==3||(tr&&(!take165||scene.depth72?.take164!==tr)))scene.depth72=null;"],["   q.split=frameDepth72(valid&&d.split,tip,el);","   if(valid)tallyM165.depthHeld++;\n   q.split=frameDepth72(valid&&d.split,tip,el);"],["   [0,0,0,0,0,0,0],[.18,.04,8,23,-.015,-4,0],\n   [.36,-.055,19,43,-.035,-9,9],[.50,-.075,24,34,-.105,-16,35],\n   [.64,.095,13,19,-.12,-10,27],[.77,.035,4,11,-.04,-2,6],\n   [.89,-.015,0,-4,0,0,-5],[1,0,0,0,0,0,0]","   // M165: lower the centre before driving, then carry the receiver's\n   // weight through the turn. Delay the drop until the hips have passed\n   // the drive apex; the late knots bring both torsos back to mount.\n   [0,0,0,0,0,0,0],[.16,.065,7,31,-.01,-3,0],\n   [.32,-.035,18,52,-.04,-10,8],[.47,-.09,29,40,-.14,-19,39],\n   [.59,.025,22,23,-.19,-14,40],[.70,.115,10,18,-.105,-6,14],\n   [.81,.035,3,9,-.025,-1,2],[.92,0,0,0,0,0,0],[1,0,0,0,0,0,0]"],["function takedown(fs,b,tr,sc,now){","const tallyM165={entryFrames:0,player:0,enemy:0,depthHeld:0};\nwindow.ringsideMotionM165={diagnostics:()=>({...tallyM165})};\nfunction takedown(fs,b,tr,sc,now){"],[" tallyM108.samples++;"," tallyM108.samples++;tallyM165.entryFrames++;tallyM165[tr.actor56===0?\"player\":\"enemy\"]++;"],[" const lead105=gate(u,.09,.27,.47,.72),leadSlot=pose114.slot(a.p,'legs',1).target;\n leg(a.p,1,shift(leadSlot,32*lead105,-22*gate(u,.09,.20,.23,.34)));"," const lead105=gate(u,.07,.30,.48,.76),leadSlot=pose114.slot(a.p,'legs',1).target;\n leg(a.p,1,shift(leadSlot,37*lead105,-27*gate(u,.07,.19,.24,.37)));"],["logo.textContent='222 M164';document.title='FIGHT CAMP — Ver.222-M164'","logo.textContent='222 M165';document.title='FIGHT CAMP — Ver.222-M165'"],["V222-M164 — LANDING GUARD","V222-M165 — LEVEL DRIVE"]]
+          for old,new in changes:
+              assert s.count(old)==1
+              s=s.replace(old,new,1)
+          raw=s.encode()
+          assert len(raw)==8065421
+          assert hashlib.sha256(raw).hexdigest()=='a5c3c5bf3175f9137c0a5ae019b11ed7d25cb3da9d1db946a9f73d326775f72d'
+          Path('mma-career-v222-M165.html').write_bytes(raw)
+          PY
+          test "$(git hash-object mma-career-v222-M165.html)" = "e40f32b213b15072fe2093a62acaea1e38fe574b"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M165.html
+          git commit -m 'Archive tested M165 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M165
