@@ -1,0 +1,115 @@
+name: Reconstruct and publish tested M167
+on:
+  push:
+    branches: ['candidate/222-M167']
+    paths: ['.github/workflows/publish-m167.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact tested candidate and publish without force
+        run: |
+          set -euo pipefail
+          base=8be72731e708144830efa2d80ed74a9f48c25faa
+          expected=11bc77d0228549b2a770115ff4a20dd4034323e8f4212843c9b0f79ab947ad32
+          blob=09e8267a904697bace9c088c052a8123b4f87f11
+          test "$(git hash-object index.html)" = 4210cf3dbeef976177db517528c2816c9d1f88e1
+          cat > /tmp/m167.patch <<'PATCH'
+          --- a/index.html
+          +++ b/index.html
+          @@ -80 +80 @@
+          -<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M166 — SCISSOR CLEARANCE</title><style>
+          +<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M167 — WEIGHT TRANSFER</title><style>
+          @@ -3352,7 +3352,8 @@
+          -  const drive=a?pose(p,.92,32,173,[[[398,498],[295,438]],[[451,512],[382,448]]],[[[97,710],[152,665]],[[398,703],[365,628]]],-.08):pose(p,-1.04,-28,186,[[[206,440],[167,409]],[[315,451],[291,390]]],[[[380,660],[302,539]],[[478,686],[424,581]]],.12);
+          -  const land=a?pose(p,1.10,6,214,[[[382,625],[301,571]],[[438,607],[395,536]]],[[[132,713],[156,677]],[[365,714],[344,674]]],-.08):pose(p,-1.51,-10,305,[[[180,603],[205,647]],[[235,601],[274,651]]],[[[459,705],[365,573]],[[504,714],[432,595]]],.03);
+          -  // M110: the active V87 rig owns the full-body sequence. The earlier V56
+          -  // M109 key was shadowed by this function. Stage hip catch and shoulder
+          -  // landing separately; keep the existing spline, paired contacts and end.
+          -  const catchHip=a?pose(p,.96,15,185,[[[382,548],[289,495]],[[439,555],[374,478]]],[[[125,712],[176,678]],[[342,700],[313,631]]],-.08):pose(p,-1.29,-18,259,[[[175,565],[170,508]],[[280,520],[264,452]]],[[[382,668],[320,552]],[[493,706],[428,580]]],.08);
+          -  const shoulder=a?pose(p,1.08,8,210,[[[379,616],[301,558]],[[437,599],[394,528]]],[[[132,713],[158,677]],[[359,714],[341,674]]],-.08):pose(p,-1.43,-11,292,[[[171,615],[202,637]],[[239,589],[270,638]]],[[[435,702],[345,573]],[[497,714],[427,595]]],.045);
+          +  // M167: one authored landing sequence, rather than another correction pass.
+          +  // Receiver first folds at the hip, then rolls back with staggered feet.
+          +  // Shooter's trailing knee folds underneath while the forward knee travels
+          +  // to its mat support; release the grip into a frame before settling.
+          +  const drive=a?pose(p,.86,30,174,[[[398,498],[295,438]],[[451,512],[382,448]]],[[[97,710],[152,665]],[[398,703],[365,628]]],-.08):pose(p,-.93,-27,181,[[[206,440],[167,409]],[[315,451],[291,390]]],[[[373,635],[300,528]],[[488,684],[421,574]]],.12);
+          +  const catchHip=a?pose(p,.90,18,190,[[[377,548],[284,487]],[[432,552],[369,474]]],[[[118,713],[165,675]],[[318,696],[306,627]]],-.075):pose(p,-1.24,-20,258,[[[165,565],[156,502]],[[285,514],[258,445]]],[[[400,654],[330,530]],[[515,708],[437,587]]],.10);
+          +  const shoulder=a?pose(p,.97,8,212,[[[363,615],[289,553]],[[411,595],[377,519]]],[[[112,716],[153,679]],[[286,713],[305,651]]],-.09):pose(p,-1.46,-10,296,[[[176,604],[200,640]],[[266,555],[286,632]]],[[[433,678],[355,547]],[[523,714],[453,597]]],.035);
+          +  const land=a?pose(p,.87,3,214,[[[364,618],[286,555]],[[406,597],[369,524]]],[[[105,716],[148,678]],[[256,718],[291,665]]],-.105):pose(p,-1.51,-6,305,[[[198,593],[205,646]],[[254,548],[285,632]]],[[[454,697],[365,564]],[[520,715],[445,598]]],.03);
+          @@ -3360 +3361,2 @@
+          -  return path([[0,old],[.20,load],[.40,entry],[.61,drive],[.735,catchHip],[.825,shoulder],[.90,land],[1,p]],t);
+          +  if(t>=.61&&t<.96){stats.weightTransfer167=(stats.weightTransfer167||0)+1;stats[a?'shooter167':'receiver167']=(stats[a?'shooter167':'receiver167']||0)+1;}
+          +  return path([[0,old],[.20,load],[.40,entry],[.60,drive],[.72,catchHip],[.84,shoulder],[.94,land],[1,p]],t);
+          @@ -9531,2 +9533,2 @@
+          -   [.59,.025,22,23,-.19,-14,40],[.70,.115,10,18,-.105,-6,14],
+          -   [.81,.035,3,9,-.025,-1,2],[.92,0,0,0,0,0,0],[1,0,0,0,0,0,0]
+          +   [.59,.025,22,23,-.19,-14,34],[.70,.075,10,16,-.08,-5,9],
+          +   [.81,-.025,2,5,-.015,-1,0],[.92,0,0,0,0,0,0],[1,0,0,0,0,0,0]
+          @@ -10190 +10192 @@
+          -   const k=taking?step((now-tr.t)/tr.d,.773,1):1;
+          +   const k=taking?step((now-tr.t)/tr.d,.80,1):1; // M167: preserve the shoulder catch before the kneeling handoff.
+          @@ -12773 +12775 @@
+          -const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M166';document.title='FIGHT CAMP — Ver.222-M166';
+          +const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M167';document.title='FIGHT CAMP — Ver.222-M167';
+          PATCH
+          git apply --unidiff-zero /tmp/m167.patch
+          test "$(sha256sum index.html | cut -d' ' -f1)" = "$expected"
+          test "$(git hash-object index.html)" = "$blob"
+          test "$(wc -c < index.html)" -eq 8067067
+          cp index.html /tmp/mma-career-v222-M167.html
+          cp index.html mma-career-v222-M167.html
+          git restore index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M167.html
+          git commit -m 'Archive exact browser-tested M167'
+          git push origin HEAD:refs/heads/candidate/222-M167
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$base"
+          git switch --detach "$base"
+          cp /tmp/mma-career-v222-M167.html index.html
+          cat >/tmp/m167-notes <<'NOTES'
+          ## 222-M167 WEIGHT TRANSFER — 2026-12-22 JST
+          Base main 8be72731e708144830efa2d80ed74a9f48c25faa / index 4210cf3dbeef976177db517528c2816c9d1f88e1.
+          Exact tested candidate 8,067,067 bytes / SHA-256 11bc77d0228549b2a770115ff4a20dd4034323e8f4212843c9b0f79ab947ad32 / Git blob 09e8267a904697bace9c088c052a8123b4f87f11.
+          - Re-author active V87 paired takedown drive, hip catch, shoulder landing and final kneeling keyframes; coordinate M165 additive trunk curve and delay mount blend from .773 to .80. No new correction pass, combat resolution, duration, save schema or image changes. Keep M166 clearance and prior layered rendering.
+          - Chromium new wrestler at 390x844 normal player shot, 320x568 normal opponent shot, 320x568 reduced player shot. Force only first shot RNG .05 then ordinary AUTO4x. All three KO/TKO wins 22/17/28s; HP91/97/86, ST45/49/26, mission1/1,0/1,1/1. Career and memory storage unchanged; no page errors. New late keyframes evaluated 18 per role for player shot and 22 per role for enemy shot, reduced bypass. Both landing contacts verified. Same 1030ms transition, 165 scripts parse, 76 embedded images unchanged.
+          - Approximate live-phase comparison M166 vs M167 390x844 at .605/.607, .735/.721, .848/.850, .945/.947; modest silhouette difference. Not exact synchronized comparison. Native storage, old-save reload, official bout, weigh-in, injury, succession, physical iPhone and performance not retested. One multi-test command timed out; separate retries completed.
+          - V242 original not mounted or in 215 HTML Library entries; ver-242 branch search empty. Original bytes and SHA unknown; zero parts; not integrated. Pinned helper retrieved by Git blob, not executed. Pages verification separate.
+          
+          
+          NOTES
+          cat /tmp/m167-notes CHANGELOG.md > /tmp/new-changelog
+          mv /tmp/new-changelog CHANGELOG.md
+          git add index.html CHANGELOG.md
+          git commit -m '222-M167: authored takedown weight transfer'
+          git push origin HEAD:refs/heads/main
+          echo "MAIN $(git rev-parse HEAD) BLOB $(git hash-object index.html)"
+      - name: Verify actual GitHub Pages bytes
+        run: |
+          set -euo pipefail
+          target=$(mktemp)
+          for i in $(seq 1 18); do
+            if curl --fail --location --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?verify=M167-$i-$(date +%s)" -o "$target"; then
+              actual=$(sha256sum "$target" | cut -d' ' -f1)
+              if [ "$actual" = "11bc77d0228549b2a770115ff4a20dd4034323e8f4212843c9b0f79ab947ad32" ]; then
+                test "$(wc -c < "$target")" -eq 8067067
+                test "$(git hash-object "$target")" = 09e8267a904697bace9c088c052a8123b4f87f11
+                git fetch origin candidate/222-M167
+                git switch --detach origin/candidate/222-M167
+                printf 'Verified UTC %s\nSHA-256 %s\nGit blob %s\nBytes %s\nURL https://70seven.github.io/fight-camp/\n' "$(date -u +%FT%TZ)" "$actual" "$(git hash-object "$target")" "$(wc -c < "$target")" > PAGES-M167-verified.txt
+                cat PAGES-M167-verified.txt
+                git add PAGES-M167-verified.txt
+                git commit -m 'Record verified M167 Pages bytes'
+                git push origin HEAD:refs/heads/candidate/222-M167
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          exit 1
