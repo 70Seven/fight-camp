@@ -1,0 +1,5 @@
+Verified UTC 2026-12-22T14:48:43Z
+SHA-256 8fd0a10f13e701835db4492897ae29e403d030b117d91bce42b37ec7b6fcd4bf
+Git blob 4aca1256a5ff9c3a9d7878d1ec19583e46f02d50
+Bytes 8067644
+URL https://70seven.github.io/fight-camp/
