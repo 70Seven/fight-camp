@@ -1,3 +1,10 @@
+## 222-M166 SCISSOR CLEARANCE — 2026-12-22 JST
+Base main 9b1a639df887abf9eb582f9036c936809cecfdd2 / index e40f32b213b15072fe2093a62acaea1e38fe574b.
+Exact tested candidate 8,066,775 bytes / SHA-256 5d68ccfef7b8bec1b6757a8b0a59691643faff5e221decd9caa2f9500057fb5d / Git blob 4210cf3dbeef976177db517528c2816c9d1f88e1.
+- Replace the M106 airborne receiver leg candidate search with coupled scissor arcs and world-space bend hints. Keep legacy candidates as fallback. Reject extra candidates with worse projected leg clearance, excessive knee/ankle displacement, floor penetration, frame travel or significant bend reversal. No combat rule, action clock, save schema or embedded image changes.
+- Chromium new wrestler careers at 390x844 normal player shot, 320x568 normal opponent shot, 320x568 reduced player shot. First takedown forced RNG .05, then ordinary RNG AUTO4x. KO/TKO wins 17/21/17s; HP97/92/97, ST60/62/46, mission 1/1,0/1,1/1. All three finished, unchanged career and memory-emulated save, zero page errors. New search improved 10/24 player-shot and 6/24 enemy-shot evaluated frames vs legacy candidates on the same input; summed projected penalty 5307.1408465 to 5050.1342933 (4.84% lower). Reduced-motion bypassed. This is internal 2D metric, not a visual quality or whole-fight measure; no fixed-clock screenshot comparison or performance benchmark. 165 inline scripts parse; 76 embedded image strings unchanged.
+- V242 absent from mounted files and 215 library HTML entries; archive and transfer refs not found. Original size/hash unknown, zero parts, not integrated. Native file navigation blocked; memory storage only. Old-save reload, official fights, weigh-in, injury, succession and physical iPhone not retested. Pages verification separate.
+
 ## 222-M165 LEVEL DRIVE — 2026-12-22 JST
 Base main f9710f58566f8f98cfce33f28fdae329694ccb95 / index 3e8a96dbc0ed7760bdf2bddcee3da741eb192db4.
 Exact candidate 8,065,421 bytes / SHA-256 a5c3c5bf3175f9137c0a5ae019b11ed7d25cb3da9d1db946a9f73d326775f72d / Git blob e40f32b213b15072fe2093a62acaea1e38fe574b.
