@@ -1,0 +1,37 @@
+name: Reconstruct exact M156 candidate
+on:
+  push:
+    branches: ['candidate/222-M156']
+    paths: ['.github/workflows/reconstruct-m156.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and reconstruct candidate
+        run: |
+          python3 - <<'PY'
+          import hashlib, subprocess
+          from pathlib import Path
+          raw=Path('index.html').read_bytes()
+          assert len(raw)==8053841 and hashlib.sha256(raw).hexdigest()=='4c562de45aca7e20a5f096ae6c4dc85ac0b2c9ca5d6ddb08a6a7e1773d56a8a7'
+          s=raw.decode()
+          changes=[["FIGHT CAMP V222-M155 — RELEASE FLOW","FIGHT CAMP V222-M156 — MAT CONTACT"],["function project(p,base,sc){const lift=Math.max(0,(base-p[1])/sc);return {x:p[0]+Math.min(5,lift*.065)*sc,y:base-Math.min(9,lift*.12)*sc,lift};}","// M156: keep near-mat contact cores attached to the painted joints. Farther\n // joints retain a displaced soft cast shadow; the transition has no hard cut.\n function project(p,base,sc){const lift=Math.max(0,(base-p[1])/sc),near=1-S(lift/22);return {x:p[0]+Math.min(5,lift*.065)*sc*(1-near),y:base-L(Math.min(9,lift*.12),Math.min(8,lift*.72),near)*sc,lift};}"],["if(lift<9){const r=Math.max(4,p.r*.60)*sc;mctx.globalAlpha=.55*p.alpha;mctx.drawImage(stamp,p.x-r,p.y-2.5*sc,2*r,5*sc);stats.lowContacts++;}","const touch=1-S((lift-2)/14);if(touch>.001){const r=Math.max(4,p.r*.60)*sc,ry=(1.8+lift*.085)*sc;mctx.globalAlpha=.72*p.alpha*touch;mctx.drawImage(stamp,p.x-r,p.y-ry,2*r,2*ry);stats.lowContacts++;}"],["logo.textContent='222 M155';document.title='FIGHT CAMP — Ver.222-M155';","logo.textContent='222 M156';document.title='FIGHT CAMP — Ver.222-M156';"]]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          raw=s.encode()
+          assert len(raw)==8054111 and hashlib.sha256(raw).hexdigest()=='ec3de6c262ac1dae1e12a95ffa1de104bc58827135d4c50b0cb7bd31db5f5cf3'
+          dest=Path('mma-career-v222-M156.html')
+          assert not dest.exists()
+          dest.write_bytes(raw)
+          assert subprocess.check_output(['git','hash-object',str(dest)]).decode().strip()=='0eb4855ef6f886e5903a04f686c651e7e380a131'
+          print('Exact tested candidate reconstructed')
+          PY
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M156.html
+          git commit -m "Archive exact tested M156 candidate"
+          git push origin HEAD:refs/heads/candidate/222-M156
