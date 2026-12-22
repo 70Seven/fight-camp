@@ -1,0 +1,35 @@
+name: Verify public M162 exact bytes
+on:
+  push:
+    branches: ['candidate/222-M162']
+    paths: ['.github/workflows/verify-pages-m162.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check deployed Pages bytes against tested artifact
+        run: |
+          set -eu
+          expected=b8aba4f93cca0a8537f1b63814534d1cee94c03f002ab442b577581e72d74065
+          file=$(mktemp)
+          ok=0
+          for n in $(seq 1 24); do
+            if curl -fsSL --max-time 25 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?v=222-M162&check=$n" -o "$file"; then
+              actual=$(sha256sum "$file" | cut -d' ' -f1)
+              if [ "$actual" = "$expected" ]; then ok=1; break; fi
+            fi
+            sleep 10
+          done
+          test "$ok" = 1
+          test "$(wc -c < "$file")" = 8062711
+          test "$(git hash-object "$file")" = e7993189b61716ee9a4ec652b0b393c46e1c75f6
+          grep -q '222-M162' "$file"
+          printf 'Verified public Pages exact bytes\nUTC: %s\nSHA256: %s\nGit blob: %s\nBytes: 8062711\n' "$(date -u +%FT%TZ)" "$actual" "$(git hash-object "$file")" > PAGES-M162-verified.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add PAGES-M162-verified.txt
+          git commit -m 'Verify public M162 exact bytes'
+          git push origin HEAD:refs/heads/candidate/222-M162
