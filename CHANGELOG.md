@@ -1,3 +1,9 @@
+## 222-M169 RIVAL LIKENESS — 2026-12-22 JST
+Base main 7e38cbb00a7c7e635a7a008c6da0abc250ddb3da, index 4aca1256a5ff9c3a9d7878d1ec19583e46f02d50. Candidate 8,325,417 bytes, index blob 6600ad74cb1a7058c6267539207385ed882450db.
+- User feedback: pre-fight opponent picture and all opponents looking alike. Generated eight original fictional distinct photoreal CGI head portraits, registered them to existing V81 atlas IDs 0–7, matched neck anchoring and modest exposed skin tone adjustments. Retain original motion geometry, shorts, collision/contact math, player rig, saves and combat rules.
+- High-resolution portrait in matchup face-off, contract card and opponent HUD; same identity ID as actual battle atlas. Existing fallback when rival has no valid ID; identity81.thumb exposes dedicated portrait while roster closure uses updated atlas. No external runtime asset fetch.
+- Verified all eight new atlases have 1024×626 dimensions; inspected contact sheet, 166 inline scripts compile and exact uploaded index blob matches local candidate. Local Chromium unavailable, cloud file preview blocked by URL policy; live battle, mobile layouts and Pages deployment not yet verified. Prioritize actual mobile and official bout testing in next run; do not revert new likenesses.
+
 ## 222-M168 TECHNICAL RISE — 2026-12-22 JST
 Base main dd9b101e5241d2aa5cab194a796063663d3ddf11, index 09e8267a904697bace9c088c052a8123b4f87f11.
 Exact tested candidate 8067644 bytes / SHA-256 8fd0a10f13e701835db4492897ae29e403d030b117d91bce42b37ec7b6fcd4bf / Git blob 4aca1256a5ff9c3a9d7878d1ec19583e46f02d50.
