@@ -1,0 +1,33 @@
+name: Verify exact M156 Pages bytes
+on:
+  push:
+    branches: ['candidate/222-M156']
+    paths: ['.github/workflows/verify-pages-m156.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify public bytes and record
+        run: |
+          set -eu
+          url=https://70seven.github.io/fight-camp/
+          sha=ec3de6c262ac1dae1e12a95ffa1de104bc58827135d4c50b0cb7bd31db5f5cf3
+          expected=0eb4855ef6f886e5903a04f686c651e7e380a131
+          for i in $(seq 1 15); do
+            code=$(curl -L -sS --max-time 20 -o /tmp/m156.html -w '%{http_code}' "$url?verify=M156-$i" || true)
+            if [ "$code" = 200 ] && [ "$(sha256sum /tmp/m156.html | cut -d' ' -f1)" = "$sha" ] && [ "$(git hash-object /tmp/m156.html)" = "$expected" ] && [ "$(wc -c </tmp/m156.html)" = 8054111 ]; then
+              printf 'UTC: %s\nURL: %s\nHTTP: 200\nBytes: 8054111\nSHA-256: %s\nGit blob: %s\n' "$(date -u +%FT%TZ)" "$url" "$sha" "$expected" > PAGES-M156-verified.txt
+              git config user.name github-actions[bot]
+              git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+              git add PAGES-M156-verified.txt
+              git commit -m "Record exact M156 Pages verification"
+              git push origin HEAD:refs/heads/candidate/222-M156
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'Public bytes not yet verified' >&2
+          exit 1
