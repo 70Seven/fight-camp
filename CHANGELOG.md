@@ -1,3 +1,10 @@
+## 222-M176 COMBO HANDOFF — 2026-12-23 JST
+Base main 3706847bed858c10952f236215a6fa6c3d061ad9; base index c8716694a63fabeaeb927cab7f2a45ba908093e4.
+Exact candidate 8,787,695 bytes; SHA-256 b8c815c665198abbdedf0934c5f827dccef77d6ed656e5f88262fee56df04828; Git blob 0ffb88aea7e65ca2c1a4697539f5d73454f0f395.
+- Replace the fixed .47-.78 previous punch phase band with a rendered post-contact dwell check, allowing late recovery handoffs before .94. In upright striking only, start from the last displayed pose without backdating, reuse existing foot-anchor-safe mixer, keep the next impact window protected. No damage, AI, action clocks, save schema, kicks, mat logic or embedded image strings changed. Nine boundary assertions on extracted comboWindow176 pass; all 167 scripts parse.
+- Exact candidate Chromium set_content, memory-backed storage: new registrations, League > rival automatic fight vs 神崎 蓮, speed 1x through 4x, 390x844 KO/TKO victory 18s HP85 ST69, 320x568 victory 20s HP92 ST60. Both ended on debrief, official record 0/0/0 and week 1 unchanged, no page errors. Inspected 390x844 live screenshot. Combined test hit tool timeout after first completed case; second case rerun independently and completed. No instrumented live combo branch coverage or before/after video; old save reload, actual iPhone, weigh-in, injury, succession and long-term play not retested.
+- V242 original absent from current mounted files and targeted conversation/Library search (only unrelated v222 match); archive/transfer branches 404. Pinned helper blob fetched, not executed without original. Original bytes/SHA unknown, zero new parts, not integrated. Exact remote candidate reconstructed from pinned M175 via isolated workflow 51150109860; matching index blob and size verified before main update. Public Pages verification separate.
+
 ## 222-M175 PUNCH RETURN — 2026-12-23 JST
 Base main ecb0e46e7773e7ce6fcb72318253ca729b2a8e7f; base index 63df90645db4267020940f7807fdc448cbd70460.
 Exact candidate 8,786,997 bytes; SHA-256 159d0eb4519d2166790e918ba8f73857c9a8ba993914b65d36dbc8b37a85ec34; Git blob c8716694a63fabeaeb927cab7f2a45ba908093e4.
