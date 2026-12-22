@@ -1,3 +1,12 @@
+## 222-M167 WEIGHT TRANSFER — 2026-12-22 JST
+Base main 8be72731e708144830efa2d80ed74a9f48c25faa / index 4210cf3dbeef976177db517528c2816c9d1f88e1.
+Exact tested candidate 8,067,067 bytes / SHA-256 11bc77d0228549b2a770115ff4a20dd4034323e8f4212843c9b0f79ab947ad32 / Git blob 09e8267a904697bace9c088c052a8123b4f87f11.
+- Re-author active V87 paired takedown drive, hip catch, shoulder landing and final kneeling keyframes; coordinate M165 additive trunk curve and delay mount blend from .773 to .80. No new correction pass, combat resolution, duration, save schema or image changes. Keep M166 clearance and prior layered rendering.
+- Chromium new wrestler at 390x844 normal player shot, 320x568 normal opponent shot, 320x568 reduced player shot. Force only first shot RNG .05 then ordinary AUTO4x. All three KO/TKO wins 22/17/28s; HP91/97/86, ST45/49/26, mission1/1,0/1,1/1. Career and memory storage unchanged; no page errors. New late keyframes evaluated 18 per role for player shot and 22 per role for enemy shot, reduced bypass. Both landing contacts verified. Same 1030ms transition, 165 scripts parse, 76 embedded images unchanged.
+- Approximate live-phase comparison M166 vs M167 390x844 at .605/.607, .735/.721, .848/.850, .945/.947; modest silhouette difference. Not exact synchronized comparison. Native storage, old-save reload, official bout, weigh-in, injury, succession, physical iPhone and performance not retested. One multi-test command timed out; separate retries completed.
+- V242 original not mounted or in 215 HTML Library entries; ver-242 branch search empty. Original bytes and SHA unknown; zero parts; not integrated. Pinned helper retrieved by Git blob, not executed. Pages verification separate.
+
+
 ## 222-M166 SCISSOR CLEARANCE — 2026-12-22 JST
 Base main 9b1a639df887abf9eb582f9036c936809cecfdd2 / index e40f32b213b15072fe2093a62acaea1e38fe574b.
 Exact tested candidate 8,066,775 bytes / SHA-256 5d68ccfef7b8bec1b6757a8b0a59691643faff5e221decd9caa2f9500057fb5d / Git blob 4210cf3dbeef976177db517528c2816c9d1f88e1.
