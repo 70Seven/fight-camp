@@ -1,0 +1,43 @@
+name: Reconstruct verified M157 candidate
+on:
+  push:
+    branches: ['candidate/222-M157']
+    paths: ['.github/workflows/reconstruct-m157.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify and reconstruct candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, subprocess
+          from pathlib import Path
+          base='7ecbb8d92c4145a905eb7ad09cc3a48ff51d7a02'
+          def git(*args): return subprocess.check_output(['git',*args])
+          data=git('show',base+':index.html')
+          assert len(data)==8054111
+          assert hashlib.sha256(data).hexdigest()=='ec3de6c262ac1dae1e12a95ffa1de104bc58827135d4c50b0cb7bd31db5f5cf3'
+          patches=json.loads(r'''[["const pivot=rot(p,R.hip),n=rot(p,R.neck),face=rig41.rot(rot(p,R.head),n,p.headTurn||0);","const pivot=rot(p,R.hip),n=rot(p,R.neck),face=rig41.rot(rot(p,R.head),n,p.headTurn||0);\n // M157: ground seams follow the actual bend of the limb, not a fixed oval.\n // Soft edge only on the small joint insert; the original atlas stays opaque.\n const matSeam157=!scene.inStand7&&!view.rm&&(b.range===3||view.tr?.from===3||view.tr?.to===3);\n function seam157(l,r,thickness){\n   const a=A(l.mid,l.origin),z=A(l.mid,l.tip),bend=Math.acos(C(Math.cos(z-a),-1,1));\n   const axis=A([0,0],[Math.cos(a)+Math.cos(z),Math.sin(a)+Math.sin(z)]);\n   const t=1-bend/pi,rx=r*(.91+.12*t),ry=r*thickness*(.82+.18*t);\n   ctx.save();ctx.translate(...l.mid);ctx.rotate(bend>3.05?A(l.origin,l.mid):axis);ctx.scale(rx,ry);\n   const g=ctx.createRadialGradient(-.19,-.18,.04,0,0,1);\n   g.addColorStop(0,asset.flesh[2]);g.addColorStop(.48,asset.flesh[1]);g.addColorStop(.76,asset.flesh[3]);g.addColorStop(.88,asset.flesh[4]);g.addColorStop(1,'rgba(0,0,0,0)');\n   ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,1,0,2*pi);ctx.fill();ctx.restore();\n   tallyM157.seams++;\n }"],["joint(v,35*lv,64,al);joint(l.mid,25*lv,26,al);","joint(v,35*lv,64,al);if(matSeam157)seam157(l,27*lv,.91);else joint(l.mid,25*lv,26,al);"],["joint(l.mid,19*mv,20,dir,asset.flesh);","if(matSeam157)seam157(l,21*mv,.92);else joint(l.mid,19*mv,20,dir,asset.flesh);"],["const tallyM155={starts:0,frames:0,settled:0};","const tallyM157={seams:0};\nwindow.ringsideMotionM157={diagnostics:()=>({...tallyM157})};\nconst tallyM155={starts:0,frames:0,settled:0};"],["222-M156","222-M157"],["222 M156","222 M157"]]''')
+          for i,(a,b) in enumerate(patches):
+              a,b=a.encode(),b.encode()
+              assert data.count(a)==1 if i<4 else data.count(a)>0
+              data=data.replace(a,b)
+          assert len(data)==8055234
+          assert hashlib.sha256(data).hexdigest()=='e83a97d84bc6e7f6f7984a9f72ae3d90a615030458b24d6c2792c7123c997833'
+          assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()=='363e75b7d03f4fe03e3fd3a9c4d4ccde6ba2c518'
+          Path('mma-career-v222-M157.html').write_bytes(data)
+          Path('M157-reconstruction.txt').write_text('Base commit: '+base+'\nBase tree: '+git('rev-parse',base+'^{tree}').decode()+'Candidate bytes: '+str(len(data))+'\nSHA-256: '+hashlib.sha256(data).hexdigest()+'\nGit blob: 363e75b7d03f4fe03e3fd3a9c4d4ccde6ba2c518\n')
+          PY
+          cat M157-reconstruction.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M157.html M157-reconstruction.txt
+          git commit -m 'Archive exact locally tested M157 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M157
