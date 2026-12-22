@@ -1,3 +1,10 @@
+## 222-M161 LOADED ARC — 2026-12-22 JST
+Base main cc5f51b762a76de8fef80bc73ef67d66307ddd6a / index 79e4b537528756889d00d9f6649a2deeced7c934.
+Exact candidate 8,062,210 bytes / SHA-256 87687219484d26c0791166d0207495b9c5d603bcbef96076c5b0ad54d8c61508 / Git blob b2c7e601843a8ae4fa65046b8c59c6d81200824a.
+- Author a raised/withdrawn chamber for the mount strike wrist during wind-up; use the existing attack clock and IK elbow hint, restore the original contact and recovery targets. No simulation, asset, save or reduced-motion changes intended.
+- Exact HTML Chromium, new unmodified BJJ fighters, emulated localStorage, AUTO 4x: 390x844 normal top control submission 16s HP100/ST66 6/6 mission8/8; 320x568 reduced motion bottom escape submission 24s HP84/ST81 5/5 mission1/1. Both complete, career and stored career identical, zero page errors. Controlled player pound on M160 and M161 at 1x (forced RNG .1, wait/ST) both 530ms action, contact .47, enemy HP89.7, no errors. Screenshots roughly 100/250/400ms, not identical render clocks; visible change is subtle, not a full motion overhaul. All 165 inline scripts parse, embedded image strings unchanged. No controlled enemy pound, fixed-clock final pose, native persistence (file navigation blocked), old-save reload, official bout, weigh-in, injury, succession or physical iPhone test this run.
+- V242 absent in mounted files, 215 HTML library entries and requested branch search; bytes/hash unknown, zero parts, not integrated. Pinned helper retrieved by matching Git blob, not executed. Direct large blob write failed HTTP/2; exact candidate reconstructed and archived by workflow 51000964459. Public Pages must be verified separately.
+
 ## 222-M160 BODY RECOIL — 2026-12-22 JST
 Base main e33b88d6d1c3a6aabbfc17721f6d35b14757d4e7 / index 3bffc31d5b0361b74d3f7456b38aca0e6cc3f47f.
 Exact candidate 8,061,856 bytes / SHA-256 e856fe7fa243e020a5c52d0c6ed58995a47331aad6753909545d63e73cd0f4b3 / Git blob 79e4b537528756889d00d9f6649a2deeced7c934.
