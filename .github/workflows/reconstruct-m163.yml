@@ -1,0 +1,35 @@
+name: Reconstruct M163 tested candidate
+on:
+  push:
+    branches: ['candidate/222-M163']
+    paths: ['.github/workflows/reconstruct-m163.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact candidate
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='b8aba4f93cca0a8537f1b63814534d1cee94c03f002ab442b577581e72d74065'
+          s=raw.decode()
+          changes=[[" reach(leader,0,aim162,b,sc,1);\n if(preview&&defend&&weight>.99)postClearance81"," // M163: fold the striking arm back through a compact guard arc after\n // contact. Keep the impact pose, support hand and ankle anchors intact.\n // A zero-slope envelope avoids a snap at contact or at neutral handoff.\n const return163=hit&&!view.rm&&!view.tr&&!view.end?gate(p,c+.065,c+.23,.76,.965):0;\n if(return163>.001){\n   if(!preview){tallyM163.frames++;tallyM163[a.i?\"enemy\":\"player\"]++;tallyM163.peak=Math.max(tallyM163.peak,return163);}\n   const elbowGuard163=shift(shoulder,-d*12*sc,13*sc);\n   const wristGuard163=shift(shoulder,d*5*sc,-22*sc);\n   aim162=P(aim162,wristGuard163,.84*return163);\n   const slot163=pose114.slot(leader.p,'arms',0);\n   leader.p.arms[0]={target:slot163.target,hint:P(slot163.hint,loc(leader,b,sc,elbowGuard163),.64*return163)};\n }\n reach(leader,0,aim162,b,sc,1);\n if(preview&&defend&&weight>.99)postClearance81"],["222 M162","222 M163"],["Ver.222-M162","Ver.222-M163"],["V222-M162 — HAMMER ARC","V222-M163 — GUARD RETURN"],["function mount(fs,live,b,sc,now,weight,preview=false){","const tallyM163={frames:0,player:0,enemy:0,peak:0};\nwindow.ringsideMotionM163={diagnostics:()=>({...tallyM163})};\nfunction mount(fs,live,b,sc,now,weight,preview=false){"]]
+          for old,new in changes:
+              assert s.count(old)==1
+              s=s.replace(old,new,1)
+          raw=s.encode()
+          assert len(raw)==8063595
+          assert hashlib.sha256(raw).hexdigest()=='b37f297c2fc21c15e630e79b203a869b8dc9a81892abcb0f8c46e34c59afb759'
+          Path('mma-career-v222-M163.html').write_bytes(raw)
+          PY
+          test "$(git hash-object mma-career-v222-M163.html)" = "e3db2dc10b5d282776625bb4fd8a5b5602e35159"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M163.html
+          git commit -m 'Archive exact tested M163 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M163
