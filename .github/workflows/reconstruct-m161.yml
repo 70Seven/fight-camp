@@ -1,0 +1,43 @@
+name: Reconstruct M161 tested candidate
+on:
+  push:
+    branches: ['candidate/222-M161']
+    paths: ['.github/workflows/reconstruct-m161.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact local candidate
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='e856fe7fa243e020a5c52d0c6ed58995a47331aad6753909545d63e73cd0f4b3'
+          s=raw.decode()
+          old="const ready=P(shift(neck,-d*10*sc,-16*sc),shift(shoulder,d*11*sc,19*sc),.78),raised=shift(shoulder,d*16*sc,-9*sc);"
+          new="""const ready=P(shift(neck,-d*10*sc,-16*sc),shift(shoulder,d*11*sc,19*sc),.78);
+           // M161: a readable raised elbow and fist chamber before the downward arc.
+           // Keep the existing contact and recovery targets authoritative. The elbow
+           // hint stays on its authored side, so the arm never flips at extension.
+           const chamber=hit&&!view.rm&&!view.tr&&!view.end?gate(p,.015,.12,.21,Math.max(.24,c-.075)):0;
+           const raised=shift(shoulder,d*(16-22*chamber)*sc,(-9-24*chamber)*sc);"""
+          assert s.count(old)==1
+          s=s.replace(old,new).replace('222-M160 — BODY RECOIL','222-M161 — LOADED ARC').replace("222 M160'","222 M161'").replace('FIGHT CAMP — Ver.222-M160','FIGHT CAMP — Ver.222-M161')
+          raw=s.encode()
+          assert len(raw)==8062210
+          assert hashlib.sha256(raw).hexdigest()=='87687219484d26c0791166d0207495b9c5d603bcbef96076c5b0ad54d8c61508'
+          Path('mma-career-v222-M161.html').write_bytes(raw)
+          PY
+          test "$(git hash-object mma-career-v222-M161.html)" = "b2c7e601843a8ae4fa65046b8c59c6d81200824a"
+          git fetch origin main --depth=1
+          test "$(git rev-parse origin/main)" = "cc5f51b762a76de8fef80bc73ef67d66307ddd6a"
+          git rev-parse origin/main^{tree} > M161-base-tree.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M161.html M161-base-tree.txt
+          git commit -m 'Archive exact locally tested M161 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M161
