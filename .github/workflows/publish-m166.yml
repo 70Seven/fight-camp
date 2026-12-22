@@ -1,0 +1,124 @@
+name: Reconstruct and publish tested M166
+on:
+  push:
+    branches: ['candidate/222-M166']
+    paths: ['.github/workflows/publish-m166.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact tested candidate and publish without force
+        run: |
+          set -euo pipefail
+          base=9b1a639df887abf9eb582f9036c936809cecfdd2
+          expected=5d68ccfef7b8bec1b6757a8b0a59691643faff5e221decd9caa2f9500057fb5d
+          blob=4210cf3dbeef976177db517528c2816c9d1f88e1
+          test "$(git hash-object index.html)" = e40f32b213b15072fe2093a62acaea1e38fe574b
+          cat > /tmp/m166.patch <<'PATCH'
+          --- a/index.html
+          +++ b/index.html
+          @@ -80 +80 @@
+          -<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M165 — LEVEL DRIVE</title><style>
+          +<!-- FIGHT CAMP V15.0 / 2026-12-07: V14 preserved. Responsive camp and one-row navigation, 8 choice events (persistent), opponent intent AI with range counterplay, guard timing, mental/mood hit chance, GP weigh-in failure fix, funding guards, result portrait, save migration. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FIGHT CAMP V222-M166 — SCISSOR CLEARANCE</title><style>
+          @@ -10890,0 +10891,5 @@
+          +// M166: solve the airborne receiver's two knees and ankles as a coupled
+          +// clearance problem. Retain the legacy path as a feasible fallback; compare
+          +// alternative bend hints without allowing additional frame travel or a knee flip.
+          +const tallyM166={frames:0,legacyScore:0,chosenScore:0,enhanced:0,player:0,enemy:0,maxAnkle:0,maxKnee:0};
+          +window.ringsideMotionM166={diagnostics:()=>({...tallyM166})};
+          @@ -10909,3 +10914,4 @@
+          - // Two staggered trajectories keep the feet from sweeping through each other.
+          - // The receiver's far foot leaves first; the rear support is not edited until .41.
+          - for(const factor of [1,.5,.25]){
+          + // Keep the original candidate family; extend it with paired scissor arcs.
+          + // Both feet and bend hints are expressed in the current painted world frame.
+          + const bendSign=p=>{const a=p[0],b=p[1],c=p[2];return (b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);};
+          + const test=(factor,arc)=>{
+          @@ -10914 +10920,2 @@
+          -     const goal=shift(raw[j][2],away*(j?13:8)*sc*weights[j]*factor,-(j?4:9)*sc*weights[j]*factor);
+          +     const k=weights[j]*factor,side=j?1:-1;
+          +     const goal=shift(raw[j][2],away*(j?13:8)*sc*k+away*side*arc*5*sc*k,-(j?4:9)*sc*k-(j?8:4)*Math.abs(arc)*sc*k);
+          @@ -10915,0 +10923,5 @@
+          +     if(arc){
+          +       const slot=v.p.legs[j];
+          +       const hint=shift(raw[j][1],away*side*arc*18*sc*k,-Math.abs(arc)*6*sc*k);
+          +       v.p.legs[j]={...slot,hint:P(slot.hint,loc(v,b,sc,hint),.85)};
+          +     }
+          @@ -10919,2 +10931,3 @@
+          -   if(!Number.isFinite(s+an+kn)||s>=value-.02||an>14||kn>10)continue;
+          -   if(z.some((p,j)=>[1,2].some(k=>p[k][1]>Math.max(floor,raw[j][k][1])+.15*sc||D(p[k],last[j][k])>Math.max(cap,D(raw[j][k],last[j][k]))+.15*sc)))continue;
+          +   if(!Number.isFinite(s+an+kn)||s>=value-.02||an>14||kn>10)return;
+          +   if(z.some((p,j)=>[1,2].some(k=>p[k][1]>Math.max(floor,raw[j][k][1])+.15*sc||D(p[k],last[j][k])>Math.max(cap,D(raw[j][k],last[j][k]))+.15*sc)))return;
+          +   if(arc&&z.some((p,j)=>bendSign(p)*bendSign(raw[j])<0&&Math.abs(bendSign(raw[j]))>4*sc*sc))return;
+          @@ -10922 +10935,7 @@
+          - }
+          + };
+          + for(const factor of [1,.5,.25])test(factor,0);
+          + const legacy=value;
+          + // Do not search extra poses if the original path is already clear.
+          + if(legacy>.05)for(const arc of [1,-1])for(const factor of [1,.55])test(factor,arc);
+          + tallyM166.frames++;tallyM166.legacyScore+=legacy;tallyM166.chosenScore+=value;
+          + if(value<legacy-.02){tallyM166.enhanced++;tallyM166[tr.actor56===0?'player':'enemy']++;tallyM166.maxAnkle=Math.max(tallyM166.maxAnkle,ankle);tallyM166.maxKnee=Math.max(tallyM166.maxKnee,knee);}
+          @@ -12754 +12773 @@
+          -const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M165';document.title='FIGHT CAMP — Ver.222-M165';
+          +const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='222')logo.textContent='222 M166';document.title='FIGHT CAMP — Ver.222-M166';
+          PATCH
+          git apply --unidiff-zero /tmp/m166.patch
+          test "$(sha256sum index.html | cut -d' ' -f1)" = "$expected"
+          test "$(git hash-object index.html)" = "$blob"
+          test "$(wc -c < index.html)" -eq 8066775
+          cp index.html /tmp/mma-career-v222-M166.html
+          cp /tmp/mma-career-v222-M166.html mma-career-v222-M166.html
+          git restore index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M166.html
+          git commit -m 'Archive exact browser-tested M166'
+          git push origin HEAD:refs/heads/candidate/222-M166
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$base"
+          git switch --detach "$base"
+          cp /tmp/mma-career-v222-M166.html index.html
+          cat >/tmp/m166-notes <<'NOTES'
+          ## 222-M166 SCISSOR CLEARANCE — 2026-12-22 JST
+          Base main 9b1a639df887abf9eb582f9036c936809cecfdd2 / index e40f32b213b15072fe2093a62acaea1e38fe574b.
+          Exact tested candidate 8,066,775 bytes / SHA-256 5d68ccfef7b8bec1b6757a8b0a59691643faff5e221decd9caa2f9500057fb5d / Git blob 4210cf3dbeef976177db517528c2816c9d1f88e1.
+          - Replace the M106 airborne receiver leg candidate search with coupled scissor arcs and world-space bend hints. Keep legacy candidates as fallback. Reject extra candidates with worse projected leg clearance, excessive knee/ankle displacement, floor penetration, frame travel or significant bend reversal. No combat rule, action clock, save schema or embedded image changes.
+          - Chromium new wrestler careers at 390x844 normal player shot, 320x568 normal opponent shot, 320x568 reduced player shot. First takedown forced RNG .05, then ordinary RNG AUTO4x. KO/TKO wins 17/21/17s; HP97/92/97, ST60/62/46, mission 1/1,0/1,1/1. All three finished, unchanged career and memory-emulated save, zero page errors. New search improved 10/24 player-shot and 6/24 enemy-shot evaluated frames vs legacy candidates on the same input; summed projected penalty 5307.1408465 to 5050.1342933 (4.84% lower). Reduced-motion bypassed. This is internal 2D metric, not a visual quality or whole-fight measure; no fixed-clock screenshot comparison or performance benchmark. 165 inline scripts parse; 76 embedded image strings unchanged.
+          - V242 absent from mounted files and 215 library HTML entries; archive and transfer refs not found. Original size/hash unknown, zero parts, not integrated. Native file navigation blocked; memory storage only. Old-save reload, official fights, weigh-in, injury, succession and physical iPhone not retested. Pages verification separate.
+          
+          NOTES
+          cat /tmp/m166-notes CHANGELOG.md > /tmp/new-changelog
+          mv /tmp/new-changelog CHANGELOG.md
+          git add index.html CHANGELOG.md
+          git commit -m '222-M166: coupled airborne leg clearance'
+          git push origin HEAD:refs/heads/main
+          echo "MAIN $(git rev-parse HEAD) BLOB $(git hash-object index.html)"
+      - name: Verify actual GitHub Pages bytes
+        run: |
+          set -euo pipefail
+          target=$(mktemp)
+          for i in $(seq 1 18); do
+            if curl --fail --location --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?verify=M166-$i-$(date +%s)" -o "$target"; then
+              actual=$(sha256sum "$target" | cut -d' ' -f1)
+              if [ "$actual" = "5d68ccfef7b8bec1b6757a8b0a59691643faff5e221decd9caa2f9500057fb5d" ]; then
+                test "$(wc -c < "$target")" -eq 8066775
+                test "$(git hash-object "$target")" = 4210cf3dbeef976177db517528c2816c9d1f88e1
+                git fetch origin candidate/222-M166
+                git switch --detach origin/candidate/222-M166
+                printf 'Verified UTC %s\nSHA-256 %s\nGit blob %s\nBytes %s\nURL https://70seven.github.io/fight-camp/\n' "$(date -u +%FT%TZ)" "$actual" "$(git hash-object "$target")" "$(wc -c < "$target")" > PAGES-M166-verified.txt
+                cat PAGES-M166-verified.txt
+                git add PAGES-M166-verified.txt
+                git commit -m 'Record verified M166 Pages bytes'
+                git push origin HEAD:refs/heads/candidate/222-M166
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          exit 1
