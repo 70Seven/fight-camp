@@ -1,0 +1,22 @@
+[
+  [
+    "const reframe=scene.range7!==b.range,change=Math.abs(scene.goal7[0]-wanted[0])>sc*2.25;",
+    "const reframe=scene.range7!==b.range,change=Math.max(...wanted.map((x,i)=>Math.abs(scene.goal7[i]-x)))>sc*2.25;"
+  ],
+  [
+    "const from=scene.base7,starter=clock?live.indexOf(clock):((wanted[0]-from[0].x)>0?0:1);",
+    "const from=scene.base7,travel=wanted.map((x,i)=>x-from[i].x);\n   // M172: choose the actual moving corner for asymmetric range changes.\n   // During a common translation, the advancing corner still leads the step.\n   const starter=clock?live.indexOf(clock):travel[0]*travel[1]<=0?(Math.abs(travel[0])>=Math.abs(travel[1])?0:1):travel[0]>0?0:1;"
+  ],
+  [
+    "const normal=Math.sin(pi*speed)**2*(first?30:22)*C(Math.abs(dx)/sx/27,.44,1);",
+    "const destination=scene.goal7[i]+dir*sx*(restFoot7(j,scene.range7)[0]-256);\n     // M172: arc height follows each foot's actual travel, not the root.\n     // A planted foot already at its destination must not bob in place.\n     const footDistance=Math.abs(destination-from)/sx;\n     const normal=Math.sin(pi*speed)**2*(first?30:22)*C(footDistance/34,0,1);"
+  ],
+  [
+    "return L(from,scene.goal7[i]+dir*sx*(restFoot7(j,scene.range7)[0]-256),S(speed));",
+    "return L(from,destination,S(speed));"
+  ],
+  [
+    "const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M171';\n document.title='FIGHT CAMP — Ver.222-M171';",
+    "const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M172';\n document.title='FIGHT CAMP — Ver.222-M172';"
+  ]
+]
