@@ -1,3 +1,10 @@
+## 222-M163 GUARD RETURN — 2026-12-22 JST
+Base main 67d7db8c2a9579b82062871682291f07435b86ab / index e7993189b61716ee9a4ec652b0b393c46e1c75f6.
+Exact candidate 8,063,595 bytes / SHA-256 b37f297c2fc21c15e630e79b203a869b8dc9a81892abcb0f8c46e34c59afb759 / Git blob e3db2dc10b5d282776625bb4fd8a5b5602e35159.
+- Add a post-contact curved return to the mount strike guard, coordinating wrist target and elbow hint via a smooth phase envelope. Existing contact and support target, timing, simulation, assets, save schema and reduced-motion branch retained. This is a focused recovery change, not a full-body redesign.
+- Exact candidate Chromium new BJJ careers, emulated localStorage, ordinary RNG AUTO4x: 390x844 normal top control submission 21s HP100/ST39 hits7/9 mission8/8, 14 live return passes on player; 320x568 reduced bottom escape submission 33s HP80/ST32 hits8/12 mission1/1, zero return passes. Career and saved career identical before/after sparring, no page errors. All 165 scripts parse and embedded image strings unchanged. Native navigation denied. No controlled opponent return, fixed-clock visual comparison, official bout, weigh-in, injury, succession, native persistence or iPhone test this run.
+- V242 original absent in mounted files, 215 HTML library entries, requested branches. Original bytes/hash unknown, zero parts, not integrated. Pinned helper retrieved by blob; not executed. Large direct blob write failed HTTP/2; reconstructed exact candidate on candidate/222-M163 via workflow 51023591988, remote blob matches local. Pages verification separate.
+
 ## 222-M162 HAMMER ARC — 2026-12-22 JST
 Base main f20e5cca8e17c270dcfa3678208e26fc4b48835b / index b2c7e601843a8ae4fa65046b8c59c6d81200824a.
 Exact candidate 8,062,711 bytes / SHA-256 b8aba4f93cca0a8537f1b63814534d1cee94c03f002ab442b577581e72d74065 / Git blob e7993189b61716ee9a4ec652b0b393c46e1c75f6.
