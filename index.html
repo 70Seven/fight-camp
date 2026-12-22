@@ -9236,6 +9236,14 @@ function exchangeContact149(fs,b,sc,dt){
 }
 window.ringsideMotionM149={diagnostics:()=>({...tallyM149})};
 window.ringsideMotionM150={diagnostics:()=>JSON.parse(JSON.stringify(tallyM150))};
+// M176: a punch-to-punch handoff must inherit a rendered post-contact pose,
+// not a fixed phase band. Late returns also use the planted-foot-safe mixer.
+function comboWindow176(old,q,now,lastTime,dt,speed){
+ if(!old||!q||old===q||old.leggy||q.leggy||old.feint||q.feint||!(dt>0&&dt<=100)||!Number.isFinite(lastTime))return false;
+ const prior=old.act,shown=(lastTime-prior.t)/prior.d,elapsed=(now-prior.t)/prior.d;
+ const dwell=(old.avoid?3:old.style[4])/(prior.d*Math.sqrt(speed||1));
+ return shown>=prior.contact+dwell&&elapsed<.94&&now>=q.act.t&&now<q.act.t+q.act.d*(q.act.contact-.06);
+}
 function standing7(fs,b,sc,now,live,dt,target){
  const priorKeys=scene.lastKey.slice();
  motion7.frames++;
@@ -9326,9 +9334,10 @@ function standing7(fs,b,sc,now,live,dt,target){
    if(!reply49&&!shot42&&scene.last&&(reply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
       !q&&a!==scene.lastKey[i]&&(a?.k==='takedown'||a?.k==='guard'))){
      // M17: finish a pose handoff before either striker's protected contact.
-     const priorPhase=old?phase7(old.act,now):0;
-     const combo=q&&old&&q!==old&&!q.leggy&&!old.leggy&&!q.feint&&!old.feint&&!enter&&priorPhase>=.47&&priorPhase<=.78;
-     const start=now-((combo||reply)?Math.min(8,Math.max(0,dt)*.5):Math.min(16,dt));
+     const combo=!enter&&b.range<2&&!view.tr&&!view.end&&comboWindow176(old,q,now,scene.lastTime,dt,b.speed34||1);
+     // The first observed combo frame starts from the last displayed posture,
+     // not a backdated blend that can already have skipped half the recovery.
+     const start=combo?now:now-(reply?Math.min(8,Math.max(0,dt)*.5):Math.min(16,dt));
      let duration=(combo||reply)?Math.min(156/Math.sqrt(b.speed34||1),q.act.d*q.act.contact*.90):Math.min(126/Math.sqrt(b.speed34||1),q?q.act.d*q.act.contact*.8:145);
      if(combo||reply)for(const active of current)if(active){
        const contactStart=active.act.t+active.act.d*(active.act.contact-.06);
@@ -12919,8 +12928,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M175';
- document.title='FIGHT CAMP — Ver.222-M175';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M176';
+ document.title='FIGHT CAMP — Ver.222-M176';
 })();
 </script>
 
