@@ -1,0 +1,35 @@
+name: Reconstruct M164 tested candidate
+on:
+  push:
+    branches: ['candidate/222-M164']
+    paths: ['.github/workflows/reconstruct-m164.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify candidate
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='b37f297c2fc21c15e630e79b203a869b8dc9a81892abcb0f8c46e34c59afb759'
+          s=raw.decode()
+          changes=[[" if(!layers.w&&!layers.legW)return null;\n const artA=art(a,b.o),artV=art(v,b.o);if(!artA||!artV)return null;\n return {a,v,...layers,artA,artV};"," // M164: receiver framing has its own depth owner, even if the attacker's\n // far limbs do not need splitting. Late descent uses the mount's arm order.\n const frame=receiverFrame107(a,v,b,sc);\n if(!layers.w&&!layers.legW&&!frame)return null;\n const artA=art(a,b.o),artV=art(v,b.o);if(!artA||!artV)return null;\n if(frame&&!layers.w&&!layers.legW)tallyM164.independent++;\n return {a,v,...layers,artA,artV,frame};"],["function receiverFrame107(a,v,b,sc){","const tallyM164={independent:0,late:0,lateSplit:0,lateFramesPlayer:0,lateFramesEnemy:0,paint:0};\nwindow.ringsideDepthM164={diagnostics:()=>({...tallyM164})};\nfunction receiverFrame107(a,v,b,sc){"],[" q.split=phase&&Number.isFinite(gap+upper+headGap)&&gap<(was?19:14)&&upper<(was?38:32)&&headGap>(was?7:10);"," if(u>=.78){\n   // The same geometry and latch as stable mount, to avoid a glove flipping\n   // behind the rider on the first landing frame. Reset for a new shot.\n   const h=contact56(f,R.hip,sc,b);\n   const tip=(arm.tipWorld[0]-h[0])*f.dir/sc,el=(arm.midWorld[0]-h[0])*f.dir/sc;\n   const d=scene.depth72,valid=d&&d.a===a&&d.take164===tr&&view.now>=d.now&&view.now-d.now<=100;\n   q.split=frameDepth72(valid&&d.split,tip,el);\n   scene.depth72={a,now:view.now,split:q.split,take164:tr};\n   tallyM164.late++;if(q.split)tallyM164.lateSplit++;\n   tallyM164[a===0?'lateFramesPlayer':'lateFramesEnemy']++;\n }else q.split=phase&&Number.isFinite(gap+upper+headGap)&&gap<(was?19:14)&&upper<(was?38:32)&&headGap>(was?7:10);"],["   const frame107=receiverFrame107(a,v,b,sc);\n   renderSkin(ctx,view.fs[v],artV,b,sc,0,1,1,frame107?'upper':true);\n   renderSkin(ctx,view.fs[a],artA,b,sc,0,1-w,1-legW);\n   if(frame107)renderSkin(ctx,view.fs[v],artV,b,sc,9);","   const frame107=take.frame;\n   renderSkin(ctx,view.fs[v],artV,b,sc,0,1,1,frame107?'upper':true);\n   renderSkin(ctx,view.fs[a],artA,b,sc,0,1-w,1-legW,!frame107);\n   if(frame107){\n     renderSkin(ctx,view.fs[v],artV,b,sc,9);\n     renderSkin(ctx,view.fs[a],artA,b,sc,8);\n     tallyM164.paint++;\n   }"],["logo.textContent='222 M163';document.title='FIGHT CAMP — Ver.222-M163'","logo.textContent='222 M164';document.title='FIGHT CAMP — Ver.222-M164'"],["V222-M163 — GUARD RETURN","V222-M164 — LANDING GUARD"]]
+          for old,new in changes:
+              assert s.count(old)==1
+              s=s.replace(old,new,1)
+          raw=s.encode()
+          assert len(raw)==8064702
+          assert hashlib.sha256(raw).hexdigest()=='d8afc13d857d82b679664bb8b9080854c19953c26b53c25e357762bd3549804f'
+          Path('mma-career-v222-M164.html').write_bytes(raw)
+          PY
+          test "$(git hash-object mma-career-v222-M164.html)" = "3e8a96dbc0ed7760bdf2bddcee3da741eb192db4"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M164.html
+          git commit -m 'Archive tested M164 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M164
