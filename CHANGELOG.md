@@ -1,3 +1,10 @@
+## 222-M158 CONTACT LIGHTING — 2026-12-22 JST
+Base main 084299fe350ee2caffad38d7a656740e7b9197ba / index 363e75b7d03f4fe03e3fd3a9c4d4ccde6ba2c518.
+Exact candidate 8,058,371 bytes / SHA-256 41e0679f542d6237d6aeea9f35e5e402900248f2a43b4358d4896223590c78ef / Git blob bea531915b1635fda6799d60ffbab9e66efd5f60.
+- Stable mount only: soft contact shadows of controlling athlete pelvis and thighs are mapped through the inverse receiver torso transform and clipped by the original atlas alpha and existing torso clip. One reusable cropped canvas; no change to pose, simulation, save schema or existing image strings. Excludes transitions, submissions, finish and reduced motion. Projected 2D lighting, not physical collision; no measured visual superiority or performance claim.
+- Exact candidate Chromium normal AUTO 4x, new unmodified BJJ fighters: 390x844 top control, submission win 18s HP97/ST81, hits5/6, mission8/8, 229 receiving-torso draws; 320x568 bottom escape, submission win 24s HP98/ST42, hits7/9, mission1/1, 153 torso draws (71 player / 82 enemy). Reduced-motion 320x568, KO/TKO win 24s HP90/ST39 hits8/11, mission7/8 not cleared, zero new torso draws as intended. Career and emulated career save unchanged, zero page errors. Native origin navigation blocked by administrator; old-save reload trial timed out, not verified. Official fight, weigh-in, injury, succession, physical iPhone, fixed-clock visual comparison and frame-time benchmark not revalidated. All 165 scripts parse, 76 image strings unchanged.
+- V242 original absent in mounted files and 214 library HTML entries; branch search empty. Size/hash unknown, zero parts, not integrated. Pinned helper fetched but not run. Exact M158 candidate reconstructed by workflow 50964117431, verified byte count, SHA-256, Git blob. Public Pages availability must be checked separately.
+
 ## 222-M157 ARTICULATED MAT SEAMS — 2026-12-22 JST
 Base main 7ecbb8d92c4145a905eb7ad09cc3a48ff51d7a02 / index 0eb4855ef6f886e5903a04f686c651e7e380a131.
 Exact candidate 8,055,234 bytes / SHA-256 e83a97d84bc6e7f6f7984a9f72ae3d90a615030458b24d6c2792c7123c997833 / Git blob 363e75b7d03f4fe03e3fd3a9c4d4ccde6ba2c518.
