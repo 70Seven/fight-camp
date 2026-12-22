@@ -1,0 +1,70 @@
+name: Reconstruct verified 222-M178
+on:
+  push:
+    branches: ['build/222-M178']
+permissions:
+  contents: write
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'e6f1cdbfffbe83eeee2e86e0d59c414cacacd484'
+      - name: Reconstruct and verify exact tested bytes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='c87e32432a6b6c32129b1504563e6de5128b6ac89855a022c794c301c08b6f70'
+          s=raw.decode('utf-8')
+          old='function strike7(a,v,q,t,b,sc){'
+          new='''// M178: soften near-lockout outside the protected impact window. The shared
+          // anatomical IK chooses a fixed bend side; a hint alone cannot steer that elbow.
+          // Round the reach in a shoulder-local frame, leaving short punches unchanged.
+          function reach178(o,z,length,p,t,until,jab){
+           const dx=z[0]-o[0],dy=z[1]-o[1],d=Math.hypot(dx,dy);
+           const w=gate(p,.065,.19,t-.105,t-.037)+gate(p,until+.032,until+.12,.79,.96);
+           if(w<=0||d<=0)return z;
+           const start=length*(jab?.90:.88),cap=length*(jab?.966:.95);
+           if(d<=start)return z;
+           const span=cap-start,excess=d-start;
+           // Smooth saturation: derivative 1 at the threshold, approaches 0 at cap.
+           const rounded=start+span*(-Math.expm1(-excess/span));
+           const ratio=L(1,rounded/d,C(w));
+           return [o[0]+dx*ratio,o[1]+dy*ratio];
+          }
+          function strike7(a,v,q,t,b,sc){'''
+          assert s.count(old)==1
+          s=s.replace(old,new)
+          old='   arm(r,hand,z);\n }else{\n   const o=rot(r,R.th[1])'
+          new='   const bone178=localBones[0][hand];\n   arm(r,hand,reach178(o,z,bone178.l+bone178.r,p,t.t,t.until,jab));\n }else{\n   const o=rot(r,R.th[1])'
+          assert s.count(old)==1
+          s=s.replace(old,new)
+          assert s.count('222 M177')==1 and s.count('Ver.222-M177')==1
+          s=s.replace('222 M177','222 M178').replace('Ver.222-M177','Ver.222-M178')
+          result=s.encode('utf-8')
+          assert len(result)==8789427
+          assert hashlib.sha256(result).hexdigest()=='ce06e25dc69d6ee4d9445f8ac55fa8436d00e5f8f87cc4d21d722db5f7659a35'
+          p.write_bytes(result)
+          log=Path('CHANGELOG.md')
+          entry='''## 222-M178 ELBOW ARC — 2026-12-23 JST
+          Base main e6f1cdbfffbe83eeee2e86e0d59c414cacacd484; base index 2e30ea4c6643a4d2b5feae6ce674fca24753b199.
+          Exact candidate 8,789,427 bytes; SHA-256 ce06e25dc69d6ee4d9445f8ac55fa8436d00e5f8f87cc4d21d722db5f7659a35; Git blob 379b29d6236d264dcf068b91b15bb2a8e4cc0353.
+          - Shoulder-local soft radial saturation of the punching glove outside the protected impact window, with distinct lead/rear reach limits. Anatomical IK keeps its existing fixed bend side; no fake hint-only adjustment. Short punches and the protected contact remain exact. No AI, damage, action clock, mat code, save schema or embedded images changed.
+          - Extracted reach178 geometry: 38,592 samples, 14,304 adjusted; finite, non-increasing radial distance and unchanged protected window. 167 inline scripts parse; embedded image strings identical.
+          - Chromium 390x844 actual candidate using set_content and memory-backed localStorage: new fighter, League > automatic rival match vs Kanzaki, 1x to 4x, KO/TKO victory 25s HP78 ST67; 11 punch, 2 kick, 1 jab motion entries; zero page errors; week 1 and official 0/0/0 preserved. Live screenshot inspected. No synchronized A/B video, native storage, actual iPhone, weigh-in, injury or long-term play checked.
+          - V242 absent from mounted files and targeted Library/conversation search; archive and transfer refs 404. Pinned helper read but not executed. Original size and SHA unknown, zero parts transferred, not integrated. Pages verification separate.
+          
+          '''
+          log.write_bytes(entry.encode('utf-8')+log.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 379b29d6236d264dcf068b91b15bb2a8e4cc0353
+          git config user.name "fight-camp development"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "222-M178 ELBOW ARC: soften punching reach outside contact"
+          git push origin HEAD:refs/heads/candidate/222-M178
