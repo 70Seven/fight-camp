@@ -1,3 +1,10 @@
+## 222-M164 LANDING GUARD — 2026-12-22 JST
+Base main 6075654d13c251c6109db6d3f976573ccb965e16 / index e3db2dc10b5d282776625bb4fd8a5b5602e35159.
+Candidate 8,064,702 bytes / SHA-256 d8afc13d857d82b679664bb8b9080854c19953c26b53c25e357762bd3549804f / Git blob 3e8a96dbc0ed7760bdf2bddcee3da741eb192db4.
+- Successful takedown depth: independently select the receiver's near forearm for split rendering; late descent shares stable mount arm-depth hysteresis, carrying its latch into mount. When split, paint receiver forearm between attacker torso and near arm exactly once. Prior far arm/leg handling, pose, hit timings, simulation and assets retained. No new rig or gameplay changes.
+- Chromium 390x844 and 320x568 normal, 320x568 reduced. New wrestler careers, emulated storage, one controlled real takedown per trial (forced RNG .05, close range), resume ordinary RNG AUTO4x to debrief: player shot 36s submission HP79/ST58 mission1/1; enemy shot 15s submission HP97/ST81 mission0/1; reduced player shot 20s submission HP97/ST77 mission1/1. All three complete, unchanged career and save, zero page errors. Normal late depth frames 13 player and 13 enemy, reduced zero. Independent forearm-only case did not occur. No equal-clock before/after video, native persistence, official fight, injury, weigh-in, succession or iPhone revalidation. 165 inline scripts parse; all 76 data-image strings retained. Static title corrected after gameplay trial (no executable code change).
+- V242 original absent from mounted files and 215 Library HTML entries, target branch query empty. Bytes/hash unknown, zero parts; no integration. Public web access and container DNS unavailable; candidate reconstructed using exact SHA-256 and Git blob on candidate/222-M164. Pages verification separate.
+
 ## 222-M163 GUARD RETURN — 2026-12-22 JST
 Base main 67d7db8c2a9579b82062871682291f07435b86ab / index e7993189b61716ee9a4ec652b0b393c46e1c75f6.
 Exact candidate 8,063,595 bytes / SHA-256 b37f297c2fc21c15e630e79b203a869b8dc9a81892abcb0f8c46e34c59afb759 / Git blob e3db2dc10b5d282776625bb4fd8a5b5602e35159.
