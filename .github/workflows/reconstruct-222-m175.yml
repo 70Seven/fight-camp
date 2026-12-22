@@ -1,0 +1,36 @@
+name: Reconstruct verified M175 candidate
+on:
+  push:
+    branches: [candidate/222-M175]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    if: github.ref == 'refs/heads/candidate/222-M175'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply and verify exact local patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='59f2e1529ed20cdc6db73136d6fe70f30f16e1af323a47b66228872cae2fc3d7'
+          s=raw.decode('utf-8')
+          old="   const o=sh(r,hand),ready=r.arms[hand].target,jab=q.k==='jab';\n   // A changing elbow bend rather than a locked straight arm through the return.\n   const follow=ext+.35*ext*ext*(1-ext);\n   const z=P(ready,target,follow),curve=4*follow*(1-follow);\n   z[1]+=(p<t.t?(jab?-6:-10):(jab?9:17))*curve;"
+          new="   const o=sh(r,hand),jab=q.k==='jab';\n   // M175: after the protected impact, retract through a compact guard lane\n   // in the current shoulder frame. The glove follows the returning torso\n   // instead of lingering at the old contact mark. Fade into the live guard.\n   const catch175=step(p,t.until+.025,t.until+.16)*(1-step(p,.78,.95));\n   const chin=rot(r,R.neck),guard=shift(chin,hand?92:29,hand?-3:-9);\n   const ready=P(r.arms[hand].target,guard,.52*catch175);\n   // Keep the original extension and arc during approach and contact.\n   const follow=(ext+.35*ext*ext*(1-ext))*(1-.18*catch175);\n   const z=P(ready,target,follow),curve=4*follow*(1-follow);\n   z[1]+=(p<t.t?(jab?-6:-10):(jab?9:17)*(1-.65*catch175))*curve;"
+          assert s.count(old)==1
+          s=s.replace(old,new).replace('222 M174','222 M175').replace('Ver.222-M174','Ver.222-M175')
+          out=s.encode('utf-8')
+          assert len(out)==8786997
+          assert hashlib.sha256(out).hexdigest()=='159d0eb4519d2166790e918ba8f73857c9a8ba993914b65d36dbc8b37a85ec34'
+          p.write_bytes(out)
+          PY
+          test "$(git hash-object index.html)" = c8716694a63fabeaeb927cab7f2a45ba908093e4
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Reconstruct byte-verified 222-M175 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M175
