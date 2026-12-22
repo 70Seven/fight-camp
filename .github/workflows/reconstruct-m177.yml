@@ -1,0 +1,52 @@
+name: Reconstruct verified M177
+on:
+  push:
+    branches: ['candidate/222-M177']
+    paths: ['.github/workflows/reconstruct-m177.yml']
+permissions:
+  contents: write
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact tested bytes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          b=p.read_bytes()
+          assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()=='0ffb88aea7e65ca2c1a4697539f5d73454f0f395'
+          s=b.decode()
+          edits=[
+          ("function timing(q,now){", """// M177: rear-hand kinetic chain. Hip leads the shoulder before the contact
+          // window; the shoulder unloads first afterward. The lead jab keeps its quick
+          // original track, and the strike extension, contact dwell and clocks are fixed.
+          function chain177(q,p,t,until,hip,shoulder){
+           if(q.leggy||q.feint||q.k==='jab'||!['punch','counter'].includes(q.k))return [hip,shoulder];
+           const c=q.style,early=1-step(p,t-.13,t-.075),late=step(p,until+.065,until+.14);
+           const drive=gate(p,c[3]*.20,t-.048,until+.056,.93);
+           const turn=gate(p,c[3]*1.04,t-.012,until+.044,.859);
+           const settleHip=gate(p,c[3]*.47,t-.048,until+.080,.955);
+           const settleShoulder=gate(p,c[3]*.87,t-.012,until+.044,.829);
+           return [L(L(hip,drive,.70*early),settleHip,.55*late),L(L(shoulder,turn,.70*early),settleShoulder,.55*late)];
+          }
+          function timing(q,now){"""),
+          (" return {p,t,until,load,hip,shoulder,extension,returning};"," const [hip177,shoulder177]=chain177(q,p,t,until,hip,shoulder);\n return {p,t,until,load,hip:hip177,shoulder:shoulder177,extension,returning};"),
+          ("222 M176","222 M177"),("Ver.222-M176","Ver.222-M177")]
+          for a,b in edits:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          b=s.encode()
+          assert len(b)==8788572
+          assert hashlib.sha256(b).hexdigest()=='c87e32432a6b6c32129b1504563e6de5128b6ac89855a022c794c301c08b6f70'
+          assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()=='2e30ea4c6643a4d2b5feae6ce674fca24753b199'
+          p.write_bytes(b)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Reconstruct byte-verified 222-M177 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M177
