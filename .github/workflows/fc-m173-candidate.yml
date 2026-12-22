@@ -1,0 +1,44 @@
+name: Reconstruct verified M173 candidate
+on:
+  push:
+    branches: ['candidate/222-M173']
+    paths: ['.github/workflows/fc-m173-candidate.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct exact verified candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          p=Path('index.html')
+          original=p.read_bytes()
+          assert hashlib.sha256(original).hexdigest()=='697856617b8359fc316274e0ca24519d8df5837328efdd95563244b60eef0db7'
+          s=original.decode('utf-8')
+          changes=[
+            ("let begin=clock?.t??now;","// M173: start a newly observed step from the last rendered stance.\n   let begin=Math.max(now,clock?.t??now);"),
+            ("const x=init.x+dx*progress,lift=[0,0],adv=dx*dir>0;","const x=init.x+dx*progress,lift=[0,0],adv=dx*dir>0;\n   // M173: torso weight transfer is proportional to actual ankle travel.\n   const stride=mv?C(Math.max(...init.feet.map((z,j)=>Math.abs(scene.goal7[i]+dir*sx*(restFoot7(j,scene.range7)[0]-256)-z)/sx),...(mv.carry?.[i]?[mv.carry[i].h]:[0]))/34):0;"),
+            ("f.walk7={u,adv,lift,feet:","f.walk7={u,adv,lift,stride,feet:"),
+            ("shiftWeight=gate(m.u,0,.36,.46,.95),dip=cycle7(m.u,0,.45)+.74*cycle7(m.u,.45,1);","shiftWeight=gate(m.u,0,.36,.46,.95)*m.stride,dip=(cycle7(m.u,0,.45)+.74*cycle7(m.u,.45,1))*m.stride;"),
+            ("logo.textContent='222 M172'","logo.textContent='222 M173'"),
+            ("document.title='FIGHT CAMP — Ver.222-M172'","document.title='FIGHT CAMP — Ver.222-M173'")
+          ]
+          for a,b in changes:
+              assert s.count(a)==1, a
+              s=s.replace(a,b)
+          out=s.encode('utf-8')
+          assert len(out)==8786161
+          assert hashlib.sha256(out).hexdigest()=='2aab9da5f3a56235daf3720523acc3baa8edae4e183ce504a4bb610d8fc8c35d'
+          assert hashlib.sha1(f'blob {len(out)}\0'.encode()+out).hexdigest()=='036ead089072ae959aa9c25f6cccc4cad0168bf3'
+          p.write_bytes(out)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Reconstruct byte-verified 222-M173 candidate"
+          git push origin HEAD:refs/heads/candidate/222-M173
