@@ -1,0 +1,39 @@
+name: Verify exact M180 candidate
+on:
+  push:
+    branches:
+      - candidate/222-M180
+    paths:
+      - .github/workflows/candidate-m180.yml
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify bytes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          s=p.read_bytes()
+          assert hashlib.sha1(b'blob '+str(len(s)).encode()+b'\0'+s).hexdigest()=='f3d4ed6a25e44723fd025d8df3308150aec5e30d'
+          for a,b in [["function sampleStrikeM5(a,q,t,b,sc){","// M180: final live guard contact for a single blocked hand strike.\n// The frozen attack target remains authoritative outside the impact beat.\n// Move only the striker's glove, keeping the receiver, roots and feet intact.\nconst tallyM180={eligible:0,adjusted:0,rejected:0,before:0,after:0,maxShift:0};\nfunction guardWeight180(t,error,sc){\n if(!(sc>0&&Number.isFinite(error))||error<=.25*sc||error>=12*sc||t.extension<.86)return 0;\n const w=gate(t.p,t.t-.045,t.t+.005,t.until+.012,t.until+.095);\n return .74*w*step(error/sc,.25,1.4)*(1-step(error/sc,7,12));\n}\nfunction guardContact180(fs,b,sc,dt){\n if(view.rm||view.tr||view.end||!scene.inStand7||view.duel21||b.range!==1||view.struck.length!==1||!(sc>0&&dt>0&&dt<=100))return;\n const {q,t}=view.struck[0];\n if(!q.blocked||q.feint||q.avoid||q.leggy||!['jab','punch','counter'].includes(q.k))return;\n const a=fs[q.i],v=fs[1-q.i],j=q.hand,l=limb(a,j,b,sc),goal=target7(q,v,b,sc),err=D(l.tipWorld,goal);\n const w=guardWeight180(t,err,sc);if(w<=0)return;\n tallyM180.eligible++;\n const old=a.p.arms[j],prior=scene.last?.[q.i]&&limb(scene.last[q.i],j,b,sc);\n const limit=3.1*sc,alpha=Math.min(w,limit/err);\n const cross=z=>(z.mid[0]-z.origin[0])*(z.tip[1]-z.mid[1])-(z.mid[1]-z.origin[1])*(z.tip[0]-z.mid[0]);\n for(const factor of [1,.5,.25]){\n   arm(a.p,j,loc(a,b,sc,P(l.tipWorld,goal,alpha*factor)));\n   const n=limb(a,j,b,sc),after=D(n.tipWorld,goal),move=D(n.tipWorld,l.tipWorld),mid=D(n.midWorld,l.midWorld);\n   const smooth=!prior||(D(n.tipWorld,prior.tipWorld)<=D(l.tipWorld,prior.tipWorld)+.85*sc&&D(n.midWorld,prior.midWorld)<=D(l.midWorld,prior.midWorld)+.85*sc);\n   if(smooth&&(cross(l)*cross(n)>=0||Math.abs(cross(l))<100)&&Number.isFinite(after)&&after+.015*sc<err&&move<=limit+.04*sc&&mid<=limit+.04*sc){\n     tallyM180.adjusted++;tallyM180.before+=err/sc;tallyM180.after+=after/sc;tallyM180.maxShift=Math.max(tallyM180.maxShift,move/sc,mid/sc);return;\n   }\n   a.p.arms[j]=old;\n }\n tallyM180.rejected++;\n}\nwindow.ringsideGuardM180={diagnostics:()=>({...tallyM180})};\nfunction sampleStrikeM5(a,q,t,b,sc){"],["   cheekClear179(fs,b,sc,dt);","   cheekClear179(fs,b,sc,dt);\n   guardContact180(fs,b,sc,dt);"],["logo.textContent='222 M179'","logo.textContent='222 M180'"],["FIGHT CAMP — Ver.222-M179","FIGHT CAMP — Ver.222-M180"]]:
+              a,b=a.encode(),b.encode()
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          assert len(s)==8793369
+          assert hashlib.sha256(s).hexdigest()=='7ada3c4f47b882f140ff7155e54265e720c47c2b07acd63af5ab31e6096df2cd'
+          assert hashlib.sha1(b'blob '+str(len(s)).encode()+b'\0'+s).hexdigest()=='97b7d617c8d9c8fa4272c7433ddad46391271ad7'
+          p.write_bytes(s)
+          q=Path('CHANGELOG.md')
+          q.write_bytes("## 222-M180 GUARD CONTACT — 2026-12-23 JST\nBase main a8ef0b85ade88b20bdeca3f744d182d798b8e9e3; base index f3d4ed6a25e44723fd025d8df3308150aec5e30d.\nExact candidate 8,793,369 bytes; SHA-256 7ada3c4f47b882f140ff7155e54265e720c47c2b07acd63af5ab31e6096df2cd; Git blob 97b7d617c8d9c8fa4272c7433ddad46391271ad7.\n- Single blocked mid-range hand strikes: bounded final IK pass towards the live guard contact mark, restricted to the impact beat and small residual errors. Preserve receiver pose, feet, root, opposite arm, damage and timing. Excludes clean hits, feints, misses, kicks, exchanges and mat. Existing M179 retained.\n- Chromium fixture with actual rig: 378 cases, 324 corrected, 54 unchanged, 1,512 exclusions unchanged. Corrected fixture aggregate normalized distance 1544.72 to 960.43; not a video quality metric. 167 scripts parse, embedded image strings identical.\n- Exact candidate Chromium set_content with memory localStorage: new registration and League > auto Kanzaki fight, 1x to 4x; 390x844 KO/TKO 24s HP85/ST59, no page errors, week 1 and official 0/0/0 preserved; live screenshot inspected. 320x568 KO/TKO 17s HP97/ST69. First match correction did not activate; no live correction proof or synchronized A/B. Native save, iPhone, injury, official weigh-in not verified.\n- V242 absent from mounted files and targeted conversation/Library search; archive/transfer refs 404. Pinned helper identified by Git blob, not executed without original. Original bytes/SHA unknown, zero parts, not integrated. Direct large blob failed h2; isolated workflow reconstructs and verifies candidate. Pages confirmation separate.\n\n".encode()+q.read_bytes())
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "Verify M180 exact candidate"
+          git push origin HEAD:refs/heads/candidate/222-M180
