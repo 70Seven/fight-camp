@@ -1,0 +1,86 @@
+name: Reconstruct and publish tested M168
+on:
+  push:
+    branches: ['candidate/222-M168']
+    paths: ['.github/workflows/publish-m168.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct exact tested candidate and publish without force
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 09e8267a904697bace9c088c052a8123b4f87f11
+          cat >/tmp/edits.json <<'EDITS'
+          [{"old":"  const post=pose(old,-.42,-18,214,[[[128,700],[167,569]],[[302,237],[303,335]]],[[[186,710],[203,530]],[[382,704],[348,559]]],.09);\n  const crouch=pose(p,.26,-6,117,[[[222,225],[177,305]],[[337,196],[326,286]]],[[[107,701],[151,580]],[[356,695],[355,574]]],-.10);\n  const up=pose(p,.04,-9,25,guard,standing,-.025);","new":"  // M168: separate seated brace, hip lift and foot recovery. Keep one hand\n  // and the forward foot low until the rear leg is underneath the pelvis.\n  const post=pose(old,-.66,-23,238,[[[103,710],[137,592]],[[279,315],[281,411]]],[[[184,711],[207,545]],[[350,705],[340,567]]],.10);\n  const lift=pose(old,-.27,-30,176,[[[101,711],[135,583]],[[299,252],[293,354]]],[[[142,666],[185,570]],[[350,705],[330,553]]],.065);\n  const crouch=pose(p,.28,-16,132,[[[175,503],[154,392]],[[329,207],[322,301]]],[[[104,701],[149,599]],[[355,705],[337,577]]],-.075);\n  const guardSet=pose(p,.15,-10,69,[[[222,241],[169,324]],[[330,177],[329,264]]],[[[104,701],[152,568]],[[365,693],[348,560]]],-.045);\n  const up=pose(p,.035,-7,19,guard,standing,-.025);"},{"old":"stats.rise++;return a?path([[0,old],[.28,post],[.63,crouch],[.85,up],[1,p]],t):path([[0,old],[.28,other],[.66,crouch],[1,p]],t);","new":"stats.rise++;if(a)stats.riseBrace168=(stats.riseBrace168||0)+1;return a?path([[0,old],[.23,post],[.42,lift],[.61,crouch],[.78,guardSet],[.92,up],[1,p]],t):path([[0,old],[.28,other],[.66,crouch],[1,p]],t);"},{"old":"const planted=gate(t,.108,.282,.335,.543),post=[123+f.p.dx,717];","new":"const planted=gate(t,.108,.23,.42,.61),post=[123+f.p.dx,717];"},{"old":"logo.textContent='222 M167';document.title='FIGHT CAMP — Ver.222-M167'","new":"logo.textContent='222 M168';document.title='FIGHT CAMP — Ver.222-M168'"},{"old":"tr?.kind87==='rise'?mix(groundGap113,gapFor113(b.range),smooth((blendT-.25)/.75))","new":"tr?.kind87==='rise'?mix(groundGap113,gapFor113(b.range),smooth((blendT-.10)/.90))+Math.min(.045,14*scale113/w)*smooth((blendT-.15)/.35)*(1-smooth((blendT-.64)/.36))"},{"old":"const release=authored(old,.53,-13,153,[[[235,410],[170,400]],[[326,365],[294,379]]],[[[118,707],[148,638]],[[364,701],[356,604]]],.06);","new":"const release=authored(old,.53,-23,153,[[[235,410],[170,400]],[[326,365],[294,379]]],[[[95,707],[134,638]],[[327,701],[326,604]]],.06);"},{"old":"const retreat=authored(p,-.13,-22,48,[[[230,198],[167,277]],[[318,175],[327,258]]],[[[87,702],[136,552]],[[342,697],[340,552]]],.04);","new":"const retreat=authored(p,-.13,-30,48,[[[230,198],[167,277]],[[318,175],[327,258]]],[[[76,702],[126,552]],[[324,697],[323,552]]],.04);"},{"old":"FIGHT CAMP V222-M167 — WEIGHT TRANSFER</title>","new":"FIGHT CAMP V222-M168 — TECHNICAL RISE</title>"}]
+          EDITS
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          for e in json.loads(Path('/tmp/edits.json').read_text()):
+              assert s.count(e['old']) == 1
+              s=s.replace(e['old'],e['new'])
+          p.write_bytes(s.encode('utf-8'))
+          PY
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 8fd0a10f13e701835db4492897ae29e403d030b117d91bce42b37ec7b6fcd4bf
+          test "$(git hash-object index.html)" = 4aca1256a5ff9c3a9d7878d1ec19583e46f02d50
+          test "$(wc -c < index.html)" -eq 8067644
+          cp index.html /tmp/mma-career-v222-M168.html
+          cp index.html mma-career-v222-M168.html
+          git restore index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M168.html
+          git commit -m 'Archive exact tested M168'
+          git push origin HEAD:refs/heads/candidate/222-M168
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = dd9b101e5241d2aa5cab194a796063663d3ddf11
+          git switch --detach dd9b101e5241d2aa5cab194a796063663d3ddf11
+          cp /tmp/mma-career-v222-M168.html index.html
+          cat >/tmp/notes <<'NOTES'
+          ## 222-M168 TECHNICAL RISE — 2026-12-22 JST
+          Base main dd9b101e5241d2aa5cab194a796063663d3ddf11, index 09e8267a904697bace9c088c052a8123b4f87f11.
+          Exact tested candidate 8067644 bytes / SHA-256 8fd0a10f13e701835db4492897ae29e403d030b117d91bce42b37ec7b6fcd4bf / Git blob 4aca1256a5ff9c3a9d7878d1ec19583e46f02d50.
+          - Re-author the lower athlete's seated brace, hip lift, foot recovery and guard return plus earlier disengagement of the upper athlete. Coordinate root gap and existing post duration. Preserve transition endpoints, action duration, combat rules, save schema and 76 embedded images. 165 scripts compile.
+          - First prototype rejected after fixed-clock leg-proximity penalty worsened. Revised version compared at identical 55-frame render clock over the 890 ms transition in Chromium: sum of projected inter-athlete ankle/knee proximity penalty for phases .2–.8 fell 3639.4381 to 3105.8071 (14.66%). One sample per version, not a visual quality score; some interleaving and apparent floating remain. No measured performance benchmark.
+          - Final exact HTML Chromium normal 390x844, bottom escape: controlled first successful stand (RNG .01, simulation clock stopped briefly during observation), then normal AUTO4x KO/TKO 17s HP97 ST57 mission1/1, 17 new lower pose passes. Normal 320x568 top drill: same controlled stand, opposing lower fighter 39 new pose passes, KO/TKO 22s HP100 ST48, mission2/8 (not cleared). Reduced 320x568 escape: successful stand transition skipped in reduced mode, AUTO4x KO/TKO 20s HP100 ST47 mission1/1. All three complete with career/save unchanged and zero page errors; native navigation blocked, memory-emulated storage only. Parallel test timed out; independent final retries completed. Old-save boot, official fight, weigh-in, injury, succession and physical iPhone not retested.
+          - V242 original not found in mounted files or targeted library search; archive/transfer branch queries empty. Original size/hash unknown; zero transferred parts; not integrated. Pinned helper blob fetched, not executed. Public web/DNS inaccessible; verify Pages independently.
+          
+          NOTES
+          cat /tmp/notes CHANGELOG.md > /tmp/new-changelog
+          mv /tmp/new-changelog CHANGELOG.md
+          git add index.html CHANGELOG.md
+          git commit -m '222-M168: staged technical rise and disengagement'
+          git push origin HEAD:refs/heads/main
+          echo "MAIN $(git rev-parse HEAD) BLOB $(git hash-object index.html)"
+          
+      - name: Verify actual GitHub Pages bytes
+        run: |
+          set -euo pipefail
+          target=$(mktemp)
+          for i in $(seq 1 18); do
+            if curl --fail --location --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://70seven.github.io/fight-camp/?verify=M168-$i-$(date +%s)" -o "$target"; then
+              actual=$(sha256sum "$target" | cut -d' ' -f1)
+              if [ "$actual" = "8fd0a10f13e701835db4492897ae29e403d030b117d91bce42b37ec7b6fcd4bf" ]; then
+                test "$(wc -c < "$target")" -eq 8067644
+                test "$(git hash-object "$target")" = 4aca1256a5ff9c3a9d7878d1ec19583e46f02d50
+                git fetch origin candidate/222-M168
+                git switch --detach origin/candidate/222-M168
+                printf 'Verified UTC %s\nSHA-256 %s\nGit blob %s\nBytes %s\nURL https://70seven.github.io/fight-camp/\n' "$(date -u +%FT%TZ)" "$actual" "$(git hash-object "$target")" "$(wc -c < "$target")" > PAGES-M168-verified.txt
+                cat PAGES-M168-verified.txt
+                git add PAGES-M168-verified.txt
+                git commit -m 'Record verified M168 Pages bytes'
+                git push origin HEAD:refs/heads/candidate/222-M168
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          exit 1
