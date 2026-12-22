@@ -9547,6 +9547,39 @@ function alignM6(fs,b,sc){
    for(let i=0;i<hits.length;i++){tallyM8.before+=priorErrors[i]/sc;tallyM8.after+=finalErrors[i]/sc}
  }
 
+// M179: limit residual penetration on a single clean standing punch.
+// Use the live cheek plane only as a one-way ceiling; never chase a retreating
+// head, alter the contact clock, or move the torso/support feet.
+function cheekLimit179(p,t,until,penetration,sc){
+ const w=gate(p,t-.045,t+.012,until+.068,until+.19);
+ const excess=Math.max(0,penetration-.55*sc);
+ return Math.min(3.2*sc,excess)*step(excess/sc,0,1.8)*w;
+}
+const tallyM179={eligible:0,adjusted:0,rejected:0,before:0,after:0};
+function cheekClear179(fs,b,sc,dt){
+ if(view.rm||view.tr||view.end||!scene.inStand7||view.duel21||b.range!==1||view.struck.length!==1||!(sc>0&&dt>0&&dt<=100))return;
+ const {q,t}=view.struck[0];
+ if(q.feint||q.avoid||q.blocked||!q.hit||q.leggy||t.extension<.55)return;
+ const a=fs[q.i],v=fs[1-q.i],j=q.hand,l=limb(a,j,b,sc),goal=target7(q,v,b,sc);
+ // Do not correct an off-height glove or a strike far from the cheek.
+ if(Math.abs(l.tipWorld[1]-goal[1])>5*sc)return;
+ const pen=(l.tipWorld[0]-goal[0])*a.dir;
+ const retreat=cheekLimit179(t.p,t.t,t.until,pen,sc);
+ if(!(retreat>.015*sc))return;
+ tallyM179.eligible++;
+ const old=a.p.arms[j],prior=scene.last?.[q.i]&&limb(scene.last[q.i],j,b,sc);
+ for(const factor of [1,.5,.25]){
+   arm(a.p,j,loc(a,b,sc,shift(l.tipWorld,-a.dir*retreat*factor,0)));
+   const n=limb(a,j,b,sc),after=(n.tipWorld[0]-goal[0])*a.dir;
+   const smooth=!prior||(D(n.tipWorld,prior.tipWorld)<=D(l.tipWorld,prior.tipWorld)+1.1*sc&&D(n.midWorld,prior.midWorld)<=D(l.midWorld,prior.midWorld)+1.1*sc);
+   if(smooth&&Number.isFinite(after)&&after>=-.25*sc&&after+.015*sc<pen&&D(n.tipWorld,l.tipWorld)<=3.3*sc&&D(n.midWorld,l.midWorld)<=3.3*sc){
+     tallyM179.adjusted++;tallyM179.before+=pen/sc;tallyM179.after+=after/sc;return;
+   }
+   a.p.arms[j]=old;
+ }
+ tallyM179.rejected++;
+}
+window.ringsideCheekM179={diagnostics:()=>({...tallyM179})};
 function sampleStrikeM5(a,q,t,b,sc){
  const {k,act}=q,p=t.p,knee=k==='knee',lower=knee||k==='kick'||k==='highkick',j=lower||k==='jab'?1:0;
  const l=limb(a,j,b,sc,lower),tip=knee?l.midWorld:l.tipWorld;
@@ -12740,6 +12773,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
      if(Number.isFinite(err)){tallyM89.finalSamples++;tallyM89.finalError+=err;tallyM114.finalCount[1]++;tallyM114.finalError[1]+=err;}
    }
    exchangeContact149(fs,b,sc,dt);
+   cheekClear179(fs,b,sc,dt);
    for(const {q,t} of view.struck)sampleStrikeM5(fs[q.i],q,t,b,sc);
    scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;
    stats.frames++;
@@ -12957,8 +12991,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M178';
- document.title='FIGHT CAMP — Ver.222-M178';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M179';
+ document.title='FIGHT CAMP — Ver.222-M179';
 })();
 </script>
 

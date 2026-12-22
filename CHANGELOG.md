@@ -1,3 +1,11 @@
+## 222-M179 CHEEK CLEARANCE — 2026-12-23 JST
+Base main 91286434568d9c6bf9826af12b1c6f542993440e; base index 379b29d6236d264dcf068b91b15bb2a8e4cc0353.
+Exact candidate 8,791,313 bytes; SHA-256 d49a010feb386849014e2d1b1480829354ed5b5d48fb89bf0e7ee3d0967a89e7; Git blob f3d4ed6a25e44723fd025d8df3308150aec5e30d.
+- Single clean mid-range punches only: a bounded one-way final IK adjustment reduces residual cheek-plane penetration, never chases the target; reject unstable motion. No timing, damage, AI, support foot, mat, save or image changes.
+- 163,620 numeric envelope samples passed; browser fixture using actual rig/IK on both sides, both hands, three scales and exclusions: 300 cases, 36 corrected, 264 unchanged. Aggregate normalized penetration 144.0 to 116.97 on corrected fixtures. 167 scripts parse and image strings unchanged.
+- Exact candidate Chromium set_content, memory localStorage: 390x844 and 320x568 registration and League > automatic Kanzaki fight, 1x to 4x; both KO/TKO 18s, HP98/ST69 and HP100/ST54; zero page errors, week 1 and record 0/0/0 maintained. Live screenshot inspected. Correction did not activate in these two fights; no visual A/B or iPhone/native storage/official weigh-in/injury tests.
+- V242 original absent from mounted files and targeted file search; archive and transfer refs 404. Pinned helper located at matching Git blob, not executed; original bytes/SHA unknown, zero parts transferred, not integrated. Large blob request failed h2; isolated workflow verifies candidate before promotion. Pages confirmation separate.
+
 ## 222-M178 ELBOW ARC — 2026-12-23 JST
 Base main e6f1cdbfffbe83eeee2e86e0d59c414cacacd484; base index 2e30ea4c6643a4d2b5feae6ce674fca24753b199.
 Exact candidate 8,789,427 bytes; SHA-256 ce06e25dc69d6ee4d9445f8ac55fa8436d00e5f8f87cc4d21d722db5f7659a35; Git blob 379b29d6236d264dcf068b91b15bb2a8e4cc0353.
