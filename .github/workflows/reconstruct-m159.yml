@@ -1,0 +1,42 @@
+name: Reconstruct M159
+on:
+  push:
+    branches: ['candidate/222-M159']
+    paths: ['.github/workflows/reconstruct-m159.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify and reconstruct candidate
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          base='3a0263d52f8e1f1cc1021e7bd19e666023684046'
+          def git(*args): return subprocess.check_output(['git',*args])
+          data=git('show',base+':index.html')
+          assert len(data)==8058371
+          assert hashlib.sha256(data).hexdigest()=='41e0679f542d6237d6aeea9f35e5e402900248f2a43b4358d4896223590c78ef'
+          patches=json.loads(r'''[["FIGHT CAMP V222-M158 — CONTACT LIGHTING","FIGHT CAMP V222-M159 — PLANTED POWER"],["function mount(fs,live,b,sc,now,weight,preview=false){","// M159: load the rider over the planted knees, then release the torso into\n// the existing contact pose. Both legs are re-solved, not translated with the\n// chest. The original hit pose and timing remain the authority.\nconst tallyM159={attempts:0,accepted:0,player:0,enemy:0,load:0,recovery:0,peakHip:0,peakShoulder:0,maxFootDrift:0};\nwindow.ringsideMotionM159={diagnostics:()=>({...tallyM159})};\nfunction poundLoad159(a,b,sc,p,c,preview){\n if(view.tr||view.end||view.rm||!(sc>0))return;\n const load=gate(p,.035,.155,Math.max(.16,c-.24),Math.max(.25,c-.10));\n const recovery=gate(p,c+.105,Math.min(.83,c+.23),.85,.99);\n if(load+recovery<.005)return;\n const base=captureActor(a),hip=world(base,b,sc,rot(base.p,R.hip)),shoulder=world(base,b,sc,sh(base.p,0));\n const feet=[0,1].map(j=>limb(base,j,b,sc,true));\n if(!preview)tallyM159.attempts++;\n for(const gain of [1,.65,.35]){\n   const q=captureActor(base),w=gain;\n   // Pull the pelvis back and lower it while coiling the shoulders. Recovery\n   // sits back more gently, without a second artificial windup.\n   q.p.dx-=w*(23*load+12*recovery);q.p.dy+=w*(13*load+8*recovery);\n   q.p.angle-=w*(.13*load+.065*recovery);q.p.headTurn+=w*(.042*load+.025*recovery);\n   const joints=[0,1].map(j=>limb(q,j,b,sc,true));\n   const drift=Math.max(...joints.map((l,j)=>D(l.tipWorld,feet[j].tipWorld)/sc));\n   const valid=joints.every((l,j)=>[...l.mid,...l.tip].every(Number.isFinite)&&l.mid[1]<=Math.max(764,feet[j].mid[1])&&D(l.tip,q.p.legs[j].target)<=Math.max(12,D(feet[j].tip,base.p.legs[j].target)+1));\n   const h=world(q,b,sc,rot(q.p,R.hip)),shd=world(q,b,sc,sh(q.p,0));\n   if(!valid||!Number.isFinite(drift)||drift>.65||h[1]>hip[1]+2.6*sc)continue;\n   a.p=q.p;\n   if(!preview){tallyM159.accepted++;tallyM159[a.i?'enemy':'player']++;tallyM159[load>recovery?'load':'recovery']++;tallyM159.peakHip=Math.max(tallyM159.peakHip,D(h,hip)/sc);tallyM159.peakShoulder=Math.max(tallyM159.peakShoulder,D(shd,shoulder)/sc);tallyM159.maxFootDrift=Math.max(tallyM159.maxFootDrift,drift);}\n   return;\n }\n}\nfunction mount(fs,live,b,sc,now,weight,preview=false){"],[" matSupport66(leader,v,b,sc,weight,now,preview);\n const d=a.dir;"," matSupport66(leader,v,b,sc,weight,now,preview);\n if(hit&&weight>.99&&view.support66?.top===a.i)poundLoad159(leader,b,sc,p,c,preview);\n const d=a.dir;"],["logo.textContent='222 M158';document.title='FIGHT CAMP — Ver.222-M158'","logo.textContent='222 M159';document.title='FIGHT CAMP — Ver.222-M159'"]]''')
+          for a,b in patches:
+              a,b=a.encode(),b.encode()
+              assert data.count(a)==1
+              data=data.replace(a,b)
+          assert len(data)==8060486
+          assert hashlib.sha256(data).hexdigest()=='37c6682d0ec5a345ed6c1823d92690ccb9d2802da158023b3654fef572931879'
+          assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()=='3bffc31d5b0361b74d3f7456b38aca0e6cc3f47f'
+          Path('mma-career-v222-M159.html').write_bytes(data)
+          Path('M159-reconstruction.txt').write_text('Base commit: '+base+'\nCandidate bytes: '+str(len(data))+'\nSHA-256: '+hashlib.sha256(data).hexdigest()+'\nGit blob: 3bffc31d5b0361b74d3f7456b38aca0e6cc3f47f\n')
+          PY
+          cat M159-reconstruction.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M159.html M159-reconstruction.txt
+          git commit -m 'Archive exact locally tested M159 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M159
