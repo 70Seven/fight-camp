@@ -1,0 +1,35 @@
+name: Reconstruct M162 tested candidate
+on:
+  push:
+    branches: ['candidate/222-M162']
+    paths: ['.github/workflows/reconstruct-m162.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify exact candidate
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          raw=Path('index.html').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='87687219484d26c0791166d0207495b9c5d603bcbef96076c5b0ad54d8c61508'
+          s=raw.decode()
+          changes=[["V222-M161 — LOADED ARC","V222-M162 — HAMMER ARC"],["'222 M161';document.title='FIGHT CAMP — Ver.222-M161'","'222 M162';document.title='FIGHT CAMP — Ver.222-M162'"],["r.dx=2-7*near+12*ext;r.root=0;r.headTurn=-.118+.032*ext;r.turnM1=37*ext;","r.dx=2-7*near+12*ext;r.root=0;r.headTurn=-.118+.032*ext;r.turnM1=37*ext;\n // M162: wind-up turns the striking shoulder away from the target while the\n // existing mat-support solver keeps the base planted. Fade before contact.\n const coil162=hit&&!view.rm&&!view.tr&&!view.end?gate(p,.012,.145,.205,Math.max(.22,c-.065)):0;\n r.angle-=.10*coil162;r.turnM1-=26*coil162;"],[" // M161: a readable raised elbow and fist chamber before the downward arc.\n // Keep the existing contact and recovery targets authoritative. The elbow\n // hint stays on its authored side, so the arm never flips at extension.\n const chamber=hit&&!view.rm&&!view.tr&&!view.end?gate(p,.015,.12,.21,Math.max(.24,c-.075)):0;\n const raised=shift(shoulder,d*(16-22*chamber)*sc,(-9-24*chamber)*sc);"," // M162: author a single continuous high chamber -> downward arc.\n // The idle, reduced motion, transition and contact targets stay unchanged.\n const raised=shift(shoulder,16*d*sc,-9*sc);"],[" reach(leader,0,P(P(ready,raised,near),goal,ext),b,sc,1);"," const legacyAim162=P(P(ready,raised,near),goal,ext);\n let aim162=legacyAim162;\n if(hit&&!view.rm&&!view.tr&&!view.end&&p<c-.025){\n   const lift162=S(C((p-.012)/.145));\n   const fall162=S(C((p-.18)/Math.max(.025,c-.205)));\n   const high162=shift(shoulder,-d*23*sc,-48*sc);\n   const highArc162=P(P(ready,high162,lift162),goal,fall162);\n   const fade162=1-S(C((p-(c-.11))/.085));\n   aim162=P(legacyAim162,highArc162,fade162*lift162);\n }\n reach(leader,0,aim162,b,sc,1);"]]
+          for old,new in changes:
+              assert s.count(old)==1
+              s=s.replace(old,new,1)
+          raw=s.encode()
+          assert len(raw)==8062711
+          assert hashlib.sha256(raw).hexdigest()=='b8aba4f93cca0a8537f1b63814534d1cee94c03f002ab442b577581e72d74065'
+          Path('mma-career-v222-M162.html').write_bytes(raw)
+          PY
+          test "$(git hash-object mma-career-v222-M162.html)" = "e7993189b61716ee9a4ec652b0b393c46e1c75f6"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M162.html
+          git commit -m 'Archive exact tested M162 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M162
