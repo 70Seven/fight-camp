@@ -1,3 +1,10 @@
+## 222-M175 PUNCH RETURN — 2026-12-23 JST
+Base main ecb0e46e7773e7ce6fcb72318253ca729b2a8e7f; base index 63df90645db4267020940f7807fdc448cbd70460.
+Exact candidate 8,786,997 bytes; SHA-256 159d0eb4519d2166790e918ba8f73857c9a8ba993914b65d36dbc8b37a85ec34; Git blob c8716694a63fabeaeb927cab7f2a45ba908093e4.
+- In strike7 only, after protected contact dwell blend the punching glove toward a compact guard lane in the current neck/shoulder frame; reduce reach and downward arc during mid-retraction, then fade back into the live guard. Applies to upright non-feint punches, including exchanges. Before contact and after recovery the original trajectory is retained. No hit, damage, action clock, kicks, ground logic, save schema or embedded image data changed.
+- All 167 inline scripts parse. Chromium using exact candidate with set_content and memory-backed storage: new registrations, League > rival auto bout versus 神崎 蓮, speed 1x then 4x, 390x844 KO/TKO victory at 30s (HP94 ST71), 320x568 victory at 22s (HP100 ST73), no page errors; week 1 and official record unchanged. Live 390x844 screenshot inspected. Native file navigation blocked by administrator policy; separate M174 save reload attempt timed out and was not verified. No controlled per-strike A/B video, iPhone hardware, official weigh-in, injury or long-term test this run.
+- V242 original absent from mounted directory and targeted conversation/Library search; archive and transfer refs 404. Pinned fc_delta.py fetched but not executed without original. Original size/SHA unknown, zero transferred parts, not integrated. Large direct create_blob failed h2; isolated candidate workflow 51136959892 reproduced exact SHA-256 and Git blob on candidate/222-M175. Public Pages verification separate.
+
 ## 222-M174 GUARD RECOVERY — 2026-12-23 JST
 Base main 4402f811d138ba9d47ba9ec054a1cf26c8219040; base index 036ead089072ae959aa9c25f6cccc4cad0168bf3.
 Exact candidate 8,786,569 bytes; SHA-256 59f2e1529ed20cdc6db73136d6fe70f30f16e1af323a47b66228872cae2fc3d7; Git blob 63df90645db4267020940f7807fdc448cbd70460.
