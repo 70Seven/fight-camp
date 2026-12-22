@@ -1,0 +1,36 @@
+name: Reconstruct verified M176 candidate
+on:
+  push:
+    branches: [candidate/222-M176]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    if: github.ref == 'refs/heads/candidate/222-M176'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply exact checked patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='159d0eb4519d2166790e918ba8f73857c9a8ba993914b65d36dbc8b37a85ec34'
+          s=raw.decode('utf-8')
+          pairs=[["function standing7(fs,b,sc,now,live,dt,target){","// M176: a punch-to-punch handoff must inherit a rendered post-contact pose,\n// not a fixed phase band. Late returns also use the planted-foot-safe mixer.\nfunction comboWindow176(old,q,now,lastTime,dt,speed){\n if(!old||!q||old===q||old.leggy||q.leggy||old.feint||q.feint||!(dt>0&&dt<=100)||!Number.isFinite(lastTime))return false;\n const prior=old.act,shown=(lastTime-prior.t)/prior.d,elapsed=(now-prior.t)/prior.d;\n const dwell=(old.avoid?3:old.style[4])/(prior.d*Math.sqrt(speed||1));\n return shown>=prior.contact+dwell&&elapsed<.94&&now>=q.act.t&&now<q.act.t+q.act.d*(q.act.contact-.06);\n}\nfunction standing7(fs,b,sc,now,live,dt,target){"],["     const priorPhase=old?phase7(old.act,now):0;\n     const combo=q&&old&&q!==old&&!q.leggy&&!old.leggy&&!q.feint&&!old.feint&&!enter&&priorPhase>=.47&&priorPhase<=.78;\n     const start=now-((combo||reply)?Math.min(8,Math.max(0,dt)*.5):Math.min(16,dt));","     const combo=!enter&&b.range<2&&!view.tr&&!view.end&&comboWindow176(old,q,now,scene.lastTime,dt,b.speed34||1);\n     // The first observed combo frame starts from the last displayed posture,\n     // not a backdated blend that can already have skipped half the recovery.\n     const start=combo?now:now-(reply?Math.min(8,Math.max(0,dt)*.5):Math.min(16,dt));"],["logo.textContent='222 M175'","logo.textContent='222 M176'"],["Ver.222-M175","Ver.222-M176"]]
+          for old,new in pairs:
+              assert s.count(old)==1
+              s=s.replace(old,new)
+          out=s.encode('utf-8')
+          assert len(out)==8787695
+          assert hashlib.sha256(out).hexdigest()=='b8c815c665198abbdedf0934c5f827dccef77d6ed656e5f88262fee56df04828'
+          p.write_bytes(out)
+          PY
+          test "$(git hash-object index.html)" = 0ffb88aea7e65ca2c1a4697539f5d73454f0f395
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Reconstruct byte-verified 222-M176 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M176
