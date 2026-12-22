@@ -1,0 +1,42 @@
+name: Reconstruct M158
+on:
+  push:
+    branches: ['candidate/222-M158']
+    paths: ['.github/workflows/reconstruct-m158.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify and reconstruct candidate
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          base='084299fe350ee2caffad38d7a656740e7b9197ba'
+          def git(*args): return subprocess.check_output(['git',*args])
+          data=git('show',base+':index.html')
+          assert len(data)==8055234
+          assert hashlib.sha256(data).hexdigest()=='e83a97d84bc6e7f6f7984a9f72ae3d90a615030458b24d6c2792c7123c997833'
+          patches=json.loads(r'''[["function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearArm=true,farDistal=true){","// M158: depth-aware soft contact lighting on the lower athlete, not the floor.\n// Draw on a single reusable cropped torso canvas; source alpha masks all light.\nconst tallyM158={frames:0,patches:0,player:0,enemy:0,maxOpacity:0};\nlet contactCanvas158=null;\nfunction contactTorso158(ctx,f,asset,b,sc,pivot,n,turn){\n if(view.rm||view.end||view.tr||view.pair||b.range!==3||view.mount61==null||view.mount61===f.i||!view.support66||view.support66.bottom!==f.i)return;\n const rider=view.fs[view.mount61];if(!rider||!rider.top)return;\n const m=pieces.chest,stretch=D(pivot,n)/D(R.hip,R.neck);\n if(!(stretch>.1&&Number.isFinite(stretch)))return;\n // Inverse of orient(): first undo rotation and longitudinal stretch in its\n // own axis, then the original atlas hip-neck angle and optional width turn.\n const u=A(pivot,n),v=A(R.hip,R.neck),width=turn>.001?1-.13*turn:1;\n if(!(width>.5))return;\n const toAtlas=w=>{const q=loc(f,b,sc,w),dx=q[0]-pivot[0],dy=q[1]-pivot[1];\n   const x=(dx*Math.cos(u)+dy*Math.sin(u))/stretch,y=-dx*Math.sin(u)+dy*Math.cos(u);\n   return [256+(R.hip[0]+x*Math.cos(v)-y*Math.sin(v)-256)/width,R.hip[1]+x*Math.sin(v)+y*Math.cos(v)];};\n const hip=world(rider,b,sc,rot(rider.p,R.hip)),neck=world(rider,b,sc,rot(rider.p,R.neck));\n const [far,near]=[1,0].map(j=>limb(rider,j,b,sc,true));\n const patches=[[hip,66,41,.34],[P(world(rider,b,sc,near.origin),near.midWorld,.57),54,31,.29],[P(world(rider,b,sc,far.origin),far.midWorld,.54),46,30,.21],[P(hip,neck,.23),46,35,.16]];\n const accepted=[];\n for(const [w,rx,ry,alpha] of patches){const q=toAtlas(w);if(!q.every(Number.isFinite))continue;\n   // Keep the head and shoulders clear. Shadows fade as a limb moves away\n   // from the interior of the receiver's body, rather than popping at a threshold.\n   const weight=gate(q[0],132,185,315,372)*gate(q[1],145,205,428,505);\n   if(weight>.015)accepted.push({q,rx,ry,a:alpha*weight});}\n if(!accepted.length)return;\n if(!contactCanvas158){contactCanvas158=document.createElement('canvas');contactCanvas158.width=m[2];contactCanvas158.height=m[3];}\n const g=contactCanvas158.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,m[2],m[3]);\n // Paint soft warm/cool ambient occlusion, clipped by the atlas alpha. The\n // original underlying texture, silhouette and all limb depth passes remain.\n for(const {q,rx,ry,a} of accepted){g.save();g.translate(q[0]-m[4],q[1]-m[5]);g.scale(rx,ry);\n   const light=g.createRadialGradient(0,0,0,0,0,1);\n   light.addColorStop(0,'rgba(19,12,14,'+a+')');light.addColorStop(.42,'rgba(28,18,19,'+a*.68+')');light.addColorStop(1,'rgba(28,18,19,0)');\n   g.fillStyle=light;g.fillRect(-1,-1,2,2);g.restore();tallyM158.patches++;tallyM158.maxOpacity=Math.max(tallyM158.maxOpacity,a);}\n g.globalCompositeOperation='destination-in';g.drawImage(asset.im,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);g.globalCompositeOperation='source-over';\n ctx.drawImage(contactCanvas158,m[4],m[5]);tallyM158.frames++;tallyM158[f.i?'enemy':'player']++;\n}\nwindow.ringsideMotionM158={diagnostics:()=>({...tallyM158})};\nfunction renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearArm=true,farDistal=true){"],["   cut('chest');ctx.restore()\n }\n if(layer===1)","   cut('chest');contactTorso158(ctx,f,asset,b,sc,pivot,n,turn);ctx.restore()\n }\n if(layer===1)"],["222-M157 — MAT CONTACT","222-M158 — CONTACT LIGHTING"],["222 M157","222 M158"],["Ver.222-M157","Ver.222-M158"]]''')
+          for i,(a,b) in enumerate(patches):
+              a,b=a.encode(),b.encode()
+              assert data.count(a)==1 if i<2 else data.count(a)>0
+              data=data.replace(a,b)
+          assert len(data)==8058371
+          assert hashlib.sha256(data).hexdigest()=='41e0679f542d6237d6aeea9f35e5e402900248f2a43b4358d4896223590c78ef'
+          assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()=='bea531915b1635fda6799d60ffbab9e66efd5f60'
+          Path('mma-career-v222-M158.html').write_bytes(data)
+          Path('M158-reconstruction.txt').write_text('Base commit: '+base+'\nBase tree: '+git('rev-parse',base+'^{tree}').decode()+'Candidate bytes: '+str(len(data))+'\nSHA-256: '+hashlib.sha256(data).hexdigest()+'\nGit blob: bea531915b1635fda6799d60ffbab9e66efd5f60\n')
+          PY
+          cat M158-reconstruction.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mma-career-v222-M158.html M158-reconstruction.txt
+          git commit -m 'Archive exact locally tested M158 candidate'
+          git push origin HEAD:refs/heads/candidate/222-M158
