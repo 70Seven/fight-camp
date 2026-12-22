@@ -1,0 +1,40 @@
+name: Reconstruct verified 222-M179
+on:
+  push:
+    branches: ['build/222-M179']
+permissions:
+  contents: write
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '91286434568d9c6bf9826af12b1c6f542993440e'
+      - name: Reconstruct and verify exact tested bytes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='ce06e25dc69d6ee4d9445f8ac55fa8436d00e5f8f87cc4d21d722db5f7659a35'
+          s=raw.decode('utf-8')
+          for a,b in json.loads("[[\"function sampleStrikeM5(a,q,t,b,sc){\",\"// M179: limit residual penetration on a single clean standing punch.\\n// Use the live cheek plane only as a one-way ceiling; never chase a retreating\\n// head, alter the contact clock, or move the torso/support feet.\\nfunction cheekLimit179(p,t,until,penetration,sc){\\n const w=gate(p,t-.045,t+.012,until+.068,until+.19);\\n const excess=Math.max(0,penetration-.55*sc);\\n return Math.min(3.2*sc,excess)*step(excess/sc,0,1.8)*w;\\n}\\nconst tallyM179={eligible:0,adjusted:0,rejected:0,before:0,after:0};\\nfunction cheekClear179(fs,b,sc,dt){\\n if(view.rm||view.tr||view.end||!scene.inStand7||view.duel21||b.range!==1||view.struck.length!==1||!(sc>0&&dt>0&&dt<=100))return;\\n const {q,t}=view.struck[0];\\n if(q.feint||q.avoid||q.blocked||!q.hit||q.leggy||t.extension<.55)return;\\n const a=fs[q.i],v=fs[1-q.i],j=q.hand,l=limb(a,j,b,sc),goal=target7(q,v,b,sc);\\n // Do not correct an off-height glove or a strike far from the cheek.\\n if(Math.abs(l.tipWorld[1]-goal[1])>5*sc)return;\\n const pen=(l.tipWorld[0]-goal[0])*a.dir;\\n const retreat=cheekLimit179(t.p,t.t,t.until,pen,sc);\\n if(!(retreat>.015*sc))return;\\n tallyM179.eligible++;\\n const old=a.p.arms[j],prior=scene.last?.[q.i]&&limb(scene.last[q.i],j,b,sc);\\n for(const factor of [1,.5,.25]){\\n   arm(a.p,j,loc(a,b,sc,shift(l.tipWorld,-a.dir*retreat*factor,0)));\\n   const n=limb(a,j,b,sc),after=(n.tipWorld[0]-goal[0])*a.dir;\\n   const smooth=!prior||(D(n.tipWorld,prior.tipWorld)<=D(l.tipWorld,prior.tipWorld)+1.1*sc&&D(n.midWorld,prior.midWorld)<=D(l.midWorld,prior.midWorld)+1.1*sc);\\n   if(smooth&&Number.isFinite(after)&&after>=-.25*sc&&after+.015*sc<pen&&D(n.tipWorld,l.tipWorld)<=3.3*sc&&D(n.midWorld,l.midWorld)<=3.3*sc){\\n     tallyM179.adjusted++;tallyM179.before+=pen/sc;tallyM179.after+=after/sc;return;\\n   }\\n   a.p.arms[j]=old;\\n }\\n tallyM179.rejected++;\\n}\\nwindow.ringsideCheekM179={diagnostics:()=>({...tallyM179})};\\nfunction sampleStrikeM5(a,q,t,b,sc){\"],[\"   exchangeContact149(fs,b,sc,dt);\\n\",\"   exchangeContact149(fs,b,sc,dt);\\n   cheekClear179(fs,b,sc,dt);\\n\"],[\"222-M178\",\"222-M179\"],[\"222 M178\",\"222 M179\"]]"):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          result=s.encode('utf-8')
+          assert len(result)==8791313
+          assert hashlib.sha256(result).hexdigest()=='d49a010feb386849014e2d1b1480829354ed5b5d48fb89bf0e7ee3d0967a89e7'
+          p.write_bytes(result)
+          log=Path('CHANGELOG.md')
+          entry="## 222-M179 CHEEK CLEARANCE — 2026-12-23 JST\nBase main 91286434568d9c6bf9826af12b1c6f542993440e; base index 379b29d6236d264dcf068b91b15bb2a8e4cc0353.\nExact candidate 8,791,313 bytes; SHA-256 d49a010feb386849014e2d1b1480829354ed5b5d48fb89bf0e7ee3d0967a89e7; Git blob f3d4ed6a25e44723fd025d8df3308150aec5e30d.\n- Single clean mid-range punches only: a bounded one-way final IK adjustment reduces residual cheek-plane penetration, never chases the target; reject unstable motion. No timing, damage, AI, support foot, mat, save or image changes.\n- 163,620 numeric envelope samples passed; browser fixture using actual rig/IK on both sides, both hands, three scales and exclusions: 300 cases, 36 corrected, 264 unchanged. Aggregate normalized penetration 144.0 to 116.97 on corrected fixtures. 167 scripts parse and image strings unchanged.\n- Exact candidate Chromium set_content, memory localStorage: 390x844 and 320x568 registration and League > automatic Kanzaki fight, 1x to 4x; both KO/TKO 18s, HP98/ST69 and HP100/ST54; zero page errors, week 1 and record 0/0/0 maintained. Live screenshot inspected. Correction did not activate in these two fights; no visual A/B or iPhone/native storage/official weigh-in/injury tests.\n- V242 original absent from mounted files and targeted file search; archive and transfer refs 404. Pinned helper located at matching Git blob, not executed; original bytes/SHA unknown, zero parts transferred, not integrated. Large blob request failed h2; isolated workflow verifies candidate before promotion. Pages confirmation separate.\n\n"
+          log.write_bytes(entry.encode('utf-8')+log.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = f3d4ed6a25e44723fd025d8df3308150aec5e30d
+          git config user.name "fight-camp development"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "222-M179 CHEEK CLEARANCE: bounded standing punch contact correction"
+          git push origin HEAD:refs/heads/candidate/222-M179
