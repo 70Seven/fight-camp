@@ -1,3 +1,11 @@
+## 222-M177 KINETIC CHAIN — 2026-12-23 JST
+Base main 60720c20ceed12f7dc729588faa23029509f0ff0; base index 0ffb88aea7e65ca2c1a4697539f5d73454f0f395.
+Exact candidate 8,788,572 bytes; SHA-256 c87e32432a6b6c32129b1504563e6de5128b6ac89855a022c794c301c08b6f70; Git blob 2e30ea4c6643a4d2b5feae6ce674fca24753b199.
+- In standing timing(), rear punch/counter hip rotation begins ahead of the shoulder and settles slightly later. Shoulder unloads earlier. Smoothly fade modifications before and after the protected contact window; lead jab, feint and kicks unchanged. No extension timing, contact/damage rules, AI, save schema or embedded image strings changed. Existing M176 handoffs and mat paths retained.
+- Extracted exact old/new timing solver: 576,576 phase samples across speeds 1/2/4, four durations, four contact phases, six moves and feint flags. Asserted finite bounded weights, exact equality of contact-window hip/shoulder and unchanged extension/load/clocks, exact equality for jab/kicks/feints. All 167 scripts parse; embedded image data identical.
+- Chromium exact candidate via set_content with memory-backed localStorage: new registrations, League > auto rival fight against 神崎 蓮, 1x then speed increases, 390x844 KO/TKO victory at 21s HP98 ST74, 320x568 victory at 24s HP98 ST65; no page errors, official record 0/0/0 and week 1 unchanged. Inspected live screenshot at 390x844. No controlled motion A/B video or live per-move branch instrumentation; iPhone hardware, native save reload, weigh-in, injury, long-term play not retested.
+- V242 original absent from mounted directory and targeted conversation/Library search; ver-242 branch search empty. Pinned fc_delta.py blob identified; not executed without original. Original bytes/SHA unknown, zero transferred parts, not integrated. Direct large blob request failed h2; isolated candidate workflow 51162913478 reconstructed and verified exact SHA-256 and Git blob; candidate remote index SHA matches. Pages verification separate.
+
 ## 222-M176 COMBO HANDOFF — 2026-12-23 JST
 Base main 3706847bed858c10952f236215a6fa6c3d061ad9; base index c8716694a63fabeaeb927cab7f2a45ba908093e4.
 Exact candidate 8,787,695 bytes; SHA-256 b8c815c665198abbdedf0934c5f827dccef77d6ed656e5f88262fee56df04828; Git blob 0ffb88aea7e65ca2c1a4697539f5d73454f0f395.
