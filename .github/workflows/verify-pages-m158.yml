@@ -1,0 +1,41 @@
+name: Verify M158 Pages
+on:
+  push:
+    branches: ['candidate/222-M158']
+    paths: ['.github/workflows/verify-pages-m158.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify published response
+        run: |
+          set -euo pipefail
+          expected=bea531915b1635fda6799d60ffbab9e66efd5f60
+          test "$(git hash-object mma-career-v222-M158.html)" = "$expected"
+          ok=0
+          for i in $(seq 1 18); do
+            if curl --fail --silent --show-error --location --max-time 15 "https://70seven.github.io/fight-camp/?v=222-M158&attempt=$i" -o /tmp/m158-published.html && cmp -s /tmp/m158-published.html mma-career-v222-M158.html; then
+              ok=1
+              break
+            fi
+            sleep 5
+          done
+          test "$ok" = 1
+          {
+            echo "UTC: $(date -u +%FT%TZ)"
+            echo "URL: https://70seven.github.io/fight-camp/"
+            echo "HTTP: successful (curl --fail); exact cmp"
+            echo "Bytes: $(wc -c < /tmp/m158-published.html)"
+            echo "SHA-256: $(sha256sum /tmp/m158-published.html | cut -d' ' -f1)"
+            echo "Git blob: $(git hash-object /tmp/m158-published.html)"
+          } > PAGES-M158-verified.txt
+          cat PAGES-M158-verified.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add PAGES-M158-verified.txt
+          git commit -m 'Record exact M158 Pages response'
+          git push origin HEAD:refs/heads/candidate/222-M158
