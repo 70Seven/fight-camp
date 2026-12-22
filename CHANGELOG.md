@@ -1,3 +1,11 @@
+## 222-M159 PLANTED POWER — 2026-12-22 JST
+Base main 3a0263d52f8e1f1cc1021e7bd19e666023684046 / index bea531915b1635fda6799d60ffbab9e66efd5f60.
+Exact candidate 8,060,486 bytes / SHA-256 37c6682d0ec5a345ed6c1823d92690ccb9d2802da158023b3654fef572931879 / Git blob 3bffc31d5b0361b74d3f7456b38aca0e6cc3f47f.
+- Previously held candidate: add planted-knee mount pound wind-up/recovery using pelvis/torso displacement, unchanged ankle targets, bounded IK and existing contact phase. No gameplay rules, save schema or art changes intended. This run completes the previously timed-out tests on the unchanged candidate.
+- Exact HTML Chromium ordinary RNG AUTO 4x, newly registered BJJ fighters, emulated localStorage: 390x844 normal bottom-escape drill, submission win in 22s, HP76/ST66, hits6/6, mission1/1, nine natural recovery passes; 320x568 reduced-motion bottom-escape drill, KO/TKO in 17s, HP98/ST55, hits6/7, mission1/1, zero new passes as intended. Both bouts complete; career and saved career unchanged, zero page errors.
+- Controlled real resolver at 1x, forced RNG .1, ST and wait: player 390x844 pound hits for 10.3 HP, 24/24 accepted frames (11 load/13 recovery); enemy 320x568 pound hits for 7.2194 HP, 23/23 (10 load/13 recovery). Both zero within-pass ankle drift and page errors; no fixed-clock final-pose comparison or measured visual superiority. M158 registered wrestler emulated save automatically restored into M159, state and storage equal, no page errors. All 165 scripts parse, 76 image strings identical. Native storage blocked by browser policy, official bouts, weigh-in, injury, succession, physical iPhone not revalidated.
+- V242 original absent in mounted files and 215 library HTML entries, branch search empty. Original bytes/hash unknown, zero parts, not integrated. Pinned helper Git blob retrieved, not executed. Direct large blob creation failed HTTP/2. Exact tested candidate reconstructed by workflow 50982661288 and checked against expected blob. Public Pages availability must be verified separately.
+
 ## 222-M158 CONTACT LIGHTING — 2026-12-22 JST
 Base main 084299fe350ee2caffad38d7a656740e7b9197ba / index 363e75b7d03f4fe03e3fd3a9c4d4ccde6ba2c518.
 Exact candidate 8,058,371 bytes / SHA-256 41e0679f542d6237d6aeea9f35e5e402900248f2a43b4358d4896223590c78ef / Git blob bea531915b1635fda6799d60ffbab9e66efd5f60.
