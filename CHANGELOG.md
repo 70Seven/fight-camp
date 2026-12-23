@@ -1,3 +1,10 @@
+## 222-M190 STAGGERED EXIT — 2026-12-23 JST
+Base main addeebd84559eeb00dee1fca119fa986f8c843d1; index 6e7ad563390e3f76f2465db1915d75fe34a54644.
+Candidate 8,806,894 bytes; SHA-256 58152080444d1ddd3e7e2a8fbd3e8e3e7333d0a3da3de89855eafa991a256341; Git blob b88a3dfed5bf8fa395f1533eab4854729f2e1c43.
+- Staggered hand-strike recovery: only the completed actor inherits its previous upper-body posture, maximum 104ms at 1x, once the remaining punch is beyond contact. Foot anchors and surviving strike remain authoritative. New attack, clinch, finish, transition and long frame gap clear link. No combat or save schema changes; embedded images identical.
+- 167 inline scripts compile. Chromium exact candidate with memory storage: new registration, direct rival setup, auto Kanzaki bout: 390x844 KO/TKO win 35s, 3 starts/3 frames; 320x568 KO/TKO win 20s, 4 starts/7 frames. Zero rejected frames, normalized foot error zero, zero page errors, official record 0/0 and week 1 maintained. Live screenshot inspected. Native navigation was blocked, one small-screen attempt timed out; retry completed. No native save reload, iPhone hardware, weigh-in, injury or synchronized A/B tested.
+- V242 absent from mounted files and exact-title Library/conversation search, archive and transfer refs returned 404. Original size/SHA unknown, zero parts; not integrated. Large direct blob transfer failed h2. Isolated exact-hash reconstruction before promotion.
+
 ## 222-M189 PAIRED EXIT — 2026-12-23 JST
 Base main f2fd29a3072788b3e80e2b224e5356c23bb608c5; base index a8fd05f8fc8cede924a224f73f3d70377e0ae911.
 Candidate 8,805,218 bytes; SHA-256 24a2a8bdb32420d35d0ca21412e622b9bfdc322ac8d4ea5e2c951d1a52bf5e22; Git blob 6e7ad563390e3f76f2465db1915d75fe34a54644.
