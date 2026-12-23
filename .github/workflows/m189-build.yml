@@ -1,0 +1,38 @@
+name: Reconstruct verified M189 candidate
+on:
+  push:
+    branches: ['transfer/m189-build']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply and verify candidate on exact base
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach f2fd29a3072788b3e80e2b224e5356c23bb608c5
+          test "$(git hash-object index.html)" = a8fd05f8fc8cede924a224f73f3d70377e0ae911
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          s=p.read_text()
+          for a,b in [["const tallyM188={started:0,attacker:0,receiver:0,frames:0,reduced:0,rejected:0,maxFootError:0,cancelled:0};","const tallyM188={started:0,attacker:0,receiver:0,frames:0,reduced:0,rejected:0,maxFootError:0,cancelled:0};\n// M189: both hand strikes may finish on the same rendered frame. Use the\n// same safe upper-body handoff for both instead of snapping to neutral.\nconst tallyM189={started:0,frames:0,reduced:0,rejected:0,maxFootError:0,cancelled:0};\nwindow.ringsidePairedExitM189={diagnostics:()=>({...tallyM189})};\nfunction pairedExit189(prev,now,lastTime,dt,speed){\n if(prev.length!==2||!prev.every(q=>q&&!q.leggy&&!q.feint)||!(dt>0&&dt<=100)||!Number.isFinite(lastTime)||!Number.isFinite(now)||now<lastTime)return 0;\n if(!prev.every(q=>{const a=q.act,p=(lastTime-a.t)/a.d;return a.d>0&&Number.isFinite(a.contact)&&Number.isFinite(p)&&p>=Math.max(.76,a.contact+.14)&&p<=1.01&&now>=a.t+a.d*.94;}))return 0;\n const d=104/Math.sqrt(speed||1);\n return d>=Math.max(12,dt*.65)?d:0;\n}"],[" const reply49=riseReply49(b,now,live,current,dt,shot42||!!mixed44);\n for(const f of fs){"," const reply49=riseReply49(b,now,live,current,dt,shot42||!!mixed44);\n const pairExit=!view.rm&&!view.tr&&!view.end&&b.range<2&&scene.inStand7&&!scene.reframe7&&scene.last&&\n   !current.some(Boolean)&&live.every(x=>!x||['guard','recoil','step'].includes(x.k))?pairedExit189(prev,now,scene.lastTime,dt,b.speed34||1):0;\n for(const f of fs){"],["scene.last&&(exchangeExit||kickExit||kickEntry183","scene.last&&(pairExit||exchangeExit||kickExit||kickEntry183"],["kickExit||exchangeExit?now:now-","kickExit||exchangeExit||pairExit?now:now-"],["if(exchangeExit){duration=exchangeExit;tallyM188.started++;tallyM188[old?'attacker':'receiver']++;}","if(exchangeExit){duration=exchangeExit;tallyM188.started++;tallyM188[old?'attacker':'receiver']++;}\n     if(pairExit){duration=pairExit;tallyM189.started++;}"],["exchangeExit188:!!exchangeExit,kickExit187","pairExit189:!!pairExit,exchangeExit188:!!exchangeExit,kickExit187"],["   if(link?.exchangeExit188&&","   if(link?.pairExit189&&(view.rm||view.end||view.tr||b.range>=2||scene.reframe7||current.some(Boolean)||live.some(x=>x&&!['guard','recoil','step'].includes(x.k))||!(dt>0&&dt<=100))){scene.link7[i]=null;link=null;tallyM189.cancelled++;}\n   if(link?.exchangeExit188&&"],["else if(link.exchangeExit188)comboHandoff40","else if(link.pairExit189)comboHandoff40(f,link.pose,.68*(1-u),b,sc,tallyM189);\n         else if(link.exchangeExit188)comboHandoff40"],["logo.textContent='222 M188'","logo.textContent='222 M189'"],["FIGHT CAMP — Ver.222-M188","FIGHT CAMP — Ver.222-M189"]]:
+              assert s.count(a)==1, (a,s.count(a))
+              s=s.replace(a,b,1)
+          p.write_text(s)
+          c=Path('CHANGELOG.md')
+          c.write_bytes("## 222-M189 PAIRED EXIT — 2026-12-23 JST\nBase main f2fd29a3072788b3e80e2b224e5356c23bb608c5; base index a8fd05f8fc8cede924a224f73f3d70377e0ae911.\nCandidate 8,805,218 bytes; SHA-256 24a2a8bdb32420d35d0ca21412e622b9bfdc322ac8d4ea5e2c951d1a52bf5e22; Git blob 6e7ad563390e3f76f2465db1915d75fe34a54644.\n- Paired late hand-strike exits use a common upper-body return clock, bounded at 104ms at 1x, using the existing ankle-safe solver; excludes kicks, feints, protected contact, range/finish changes, reduced motion and long frame gaps. Existing isolated exits, game logic, save schema and 86 embedded images unchanged.\n- Exact candidate 167 inline scripts compile. Chromium with memory localStorage, fresh registration, direct rival setup, auto Kanzaki bout at 1x then 4x: 390x844 KO/TKO win at 21s HP82/ST62, paired exit 2 actor starts (1 exchange), 8 accepted frames, no rejected/reduced, max normalized foot error 0; 320x568 KO/TKO win at 24s HP92/ST73, no paired exit in this bout. 93 isolated exit frames across both; no page errors, career week counter 0 and official record 0/0 unchanged; live 390 screenshot inspected. No synchronized A/B, iPhone hardware, native save reload, weigh-in or injury tests.\n- V242 absent from mounted files, targeted Library/conversation search and archive/transfer branch search. Original size/SHA unknown, zero parts, no integration. Pinned transfer helper identified by Git blob; not executed without original. Isolated exact-hash reconstruction before promotion. Pages verification separate.\n\n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 6e7ad563390e3f76f2465db1915d75fe34a54644
+          echo '24a2a8bdb32420d35d0ca21412e622b9bfdc322ac8d4ea5e2c951d1a52bf5e22  index.html' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M189 PAIRED EXIT'
+          git push origin HEAD:refs/heads/transfer/m189-verified
