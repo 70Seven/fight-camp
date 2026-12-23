@@ -1,0 +1,38 @@
+name: Reconstruct tested M200
+on:
+  push:
+    branches:
+      - verify/m200-weight-transfer
+    paths:
+      - .github/workflows/reconstruct-m200.yml
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild exact tested bytes in isolated release ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=203258a07387b12f71194538d3484c237666805f
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
+          test -z "$(git ls-remote origin refs/heads/release/m200-weight-transfer)"
+          cp fc-M200.patch M200-VERIFICATION.md "$RUNNER_TEMP/"
+          git checkout --detach "$BASE"
+          test "$(git hash-object index.html)" = 8719f9d3145dc61d675974d99ac07cf19f238cba
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M200.patch"
+          test "$(wc -c < index.html)" = 8822307
+          test "$(git hash-object index.html)" = d13f39c5dd149dfc0a9517d0028d3744ecd6805f
+          echo '14e83b1cf982e26721da2bce695828879ac7957ba4662f69af9963f992c3dfc5  index.html' | sha256sum -c -
+          { cat "$RUNNER_TEMP/M200-VERIFICATION.md"; printf '\n'; cat CHANGELOG.md; } > "$RUNNER_TEMP/changelog"
+          mv "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M200 WEIGHT TRANSFER'
+          git push origin HEAD:refs/heads/release/m200-weight-transfer
