@@ -1,0 +1,33 @@
+--- a/index.html
++++ b/index.html
+@@ -8956,0 +8957,21 @@
++// M198: distinct hand-strike arcs in shoulder-local coordinates. Solo
++// free-standing punches only; keep the impact window and hit targets intact.
++const punchOwn198=[[.82,-.24],[.48,.55],[.66,.31],[.65,0]];
++const punchRival198=[[.85,-.12],[.48,.55],[1.05,.18],[.72,-.45],[.58,.64],[1.15,-.32],[.93,.10],[.60,-.14]];
++const tallyM198={frames:0,protected:0,byIdentity:Array(8).fill(0),byTactic:Array(4).fill(0),maxOffset:0};
++function punchAccent198(a,q,t,b,curve){
++ if(view.rm||view.tr||view.end||view.duel21||b.range>=2||q.avoid||q.blocked||q.feint){tallyM198.protected++;return [0,0];}
++ const id=a.i?identity81.id(b.o):b.t,profile=(a.i?punchRival198:punchOwn198)[id];
++ if(!profile)return [0,0];
++ const {p,until}=t,impact=t.t;
++ const wind=impact>.245?gate(p,.035,.115,impact-.13,impact-.065):0;
++ const returnBeat=until<.67?gate(p,until+.045,until+.12,.79,.94):0;
++ const w=C(wind+returnBeat)*C(curve),fatigue=C((55-(a.i?b.est:b.st))/55);
++ const strength=w*(1-.45*fatigue)*(q.k==='jab'?.72:1);
++ if(!(strength>0))return [0,0];
++ const dx=-profile[0]*9*strength,dy=(profile[1]*23+(returnBeat>0?5:0))*strength;
++ tallyM198.frames++;(a.i?tallyM198.byIdentity:tallyM198.byTactic)[id]++;
++ tallyM198.maxOffset=Math.max(tallyM198.maxOffset,Math.hypot(dx,dy));
++ return [dx,dy];
++}
++window.ringsidePunchM198={diagnostics:()=>({...tallyM198,byIdentity:[...tallyM198.byIdentity],byTactic:[...tallyM198.byTactic]})};
+@@ -8977 +8998,2 @@
+-   z[0]=Math.max(z[0],o[0]+18);
++   const accent198=punchAccent198(a,q,t,b,curve);
++   z[0]=Math.max(z[0]+accent198[0],o[0]+18);z[1]+=accent198[1];
+@@ -13379,2 +13401,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M197';
+- document.title='FIGHT CAMP — Ver.222-M197';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M198';
++ document.title='FIGHT CAMP — Ver.222-M198';
