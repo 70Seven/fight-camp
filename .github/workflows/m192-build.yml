@@ -1,0 +1,86 @@
+name: Reconstruct verified M192 candidate
+on:
+  push:
+    branches: ['transfer/m192-build']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach f978772170d6c082d3bb2e40599e50e46548cdce
+          test "$(git hash-object index.html)" = 3f5ce79de064f880cfa3d26380ff421c51cfe577
+          cat > /tmp/m192.patch <<'PATCH'
+          --- a/index.html
+          +++ b/index.html
+          @@ -8539,5 +8539,15 @@
+           const tallyM191={frames:0,byTactic:[0,0,0,0],maxArmOffset:0};
+           window.ringsideStanceM191={diagnostics:()=>({...tallyM191,byTactic:[...tallyM191.byTactic]})};
+          -function stanceAccent191(b,dt,near,hold,tired){
+          +// M192: amplify the *idle* silhouette, not contact frames. The original
+          +// stance weights still ease between strategies; extra motion fades before exchanges.
+          +const idleTargets192=[
+          + {angle:-.024,dy:-5,dx:-5,arms:[[-3,-12],[8,-17]]},
+          + {angle:.045,dy:13,dx:7,arms:[[11,11],[14,15]]},
+          + {angle:.018,dy:5,dx:2,arms:[[14,4],[18,0]]},
+          + {angle:-.01,dy:1,dx:-2,arms:[[-3,-3],[-6,1]]}
+          +];
+          +const tally192={idleFrames:0,byTactic:[0,0,0,0],maxArmOffset:0,protectedFrames:0};
+          +window.ringsideStanceM192={diagnostics:()=>({...tally192,byTactic:[...tally192.byTactic]})};
+          +function stanceAccent191(b,dt,near,hold,tired,busy,time){
+            const mode=Number.isInteger(b.t)&&stanceTargets191[b.t]?b.t:3;
+            const x=scene.stance191??={weights:stanceTargets191.map((_,i)=>+(i===mode))};
+          @@ -8545,5 +8555,15 @@
+            for(let k=0;k<4;k++)x.weights[k]=L(x.weights[k],+(k===mode),rate);
+            const w=(1-.9*Math.max(hold,near?1:0))*(1-.45*tired), out={angle:0,dy:0,dx:0,arms:[[0,0],[0,0]]};
+          - for(let k=0;k<4;k++){const a=stanceTargets191[k],v=x.weights[k]*w;for(const key of ['angle','dy','dx'])out[key]+=a[key]*v;for(let j=0;j<2;j++)for(let n=0;n<2;n++)out.arms[j][n]+=a.arms[j][n]*v;}
+          + const idle=busy?0:(near?.22:1)*(1-hold)**2*(1-.55*tired);
+          + x.idle=idle===0?0:L(x.idle??0,idle,1-Math.exp(-Math.max(0,Math.min(100,dt))/125));
+          + for(let k=0;k<4;k++){
+          +   const a=stanceTargets191[k],v=x.weights[k]*w,extra=idleTargets192[k],e=x.weights[k]*x.idle;
+          +   for(const key of ['angle','dy','dx'])out[key]+=a[key]*v+extra[key]*e;
+          +   const pulse=Math.sin(time*(k===0?5.2:k===1?2.7:k===2?3.5:3.9)+k*.7);
+          +   out.dy+=pulse*e*(k===1?3.5:1.5);
+          +   for(let j=0;j<2;j++)for(let n=0;n<2;n++)out.arms[j][n]+=a.arms[j][n]*v+extra.arms[j][n]*e+(n===1?pulse*e*(j?2:1):0);
+          + }
+          + if(busy)tally192.protectedFrames++;
+          + if(x.idle>.05){tally192.idleFrames++;tally192.byTactic[mode]++;for(const a of out.arms)tally192.maxArmOffset=Math.max(tally192.maxArmOffset,Math.hypot(...a));}
+            return out;
+           }
+          @@ -8566,5 +8586,5 @@
+            const accent=identity?(1-.92*Math.max(hold,+near*.57))*(1-.28*tired):0;
+            if(identity){p.angle+=accent*identity.angle*.52;p.dy+=accent*(identity.dy-12)*.69;p.dx+=accent*(identity.angle*46+deep*identity.amp);}
+          - const own191=!i&&!view.rm?stanceAccent191(b,dt,near,hold,tired):null;
+          + const own191=!i&&!view.rm?stanceAccent191(b,dt,near,hold,tired,!!(live[0]||live[1]),time):null;
+            if(own191){p.angle+=own191.angle;p.headTurn-=own191.angle*.68;p.dy+=own191.dy;p.dx+=own191.dx;}
+            p.root=0;p.plantM1=1;p.turnM1=-7*probe+5*sway;p.toeM1=0;
+          @@ -13240,6 +13260,6 @@
+            };
+            window.identityM169={face,ownFace};
+          - const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M191';
+          - document.title='FIGHT CAMP — Ver.222-M191';
+          + const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M192';
+          + document.title='FIGHT CAMP — Ver.222-M192';
+           })();
+           </script>
+          PATCH
+          git apply /tmp/m192.patch
+          python3 - <<'PY'
+          from pathlib import Path
+          c=Path('CHANGELOG.md')
+          c.write_bytes("## 222-M192 TACTICAL SILHOUETTE — 2026-12-23 JST\nBase main f978772170d6c082d3bb2e40599e50e46548cdce; index 3f5ce79de064f880cfa3d26380ff421c51cfe577.\nCandidate 8,809,811 bytes; SHA-256 a60028c5f40969b0112425624f6050f4d0f9bb20b64b280cf6f73ae777308fdc; Git blob b2f2b34a47c6fff99e5d4a3ad3a2e5a887efb520.\n- Distinct four tactical idle silhouettes and breathing tempos. Additional accents disabled in live attack/reception, scaled down in close range, fatigue and guard. Existing feet, strike solvers, rules, save schema and embedded images unchanged.\n- 167 scripts compile. Exact candidate tested in Chromium with memory-backed storage. Fresh registration and direct rival setup at 390x844: KO/TKO win 25s HP93, 675 idle frames, 495 protected frames, max arm offset 27.14 rig units. 320x568 fresh registration and live fixture changing bout.t through all four tactics: 119 idle frames during initial segment, max arm offset 45.19; no visual A/B comparison or device-native storage test. Official week and W/L unchanged in first bout. See subsequent verification for full second bout. Native file navigation blocked; no iPhone hardware, weigh-in, injury, long-term or native save reload test.\n- V242 absent from mounted files and exact-title conversation/Library search; archive/transfer branch search empty. Original bytes/SHA unknown, zero parts, not integrated. Exact-hash reconstruction on isolated branch before promotion.\n\n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = b2f2b34a47c6fff99e5d4a3ad3a2e5a887efb520
+          echo 'a60028c5f40969b0112425624f6050f4d0f9bb20b64b280cf6f73ae777308fdc  index.html' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M192 TACTICAL SILHOUETTE'
+          git push origin HEAD:refs/heads/transfer/m192-verified
