@@ -1,3 +1,10 @@
+## 222-M192 TACTICAL SILHOUETTE — 2026-12-23 JST
+Base main f978772170d6c082d3bb2e40599e50e46548cdce; index 3f5ce79de064f880cfa3d26380ff421c51cfe577.
+Candidate 8,809,811 bytes; SHA-256 a60028c5f40969b0112425624f6050f4d0f9bb20b64b280cf6f73ae777308fdc; Git blob b2f2b34a47c6fff99e5d4a3ad3a2e5a887efb520.
+- Distinct four tactical idle silhouettes and breathing tempos. Additional accents disabled in live attack/reception, scaled down in close range, fatigue and guard. Existing feet, strike solvers, rules, save schema and embedded images unchanged.
+- 167 scripts compile. Exact candidate tested in Chromium with memory-backed storage. Fresh registration and direct rival setup at 390x844: KO/TKO win 25s HP93, 675 idle frames, 495 protected frames, max arm offset 27.14 rig units. 320x568 fresh registration and live fixture changing bout.t through all four tactics: 119 idle frames during initial segment, max arm offset 45.19; no visual A/B comparison or device-native storage test. Official week and W/L unchanged in first bout. See subsequent verification for full second bout. Native file navigation blocked; no iPhone hardware, weigh-in, injury, long-term or native save reload test.
+- V242 absent from mounted files and exact-title conversation/Library search; archive/transfer branch search empty. Original bytes/SHA unknown, zero parts, not integrated. Exact-hash reconstruction on isolated branch before promotion.
+
 ## 222-M191 TACTICAL STANCE — 2026-12-23 JST
 Base main 56613c21f7e547601030f628e3df84cf40e5b865; index b88a3dfed5bf8fa395f1533eab4854729f2e1c43.
 Candidate 8,808,653 bytes; SHA-256 fbbb62be4eff0ccef02481b0087ad051aa26f8eba393c6e6514d0069e4debb59; Git blob 3f5ce79de064f880cfa3d26380ff421c51cfe577.
