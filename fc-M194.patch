@@ -1,0 +1,44 @@
+--- a/index.html
++++ b/index.html
+@@ -8572,0 +8573,14 @@
++// M194: unique idle guard signatures, with a low-amplitude lead-hand probe.
++// These are source-rig units, not world positions. Never modify the foot anchors.
++const rivalGuards194=[
++ {hands:[[0,-9],[4,-14]],tempo:2.8,probe:4}, // forward high guard
++ {hands:[[8,12],[13,18]],tempo:1.9,probe:3}, // low wrestling guard
++ {hands:[[12,1],[20,4]],tempo:2.6,probe:6}, // open grappling guard
++ {hands:[[-8,-10],[18,-2]],tempo:2.2,probe:8}, // counter stance
++ {hands:[[5,18],[10,21]],tempo:1.7,probe:2}, // pressure wrestling
++ {hands:[[-3,-7],[17,8]],tempo:3.6,probe:9}, // mobile hand fighter
++ {hands:[[-7,-5],[24,-12]],tempo:3.1,probe:8}, // long guard
++ {hands:[[1,1],[-8,-2]],tempo:2.0,probe:2} // compact champion guard
++];
++const tallyM194={frames:0,byIdentity:Array(8).fill(0),suppressed:0,maxOffset:0};
++window.rivalGuardM194={diagnostics:()=>({...tallyM194,byIdentity:[...tallyM194.byIdentity]})};
+@@ -8576 +8590,5 @@
+- const goal=busy||near||hold>.12?0:(1-hold)**2*(1-.65*tired)*(1-.70*C(stride));
++ // A recoil can replace an action token before its painted strike finishes.
++ const retained=(scene.current7||[]).some(q=>q?.act&&view.now<q.act.t+q.act.d);
++ const protected194=busy||near||hold>.12||retained||!!view.tr||!!view.end;
++ const goal=protected194?0:(1-hold)**2*(1-.65*tired)*(1-.70*C(stride));
++ if(protected194)tallyM194.suppressed++;
+@@ -8585 +8603,4 @@
+- return {...body,w,pulse};
++ const id=identity81.id(b.o),signature=rivalGuards194[id];
++ if(signature){tallyM194.frames++;tallyM194.byIdentity[id]++;}
++ const beat=signature?Math.sin(time*signature.tempo+id*.71):0;
++ return {...body,w,pulse,signature,beat};
+@@ -8627,0 +8649,8 @@
++     const sig=rival193.signature;
++     if(sig){
++       const a=pose114.slot(p,'arms',j),q=sig.hands[j];
++       const hx=C(q[0]+(j?sig.probe*rival193.beat:0),-22,26)*w;
++       const hy=C(q[1]+(j?2:-1)*rival193.beat,-18,22)*w;
++       arm(p,j,shift(a.target,hx,hy));
++       tallyM194.maxOffset=Math.max(tallyM194.maxOffset,Math.hypot(hx,hy));
++     }
+@@ -13288,2 +13317,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M193';
+- document.title='FIGHT CAMP — Ver.222-M193';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M194';
++ document.title='FIGHT CAMP — Ver.222-M194';
