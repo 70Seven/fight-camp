@@ -8446,6 +8446,15 @@ function timing(q,now){
 // M34: do not teleport an airborne ankle to the mat when a new range
 // change replaces an unfinished shuffle. The current swing foot lands first.
 const tallyM34={redirects:0,carriedFeet:0,carryFrames:0};
+// M186: pressure-driven shuffle begins after the kick recovery endpoint.
+// Keep explicit steps, range reframes and already airborne redirects intact.
+const tallyM186={delays:0,maxDelay:0};
+window.ringsideLandingM186={diagnostics:()=>({...tallyM186})};
+function pressureReady186(a,reduced){
+ if(!['kick','highkick','knee'].includes(a.k))return a.contact+.037;
+ if(reduced||a.k==='knee')return .829;
+ return a.k==='highkick'?.843:.96;
+}
 function travel7(fs,b,sc,now,live,target){
  const [s0]=body(fs[0],b,sc),[s1]=body(fs[1],b,sc),mid=(target[0]+target[1])*.5;
  const reachScale=Math.min(s0,s1)*.67+(s0+s1)*.165;
@@ -8467,8 +8476,10 @@ function travel7(fs,b,sc,now,live,target){
    // M173: start a newly observed step from the last rendered stance.
    let begin=Math.max(now,clock?.t??now);
    if(!clock&&!reframe)for(const a of live)if(a&&kinds.has(a.k)){
-     const ready=['kick','highkick','knee'].includes(a.k)?.829:a.contact+.037;
+     const oldReady=['kick','highkick','knee'].includes(a.k)?.829:a.contact+.037;
+     const ready=pressureReady186(a,view.rm),oldBegin=Math.max(begin,a.t+a.d*oldReady);
      begin=Math.max(begin,a.t+a.d*ready);
+     if(begin>oldBegin){tallyM186.delays++;tallyM186.maxDelay=Math.max(tallyM186.maxDelay,begin-oldBegin);}
    }
    const carry=from.map((f,i)=>{
      const lift=f.lift||[0,0],active=lift[0]>lift[1]?0:1;
@@ -13119,8 +13130,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M185';
- document.title='FIGHT CAMP — Ver.222-M185';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M186';
+ document.title='FIGHT CAMP — Ver.222-M186';
 })();
 </script>
 

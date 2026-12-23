@@ -1,3 +1,10 @@
+## 222-M186 LANDING TO FOOTWORK — 2026-12-23 JST
+Base main 1a6a31ea0510365f46e15eec05f822bc3e8d72e5; base index 6f6134245e41e6a17abcadb0af035ce0f4920130.
+Candidate 8,800,117 bytes; SHA-256 c336e9df3a973dbf060ce2ba87e124416047632f8f9dd64d8baf6ed4ca3de555; Git blob 6747a3229358dbac58cf3da366da47333c1dd04c.
+- Pressure-driven gait scheduling now waits until the authored recovery endpoint: low kick .96, high kick .843, instead of .829. Deliberate steps, range reframes, carried airborne gait redirects, reduced motion, knees and hand strikes retain prior timing. No combat rules, save schema, embedded images or other game systems changed.
+- 167 inline scripts compile; embedded image data unchanged. Exact candidate Chromium with in-memory localStorage, fresh registration and League > auto Kanzaki bout, speed 1x to 4x: 390x844 KO/TKO win at 19s, HP78/ST62, new scheduling delay once (40.61ms), M184 landing 28 frames; 320x568 KO/TKO win at 22s, HP93/ST59, no new delay, M184 landing 9 frames. Both reach debrief, week 1 and W/L 0/0 retained; zero page errors. Live 390x844 screenshot inspected. No synchronized video A/B, native old save, iPhone, weigh-in or injury test.
+- V242 original absent from mounted files, targeted conversation/Library search and branch search. Pinned helper found by matching Git blob, not executed without original. Original bytes/SHA unknown, zero transferred parts, not integrated. Pages verification separate.
+
 ## 222-M185 HIGH KICK CHAMBER — 2026-12-23 JST
 Base main 1c597759f30b81a95a9af4251e613d91495f6ff7; base index 68cec252954356e37ab5ad71570a365d3b7e8959.
 Candidate 8,799,481 bytes; SHA-256 eba206021a591207b30db48d0c9ba18532bdd5edb73a95feba79a5c956fc3332; Git blob 6f6134245e41e6a17abcadb0af035ce0f4920130.
