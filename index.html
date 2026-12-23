@@ -8567,6 +8567,23 @@ function stanceAccent191(b,dt,near,hold,tired,busy,time){
  if(x.idle>.05){tally192.idleFrames++;tally192.byTactic[mode]++;for(const a of out.arms)tally192.maxArmOffset=Math.max(tally192.maxArmOffset,Math.hypot(...a));}
  return out;
 }
+// M193: carry each rival's authored scout silhouette into live standing idle.
+// No new foot targets or contact offsets. Ease back in after a committed exchange.
+const tallyM193={frames:0,protected:0,byStyle:[0,0,0],maxArmOffset:0,maxBodyOffset:0};
+window.rivalStanceM193={diagnostics:()=>({...tallyM193,byStyle:[...tallyM193.byStyle]})};
+function rivalAccent193(b,identity,dt,near,hold,tired,busy,time,stride){
+ const state=scene.rival193??={idle:0};
+ const goal=busy||near||hold>.12?0:(1-hold)**2*(1-.65*tired)*(1-.70*C(stride));
+ state.idle=goal===0?0:L(state.idle,goal,1-Math.exp(-Math.max(0,Math.min(100,dt))/170));
+ if(!goal)tallyM193.protected++;
+ const w=state.idle;
+ if(w<.01)return null;
+ const style=b.o.style,phase=time*(1.8+identity.tempo*.55),pulse=Math.sin(phase),breath=Math.sin(phase*.53+1.2);
+ const body={angle:C(identity.angle,-.17,.17)*.28*w,dy:(C(identity.dy-12,-12,22)*.38+breath*2.4)*w,dx:(identity.angle*12+pulse*identity.amp*.45)*w};
+ tallyM193.frames++;if(Number.isInteger(style)&&style>=0&&style<3)tallyM193.byStyle[style]++;
+ tallyM193.maxBodyOffset=Math.max(tallyM193.maxBodyOffset,Math.hypot(body.dx,body.dy));
+ return {...body,w,pulse};
+}
 function base7(f,b,now,live,dt){
  const i=f.i,p=f.p=neutral(i,now),m=f.walk7,near=b.range===2,
   identity=i?window.stance82?.profile(b.o):null,tired=C((46-(i?b.est:b.st))/46),style=i?b.o?.style:0,
@@ -8587,6 +8604,8 @@ function base7(f,b,now,live,dt){
  if(identity){p.angle+=accent*identity.angle*.52;p.dy+=accent*(identity.dy-12)*.69;p.dx+=accent*(identity.angle*46+deep*identity.amp);}
  const own191=!i&&!view.rm?stanceAccent191(b,dt,near,hold,tired,!!(live[0]||live[1]),time):null;
  if(own191){p.angle+=own191.angle;p.headTurn-=own191.angle*.68;p.dy+=own191.dy;p.dx+=own191.dx;}
+ const rival193=identity&&!view.rm?rivalAccent193(b,identity,dt,near,hold,tired,!!(live[0]||live[1]),time,m.stride):null;
+ if(rival193){p.angle+=rival193.angle;p.headTurn-=rival193.angle*.62;p.dy+=rival193.dy;p.dx+=rival193.dx;}
  p.root=0;p.plantM1=1;p.turnM1=-7*probe+5*sway;p.toeM1=0;
  for(let j=0;j<2;j++)leg(p,j,[...m.feet[j]]);
  sit7(p);
@@ -8600,6 +8619,13 @@ function base7(f,b,now,live,dt){
  if(identity)for(let j=0;j<2;j++){
    const delta=identity.arms[j],offset=shift(n,delta[0]-R.neck[0]+(j?16*probe:4*pulse),delta[1]-R.neck[1]+5*rolling+18*tired);
    arm(p,j,offset,.56*accent);
+   if(rival193){
+     const slot=pose114.slot(p,'arms',j),w=rival193.w;
+     const dx=C((offset[0]-slot.target[0])*.38+(j?4:1)*rival193.pulse,-15,15)*w;
+     const dy=C((offset[1]-slot.target[1])*.38,-18,18)*w;
+     arm(p,j,shift(slot.target,dx,dy));
+     tallyM193.maxArmOffset=Math.max(tallyM193.maxArmOffset,Math.hypot(dx,dy));
+   }
  }
 }
 // The receiver braces before a block. A hit moves the head first and the torso
@@ -13259,8 +13285,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M192';
- document.title='FIGHT CAMP — Ver.222-M192';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M193';
+ document.title='FIGHT CAMP — Ver.222-M193';
 })();
 </script>
 
