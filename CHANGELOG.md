@@ -1,3 +1,10 @@
+## 222-M187 KICK EXIT — 2026-12-23 JST
+Base main a79793e1b2a511d057d6616b93bfa75ddca1fad8; base index 6747a3229358dbac58cf3da366da47333c1dd04c.
+Candidate 8,802,194 bytes; SHA-256 037da9fb730dc6c71b995b31847e4c34f7a3167d9fb4a066a65686317b153f4d; Git blob 8bc7d55c4c0728683fabf0575a5a65a47acec25e.
+- Isolated late round-kick exit: carry previous rendered shoulder-relative glove offsets into neutral or next early attack, max 112ms at 1x and 32 rig units before weighting. No old leg, pelvis or torso is mixed. Cancel for protected contact, opponent action, range/finish/reduced motion changes. No rules, save or embedded assets changed.
+- All 167 inline scripts compile, embedded images unchanged. Chromium exact candidate with memory-backed localStorage, new registration, League > auto Kanzaki fight, 1x to 4x: 390x844 KO/TKO win at 20s HP95 ST65 (2 starts, 8 new frames, max offset 3.48); 320x568 KO/TKO win at 21s HP90 ST77 (no new exit). Both reach debrief, no page errors. Live screenshot inspected. No synchronized A/B, native old save, iPhone, weigh-in or injury verification.
+- V242 absent from mounted files, targeted conversation/Library search and archive/transfer refs (404). Original size/SHA unknown, zero parts, not integrated. Pinned helper identified by Git blob, not run without original. Pages verification separate.
+
 ## 222-M186 LANDING TO FOOTWORK — 2026-12-23 JST
 Base main 1a6a31ea0510365f46e15eec05f822bc3e8d72e5; base index 6f6134245e41e6a17abcadb0af035ce0f4920130.
 Candidate 8,800,117 bytes; SHA-256 c336e9df3a973dbf060ce2ba87e124416047632f8f9dd64d8baf6ed4ca3de555; Git blob 6747a3229358dbac58cf3da366da47333c1dd04c.
