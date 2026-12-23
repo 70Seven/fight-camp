@@ -1,0 +1,49 @@
+--- a/index.html
++++ b/index.html
+@@ -9656,0 +9657,30 @@
++// M203: when a missed shot ends under a still-recovering opposing punch,
++// keep the shooter's last visible upper body for a short independent exit.
++// Never borrow the other athlete's pose or cross a new contact window.
++const tallyM203={started:0,frames:0,reduced:0,rejected:0,maxFootError:0,cancelled:0,completed:0};
++window.ringsideMixedExitM203={diagnostics:()=>({...tallyM203})};
++function mixedShotExit203(fs,b,sc,now,live,current,prev,priorKeys,dt){
++ const safe=!view.rm&&!view.tr&&!view.end&&!scene.reframe7&&scene.inStand7&&b.range===2&&scene.last&&dt>0&&dt<=100;
++ const eligible=(i,other)=>safe&&other&&!current[i]&&current[1-i]===other&&
++   !other.leggy&&!other.feint&&live.every((a,j)=>!a||a===other.act||['guard','recoil'].includes(a.k))&&
++   phase7(other.act,now)>other.act.contact+.17&&phase7(other.act,now)<1;
++ let q=scene.mixedExit203;
++ if(q&&!eligible(q.i,q.other)){scene.mixedExit203=null;q=null;tallyM203.cancelled++;}
++ if(!q&&safe){
++   for(let i=0;i<2;i++){
++     const a=priorKeys[i],other=prev[1-i];
++     if(a?.k!=='takedown'||a.hit||prev[i]||!eligible(i,other)||!(a.d>0)||!Number.isFinite(a.contact))continue;
++     const p=(scene.lastTime-a.t)/a.d;
++     if(!Number.isFinite(p)||p<Math.max(.74,a.contact+.15)||p>1.01||now<a.t+a.d*.94)continue;
++     const d=Math.min(105/Math.sqrt(b.speed34||1),other.act.t+other.act.d-now);
++     if(d<Math.max(16,dt*.8))continue;
++     q=scene.mixedExit203={i,other,at:now,d,pose:captureActor(scene.last[i])};tallyM203.started++;break;
++   }
++ }
++ if(!q)return -1;
++ const u=step(now-q.at,0,q.d);
++ if(u>=1){scene.mixedExit203=null;tallyM203.completed++;return -1;}
++ scene.link7[q.i]=null;
++ comboHandoff40(fs[q.i],q.pose,.78*(1-u),b,sc,tallyM203);
++ return q.i;
++}
+@@ -9734,0 +9765 @@
++ const mixedExit=mixedShotExit203(fs,b,sc,now,live,current,prev,priorKeys,dt);
+@@ -9767 +9798 @@
+-   if(!reply49&&!shot42&&!shotExit&&scene.last&&(lateCombo||staggerExit||pairExit||exchangeExit||kickExit||kickEntry183||entry182||guardFlow||reply||slipReply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
++   if(i!==mixedExit&&!reply49&&!shot42&&!shotExit&&scene.last&&(lateCombo||staggerExit||pairExit||exchangeExit||kickExit||kickEntry183||entry182||guardFlow||reply||slipReply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
+@@ -13202 +13233 @@
+- if(rm){scene.settle73=null;scene.attack74=null;scene.recovery76=null;scene.takeOwner153=null;}
++ if(rm){scene.mixedExit203=null;scene.shotExit202=null;scene.settle73=null;scene.attack74=null;scene.recovery76=null;scene.takeOwner153=null;}
+@@ -13215 +13246 @@
+-     scene.inStand7=false;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;scene.shot42=null;scene.shotExit202=null;scene.riseReply49=null;scene.sprawl144=null;
++     scene.inStand7=false;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;scene.shot42=null;scene.shotExit202=null;scene.mixedExit203=null;scene.riseReply49=null;scene.sprawl144=null;
+@@ -13493,2 +13524,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M202';
+- document.title='FIGHT CAMP — Ver.222-M202';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M203';
++ document.title='FIGHT CAMP — Ver.222-M203';
