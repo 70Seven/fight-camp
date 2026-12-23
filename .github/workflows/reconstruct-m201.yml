@@ -1,0 +1,38 @@
+name: Reconstruct tested M201
+on:
+  push:
+    branches:
+      - verify/m201-late-combo
+    paths:
+      - .github/workflows/reconstruct-m201.yml
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild exact tested bytes in isolated release ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=37755de328ace3b32957c5c2d9c5df89810dbadc
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
+          test -z "$(git ls-remote origin refs/heads/release/m201-late-combo)"
+          cp fc-M201.patch M201-VERIFICATION.md "$RUNNER_TEMP/"
+          git checkout --detach "$BASE"
+          test "$(git hash-object index.html)" = d13f39c5dd149dfc0a9517d0028d3744ecd6805f
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M201.patch"
+          test "$(wc -c < index.html)" = 8823973
+          test "$(git hash-object index.html)" = efc889896b4998cedffde4356274c542f46218dc
+          echo '5d5b675b4b1089893337e679d9787e0b97db0d775dd14caa3cdcc3aa82b925a3  index.html' | sha256sum -c -
+          { cat "$RUNNER_TEMP/M201-VERIFICATION.md"; printf '\n'; cat CHANGELOG.md; } > "$RUNNER_TEMP/changelog"
+          mv "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M201 LATE COMBINATION'
+          git push origin HEAD:refs/heads/release/m201-late-combo

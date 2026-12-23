@@ -1,0 +1,37 @@
+--- a/index.html
++++ b/index.html
+@@ -9620,0 +9621,12 @@
++// M201: late hand-strike combinations used to snap when the prior strike
++// had passed the generic interruption cutoff. Carry only an isolated,
++// visibly returning hand strike into the next windup, never into contact.
++const tallyM201={started:0,frames:0,reduced:0,rejected:0,maxFootError:0,cancelled:0};
++function comboLate201(old,q,now,lastTime,dt,speed){
++ if(!old||!q||old===q||old.leggy||q.leggy||old.feint||q.feint||old.avoid||old.blocked||!old.hit||!(dt>0&&dt<=100)||!Number.isFinite(lastTime)||now<lastTime)return 0;
++ const a=old.act,n=q.act,p=(lastTime-a.t)/a.d;
++ if(!(a.d>0&&n.d>0)||![p,a.contact,n.contact,n.t].every(Number.isFinite)||p<Math.max(.76,a.contact+.14)||p>1.01||now<a.t+a.d*.94||now<n.t)return 0;
++ const duration=Math.min(100/Math.sqrt(speed||1),n.t+n.d*(n.contact-.13)-now);
++ return duration>=Math.max(12,dt*.65)?duration:0;
++}
++window.ringsideLateComboM201={diagnostics:()=>({...tallyM201})};
+@@ -9727 +9739,3 @@
+-   if(!reply49&&!shot42&&scene.last&&(staggerExit||pairExit||exchangeExit||kickExit||kickEntry183||entry182||guardFlow||reply||slipReply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
++   const lateCombo=!enter&&!view.rm&&!view.tr&&!view.end&&b.range<2&&scene.inStand7&&scene.last&&!other&&!otherOld&&
++     live.every(x=>!x||x===q?.act||['guard','recoil','step'].includes(x.k))?comboLate201(old,q,now,scene.lastTime,dt,b.speed34||1):0;
++   if(!reply49&&!shot42&&scene.last&&(lateCombo||staggerExit||pairExit||exchangeExit||kickExit||kickEntry183||entry182||guardFlow||reply||slipReply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
+@@ -9733 +9747 @@
+-     const start=slipReply||combo||guardFlow||entry182||kickEntry183||kickExit||exchangeExit||pairExit||staggerExit?now:now-(reply?Math.min(8,Math.max(0,dt)*.5):Math.min(16,dt));
++     const start=lateCombo||slipReply||combo||guardFlow||entry182||kickEntry183||kickExit||exchangeExit||pairExit||staggerExit?now:now-(reply?Math.min(8,Math.max(0,dt)*.5):Math.min(16,dt));
+@@ -9739,0 +9754 @@
++     if(lateCombo){duration=lateCombo;tallyM201.started++;}
+@@ -9752 +9767 @@
+-     scene.link7[i]=duration>0?{pose:scene.last[i],t:rise48?now:start,duration,rise48,upper40,guardFlow,slipReply199:slipReply?{q,other}:null,entry182:entry182?q:null,kickEntry183:kickEntry183?q:null,pairExit189:!!pairExit,staggerExit190:staggerExit?other:null,exchangeExit188:!!exchangeExit,kickExit187:!!kickExit,exitTarget187:kickExit?q:null,range35:!!(scene.reframe7&&!view.tr&&!view.end&&!current.some(Boolean)&&!prev.some(Boolean)&&!live.some(a=>a&&a.k!=='step'))}:null;
++     scene.link7[i]=duration>0?{pose:scene.last[i],t:rise48?now:start,duration,rise48,upper40,guardFlow,lateCombo201:lateCombo?q:null,slipReply199:slipReply?{q,other}:null,entry182:entry182?q:null,kickEntry183:kickEntry183?q:null,pairExit189:!!pairExit,staggerExit190:staggerExit?other:null,exchangeExit188:!!exchangeExit,kickExit187:!!kickExit,exitTarget187:kickExit?q:null,range35:!!(scene.reframe7&&!view.tr&&!view.end&&!current.some(Boolean)&&!prev.some(Boolean)&&!live.some(a=>a&&a.k!=='step'))}:null;
+@@ -9755,0 +9771 @@
++   if(link?.lateCombo201&&(view.rm||view.tr||view.end||b.range>=2||scene.reframe7||q!==link.lateCombo201||other||live.some(x=>x&&x!==q?.act&&!['guard','recoil','step'].includes(x.k))||!(dt>0&&dt<=100)||now>=q.act.t+q.act.d*(q.act.contact-.13))){scene.link7[i]=null;link=null;tallyM201.cancelled++;}
+@@ -9784,0 +9801 @@
++         else if(link.lateCombo201)comboHandoff40(f,link.pose,.82*(1-u),b,sc,tallyM201);
+@@ -13450,2 +13467,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M200';
+- document.title='FIGHT CAMP — Ver.222-M200';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M201';
++ document.title='FIGHT CAMP — Ver.222-M201';
