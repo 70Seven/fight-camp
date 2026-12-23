@@ -1,0 +1,92 @@
+name: Reconstruct verified M191 candidate
+on:
+  push:
+    branches: ['transfer/m191-build']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach 56613c21f7e547601030f628e3df84cf40e5b865
+          test "$(git hash-object index.html)" = b88a3dfed5bf8fa395f1533eab4854729f2e1c43
+          cat > /tmp/m191.patch <<'PATCH'
+          --- a/index.html
+          +++ b/index.html
+          @@ -8529,4 +8529,23 @@
+            }
+           }
+          +// M191: the player's tactical stance has its own visual language. Blend the
+          +// neutral guard only; the same strike/contact/footwork solvers still own the action.
+          +const stanceTargets191=[
+          + {angle:.005,dy:0,dx:2,arms:[[1,-14],[14,-10]]}, // striking: high lead hand
+          + {angle:.055,dy:19,dx:9,arms:[[6,17],[12,24]]}, // wrestling: lower, hands ready
+          + {angle:.024,dy:11,dx:3,arms:[[12,10],[20,9]]}, // grappling: open guard
+          + {angle:-.015,dy:3,dx:-3,arms:[[0,-5],[0,2]]} // balanced
+          +];
+          +const tallyM191={frames:0,byTactic:[0,0,0,0],maxArmOffset:0};
+          +window.ringsideStanceM191={diagnostics:()=>({...tallyM191,byTactic:[...tallyM191.byTactic]})};
+          +function stanceAccent191(b,dt,near,hold,tired){
+          + const mode=Number.isInteger(b.t)&&stanceTargets191[b.t]?b.t:3;
+          + const x=scene.stance191??={weights:stanceTargets191.map((_,i)=>+(i===mode))};
+          + const rate=1-Math.exp(-Math.max(0,Math.min(100,dt))/185);
+          + for(let k=0;k<4;k++)x.weights[k]=L(x.weights[k],+(k===mode),rate);
+          + const w=(1-.9*Math.max(hold,near?1:0))*(1-.45*tired), out={angle:0,dy:0,dx:0,arms:[[0,0],[0,0]]};
+          + for(let k=0;k<4;k++){const a=stanceTargets191[k],v=x.weights[k]*w;for(const key of ['angle','dy','dx'])out[key]+=a[key]*v;for(let j=0;j<2;j++)for(let n=0;n<2;n++)out.arms[j][n]+=a.arms[j][n]*v;}
+          + return out;
+          +}
+           function base7(f,b,now,live,dt){
+            const i=f.i,p=f.p=neutral(i,now),m=f.walk7,near=b.range===2,
+          @@ -8547,4 +8566,6 @@
+            const accent=identity?(1-.92*Math.max(hold,+near*.57))*(1-.28*tired):0;
+            if(identity){p.angle+=accent*identity.angle*.52;p.dy+=accent*(identity.dy-12)*.69;p.dx+=accent*(identity.angle*46+deep*identity.amp);}
+          + const own191=!i&&!view.rm?stanceAccent191(b,dt,near,hold,tired):null;
+          + if(own191){p.angle+=own191.angle;p.headTurn-=own191.angle*.68;p.dy+=own191.dy;p.dx+=own191.dx;}
+            p.root=0;p.plantM1=1;p.turnM1=-7*probe+5*sway;p.toeM1=0;
+            for(let j=0;j<2;j++)leg(p,j,[...m.feet[j]]);
+          @@ -8553,4 +8574,8 @@
+            arm(p,0,shift(n,29+4*pulse+shell*6,4+5*sway+23*tired-31*shell));
+            arm(p,1,shift(n,114+7*rolling+35*probe-23*shell,17-16*probe-5*deep+28*tired-29*shell));
+          + if(own191){
+          +   for(let j=0;j<2;j++){const a=p.arms[j],v=own191.arms[j];p.arms[j]={target:shift(a.target,v[0],v[1]),hint:a.hint};tallyM191.maxArmOffset=Math.max(tallyM191.maxArmOffset,Math.hypot(...v));}
+          +   tallyM191.frames++;tallyM191.byTactic[stanceTargets191[b.t]?b.t:3]++;
+          + }
+            if(identity)for(let j=0;j<2;j++){
+              const delta=identity.arms[j],offset=shift(n,delta[0]-R.neck[0]+(j?16*probe:4*pulse),delta[1]-R.neck[1]+5*rolling+18*tired);
+          @@ -13215,6 +13240,6 @@
+            };
+            window.identityM169={face,ownFace};
+          - const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M190';
+          - document.title='FIGHT CAMP — Ver.222-M190';
+          + const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M191';
+          + document.title='FIGHT CAMP — Ver.222-M191';
+           })();
+           </script>
+          @@ -13447,5 +13472,5 @@
+              const situation=['遠距離','打撃の間合い','接近戦',b.pos===1?'青が上をキープ':b.pos===-1?'赤が上をキープ':'グラウンド'][b.range];
+              write(g.situation,e?e.m:situation);
+          -   write(g.clock,'0:'+String(Math.max(0,b.time)).padStart(2,'0'));
+          +   const sec=Math.max(0,Math.ceil(b.time));write(g.clock,Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
+              g.dirty=wait||!!(!finish&&!paused&&hit&&now<hit.t&&hit.t-now<900);
+              if(g.dirty)return;
+          PATCH
+          git apply /tmp/m191.patch
+          python3 - <<'PY'
+          from pathlib import Path
+          c=Path('CHANGELOG.md')
+          c.write_bytes("## 222-M191 TACTICAL STANCE — 2026-12-23 JST\nBase main 56613c21f7e547601030f628e3df84cf40e5b865; index b88a3dfed5bf8fa395f1533eab4854729f2e1c43.\nCandidate 8,808,653 bytes; SHA-256 fbbb62be4eff0ccef02481b0087ad051aa26f8eba393c6e6514d0069e4debb59; Git blob 3f5ce79de064f880cfa3d26380ff421c51cfe577.\n- Four player tactical stance profiles with eased upper-body changes, reduced accent in guard, clinch and fatigue, reduced-motion bypass. Existing foot targets, contact solvers, combat rules and save schema preserved. Broadcast clock formats minutes and seconds.\n- 167 inline scripts compile; 86 embedded image strings identical. Chromium exact candidate with memory storage, new registration and direct rival setup: 390x844 KO/TKO win 21s HP89/ST77, 547 stance frames; 320x568 KO/TKO win 20s HP98/ST61, 317 stance frames. Test fixture changed bout.t across four tactics during live matches; all four observed by diagnostics, maximum arm offset 5 rig units in both, so large visual distinctions not established. Week 1 and official W/L 0/0 preserved, no page errors. Native file navigation failed. Live 390 screenshot inspected. No iPhone hardware, native save reload, weigh-in, injury, synchronized A/B or long-term test.\n- V242 absent from mounted files and targeted title search; archive/transfer refs returned 422. Original size/SHA unknown, zero parts; not integrated. Isolated exact-hash reconstruction before promotion.\n\n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 3f5ce79de064f880cfa3d26380ff421c51cfe577
+          echo 'fbbb62be4eff0ccef02481b0087ad051aa26f8eba393c6e6514d0069e4debb59  index.html' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M191 TACTICAL STANCE'
+          git push origin HEAD:refs/heads/transfer/m191-verified
