@@ -1,0 +1,61 @@
+name: Reconstruct tested M181 candidate
+on:
+  push:
+    branches: ['candidate/222-M181']
+    paths: ['.github/workflows/fc-m181.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and patch exact candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='7ada3c4f47b882f140ff7155e54265e720c47c2b07acd63af5ab31e6096df2cd'
+          s=b.decode()
+          changes=[('function standing7(fs,b,sc,now,live,dt,target){','''// M181: a guard/recoil handoff must never move the planted stance back to
+          // a previous frame. Blend only the upper body with the existing ankle IK lock.
+          const tallyM181={started:0,frames:0,reduced:0,rejected:0,maxFootError:0};
+          window.ringsideGuardFlowM181={diagnostics:()=>({...tallyM181})};
+          function guardFlow181(b,live,current,prev,priorKeys,i,dt){
+           if(view.rm||view.tr||view.end||!scene.inStand7||scene.reframe7||b.range>=2||!(dt>0&&dt<=100))return false;
+           if(current.some(Boolean)||prev.some(Boolean)||live.some(a=>a&&!['guard','recoil','step'].includes(a.k)))return false;
+           const kind=a=>a?.k==='guard'||a?.k==='recoil'?a.k:'neutral';
+           return kind(live[i])!==kind(priorKeys[i]);
+          }
+          function standing7(fs,b,sc,now,live,dt,target){'''),('''   if(!reply49&&!shot42&&scene.last&&(reply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||''','''   const guardFlow=guardFlow181(b,live,current,prev,priorKeys,i,dt);
+             if(!reply49&&!shot42&&scene.last&&(guardFlow||reply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||'''),('''     const start=combo?now:now-(reply?Math.min(8,Math.max(0,dt)*.5):Math.min(16,dt));''','''     const start=combo||guardFlow?now:now-(reply?Math.min(8,Math.max(0,dt)*.5):Math.min(16,dt));'''),('''     if(mixed44){const cap=mixed44.protect?0:Math.max(0,mixed44.until-start);if(cap<duration){duration=cap;tallyM44.shortened++;}}''','''     if(guardFlow){duration=116/Math.sqrt(b.speed34||1);tallyM181.started++;}
+               if(mixed44){const cap=mixed44.protect?0:Math.max(0,mixed44.until-start);if(cap<duration){duration=cap;tallyM44.shortened++;}}'''),('''duration,rise48,upper40,range35:''','''duration,rise48,upper40,guardFlow,range35:'''),('''   if(link?.rise48&&(view.end||view.tr||current.some(Boolean)||live.some(Boolean)))''','''   if(link?.guardFlow&&(view.end||view.tr||b.range>=2||scene.reframe7||current.some(Boolean)||live.some(a=>a&&!['guard','recoil','step'].includes(a.k)))){scene.link7[i]=null;link=null;}
+             if(link?.rise48&&(view.end||view.tr||current.some(Boolean)||live.some(Boolean)))'''),('''         else if(link.upper40&&b.range<2&&!view.tr&&!view.end)comboHandoff40(f,link.pose,1-u,b,sc);''','''         else if(link.guardFlow)comboHandoff40(f,link.pose,1-u,b,sc,tallyM181);
+                   else if(link.upper40&&b.range<2&&!view.tr&&!view.end)comboHandoff40(f,link.pose,1-u,b,sc);'''),("logo.textContent='222 M180'","logo.textContent='222 M181'"),("document.title='FIGHT CAMP — Ver.222-M180'","document.title='FIGHT CAMP — Ver.222-M181'")]
+          for old,new in changes:
+           assert s.count(old)==1,(old,s.count(old))
+           s=s.replace(old,new,1)
+          out=s.encode()
+          assert len(out)==8794502
+          assert hashlib.sha256(out).hexdigest()=='32a5599146767d9e77762249932b886815da0fd17eb662639b380039c3fb5595'
+          assert hashlib.sha1(b'blob '+str(len(out)).encode()+b'\0'+out).hexdigest()=='82c7bb540983f325bd12d9846d122f71a4475fb0'
+          p.write_bytes(out)
+          log=Path('CHANGELOG.md')
+          note="""## 222-M181 GUARD FLOW — 2026-12-23 JST
+          Base main c132f02338ff90e48b6559e35485607fc5a05780; base index 97b7d617c8d9c8fa4272c7433ddad46391271ad7.
+          Exact candidate 8,794,502 bytes; SHA-256 32a5599146767d9e77762249932b886815da0fd17eb662639b380039c3fb5595; Git blob 82c7bb540983f325bd12d9846d122f71a4475fb0.
+          - Upright non-striking guard/recoil/neutral transitions now reuse the existing planted-foot-safe upper-body mixer, beginning from the last rendered pose. Cancel on attack, range change, shot, finish or ground transition. Existing contact paths, AI, save schema and embedded image strings unchanged.
+          - 167 scripts parse. Exact candidate in Chromium 390x844, memory-backed localStorage: new registration, League > auto rival bout, 1x to 4x, KO/TKO win 29s HP92 ST83, no page errors. Live diagnostic: 24 starts, 83 accepted blend frames, 0 reduced/rejected, max measured ankle-anchor error 0. Live screenshot inspected; no synchronized A/B or native save, iPhone, weigh-in, injury tests. Native navigation blocked by administrator policy.
+          - V242 absent from mounted files; targeted Library HTML listing and ver-242 branch search did not locate original. Original bytes/SHA unknown, zero transferred parts, not integrated. Pages verification separate.
+          
+          """
+          log.write_bytes(note.encode()+log.read_bytes())
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'Verify M181 exact candidate'
+          git push origin HEAD:candidate/222-M181
