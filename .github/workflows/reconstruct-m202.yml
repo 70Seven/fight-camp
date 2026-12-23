@@ -1,0 +1,32 @@
+name: Reconstruct verified M202
+on:
+  push:
+    branches: ['verify/m202-shot-exit']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=b416ce4772d6073fcbb525a8a100f59755b6b1cb
+          cp fc-M202.patch M202-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = efc889896b4998cedffde4356274c542f46218dc
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M202.patch"
+          test "$(wc -c < index.html)" = 8825465
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 88f4d368692958dafef19dc48510817d2e27cf0b769851f0886ef8855c3be2b8
+          test "$(git hash-object index.html)" = 7b2aa77611358d8e222bf821bc0bf750c6cfbdf7
+          cat "$RUNNER_TEMP/M202-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M202 SHOT EXIT'
+          git push origin HEAD:refs/heads/release/m202-shot-exit
