@@ -1,0 +1,38 @@
+name: Reconstruct tested M199
+on:
+  push:
+    branches:
+      - verify/m199-slip-reply
+    paths:
+      - .github/workflows/reconstruct-m199.yml
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild exact tested bytes in isolated release ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=61c4ce570c2e83d1566818f69403a3ec7d3c0a4f
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
+          test -z "$(git ls-remote origin refs/heads/release/m199-slip-reply)"
+          cp fc-M199.patch M199-VERIFICATION.md "$RUNNER_TEMP/"
+          git checkout --detach "$BASE"
+          test "$(git hash-object index.html)" = b8824e0b54bf5f0c124d6f8a2615116354fb51f8
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M199.patch"
+          test "$(wc -c < index.html)" = 8820789
+          test "$(git hash-object index.html)" = 8719f9d3145dc61d675974d99ac07cf19f238cba
+          echo 'a9c2aec880f68bcdd7802cf74b79d2de7cdb0ce858de506c23d87286759e8143  index.html' | sha256sum -c -
+          { cat "$RUNNER_TEMP/M199-VERIFICATION.md"; printf '\n'; cat CHANGELOG.md; } > "$RUNNER_TEMP/changelog"
+          mv "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M199 SLIP AND REPLY'
+          git push origin HEAD:refs/heads/release/m199-slip-reply
