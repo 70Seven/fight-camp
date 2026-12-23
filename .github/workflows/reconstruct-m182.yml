@@ -1,0 +1,61 @@
+name: Reconstruct exact tested M182
+on:
+  push:
+    branches: [candidate/222-M182]
+    paths: [.github/workflows/reconstruct-m182.yml]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify, patch and commit exact candidate
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html'); raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='32a5599146767d9e77762249932b886815da0fd17eb662639b380039c3fb5595'
+          s=raw.decode('utf-8')
+          def replace(a,b):
+           global s
+           assert s.count(a)==1,(a[:70],s.count(a));s=s.replace(a,b)
+          replace('function standing7(fs,b,sc,now,live,dt,target){','''// M182: take the visible defensive posture into a new isolated hand strike.
+          // The gait owns the ankles; the actual attack owns the entire contact window.
+          const tallyM182={started:0,frames:0,reduced:0,rejected:0,maxFootError:0,cancelled:0};
+          window.ringsideCounterEntryM182={diagnostics:()=>({...tallyM182})};
+          function entryWindow182(q,now,dt,speed){
+           if(!q||q.leggy||q.feint||!(dt>0&&dt<=100)||!Number.isFinite(now))return 0;
+           const a=q.act;
+           if(!(a.d>0)||!Number.isFinite(a.t)||!Number.isFinite(a.contact)||now<a.t)return 0;
+           const left=a.t+a.d*(a.contact-.10)-now;
+           const d=Math.min(100/Math.sqrt(speed||1),left);
+           return d>=Math.max(12,dt*.65)?d:0;
+          }
+          function standing7(fs,b,sc,now,live,dt,target){''')
+          replace('   const guardFlow=guardFlow181(b,live,current,prev,priorKeys,i,dt);','''   const guardFlow=guardFlow181(b,live,current,prev,priorKeys,i,dt);
+             const entry182=!enter&&!view.rm&&!view.tr&&!view.end&&b.range<2&&scene.inStand7&&scene.last&&
+               !old&&!other&&!otherOld&&q&&live.every(x=>!x||x===q.act||['guard','recoil','step'].includes(x.k))?
+               entryWindow182(q,now,dt,b.speed34||1):0;''')
+          replace('scene.last&&(guardFlow||reply||enter||old!==q','scene.last&&(entry182||guardFlow||reply||enter||old!==q')
+          replace('const start=combo||guardFlow?now:', 'const start=combo||guardFlow||entry182?now:')
+          replace('     if(guardFlow){duration=116/Math.sqrt(b.speed34||1);tallyM181.started++;}', '''     if(guardFlow){duration=116/Math.sqrt(b.speed34||1);tallyM181.started++;}
+               if(entry182){duration=entry182;tallyM182.started++;}''')
+          replace('duration,rise48,upper40,guardFlow,range35:', 'duration,rise48,upper40,guardFlow,entry182:entry182?q:null,range35:')
+          replace('   if(link?.guardFlow&&','''   if(link?.entry182&&(view.rm||view.end||view.tr||b.range>=2||scene.reframe7||q!==link.entry182||other||live.some(x=>x&&!['guard','recoil','step'].includes(x.k)&&x!==q?.act)||now>=q.act.t+q.act.d*(q.act.contact-.10))){scene.link7[i]=null;link=null;tallyM182.cancelled++;}
+             if(link?.guardFlow&&''')
+          replace('         else if(link.guardFlow)comboHandoff40','         else if(link.entry182)comboHandoff40(f,link.pose,.72*(1-u),b,sc,tallyM182);\n         else if(link.guardFlow)comboHandoff40')
+          replace("logo.textContent='222 M181'","logo.textContent='222 M182'")
+          replace("document.title='FIGHT CAMP — Ver.222-M181'","document.title='FIGHT CAMP — Ver.222-M182'")
+          raw=s.encode('utf-8')
+          assert len(raw)==8795865
+          assert hashlib.sha256(raw).hexdigest()=='153497298c5908b62ca198afdda92fd75df041338cbb1bd0ef40b4bc8f05a723'
+          p.write_bytes(raw)
+          PY
+          test "$(git hash-object index.html)" = "40333b9bf65badcb0f8943f0f86418e69f4e4352"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Reconstruct exact M182 tested index'
+          git push origin HEAD:refs/heads/candidate/222-M182
