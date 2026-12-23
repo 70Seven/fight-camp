@@ -1,0 +1,8 @@
+# M193 — RIVAL STANCE / 2026-12-23 JST
+Base main: 891d7872c527a3fdcef901e070ad244a25357442. Base index Git blob b2f2b34a47c6fff99e5d4a3ad3a2e5a887efb520.
+Candidate: 8,811,548 bytes; SHA-256 e6dcba9256c0df8dfa767d43616b4ca55e5f8e798b983e81cd14c9f03a31ed67; Git blob fae35427d7aa7ad6797c517d3876fec610f42a6f.
+Reconstruction: only on exact base blob, run git apply --unidiff-zero fc-M193.patch; verify both hashes before promotion. Locally tested patch reconstruction exact. Preserve existing files, do not promote patch-only branch to main. If main has advanced, reconcile and retest.
+Changes: opponent-specific idle stance from existing scout profiles, subtle weight shift and guard, fatigue/stride suppression, disabled during attacks, close range, defense or reduced-motion. Existing foot targets, contact, rules, save schema, 86 embedded images preserved.
+Chromium exact candidate, memory-backed storage (native navigation blocked): 167 scripts compile; fresh registration and direct rival setup; 390x844 KO/TKO victory 26s HP77 ST75, idle 162 frames, protected 279, max arm offset 10.23 rig units; 320x568 KO/TKO victory 28s HP80 ST75, idle 164 frames, protected 304, max arm offset 12.96; both live dialogs no vertical overflow at sampled frame, zero page errors, week 1 official W/L 0/0 preserved. Only Kanzaki verified; other rival styles, native save reload, weigh-in, injury, iPhone hardware and visual A/B not verified.
+V242 absent in mounted files and title search; archive and transfer refs 404. Original bytes/SHA unknown; zero parts, not integrated.
+Direct create_blob, update_file and create_tree failed with HTTP/2 body-read errors. Candidate blob not found after attempts. Main not changed; Pages access failed. Patch stored on isolated branch for recovery.
