@@ -9618,6 +9618,18 @@ function exchangeExit188(old,otherOld,now,lastTime,dt,speed){
  const d=104/Math.sqrt(speed||1);
  return d>=Math.max(12,dt*.65)?d:0;
 }
+// M201: late hand-strike combinations used to snap when the prior strike
+// had passed the generic interruption cutoff. Carry only an isolated,
+// visibly returning hand strike into the next windup, never into contact.
+const tallyM201={started:0,frames:0,reduced:0,rejected:0,maxFootError:0,cancelled:0};
+function comboLate201(old,q,now,lastTime,dt,speed){
+ if(!old||!q||old===q||old.leggy||q.leggy||old.feint||q.feint||old.avoid||old.blocked||!old.hit||!(dt>0&&dt<=100)||!Number.isFinite(lastTime)||now<lastTime)return 0;
+ const a=old.act,n=q.act,p=(lastTime-a.t)/a.d;
+ if(!(a.d>0&&n.d>0)||![p,a.contact,n.contact,n.t].every(Number.isFinite)||p<Math.max(.76,a.contact+.14)||p>1.01||now<a.t+a.d*.94||now<n.t)return 0;
+ const duration=Math.min(100/Math.sqrt(speed||1),n.t+n.d*(n.contact-.13)-now);
+ return duration>=Math.max(12,dt*.65)?duration:0;
+}
+window.ringsideLateComboM201={diagnostics:()=>({...tallyM201})};
 function standing7(fs,b,sc,now,live,dt,target){
  const priorKeys=scene.lastKey.slice();
  motion7.frames++;
@@ -9724,19 +9736,22 @@ function standing7(fs,b,sc,now,live,dt,target){
    const staggerExit=!enter&&!view.rm&&!view.tr&&!view.end&&b.range<2&&scene.inStand7&&scene.last&&
      live.every(x=>!x||x===other?.act||['guard','recoil','step'].includes(x.k))?
      staggerExit190(old,q,otherOld,other,now,scene.lastTime,dt,b.speed34||1):0;
-   if(!reply49&&!shot42&&scene.last&&(staggerExit||pairExit||exchangeExit||kickExit||kickEntry183||entry182||guardFlow||reply||slipReply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
+   const lateCombo=!enter&&!view.rm&&!view.tr&&!view.end&&b.range<2&&scene.inStand7&&scene.last&&!other&&!otherOld&&
+     live.every(x=>!x||x===q?.act||['guard','recoil','step'].includes(x.k))?comboLate201(old,q,now,scene.lastTime,dt,b.speed34||1):0;
+   if(!reply49&&!shot42&&scene.last&&(lateCombo||staggerExit||pairExit||exchangeExit||kickExit||kickEntry183||entry182||guardFlow||reply||slipReply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
       !q&&a!==scene.lastKey[i]&&(a?.k==='takedown'||a?.k==='guard'))){
      // M17: finish a pose handoff before either striker's protected contact.
      const combo=!enter&&b.range<2&&!view.tr&&!view.end&&comboWindow176(old,q,now,scene.lastTime,dt,b.speed34||1);
      // The first observed combo frame starts from the last displayed posture,
      // not a backdated blend that can already have skipped half the recovery.
-     const start=slipReply||combo||guardFlow||entry182||kickEntry183||kickExit||exchangeExit||pairExit||staggerExit?now:now-(reply?Math.min(8,Math.max(0,dt)*.5):Math.min(16,dt));
+     const start=lateCombo||slipReply||combo||guardFlow||entry182||kickEntry183||kickExit||exchangeExit||pairExit||staggerExit?now:now-(reply?Math.min(8,Math.max(0,dt)*.5):Math.min(16,dt));
      let duration=(combo||reply)?Math.min(156/Math.sqrt(b.speed34||1),q.act.d*q.act.contact*.90):Math.min(126/Math.sqrt(b.speed34||1),q?q.act.d*q.act.contact*.8:145);
      if(combo||reply)for(const active of current)if(active){
        const contactStart=active.act.t+active.act.d*(active.act.contact-.06);
        const contactEnd=active.act.t+active.act.d*(active.act.contact+.06);
        if(now<=contactEnd)duration=Math.min(duration,Math.max(0,contactStart-start));
      }
+     if(lateCombo){duration=lateCombo;tallyM201.started++;}
      if(slipReply){duration=slipReply;tallyM199.replyStarts++;}
      if(guardFlow){duration=116/Math.sqrt(b.speed34||1);tallyM181.started++;}
      if(entry182){duration=entry182;tallyM182.started++;}
@@ -9749,10 +9764,11 @@ function standing7(fs,b,sc,now,live,dt,target){
      const upper40=(combo||reply)&&b.range<2&&!view.tr&&!view.end;
      if(upper40&&duration>0)tallyM40.started++;
      if(rise48){duration=Math.min(240,Math.max(125,235/Math.sqrt(b.speed34||1)));tallyM48.links++;}
-     scene.link7[i]=duration>0?{pose:scene.last[i],t:rise48?now:start,duration,rise48,upper40,guardFlow,slipReply199:slipReply?{q,other}:null,entry182:entry182?q:null,kickEntry183:kickEntry183?q:null,pairExit189:!!pairExit,staggerExit190:staggerExit?other:null,exchangeExit188:!!exchangeExit,kickExit187:!!kickExit,exitTarget187:kickExit?q:null,range35:!!(scene.reframe7&&!view.tr&&!view.end&&!current.some(Boolean)&&!prev.some(Boolean)&&!live.some(a=>a&&a.k!=='step'))}:null;
+     scene.link7[i]=duration>0?{pose:scene.last[i],t:rise48?now:start,duration,rise48,upper40,guardFlow,lateCombo201:lateCombo?q:null,slipReply199:slipReply?{q,other}:null,entry182:entry182?q:null,kickEntry183:kickEntry183?q:null,pairExit189:!!pairExit,staggerExit190:staggerExit?other:null,exchangeExit188:!!exchangeExit,kickExit187:!!kickExit,exitTarget187:kickExit?q:null,range35:!!(scene.reframe7&&!view.tr&&!view.end&&!current.some(Boolean)&&!prev.some(Boolean)&&!live.some(a=>a&&a.k!=='step'))}:null;
      motion7.interruptions++;
    }
    let link=scene.link7[i];
+   if(link?.lateCombo201&&(view.rm||view.tr||view.end||b.range>=2||scene.reframe7||q!==link.lateCombo201||other||live.some(x=>x&&x!==q?.act&&!['guard','recoil','step'].includes(x.k))||!(dt>0&&dt<=100)||now>=q.act.t+q.act.d*(q.act.contact-.13))){scene.link7[i]=null;link=null;tallyM201.cancelled++;}
    if(link?.slipReply199&&(view.rm||view.tr||view.end||b.range>=2||scene.reframe7||q!==link.slipReply199.q||(other&&other!==link.slipReply199.other)||!(dt>0&&dt<=100)||now>=q.act.t+q.act.d*(q.act.contact-.10))){scene.link7[i]=null;link=null;tallyM199.cancelled++;}
    if(link?.entry182&&(view.rm||view.end||view.tr||b.range>=2||scene.reframe7||q!==link.entry182||other||live.some(x=>x&&!['guard','recoil','step'].includes(x.k)&&x!==q?.act)||now>=q.act.t+q.act.d*(q.act.contact-.10))){scene.link7[i]=null;link=null;tallyM182.cancelled++;}
    if(link?.kickEntry183&&(view.rm||view.end||view.tr||b.range>=2||scene.reframe7||q!==link.kickEntry183||other||live.some(x=>x&&!['guard','recoil','step'].includes(x.k)&&x!==q?.act)||now>=q.act.t+q.act.d*Math.min(.24,q.act.contact-.18))){scene.link7[i]=null;link=null;tallyM183.cancelled++;}
@@ -9782,6 +9798,7 @@ function standing7(fs,b,sc,now,live,dt,target){
          else if(link.kickEntry183)kickGuard183(f,link.pose,.85*(1-u));
          else if(link.entry182)comboHandoff40(f,link.pose,.72*(1-u),b,sc,tallyM182);
          else if(link.guardFlow)comboHandoff40(f,link.pose,1-u,b,sc,tallyM181);
+         else if(link.lateCombo201)comboHandoff40(f,link.pose,.82*(1-u),b,sc,tallyM201);
          else if(link.slipReply199)comboHandoff40(f,link.pose,.85*(1-u),b,sc,tallyM199);
          else if(link.upper40&&b.range<2&&!view.tr&&!view.end)comboHandoff40(f,link.pose,1-u,b,sc);
          else blendActor(f,link.pose,1-u);
@@ -13447,8 +13464,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M200';
- document.title='FIGHT CAMP — Ver.222-M200';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M201';
+ document.title='FIGHT CAMP — Ver.222-M201';
 })();
 </script>
 
