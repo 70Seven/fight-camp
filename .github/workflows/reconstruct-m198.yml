@@ -1,0 +1,41 @@
+name: Reconstruct tested M198
+on:
+  push:
+    branches:
+      - verify/m198-punch-arcs
+    paths:
+      - .github/workflows/reconstruct-m198.yml
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild exact tested bytes in isolated release ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=00edac197c4b8ff20d9ceaf6246285d3b06856c1
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
+          test -z "$(git ls-remote origin refs/heads/release/m198-punch-arcs)"
+          cp fc-M197.patch fc-M198-increment.patch M198-VERIFICATION.md "$RUNNER_TEMP/"
+          git checkout --detach "$BASE"
+          test "$(git hash-object index.html)" = e1e3ad73eb0cc8a7bb07bb116bbe9a33ebcdd465
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M197.patch"
+          test "$(git hash-object index.html)" = b0e6cc95ceddaff6be470d9ea4f594cfde015589
+          echo '94b2205f1d30f6623b3b316a125025114ebc73648185d293c1df035c685d65da  index.html' | sha256sum -c -
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M198-increment.patch"
+          test "$(wc -c < index.html)" = 8818827
+          test "$(git hash-object index.html)" = b8824e0b54bf5f0c124d6f8a2615116354fb51f8
+          echo '81bef422fafba8169685bce08d26721830bdc7d9bc519cdd2b0d02f5a833082d  index.html' | sha256sum -c -
+          { cat "$RUNNER_TEMP/M198-VERIFICATION.md"; printf '\n'; cat CHANGELOG.md; } > "$RUNNER_TEMP/changelog"
+          mv "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M198 PUNCH ARCS (includes M197)'
+          git push origin HEAD:refs/heads/release/m198-punch-arcs
