@@ -1,3 +1,10 @@
+## 222-M181 GUARD FLOW — 2026-12-23 JST
+Base main c132f02338ff90e48b6559e35485607fc5a05780; base index 97b7d617c8d9c8fa4272c7433ddad46391271ad7.
+Exact candidate 8,794,502 bytes; SHA-256 32a5599146767d9e77762249932b886815da0fd17eb662639b380039c3fb5595; Git blob 82c7bb540983f325bd12d9846d122f71a4475fb0.
+- Upright non-striking guard/recoil/neutral transitions now reuse the existing planted-foot-safe upper-body mixer, beginning from the last rendered pose. Cancel on attack, range change, shot, finish or ground transition. Existing contact paths, AI, save schema and embedded image strings unchanged.
+- 167 scripts parse. Exact candidate in Chromium 390x844, memory-backed localStorage: new registration, League > auto rival bout, 1x to 4x, KO/TKO win 29s HP92 ST83, no page errors. Live diagnostic: 24 starts, 83 accepted blend frames, 0 reduced/rejected, max measured ankle-anchor error 0. Live screenshot inspected; no synchronized A/B or native save, iPhone, weigh-in, injury tests. Native navigation blocked by administrator policy.
+- V242 absent from mounted files; targeted Library HTML listing and ver-242 branch search did not locate original. Original bytes/SHA unknown, zero transferred parts, not integrated. Pages verification separate.
+
 ## 222-M180 GUARD CONTACT — 2026-12-23 JST
 Base main a8ef0b85ade88b20bdeca3f744d182d798b8e9e3; base index f3d4ed6a25e44723fd025d8df3308150aec5e30d.
 Exact candidate 8,793,369 bytes; SHA-256 7ada3c4f47b882f140ff7155e54265e720c47c2b07acd63af5ab31e6096df2cd; Git blob 97b7d617c8d9c8fa4272c7433ddad46391271ad7.
