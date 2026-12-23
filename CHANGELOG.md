@@ -1,3 +1,10 @@
+# M198 PUNCH ARCS — 2026-12-24 JST
+Base main 00edac197c4b8ff20d9ceaf6246285d3b06856c1; blob e1e3ad73eb0cc8a7bb07bb116bbe9a33ebcdd465.
+Apply fc-M197.patch then fc-M198-increment.patch with git apply --unidiff-zero; M197 blob b0e6cc95ceddaff6be470d9ea4f594cfde015589 / SHA256 94b2205f1d30f6623b3b316a125025114ebc73648185d293c1df035c685d65da. M198 exact 8818827 bytes; SHA256 81bef422fafba8169685bce08d26721830bdc7d9bc519cdd2b0d02f5a833082d; blob b8824e0b54bf5f0c124d6f8a2615116354fb51f8.
+Includes unpublished M197 identity gait; solo free-standing punch arcs for 8 rivals and 4 player tactics. Preserve impact, blocked/evaded, paired, close-range and reduced-motion frames; no changes to game mechanics, saves or 86 embedded images.
+167 scripts compile. Chromium exact M198 using set_content and memory storage (navigation blocked); fresh registration, rank fixture, four auto bouts: 390x844 Saeki decision 10–9 HP68 ST67; 320x568 Kurozaki decision 10–9 HP63 ST94; 391x844 Kanzaki KO 20s HP94 ST61; 321x568 Vega loss 9–10 HP41 ST93. 61 player accent frames, 550 protected samples; rival accent not observed in live bouts. Gait 161 samples. Zero page errors, debrief fits all four, week/W/L/eight stats retained. Isolated function fixture 1212 samples across 12 profiles, no nonfinite offsets or changes within sampled impact window; not a live rival animation test. Native save reload, official weigh-in/injury, iPhone, synchronized A/B untested.
+V242 absent in mounted files and exact-title search; archive and transfer refs 404; bytes and SHA unknown, zero parts, not integrated. Direct large create_blob failed h2. Reconstruct only on exact base and check both hashes. Do not merge patch-only branch.
+
 # M196 STEADY CAMERA — 2026-12-24 JST
 Base main de0941b8019914cc9a2546a7ab34c56796f4e521; index 0f83d482c84f9299f4da4693e552a4886b0beba8.
 Candidate 8815818 bytes; SHA256 1e41d6a3db06bcd786134508fb17ffa5c665e12942f7395bec7c7f412f5c99df; Git blob e1e3ad73eb0cc8a7bb07bb116bbe9a33ebcdd465.

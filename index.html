@@ -8455,6 +8455,23 @@ function pressureReady186(a,reduced){
  if(reduced||a.k==='knee')return .829;
  return a.k==='highkick'?.843:.96;
 }
+// M197: authored gait signatures. Only free-standing movement gets these
+// accents; range changes, carried ankles and strike-driven shuffles retain M196.
+const gaitOwn197=[[1.12,.20],[.70,-.18],[.84,-.08],[.96,.02]];
+const gaitRival197=[[.98,-.12],[.65,-.20],[.85,.04],[.83,.22],[.69,-.12],[1.23,.22],[1.10,.10],[.79,-.04]];
+const tallyM197={steps:0,frames:0,protected:0,byIdentity:Array(8).fill(0),byTactic:Array(4).fill(0),maxLiftDelta:0};
+function gait197(b,i){
+ const id=i?identity81.id(b.o):b.t;
+ const v=(i?gaitRival197:gaitOwn197)[id];
+ if(!v)return null;
+ const fatigue=C((50-(i?b.est:b.st))/50);
+ return {id,height:L(v[0],.83,fatigue),skew:v[1]*(1-.55*fatigue)};
+}
+function swing197(u,g){
+ const x=C(u);return g?C(x+g.skew*x*x*(1-x)*(1-x)*4):x;
+}
+function lift197(u,g){return g?g.height*(1+g.skew*(2*C(u)-1)):1;}
+window.ringsideGaitM197={diagnostics:()=>({...tallyM197,byIdentity:[...tallyM197.byIdentity],byTactic:[...tallyM197.byTactic]})};
 function travel7(fs,b,sc,now,live,target){
  const [s0]=body(fs[0],b,sc),[s1]=body(fs[1],b,sc),mid=(target[0]+target[1])*.5;
  const reachScale=Math.min(s0,s1)*.67+(s0+s1)*.165;
@@ -8489,7 +8506,10 @@ function travel7(fs,b,sc,now,live,target){
    // A redirected swing already in progress must not wait for the new
    // strike clock: it needs a landing before the second foot can travel.
    if(carry.some(Boolean))begin=now;
-   scene.walk7={clock,t:begin,d:clock?.d||365/Math.sqrt(b.speed34||1),starter,from,carry};
+   const safeGait197=!view.rm&&!view.tr&&!reframe&&b.range<2&&!carry.some(Boolean)&&!live.some(a=>a&&a.k!=='step');
+   const gait=safeGait197?[gait197(b,0),gait197(b,1)]:null;
+   if(gait){tallyM197.steps++;}else tallyM197.protected++;
+   scene.walk7={clock,t:begin,d:clock?.d||365/Math.sqrt(b.speed34||1),starter,from,carry,gait};
    scene.range7=b.range;scene.goal7=wanted;motion7.steps++;
  }
  const mv=scene.walk7;
@@ -8506,13 +8526,19 @@ function travel7(fs,b,sc,now,live,target){
      // M172: arc height follows each foot's actual travel, not the root.
      // A planted foot already at its destination must not bob in place.
      const footDistance=Math.abs(destination-from)/sx;
-     const normal=Math.sin(pi*speed)**2*(first?30:22)*C(footDistance/34,0,1);
+     const baseLift=Math.sin(pi*speed)**2*(first?30:22)*C(footDistance/34,0,1);
+     const gait=mv?.gait?.[i];
+     const normal=baseLift*lift197(speed,gait);
+     if(gait&&speed>0&&speed<1&&footDistance>.25){
+       tallyM197.frames++;(i?tallyM197.byIdentity:tallyM197.byTactic)[gait.id]++;
+       tallyM197.maxLiftDelta=Math.max(tallyM197.maxLiftDelta,Math.abs(normal-baseLift));
+     }
      // Ease from the actual height to the new arc, not from zero. The
      // other foot stays planted until the carried foot completes its swing.
      const blend=carry&&first?S(C(speed/.42)):1;
      lift[j]=carry&&first?L(carry.h,normal,blend):normal;
      if(carry&&first&&blend<1)tallyM34.carryFrames++;
-     return L(from,destination,S(speed));
+     return L(from,destination,S(swing197(speed,mv?.gait?.[i])));
    });
    f.x=x;f.walk7={u,adv,lift,stride,feet:feet.map((z,j)=>[256+(z-x)*dir/sx,R.ank[j][1]-lift[j]])};
    return {x,feet,lift};
@@ -8928,6 +8954,27 @@ function highFold185(o,foot,from,p,until,length){
  if(fold<=0||d<=0)return foot;
  return P(foot,o,fold/d);
 }
+// M198: distinct hand-strike arcs in shoulder-local coordinates. Solo
+// free-standing punches only; keep the impact window and hit targets intact.
+const punchOwn198=[[.82,-.24],[.48,.55],[.66,.31],[.65,0]];
+const punchRival198=[[.85,-.12],[.48,.55],[1.05,.18],[.72,-.45],[.58,.64],[1.15,-.32],[.93,.10],[.60,-.14]];
+const tallyM198={frames:0,protected:0,byIdentity:Array(8).fill(0),byTactic:Array(4).fill(0),maxOffset:0};
+function punchAccent198(a,q,t,b,curve){
+ if(view.rm||view.tr||view.end||view.duel21||b.range>=2||q.avoid||q.blocked||q.feint){tallyM198.protected++;return [0,0];}
+ const id=a.i?identity81.id(b.o):b.t,profile=(a.i?punchRival198:punchOwn198)[id];
+ if(!profile)return [0,0];
+ const {p,until}=t,impact=t.t;
+ const wind=impact>.245?gate(p,.035,.115,impact-.13,impact-.065):0;
+ const returnBeat=until<.67?gate(p,until+.045,until+.12,.79,.94):0;
+ const w=C(wind+returnBeat)*C(curve),fatigue=C((55-(a.i?b.est:b.st))/55);
+ const strength=w*(1-.45*fatigue)*(q.k==='jab'?.72:1);
+ if(!(strength>0))return [0,0];
+ const dx=-profile[0]*9*strength,dy=(profile[1]*23+(returnBeat>0?5:0))*strength;
+ tallyM198.frames++;(a.i?tallyM198.byIdentity:tallyM198.byTactic)[id]++;
+ tallyM198.maxOffset=Math.max(tallyM198.maxOffset,Math.hypot(dx,dy));
+ return [dx,dy];
+}
+window.ringsidePunchM198={diagnostics:()=>({...tallyM198,byIdentity:[...tallyM198.byIdentity],byTactic:[...tallyM198.byTactic]})};
 function strike7(a,v,q,t,b,sc){
  if(q.feint)return;
  const r=a.p,{high,knee,leggy,hand}=q,{extension:ext,hip,p}=t;
@@ -8948,7 +8995,8 @@ function strike7(a,v,q,t,b,sc){
    const follow=(ext+.35*ext*ext*(1-ext))*(1-.18*catch175);
    const z=P(ready,target,follow),curve=4*follow*(1-follow);
    z[1]+=(p<t.t?(jab?-6:-10):(jab?9:17)*(1-.65*catch175))*curve;
-   z[0]=Math.max(z[0],o[0]+18);
+   const accent198=punchAccent198(a,q,t,b,curve);
+   z[0]=Math.max(z[0]+accent198[0],o[0]+18);z[1]+=accent198[1];
    const bone178=localBones[0][hand];
    arm(r,hand,reach178(o,z,bone178.l+bone178.r,p,t.t,t.until,jab));
  }else{
@@ -13350,8 +13398,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M196';
- document.title='FIGHT CAMP — Ver.222-M196';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M198';
+ document.title='FIGHT CAMP — Ver.222-M198';
 })();
 </script>
 
