@@ -1,3 +1,10 @@
+## 222-M182 COUNTER ENTRY — 2026-12-23 JST
+Base main 673ce247f87f8548a50f17917ea02d1a24f5c6bb; base index 82c7bb540983f325bd12d9846d122f71a4475fb0.
+Exact candidate 8,795,865 bytes; SHA-256 153497298c5908b62ca198afdda92fd75df041338cbb1bd0ef40b4bc8f05a723; Git blob 40333b9bf65badcb0f8943f0f86418e69f4e4352.
+- Isolated standing hand strike entry inherits the last visible neutral/defensive posture via the existing planted-ankle upper-body mixer. Maximum 100ms at 1x, ends at least .10 phase before contact, cancels on overlapping strike, takedown, range/finish/reduced-motion changes. No rules, save schema or images changed.
+- 167 scripts parse, all 86 embedded image strings unchanged. Exact candidate Chromium 390x844 and 320x568 with memory-backed localStorage: new registration, League > auto rival vs Kanzaki, 1x to 4x, KO/TKO wins at 18s (HP91/ST51 and HP97/ST69); second completed debrief. Live diagnostic across matches: 7 starts, 9 accepted blend frames, 0 rejected/reduced, measured ankle error 0. No page errors. Live 390x844 screenshot inspected. Native navigation blocked by administrator policy; synchronized visual A/B, native save, iPhone, official weigh-in, injury and long-term play not tested.
+- V242 absent from mounted files and targeted conversation/Library search, ver-242 branch search empty. Original bytes/SHA unknown, zero parts, not integrated. Pinned helper Git blob identified, not executed without original. Candidate workflow 51220041277 verified exact index SHA-256 and Git blob. Pages verification separate.
+
 ## 222-M181 GUARD FLOW — 2026-12-23 JST
 Base main c132f02338ff90e48b6559e35485607fc5a05780; base index 97b7d617c8d9c8fa4272c7433ddad46391271ad7.
 Exact candidate 8,794,502 bytes; SHA-256 32a5599146767d9e77762249932b886815da0fd17eb662639b380039c3fb5595; Git blob 82c7bb540983f325bd12d9846d122f71a4475fb0.
