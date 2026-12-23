@@ -1,0 +1,55 @@
+name: Reconstruct tested M184 candidate
+on:
+  push:
+    branches: [candidate/222-M184]
+    paths: [.github/workflows/reconstruct-m184.yml]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply and verify exact tested patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='a6b67379bf8f5ce3f36845fbbea29f9923dec3b3b00a657702437ad01dbfb74d'
+          s=raw.decode()
+          old='''   leg(r,1,foot);
+             r.toeM1=(knee?.49:1.42)*ext+.24*lift*(1-ext);'''
+          new='''   // M184: a low kick returns to the live gait ankle, not the frozen
+             // impact coordinate. Start after the protected contact and finish before
+             // the next step. The pivot foot and the original high kick/knee are intact.
+             if(q.low&&!view.rm&&!view.tr&&!view.end&&b.range<2){
+               const w=lowLanding184(p,t.until);
+               if(w>0){foot=P(foot,from,w);tallyM184.frames++;if(w===1)tallyM184.settled++;}
+             }
+             leg(r,1,foot);
+             r.toeM1=(knee?.49:1.42)*ext+.24*lift*(1-ext);'''
+          helper='''// M184: C1-continuous descent with a minimum usable landing window.
+          const tallyM184={frames:0,settled:0};
+          window.ringsideKickLandingM184={diagnostics:()=>({...tallyM184})};
+          function lowLanding184(p,until){
+           const begin=Math.max(.76,until+.09),end=.96;
+           if(!Number.isFinite(p)||!Number.isFinite(until)||end-begin<.08)return 0;
+           return step(p,begin,end);
+          }
+          '''
+          key='function strike7(a,v,q,t,b,sc){'
+          assert s.count(old)==1 and s.count(key)==1
+          s=s.replace(old,new).replace(key,helper+key).replace('222-M183','222-M184').replace('222 M183','222 M184')
+          out=s.encode()
+          assert len(out)==8798513
+          assert hashlib.sha256(out).hexdigest()=='e7c950e31477a90263b3d1fcf620439bb9eb90b2b4d229d63631513b9438e387'
+          p.write_bytes(out)
+          PY
+          test "$(git hash-object index.html)" = "68cec252954356e37ab5ad71570a365d3b7e8959"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Reconstruct exact M184 tested index"
+          git push origin HEAD:refs/heads/candidate/222-M184
