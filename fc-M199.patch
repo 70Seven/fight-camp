@@ -1,0 +1,54 @@
+--- a/index.html
++++ b/index.html
+@@ -8687,0 +8688,17 @@
++// M199: actual hand-strike evasion recovers head, torso and gloves in
++// separate beats. No foot displacement, and no changes to contact timing.
++const tallyM199={slipFrames:0,replyStarts:0,frames:0,reduced:0,rejected:0,maxFootError:0,cancelled:0};
++window.ringsideSlipM199={diagnostics:()=>({...tallyM199})};
++function slipRecovery199(q,t,b){
++ if(view.rm||view.tr||view.end||view.duel21||b.range>=2||!q.avoid||q.feint||q.miss||q.leggy||exchange103.receipt45(b,q.act)?.result!=='evade')return 0;
++ const start=Math.max(t.until+.065,t.t+.10),end=.94;
++ if(end-start<.18)return 0;
++ const u=C((t.p-start)/(end-start));return 16*u*u*(1-u)*(1-u);
++}
++function evadeReply199(q,other,old,otherOld,b,now,dt,enter){
++ if(view.rm||view.tr||view.end||enter||b.range>=2||!(dt>0&&dt<=100)||!q||old||!other||other!==otherOld||q.leggy||q.feint||q.avoid||!other.avoid||other.leggy||other.feint||other.miss||exchange103.receipt45(b,other.act)?.result!=='evade')return 0;
++ const a=other.act, phase=phase7(a,now), attack=q.act;
++ if(phase<a.contact+.10||phase>=.88||now<attack.t)return 0;
++ const d=Math.min(110/Math.sqrt(b.speed34||1),attack.t+attack.d*(attack.contact-.10)-now);
++ return d>=Math.max(16,dt*.65)?d:0;
++}
+@@ -8746,0 +8764,5 @@
++ const slip199=slipRecovery199(q,t,b);
++ if(slip199>0){
++   r.headTurn-=.075*slip199;r.angle+=.048*slip199;
++   tallyM199.slipFrames++;
++ }
+@@ -8755 +8777,4 @@
+-   else if(avoid||q.feint)arm(r,j,shift(n,j?95:18,j?5:0),brace*.62);
++   else if(avoid||q.feint){
++     arm(r,j,shift(n,j?95:18,j?5:0),brace*.62);
++     if(slip199>0)arm(r,j,shift(n,j?94:24,j?-8:-14),slip199*(j?.38:.62));
++   }
+@@ -9664,0 +9690 @@
++   const slipReply=evadeReply199(q,other,old,otherOld,b,now,dt,enter);
+@@ -9681 +9707 @@
+-   if(!reply49&&!shot42&&scene.last&&(staggerExit||pairExit||exchangeExit||kickExit||kickEntry183||entry182||guardFlow||reply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
++   if(!reply49&&!shot42&&scene.last&&(staggerExit||pairExit||exchangeExit||kickExit||kickEntry183||entry182||guardFlow||reply||slipReply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
+@@ -9687 +9713 @@
+-     const start=combo||guardFlow||entry182||kickEntry183||kickExit||exchangeExit||pairExit||staggerExit?now:now-(reply?Math.min(8,Math.max(0,dt)*.5):Math.min(16,dt));
++     const start=slipReply||combo||guardFlow||entry182||kickEntry183||kickExit||exchangeExit||pairExit||staggerExit?now:now-(reply?Math.min(8,Math.max(0,dt)*.5):Math.min(16,dt));
+@@ -9693,0 +9720 @@
++     if(slipReply){duration=slipReply;tallyM199.replyStarts++;}
+@@ -9705 +9732 @@
+-     scene.link7[i]=duration>0?{pose:scene.last[i],t:rise48?now:start,duration,rise48,upper40,guardFlow,entry182:entry182?q:null,kickEntry183:kickEntry183?q:null,pairExit189:!!pairExit,staggerExit190:staggerExit?other:null,exchangeExit188:!!exchangeExit,kickExit187:!!kickExit,exitTarget187:kickExit?q:null,range35:!!(scene.reframe7&&!view.tr&&!view.end&&!current.some(Boolean)&&!prev.some(Boolean)&&!live.some(a=>a&&a.k!=='step'))}:null;
++     scene.link7[i]=duration>0?{pose:scene.last[i],t:rise48?now:start,duration,rise48,upper40,guardFlow,slipReply199:slipReply?{q,other}:null,entry182:entry182?q:null,kickEntry183:kickEntry183?q:null,pairExit189:!!pairExit,staggerExit190:staggerExit?other:null,exchangeExit188:!!exchangeExit,kickExit187:!!kickExit,exitTarget187:kickExit?q:null,range35:!!(scene.reframe7&&!view.tr&&!view.end&&!current.some(Boolean)&&!prev.some(Boolean)&&!live.some(a=>a&&a.k!=='step'))}:null;
+@@ -9708,0 +9736 @@
++   if(link?.slipReply199&&(view.rm||view.tr||view.end||b.range>=2||scene.reframe7||q!==link.slipReply199.q||(other&&other!==link.slipReply199.other)||!(dt>0&&dt<=100)||now>=q.act.t+q.act.d*(q.act.contact-.10))){scene.link7[i]=null;link=null;tallyM199.cancelled++;}
+@@ -9736,0 +9765 @@
++         else if(link.slipReply199)comboHandoff40(f,link.pose,.85*(1-u),b,sc,tallyM199);
+@@ -13401,2 +13430,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M198';
+- document.title='FIGHT CAMP — Ver.222-M198';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M199';
++ document.title='FIGHT CAMP — Ver.222-M199';
