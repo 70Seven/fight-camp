@@ -1,0 +1,39 @@
+--- a/index.html
++++ b/index.html
+@@ -13015,0 +13016,27 @@
++// M195: a restrained standing two-shot, composed from the final solved limbs.
++// Never alter fighter positions or the protected mat/finish cameras.
++const tallyM195={frames:0,closer:0,bypassed:0,maxExtra:0,maxOverflow:0};
++window.ringsideCameraM195={diagnostics:()=>({...tallyM195})};
++function standingCamera195(cam,b,fs,w,h,sc,dt,rm,end,tr){
++ if(rm||end||tr||b.range>1||!(dt>=0&&dt<=100)||!(sc>0)){scene.standShot195=null;tallyM195.bypassed++;return cam;}
++ const boxes=fs.map(f=>director101.bounds(f,b,sc));
++ const l=Math.min(...boxes.map(q=>q.l)),r=Math.max(...boxes.map(q=>q.r)),t=Math.min(...boxes.map(q=>q.t)),bt=Math.max(...boxes.map(q=>q.b));
++ const mx=Math.max(5,w*.035),my=Math.max(4,h*.025);
++ const fit=Math.min((w-2*mx)/Math.max(1,r-l),(h-2*my)/Math.max(1,bt-t));
++ if(!Number.isFinite(fit)||fit<cam.zoom){scene.standShot195=null;return cam;}
++ const target=Math.max(0,Math.min(fit-cam.zoom,cam.zoom*(h<155?.035:.085)*(b.range===1?1:.45)));
++ const old=scene.standShot195??0,extra=Math.min(fit-cam.zoom,L(old,target,1-Math.exp(-dt/230)));
++ const z=cam.zoom+extra;if(!(extra>0.0001)){scene.standShot195=0;return cam;}
++ // Anchor at the existing optical centre, then project onto the safe interval.
++ // A small safety reserve includes the actual horizontal shake.
++ const shake=cam.shake||0;
++ const loX=mx-l*z-shake,hiX=w-mx-r*z-shake,loY=my-t*z,hiY=h-my-bt*z;
++ if(loX>hiX||loY>hiY){scene.standShot195=null;return cam;}
++ const tx=C(cam.tx-(w*.5-cam.tx)*extra/cam.zoom,loX,hiX),ty=C(cam.ty-(h*.516-cam.ty)*extra/cam.zoom,loY,hiY);
++ if(!Number.isFinite(tx+ty+z)){scene.standShot195=null;return cam;}
++ scene.standShot195=extra;tallyM195.frames++;if(extra>.008)tallyM195.closer++;
++ tallyM195.maxExtra=Math.max(tallyM195.maxExtra,extra);
++ tallyM195.maxOverflow=Math.max(tallyM195.maxOverflow,0,-(l*z+tx+shake),r*z+tx+shake-w,-(t*z+ty),bt*z+ty-h);
++ return {...cam,zoom:z,tx,ty};
++}
++
+@@ -13105 +13132,2 @@
+- const cam=matCamera127(finishCamera96(previous.apply(this,arguments),b,fs,w,h,sc,dt,rm),b,fs,w,h,sc,dt,rm,end,tr);
++ const baseCam=matCamera127(finishCamera96(previous.apply(this,arguments),b,fs,w,h,sc,dt,rm),b,fs,w,h,sc,dt,rm,end,tr);
++ const cam=standingCamera195(baseCam,b,fs,w,h,sc,dt,rm,end,tr);
+@@ -13317,2 +13345,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M194';
+- document.title='FIGHT CAMP — Ver.222-M194';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M195';
++ document.title='FIGHT CAMP — Ver.222-M195';
