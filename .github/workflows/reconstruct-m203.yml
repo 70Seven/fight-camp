@@ -1,0 +1,32 @@
+name: Reconstruct verified M203
+on:
+  push:
+    branches: ['verify/m203-mixed-exit']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=41b763a7e559f83e19c5026ef230a331335784bc
+          cp fc-M203.patch M203-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = 7b2aa77611358d8e222bf821bc0bf750c6cfbdf7
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M203.patch"
+          test "$(wc -c < index.html)" = 8827341
+          test "$(sha256sum index.html | cut -d' ' -f1)" = e567926dfe09a9c7a8a5aa42402d31024c659ab7837144b8b675f1fcc6a7ee88
+          test "$(git hash-object index.html)" = 145b4629bc50a50680b122ae2d9dea3d58715c2f
+          cat "$RUNNER_TEMP/M203-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M203 MIXED EXIT'
+          git push origin HEAD:refs/heads/release/m203-mixed-exit
