@@ -1,3 +1,10 @@
+## 222-M194 GUARD SIGNATURE — 2026-12-23 JST
+Base main c1dc3ddcd210d92a02cd2972f28ba45bf8e3e19c; base index fae35427d7aa7ad6797c517d3876fec610f42a6f.
+Candidate 8,813,256 bytes; SHA-256 4cc69a104de9815bbeecfe8296683fc5847e2da645a275be430e0612031b75ee; Git blob 0f83d482c84f9299f4da4693e552a4886b0beba8.
+- Eight authored rival idle guard signatures with bounded lead-hand probes and distinct tempos. Suppress extra accents during retained recoil strikes, transitions, finish, guard, close range and reduced motion; no foot targets, hit rules, save schema or embedded image changes.
+- 167 inline scripts compile, embedded image strings identical, local patch reconstruction exact. Chromium exact candidate with memory storage (native navigation blocked): fresh registration, rank unlocked in test fixture, two full auto rival bouts: 390x844 Kanzaki KO/TKO 20s HP90 ST68, 108 signature frames/245 suppressed; 320x568 Leon KO/TKO 27s HP100 ST31, 167 signature frames/259 suppressed. Zero page errors and no debrief vertical overflow; week 1 and official W/L 0/0 retained. Live screenshots inspected. Third rival test timed out. Remaining six identities, iPhone, official weigh-in/injury, native save reload, synchronized visual A/B unverified.
+- V242 not found in mounted files, title search or branch search. Original size/SHA unknown, zero parts; not integrated. M193 direct transfer retried and failed h2; exact reconstruction separately verified and promoted.
+
 # M193 — RIVAL STANCE / 2026-12-23 JST
 Base main: 891d7872c527a3fdcef901e070ad244a25357442. Base index Git blob b2f2b34a47c6fff99e5d4a3ad3a2e5a887efb520.
 Candidate: 8,811,548 bytes; SHA-256 e6dcba9256c0df8dfa767d43616b4ca55e5f8e798b983e81cd14c9f03a31ed67; Git blob fae35427d7aa7ad6797c517d3876fec610f42a6f.
