@@ -1,3 +1,10 @@
+## 222-M188 EXCHANGE EXIT — 2026-12-23 JST
+Base main 9548684ec6c157f3269bec5523f0dfdcc5f22f23; base index 8bc7d55c4c0728683fabf0575a5a65a47acec25e.
+Candidate 8,803,781 bytes; SHA-256 e90a8e21e92d1053c4ec857ec893f2c23ca067bcbdb881d7ec6b25554f5b3209; Git blob a8fd05f8fc8cede924a224f73f3d70377e0ae911.
+- Isolated exchange exit for punch attacker and receiver of hand or leg strikes, only after late recovery into neutral; existing ankle-safe upper-body mixer, maximum 104ms at 1x; kick attacker retains M187; new attack, range change, finish, reduced motion and long frame gaps cancel. No combat mechanics, assets or save schema changed.
+- All 167 inline scripts compile; 86 embedded image strings match. Chromium exact candidate with memory localStorage, fresh registration, direct rival setup, auto Kanzaki fight: 390x844 at 1x KO/TKO win at 20s HP86 ST65, 8 starts (3 attacker / 5 receiver), 40 frames; 320x568 at 2x KO/TKO win at 25s HP94 ST73, 12 starts (6/6), 54 frames. 94 accepted frames, zero rejected/reduced, maximum normalized ankle error 9.59e-15, no page errors, both reach debrief and preserve week/official record. Live screenshot inspected. No synchronized visual A/B, iPhone, native old save, official weigh-in or injury verification.
+- V242 absent from mounted files, targeted Library/conversation search and branch search; original bytes/SHA unknown, zero parts, not integrated. Helper identified by pinned Git blob; not executed without original. Direct large blob failed h2; isolated exact-hash rebuild. Pages verification separate.
+
 ## 222-M187 KICK EXIT — 2026-12-23 JST
 Base main a79793e1b2a511d057d6616b93bfa75ddca1fad8; base index 6747a3229358dbac58cf3da366da47333c1dd04c.
 Candidate 8,802,194 bytes; SHA-256 037da9fb730dc6c71b995b31847e4c34f7a3167d9fb4a066a65686317b153f4d; Git blob 8bc7d55c4c0728683fabf0575a5a65a47acec25e.
