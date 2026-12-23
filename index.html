@@ -9654,6 +9654,36 @@ function shotExit202(fs,b,sc,now,live,current,prev,priorShot,dt){
  for(const f of fs)comboHandoff40(f,q.poses[f.i],.76*(1-u),b,sc,tallyM202);
  return true;
 }
+// M203: when a missed shot ends under a still-recovering opposing punch,
+// keep the shooter's last visible upper body for a short independent exit.
+// Never borrow the other athlete's pose or cross a new contact window.
+const tallyM203={started:0,frames:0,reduced:0,rejected:0,maxFootError:0,cancelled:0,completed:0};
+window.ringsideMixedExitM203={diagnostics:()=>({...tallyM203})};
+function mixedShotExit203(fs,b,sc,now,live,current,prev,priorKeys,dt){
+ const safe=!view.rm&&!view.tr&&!view.end&&!scene.reframe7&&scene.inStand7&&b.range===2&&scene.last&&dt>0&&dt<=100;
+ const eligible=(i,other)=>safe&&other&&!current[i]&&current[1-i]===other&&
+   !other.leggy&&!other.feint&&live.every((a,j)=>!a||a===other.act||['guard','recoil'].includes(a.k))&&
+   phase7(other.act,now)>other.act.contact+.17&&phase7(other.act,now)<1;
+ let q=scene.mixedExit203;
+ if(q&&!eligible(q.i,q.other)){scene.mixedExit203=null;q=null;tallyM203.cancelled++;}
+ if(!q&&safe){
+   for(let i=0;i<2;i++){
+     const a=priorKeys[i],other=prev[1-i];
+     if(a?.k!=='takedown'||a.hit||prev[i]||!eligible(i,other)||!(a.d>0)||!Number.isFinite(a.contact))continue;
+     const p=(scene.lastTime-a.t)/a.d;
+     if(!Number.isFinite(p)||p<Math.max(.74,a.contact+.15)||p>1.01||now<a.t+a.d*.94)continue;
+     const d=Math.min(105/Math.sqrt(b.speed34||1),other.act.t+other.act.d-now);
+     if(d<Math.max(16,dt*.8))continue;
+     q=scene.mixedExit203={i,other,at:now,d,pose:captureActor(scene.last[i])};tallyM203.started++;break;
+   }
+ }
+ if(!q)return -1;
+ const u=step(now-q.at,0,q.d);
+ if(u>=1){scene.mixedExit203=null;tallyM203.completed++;return -1;}
+ scene.link7[q.i]=null;
+ comboHandoff40(fs[q.i],q.pose,.78*(1-u),b,sc,tallyM203);
+ return q.i;
+}
 function standing7(fs,b,sc,now,live,dt,target){
  const priorKeys=scene.lastKey.slice();
  motion7.frames++;
@@ -9732,6 +9762,7 @@ function standing7(fs,b,sc,now,live,dt,target){
  if(mixed44){tallyM44.mixedFrames++;if(mixed44.protect)tallyM44.protected++;}
  const reply49=riseReply49(b,now,live,current,dt,shot42||!!mixed44);
  const shotExit=shotExit202(fs,b,sc,now,live,current,prev,priorShot202,dt);
+ const mixedExit=mixedShotExit203(fs,b,sc,now,live,current,prev,priorKeys,dt);
  const pairExit=!view.rm&&!view.tr&&!view.end&&b.range<2&&scene.inStand7&&!scene.reframe7&&scene.last&&
    !current.some(Boolean)&&live.every(x=>!x||['guard','recoil','step'].includes(x.k))?pairedExit189(prev,now,scene.lastTime,dt,b.speed34||1):0;
  for(const f of fs){
@@ -9764,7 +9795,7 @@ function standing7(fs,b,sc,now,live,dt,target){
      staggerExit190(old,q,otherOld,other,now,scene.lastTime,dt,b.speed34||1):0;
    const lateCombo=!enter&&!view.rm&&!view.tr&&!view.end&&b.range<2&&scene.inStand7&&scene.last&&!other&&!otherOld&&
      live.every(x=>!x||x===q?.act||['guard','recoil','step'].includes(x.k))?comboLate201(old,q,now,scene.lastTime,dt,b.speed34||1):0;
-   if(!reply49&&!shot42&&!shotExit&&scene.last&&(lateCombo||staggerExit||pairExit||exchangeExit||kickExit||kickEntry183||entry182||guardFlow||reply||slipReply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
+   if(i!==mixedExit&&!reply49&&!shot42&&!shotExit&&scene.last&&(lateCombo||staggerExit||pairExit||exchangeExit||kickExit||kickEntry183||entry182||guardFlow||reply||slipReply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
       !q&&a!==scene.lastKey[i]&&(a?.k==='takedown'||a?.k==='guard'))){
      // M17: finish a pose handoff before either striker's protected contact.
      const combo=!enter&&b.range<2&&!view.tr&&!view.end&&comboWindow176(old,q,now,scene.lastTime,dt,b.speed34||1);
@@ -13199,7 +13230,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  // into the first stable mount frame. Other transitions clear it immediately.
  const take165=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3;
  if(rm||end||b.range!==3||(tr&&(!take165||scene.depth72?.take164!==tr)))scene.depth72=null;
- if(rm){scene.settle73=null;scene.attack74=null;scene.recovery76=null;scene.takeOwner153=null;}
+ if(rm){scene.mixedExit203=null;scene.shotExit202=null;scene.settle73=null;scene.attack74=null;scene.recovery76=null;scene.takeOwner153=null;}
  if(!rm){
    const live=fs.map(f=>{const a=pose114.activeAction(scene35.acts[f.i],now);return a&&now>=a.t&&now<a.t+a.d?a:null});
    if(tr||end||b.range!==3||live.some(m=>m?.k==='submission')){scene.support70=null;scene.stagger79=null;}
@@ -13212,7 +13243,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    }else{
      if(scene.inStand7&&tr&&scene.last)scene.bridge7={at:tr.t,pose:scene.last,d:Math.min(162,.24*tr.d)};
      scene.rise48=tr?.kind87==='rise'&&tr.from===3&&tr.to!==3&&!end?tr:null;
-     scene.inStand7=false;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;scene.shot42=null;scene.shotExit202=null;scene.riseReply49=null;scene.sprawl144=null;
+     scene.inStand7=false;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;scene.shot42=null;scene.shotExit202=null;scene.mixedExit203=null;scene.riseReply49=null;scene.sprawl144=null;
      choreograph(fs,live,b,sc,now,tr,end);
      pairedMat(fs,b,sc,now,tr,live,end);
      const paired9=pairTransferM9(fs,b,sc,now,tr,live,end,dt);
@@ -13490,8 +13521,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M202';
- document.title='FIGHT CAMP — Ver.222-M202';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M203';
+ document.title='FIGHT CAMP — Ver.222-M203';
 })();
 </script>
 
