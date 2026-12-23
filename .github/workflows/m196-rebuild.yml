@@ -1,0 +1,33 @@
+name: Rebuild verified M196 candidate
+on:
+  push:
+    branches: ['verify/m196-steady-camera']
+    paths: ['.github/workflows/m196-rebuild.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify on isolated ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          git show 5d7b24bd149dc9a58dccfb4dd03ed0d3339905d0:fc-M196.patch > /tmp/m196.patch
+          git show 5d7b24bd149dc9a58dccfb4dd03ed0d3339905d0:M196-VERIFICATION.md > /tmp/m196.log
+          test "$(git hash-object /tmp/m196.patch)" = 2644179148e406c843178d6535bfcd4272ef1c6a
+          git checkout --detach de0941b8019914cc9a2546a7ab34c56796f4e521
+          test "$(git hash-object index.html)" = 0f83d482c84f9299f4da4693e552a4886b0beba8
+          git apply --unidiff-zero /tmp/m196.patch
+          test "$(git hash-object index.html)" = e1e3ad73eb0cc8a7bb07bb116bbe9a33ebcdd465
+          echo '1e41d6a3db06bcd786134508fb17ffa5c665e12942f7395bec7c7f412f5c99df  index.html' | sha256sum -c -
+          { cat /tmp/m196.log; printf '\n'; cat CHANGELOG.md; } > /tmp/m196.changelog
+          mv /tmp/m196.changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M196 STEADY CAMERA'
+          git push origin HEAD:refs/heads/release/m196-steady-camera
