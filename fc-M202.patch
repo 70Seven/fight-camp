@@ -1,0 +1,47 @@
+diff --git a/index.html b/index.html
+index efc8898..7b2aa77 100644
+--- a/index.html
++++ b/index.html
+@@ -9632,0 +9633,24 @@ window.ringsideLateComboM201={diagnostics:()=>({...tallyM201})};
++// M202: a completed missed takedown returns both athletes to their clinch
++// guards without reusing the penetration step or pulling the planted ankles.
++const tallyM202={started:0,frames:0,reduced:0,rejected:0,maxFootError:0,cancelled:0,completed:0};
++window.ringsideShotExitM202={diagnostics:()=>({...tallyM202})};
++function shotExit202(fs,b,sc,now,live,current,prev,priorShot,dt){
++ const safe=!view.rm&&!view.tr&&!view.end&&!scene.reframe7&&scene.inStand7&&b.range===2&&
++   dt>0&&dt<=100&&!current.some(Boolean)&&live.every(x=>!x||['guard','recoil'].includes(x.k));
++ let q=scene.shotExit202;
++ if(q&&!safe){scene.shotExit202=null;q=null;tallyM202.cancelled++;}
++ if(!q&&safe&&priorShot?.a&&!scene.shot42&&!prev.some(Boolean)&&scene.last){
++   const a=priorShot.a,p=(scene.lastTime-a.t)/a.d;
++   if(a.k==='takedown'&&!a.hit&&a.d>0&&Number.isFinite(p)&&Number.isFinite(a.contact)&&
++      p>=Math.max(.74,a.contact+.15)&&p<=1.01&&now>=a.t+a.d*.94){
++     q=scene.shotExit202={at:now,d:112/Math.sqrt(b.speed34||1),poses:scene.last.map(captureActor)};
++     tallyM202.started++;
++   }
++ }
++ if(!q)return false;
++ const u=step(now-q.at,0,q.d);
++ if(u>=1){scene.shotExit202=null;tallyM202.completed++;return false;}
++ scene.link7=[null,null];scene.recovery23=null;
++ for(const f of fs)comboHandoff40(f,q.poses[f.i],.76*(1-u),b,sc,tallyM202);
++ return true;
++}
+@@ -9703,0 +9728 @@ function standing7(fs,b,sc,now,live,dt,target){
++ const priorShot202=scene.shot42;
+@@ -9708,0 +9734 @@ function standing7(fs,b,sc,now,live,dt,target){
++ const shotExit=shotExit202(fs,b,sc,now,live,current,prev,priorShot202,dt);
+@@ -9741 +9767 @@ function standing7(fs,b,sc,now,live,dt,target){
+-   if(!reply49&&!shot42&&scene.last&&(lateCombo||staggerExit||pairExit||exchangeExit||kickExit||kickEntry183||entry182||guardFlow||reply||slipReply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
++   if(!reply49&&!shot42&&!shotExit&&scene.last&&(lateCombo||staggerExit||pairExit||exchangeExit||kickExit||kickEntry183||entry182||guardFlow||reply||slipReply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||
+@@ -9815 +9841 @@ function standing7(fs,b,sc,now,live,dt,target){
+- if(mixed44||reply49)scene.recovery23=null;else recoveryBridge23(fs,b,sc,now,dt,prev,current,beats);
++ if(mixed44||reply49||shotExit)scene.recovery23=null;else recoveryBridge23(fs,b,sc,now,dt,prev,current,beats);
+@@ -13189 +13215 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
+-     scene.inStand7=false;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;scene.shot42=null;scene.riseReply49=null;scene.sprawl144=null;
++     scene.inStand7=false;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;scene.shot42=null;scene.shotExit202=null;scene.riseReply49=null;scene.sprawl144=null;
+@@ -13467,2 +13493,2 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M201';
+- document.title='FIGHT CAMP — Ver.222-M201';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M202';
++ document.title='FIGHT CAMP — Ver.222-M202';
