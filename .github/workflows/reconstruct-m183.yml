@@ -1,0 +1,75 @@
+name: Reconstruct tested M183 candidate
+on:
+  push:
+    branches: ['candidate/222-M183']
+    paths: ['.github/workflows/reconstruct-m183.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply and verify exact tested patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='153497298c5908b62ca198afdda92fd75df041338cbb1bd0ef40b4bc8f05a723'
+          s=raw.decode()
+          def rep(a,b):
+              global s
+              assert s.count(a)==1, a
+              s=s.replace(a,b)
+          rep('function standing7(fs,b,sc,now,live,dt,target){','''// M183: a kick begins with a shoulder-relative guard handoff. The authored
+          // pivot, pelvis, kicking leg and contact beat are untouched.
+          const tallyM183={started:0,frames:0,cancelled:0,maxOffset:0};
+          window.ringsideKickEntryM183={diagnostics:()=>({...tallyM183})};
+          function kickWindow183(q,now,dt,speed){
+           if(!q?.leggy||q.knee||q.feint||!(dt>0&&dt<=100)||!Number.isFinite(now))return 0;
+           const a=q.act;
+           if(!(a.d>0)||!Number.isFinite(a.t)||!Number.isFinite(a.contact)||now<a.t)return 0;
+           const left=a.t+a.d*Math.min(.24,a.contact-.18)-now;
+           const d=Math.min(110/Math.sqrt(speed||1),left);
+           return d>=Math.max(12,dt*.65)?d:0;
+          }
+          function kickGuard183(f,prior,w){
+           const p=f.p;
+           if(!(w>0))return;
+           for(let j=0;j<2;j++){
+             const a=pose114.slot(p,'arms',j),old=pose114.slot(prior.p,'arms',j),o=sh(p,j),from=sh(prior.p,j);
+             const relative=shift(old.target,o[0]-from[0],o[1]-from[1]);
+             const d=D(a.target,relative),weight=Math.min(w,36*w/Math.max(d,1));
+             const target=P(a.target,relative,weight);
+             p.arms[j]={target,hint:a.hint};
+             tallyM183.maxOffset=Math.max(tallyM183.maxOffset,D(a.target,target));
+           }
+           tallyM183.frames++;
+          }
+          function standing7(fs,b,sc,now,live,dt,target){''')
+          rep('   if(!reply49&&!shot42&&scene.last&&(entry182||guardFlow||reply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||','''   const kickEntry183=!enter&&!view.rm&&!view.tr&&!view.end&&b.range<2&&scene.inStand7&&scene.last&&
+               !old&&!other&&!otherOld&&q&&live.every(x=>!x||x===q.act||['guard','recoil','step'].includes(x.k))?
+               kickWindow183(q,now,dt,b.speed34||1):0;
+             if(!reply49&&!shot42&&scene.last&&(kickEntry183||entry182||guardFlow||reply||enter||old!==q&&cut(old)||otherOld!==other&&cut(otherOld)&&!q||''')
+          rep('const start=combo||guardFlow||entry182?now:', 'const start=combo||guardFlow||entry182||kickEntry183?now:')
+          rep('     if(entry182){duration=entry182;tallyM182.started++;}', '     if(entry182){duration=entry182;tallyM182.started++;}\n     if(kickEntry183){duration=kickEntry183;tallyM183.started++;}')
+          rep('guardFlow,entry182:entry182?q:null,range35:', 'guardFlow,entry182:entry182?q:null,kickEntry183:kickEntry183?q:null,range35:')
+          rep('   if(link?.guardFlow&&(view.end', '''   if(link?.kickEntry183&&(view.rm||view.end||view.tr||b.range>=2||scene.reframe7||q!==link.kickEntry183||other||live.some(x=>x&&!['guard','recoil','step'].includes(x.k)&&x!==q?.act)||now>=q.act.t+q.act.d*Math.min(.24,q.act.contact-.18))){scene.link7[i]=null;link=null;tallyM183.cancelled++;}
+             if(link?.guardFlow&&(view.rm||view.end''')
+          rep('         else if(link.entry182)comboHandoff40', '         else if(link.kickEntry183)kickGuard183(f,link.pose,.85*(1-u));\n         else if(link.entry182)comboHandoff40')
+          rep("logo.textContent='222 M182'", "logo.textContent='222 M183'")
+          rep("document.title='FIGHT CAMP — Ver.222-M182'", "document.title='FIGHT CAMP — Ver.222-M183'")
+          result=s.encode()
+          assert len(result)==8797747
+          assert hashlib.sha256(result).hexdigest()=='a6b67379bf8f5ce3f36845fbbea29f9923dec3b3b00a657702437ad01dbfb74d'
+          assert hashlib.sha1(b'blob '+str(len(result)).encode()+b'\0'+result).hexdigest()=='2db8e2d907cd291098d1573c3bda98375c820300'
+          p.write_bytes(result)
+          print('Verified exact candidate',len(result),hashlib.sha256(result).hexdigest())
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Reconstruct exact M183 tested index'
+          git push origin HEAD:refs/heads/candidate/222-M183
