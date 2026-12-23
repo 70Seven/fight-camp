@@ -1,0 +1,34 @@
+name: Reconstruct verified M187 candidate
+on:
+  push:
+    branches: ['transfer/m187-build']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply and verify candidate on exact base
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach a79793e1b2a511d057d6616b93bfa75ddca1fad8
+          test "$(git hash-object index.html)" = 6747a3229358dbac58cf3da366da47333c1dd04c
+          python3 - <<'PY'
+          import base64,zlib,pathlib
+          pathlib.Path('/tmp/m187.patch').write_bytes(zlib.decompress(base64.b64decode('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')))
+          p=pathlib.Path('CHANGELOG.md')
+          p.write_bytes("## 222-M187 KICK EXIT — 2026-12-23 JST\nBase main a79793e1b2a511d057d6616b93bfa75ddca1fad8; base index 6747a3229358dbac58cf3da366da47333c1dd04c.\nCandidate 8,802,194 bytes; SHA-256 037da9fb730dc6c71b995b31847e4c34f7a3167d9fb4a066a65686317b153f4d; Git blob 8bc7d55c4c0728683fabf0575a5a65a47acec25e.\n- Isolated late round-kick exit: carry previous rendered shoulder-relative glove offsets into neutral or next early attack, max 112ms at 1x and 32 rig units before weighting. No old leg, pelvis or torso is mixed. Cancel for protected contact, opponent action, range/finish/reduced motion changes. No rules, save or embedded assets changed.\n- All 167 inline scripts compile, embedded images unchanged. Chromium exact candidate with memory-backed localStorage, new registration, League > auto Kanzaki fight, 1x to 4x: 390x844 KO/TKO win at 20s HP95 ST65 (2 starts, 8 new frames, max offset 3.48); 320x568 KO/TKO win at 21s HP90 ST77 (no new exit). Both reach debrief, no page errors. Live screenshot inspected. No synchronized A/B, native old save, iPhone, weigh-in or injury verification.\n- V242 absent from mounted files, targeted conversation/Library search and archive/transfer refs (404). Original size/SHA unknown, zero parts, not integrated. Pinned helper identified by Git blob, not run without original. Pages verification separate.\n\n".encode('utf-8')+p.read_bytes())
+          PY
+          git apply --check /tmp/m187.patch
+          git apply /tmp/m187.patch
+          test "$(git hash-object index.html)" = 8bc7d55c4c0728683fabf0575a5a65a47acec25e
+          echo '037da9fb730dc6c71b995b31847e4c34f7a3167d9fb4a066a65686317b153f4d  index.html' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M187 KICK EXIT'
+          git push origin HEAD:refs/heads/transfer/m187-verified
