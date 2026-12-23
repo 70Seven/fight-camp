@@ -1,0 +1,43 @@
+name: Reconstruct verified M186 candidate
+on:
+  push:
+    branches: [transfer/m186-build]
+    paths: ['.github/workflows/m186-build.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '1a6a31ea0510365f46e15eec05f822bc3e8d72e5'
+      - name: Apply exact verified patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, subprocess
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='eba206021a591207b30db48d0c9ba18532bdd5edb73a95feba79a5c956fc3332'
+          s=raw.decode('utf-8')
+          changes=[["const tallyM34={redirects:0,carriedFeet:0,carryFrames:0};","const tallyM34={redirects:0,carriedFeet:0,carryFrames:0};\n// M186: pressure-driven shuffle begins after the kick recovery endpoint.\n// Keep explicit steps, range reframes and already airborne redirects intact.\nconst tallyM186={delays:0,maxDelay:0};\nwindow.ringsideLandingM186={diagnostics:()=>({...tallyM186})};\nfunction pressureReady186(a,reduced){\n if(!['kick','highkick','knee'].includes(a.k))return a.contact+.037;\n if(reduced||a.k==='knee')return .829;\n return a.k==='highkick'?.843:.96;\n}"],["     const ready=['kick','highkick','knee'].includes(a.k)?.829:a.contact+.037;\n     begin=Math.max(begin,a.t+a.d*ready);","     const oldReady=['kick','highkick','knee'].includes(a.k)?.829:a.contact+.037;\n     const ready=pressureReady186(a,view.rm),oldBegin=Math.max(begin,a.t+a.d*oldReady);\n     begin=Math.max(begin,a.t+a.d*ready);\n     if(begin>oldBegin){tallyM186.delays++;tallyM186.maxDelay=Math.max(tallyM186.maxDelay,begin-oldBegin);}"],["222 M185","222 M186"],["Ver.222-M185","Ver.222-M186"]]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_bytes(s.encode('utf-8'))
+          assert len(p.read_bytes())==8800117
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='c336e9df3a973dbf060ce2ba87e124416047632f8f9dd64d8baf6ed4ca3de555'
+          assert subprocess.check_output(['git','hash-object','index.html'],text=True).strip()=='6747a3229358dbac58cf3da366da47333c1dd04c'
+          log=Path('CHANGELOG.md')
+          log.write_bytes("## 222-M186 LANDING TO FOOTWORK — 2026-12-23 JST\nBase main 1a6a31ea0510365f46e15eec05f822bc3e8d72e5; base index 6f6134245e41e6a17abcadb0af035ce0f4920130.\nCandidate 8,800,117 bytes; SHA-256 c336e9df3a973dbf060ce2ba87e124416047632f8f9dd64d8baf6ed4ca3de555; Git blob 6747a3229358dbac58cf3da366da47333c1dd04c.\n- Pressure-driven gait scheduling now waits until the authored recovery endpoint: low kick .96, high kick .843, instead of .829. Deliberate steps, range reframes, carried airborne gait redirects, reduced motion, knees and hand strikes retain prior timing. No combat rules, save schema, embedded images or other game systems changed.\n- 167 inline scripts compile; embedded image data unchanged. Exact candidate Chromium with in-memory localStorage, fresh registration and League > auto Kanzaki bout, speed 1x to 4x: 390x844 KO/TKO win at 19s, HP78/ST62, new scheduling delay once (40.61ms), M184 landing 28 frames; 320x568 KO/TKO win at 22s, HP93/ST59, no new delay, M184 landing 9 frames. Both reach debrief, week 1 and W/L 0/0 retained; zero page errors. Live 390x844 screenshot inspected. No synchronized video A/B, native old save, iPhone, weigh-in or injury test.\n- V242 original absent from mounted files, targeted conversation/Library search and branch search. Pinned helper found by matching Git blob, not executed without original. Original bytes/SHA unknown, zero transferred parts, not integrated. Pages verification separate.\n\n".encode('utf-8')+log.read_bytes())
+          print('Exact candidate verified: 6747a3229358dbac58cf3da366da47333c1dd04c')
+          PY
+      - name: Commit to candidate only
+        run: |
+          test "$(git ls-remote origin refs/heads/candidate/222-M186 | cut -f1)" = '1a6a31ea0510365f46e15eec05f822bc3e8d72e5'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m "222-M186 LANDING TO FOOTWORK"
+          git push origin HEAD:refs/heads/candidate/222-M186
