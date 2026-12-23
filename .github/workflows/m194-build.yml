@@ -1,0 +1,32 @@
+name: Reconstruct verified M194 candidate
+on:
+  push:
+    branches: ['transfer/m194-build']
+    paths: ['.github/workflows/m194-build.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify exact candidate and save isolated ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          git show 425e8312fff0e800a56ebd9cd4f12911a71f29bf:fc-M194.patch > /tmp/m194.patch
+          git show 425e8312fff0e800a56ebd9cd4f12911a71f29bf:M194-VERIFICATION.md > /tmp/m194.log
+          git checkout --detach c1dc3ddcd210d92a02cd2972f28ba45bf8e3e19c
+          test "$(git hash-object index.html)" = fae35427d7aa7ad6797c517d3876fec610f42a6f
+          git apply --unidiff-zero /tmp/m194.patch
+          test "$(git hash-object index.html)" = 0f83d482c84f9299f4da4693e552a4886b0beba8
+          echo '4cc69a104de9815bbeecfe8296683fc5847e2da645a275be430e0612031b75ee  index.html' | sha256sum -c -
+          { cat /tmp/m194.log; printf '\n'; cat CHANGELOG.md; } > /tmp/m194.changelog
+          mv /tmp/m194.changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M194 GUARD SIGNATURE'
+          git push origin HEAD:refs/heads/transfer/m194-verified
