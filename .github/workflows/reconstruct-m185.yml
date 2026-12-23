@@ -1,0 +1,73 @@
+name: Reconstruct tested M185
+on:
+  push:
+    branches: [build/222-M185]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: candidate/222-M185
+          fetch-depth: 1
+      - name: Verify base and apply exact tested changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 1c597759f30b81a95a9af4251e613d91495f6ff7
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='e7c950e31477a90263b3d1fcf620439bb9eb90b2b4d229d63631513b9438e387'
+          s=b.decode()
+          patches=[
+          ('function strike7(a,v,q,t,b,sc){','''// M185: a high kick folds back through a modest radial chamber before
+          // landing. Keep the exact M38 contact/descent endpoints and do not lift
+          // a nearly grounded ankle or change the support leg.
+          const tallyM185={frames:0,maxFold:0};
+          window.ringsideHighKickM185={diagnostics:()=>({...tallyM185})};
+          function highFold185(o,foot,from,p,until,length){
+           const start=until+.045,end=.843;
+           if(![...o,...foot,...from,p,until,length].every(Number.isFinite)||end-start<.12||length<=0)return foot;
+           const u=C((p-start)/(end-start)),w=16*u*u*(1-u)*(1-u);
+           const d=D(o,foot),air=C((from[1]-foot[1]-38)/100);
+           const fold=Math.min(length*.075,Math.max(0,d-length*.62))*w*air;
+           if(fold<=0||d<=0)return foot;
+           return P(foot,o,fold/d);
+          }
+          function strike7(a,v,q,t,b,sc){'''),
+          ('       foot=P(foot,descent,handoff);','''       foot=P(foot,descent,handoff);
+                 if(!view.rm&&!view.tr&&!view.end&&b.range<2){
+                   const next=highFold185(o,foot,from,p,t.until,l.l+l.r),fold=D(foot,next);
+                   if(fold>0){foot=next;tallyM185.frames++;tallyM185.maxFold=Math.max(tallyM185.maxFold,fold);}
+                 }'''),
+          ("logo.textContent='222 M184'","logo.textContent='222 M185'"),
+          ("document.title='FIGHT CAMP — Ver.222-M184'","document.title='FIGHT CAMP — Ver.222-M185'")]
+          for a,z in patches:
+              assert s.count(a)==1
+              s=s.replace(a,z)
+          out=s.encode()
+          assert len(out)==8799481
+          assert hashlib.sha256(out).hexdigest()=='eba206021a591207b30db48d0c9ba18532bdd5edb73a95feba79a5c956fc3332'
+          p.write_bytes(out)
+          log=Path('CHANGELOG.md')
+          entry="""## 222-M185 HIGH KICK CHAMBER — 2026-12-23 JST
+          Base main 1c597759f30b81a95a9af4251e613d91495f6ff7; base index 68cec252954356e37ab5ad71570a365d3b7e8959.
+          Candidate 8,799,481 bytes; SHA-256 eba206021a591207b30db48d0c9ba18532bdd5edb73a95feba79a5c956fc3332; Git blob 6f6134245e41e6a17abcadb0af035ce0f4920130.
+          - High-kick post-contact retraction adds a bounded radial chamber, only while airborne and in upright non-finish non-transition frames. Exact contact and descent endpoints, support foot, low kick, knees, gameplay rules, save format and embedded images unchanged.
+          - All 167 inline scripts parse; 42,210 extracted solver samples, 3,910 adjusted; bounds and exclusion assertions pass. Exact candidate Chromium 390x844 and 320x568: new registration, auto rival simulation versus Kanzaki at 4x, KO/TKO at 19s HP94/ST68 and 20s HP83/ST65, zero page errors. New high-kick correction did not activate in these bouts; no controlled video A/B, native save, iPhone, weigh-in or injury verification.
+          - V242 absent from mounted files, targeted Library/conversation search and branch search; pinned helper fetched, not executed without original. Original byte count/SHA unknown, zero parts, not integrated. Direct large blob failed h2; candidate reconstruction requires exact hash. Pages verification separate.
+
+          """
+          log.write_bytes(entry.encode()+log.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 6f6134245e41e6a17abcadb0af035ce0f4920130
+          git config user.name 'fight-camp build'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M185 high kick chamber: exact tested candidate'
+          git push origin HEAD:refs/heads/candidate/222-M185
