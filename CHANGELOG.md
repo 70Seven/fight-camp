@@ -1,3 +1,11 @@
+# M196 STEADY CAMERA — 2026-12-24 JST
+Base main de0941b8019914cc9a2546a7ab34c56796f4e521; index 0f83d482c84f9299f4da4693e552a4886b0beba8.
+Candidate 8815818 bytes; SHA256 1e41d6a3db06bcd786134508fb17ffa5c665e12942f7395bec7c7f412f5c99df; Git blob e1e3ad73eb0cc8a7bb07bb116bbe9a33ebcdd465.
+Includes unpublished M195 standing camera and faster pullback, slower push-in, spare fit margin, relative pan correction smoothing. Existing protected cameras and gameplay/save schema unchanged; all 86 embedded assets identical.
+Chromium exact candidate: fresh registration, rank unlocked via fixture, two complete auto sparring bouts: 390x844 Saeki decision win 10–9 (HP86 ST64), 546 camera frames / 214 bypassed / 85 safety clamps; 320x568 Vega decision loss 8–10 (HP32 ST100), 701 camera frames / 134 bypassed / 33 safety clamps. Calculated overflow zero in modified frames; zero page errors; debrief scrollHeight equals clientHeight; week and official W/L unchanged. 167 scripts compile. Inspected both screenshots. Native file navigation blocked; memory-backed storage. iPhone, native save reload, official weigh-in/injury, synchronized A/B, protected camera overflow not tested.
+V242 unavailable in mounted files, exact-title search, archive/transfer refs 404; zero parts, original size/SHA unknown, not integrated. Pinned helper blob and TRANSFER.md retrieved, no execution without original.
+Reconstruct on exact M194 base with git apply --unidiff-zero fc-M196.patch, verify both hashes before promotion. Direct blob upload failed HTTP/2 body read. Do not promote patch-only branch.
+
 ## 222-M194 GUARD SIGNATURE — 2026-12-23 JST
 Base main c1dc3ddcd210d92a02cd2972f28ba45bf8e3e19c; base index fae35427d7aa7ad6797c517d3876fec610f42a6f.
 Candidate 8,813,256 bytes; SHA-256 4cc69a104de9815bbeecfe8296683fc5847e2da645a275be430e0612031b75ee; Git blob 0f83d482c84f9299f4da4693e552a4886b0beba8.

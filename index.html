@@ -13013,6 +13013,41 @@ function matCamera127(cam,b,fs,w,h,sc,dt,rm,end,tr){
  return {...cam,zoom:z,tx:x,ty:y,shake:0,mat127:true};
 }
 
+// M195: a restrained standing two-shot, composed from the final solved limbs.
+// Never alter fighter positions or the protected mat/finish cameras.
+const tallyM195={frames:0,closer:0,bypassed:0,maxExtra:0,maxOverflow:0,limited:0,maxCorrectionStep:0};
+window.ringsideCameraM195={diagnostics:()=>({...tallyM195})};
+function standingCamera195(cam,b,fs,w,h,sc,dt,rm,end,tr){
+ if(rm||end||tr||b.range>1||!(dt>=0&&dt<=100)||!(sc>0)){scene.standShot195=null;tallyM195.bypassed++;return cam;}
+ const boxes=fs.map(f=>director101.bounds(f,b,sc));
+ const l=Math.min(...boxes.map(q=>q.l)),r=Math.max(...boxes.map(q=>q.r)),t=Math.min(...boxes.map(q=>q.t)),bt=Math.max(...boxes.map(q=>q.b));
+ const mx=Math.max(5,w*.035),my=Math.max(4,h*.025);
+ const fit=Math.min((w-2*mx)/Math.max(1,r-l),(h-2*my)/Math.max(1,bt-t));
+ if(!Number.isFinite(fit)||fit<cam.zoom){scene.standShot195=null;return cam;}
+ // M196: leave a little headroom for the next reach; zoom out faster than in.
+ const room=Math.max(0,fit-cam.zoom),target=Math.min(room*.78,cam.zoom*(h<155?.035:.085)*(b.range===1?1:.45));
+ const old=scene.standShot195??{extra:0,dx:0,dy:0};
+ const extra=Math.min(room,L(old.extra,target,1-Math.exp(-dt/(target<old.extra?85:280))));
+ const z=cam.zoom+extra;if(!(extra>0.0001)){scene.standShot195=null;return cam;}
+ // Anchor at the existing optical centre, then project onto the safe interval.
+ // A small safety reserve includes the actual horizontal shake.
+ const shake=cam.shake||0;
+ const loX=mx-l*z-shake,hiX=w-mx-r*z-shake,loY=my-t*z,hiY=h-my-bt*z;
+ if(loX>hiX||loY>hiY){scene.standShot195=null;return cam;}
+ // Smooth only the added optical correction relative to the authoritative base.
+ // A safety clamp always wins when a fast limb reaches an edge.
+ const blend=1-Math.exp(-dt/155),dx=-(w*.5-cam.tx)*extra/cam.zoom,dy=-(h*.516-cam.ty)*extra/cam.zoom;
+ const rawX=cam.tx+L(old.dx,dx,blend),rawY=cam.ty+L(old.dy,dy,blend);
+ const tx=C(rawX,loX,hiX),ty=C(rawY,loY,hiY);
+ if(tx!==rawX||ty!==rawY)tallyM195.limited++;
+ tallyM195.maxCorrectionStep=Math.max(tallyM195.maxCorrectionStep,Math.hypot(tx-cam.tx-old.dx,ty-cam.ty-old.dy));
+ if(!Number.isFinite(tx+ty+z)){scene.standShot195=null;return cam;}
+ scene.standShot195={extra,dx:tx-cam.tx,dy:ty-cam.ty};tallyM195.frames++;if(extra>.008)tallyM195.closer++;
+ tallyM195.maxExtra=Math.max(tallyM195.maxExtra,extra);
+ tallyM195.maxOverflow=Math.max(tallyM195.maxOverflow,0,-(l*z+tx+shake),r*z+tx+shake-w,-(t*z+ty),bt*z+ty-h);
+ return {...cam,zoom:z,tx,ty};
+}
+
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -13102,7 +13137,8 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    stats.frames++;
  }
  seamFlow68(now,dt);
- const cam=matCamera127(finishCamera96(previous.apply(this,arguments),b,fs,w,h,sc,dt,rm),b,fs,w,h,sc,dt,rm,end,tr);
+ const baseCam=matCamera127(finishCamera96(previous.apply(this,arguments),b,fs,w,h,sc,dt,rm),b,fs,w,h,sc,dt,rm,end,tr);
+ const cam=standingCamera195(baseCam,b,fs,w,h,sc,dt,rm,end,tr);
  view.cam=cam;return cam;
 };
 // M24: keep a coherent actor-depth order during continuous upright exchanges.
@@ -13314,8 +13350,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M194';
- document.title='FIGHT CAMP — Ver.222-M194';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M196';
+ document.title='FIGHT CAMP — Ver.222-M196';
 })();
 </script>
 
