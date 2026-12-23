@@ -1,3 +1,10 @@
+# M200 WEIGHT TRANSFER — 2026-12-24 JST
+Base main 203258a07387b12f71194538d3484c237666805f, index blob 8719f9d3145dc61d675974d99ac07cf19f238cba, matching mounted M199.
+Candidate 8822307 bytes; SHA256 14e83b1cf982e26721da2bce695828879ac7957ba4662f69af9963f992c3dfc5; Git blob d13f39c5dd149dfc0a9517d0028d3744ecd6805f. Exact local patch reconstruction confirmed; embedded base64 strings unchanged.
+M200 adds bounded torso compression and release accents for successful isolated hand strikes, scaled by type and fatigue. Existing foot targets, contact-phase timing, paired motions, game rules and saves preserved in source; foot-anchor visual equality not measured.
+167 inline scripts compile. Chromium mobile emulation using set_content and memory storage: registered fresh fighters, unlocked rank for rival fixture, two full auto sparring bouts. 390x844 Kanzaki KO 21s, 0 accent / 252 protected samples. 320x568 Saeki decision 10–9, 30 jab accent samples (12 load/18 release), 273 protected. Both zero page errors, eight stats/week/W-L unchanged, memory save written, debrief fits. Punch/counter accents not observed organically; native save reload, iPhone, official weigh-in/injury, synchronized A/B untested.
+V242 absent from mounted files; archive/transfer branch search returned none; first 100 library HTML entries no matching filename. Original bytes/SHA unknown, zero parts, not integrated. Continue recovery independently. Do not promote patch-only branch. Reconstruct exact base and verify both hashes before promotion without force.
+
 # M199 SLIP & REPLY — 2026-12-24 JST
 Base main 61c4ce570c2e83d1566818f69403a3ec7d3c0a4f; index blob b8824e0b54bf5f0c124d6f8a2615116354fb51f8.
 Candidate 8820789 bytes; SHA256 a9c2aec880f68bcdd7802cf74b79d2de7cdb0ce858de506c23d87286759e8143; Git blob 8719f9d3145dc61d675974d99ac07cf19f238cba. Apply fc-M199.patch with git apply --unidiff-zero on exact base. Local reconstruction byte-identical; all 86 embedded image strings unchanged.

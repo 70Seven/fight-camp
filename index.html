@@ -8802,6 +8802,24 @@ function target7(q,v,b,sc){
 }
 const tallyM36={captured:0,frames:0,before:0,after:0};
 const tallyM37={captured:0,frames:0,before:0,after:0};
+// M200: compress and release the standing torso around solo hand strikes.
+// Preserve the authored feet, impact beat and all paired/defensive poses.
+const tallyM200={frames:0,load:0,return:0,protected:0,byKind:{jab:0,punch:0,counter:0},maxShift:0};
+function transferM200(q,t,b){
+ if(view.rm||view.tr||view.end||view.duel21||b.range>=2||q.leggy||q.feint||q.avoid||q.blocked||!q.hit||!['jab','punch','counter'].includes(q.k)){tallyM200.protected++;return [0,0,0,0];}
+ const {p,until}=t,impact=t.t;
+ // Use two smooth, nonoverlapping lobes, exactly zero around contact.
+ const load=impact>.25?gate(p,.025,.105,impact-.17,impact-.10):0;
+ const release=until<.67?gate(p,until+.095,until+.17,.78,.95):0;
+ if(!(load>0||release>0)){tallyM200.protected++;return [0,0,0,0];}
+ const strength=(q.k==='jab'?.45:q.k==='counter'?1:.85)*(1-.35*C((55-(q.i?b.est:b.st))/55));
+ const dx=(-9*load+6*release)*strength,dy=(11*load+5*release)*strength;
+ const lean=(-.032*load+.018*release)*strength,turn=(-5*load+3*release)*strength;
+ tallyM200.frames++;if(load>0)tallyM200.load++;if(release>0)tallyM200.return++;tallyM200.byKind[q.k]++;
+ tallyM200.maxShift=Math.max(tallyM200.maxShift,Math.hypot(dx,dy));
+ return [dx,dy,lean,turn];
+}
+window.ringsideTransferM200={diagnostics:()=>({...tallyM200,byKind:{...tallyM200.byKind}})};
 function prepareBody7(a,q,t,b,sc,receiver){
  const {p,load,hip,shoulder,returning}=t,{k,leggy,knee,low,high,style:c}=q;
  const r=a.p,counter=k==='counter',jab=k==='jab';
@@ -8826,6 +8844,8 @@ function prepareBody7(a,q,t,b,sc,receiver){
  r.angle=L(r.angle,c[0],shoulder)-(counter?.178:leggy?-.088:jab?.022:.088)*load;
  r.turnM1=L(r.turnM1,c[1],shoulder)+(jab?6:leggy?11:counter?-15:-19)*load;
  r.headTurn=L(r.headTurn,-r.angle*(leggy?.83:.73)+.063,1-(1-hip)*(1-load))+.041*load;
+ const [transferX200,transferY200,transferLean200,transferTurn200]=transferM200(q,t,b);
+ r.dx+=transferX200;r.dy+=transferY200;r.angle+=transferLean200;r.turnM1+=transferTurn200;r.headTurn-=transferLean200*.70;
  let rear=r.legs[0].target;
  const front=r.legs[1].target;
  // M36: keep the support ankle on the mat through a punch that overlaps
@@ -13427,8 +13447,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M199';
- document.title='FIGHT CAMP — Ver.222-M199';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M200';
+ document.title='FIGHT CAMP — Ver.222-M200';
 })();
 </script>
 
