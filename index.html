@@ -8528,6 +8528,25 @@ function sit7(p,skipLead=false){
    if(min>0)p.dy+=Math.min(min,75)
  }
 }
+// M191: the player's tactical stance has its own visual language. Blend the
+// neutral guard only; the same strike/contact/footwork solvers still own the action.
+const stanceTargets191=[
+ {angle:.005,dy:0,dx:2,arms:[[1,-14],[14,-10]]}, // striking: high lead hand
+ {angle:.055,dy:19,dx:9,arms:[[6,17],[12,24]]}, // wrestling: lower, hands ready
+ {angle:.024,dy:11,dx:3,arms:[[12,10],[20,9]]}, // grappling: open guard
+ {angle:-.015,dy:3,dx:-3,arms:[[0,-5],[0,2]]} // balanced
+];
+const tallyM191={frames:0,byTactic:[0,0,0,0],maxArmOffset:0};
+window.ringsideStanceM191={diagnostics:()=>({...tallyM191,byTactic:[...tallyM191.byTactic]})};
+function stanceAccent191(b,dt,near,hold,tired){
+ const mode=Number.isInteger(b.t)&&stanceTargets191[b.t]?b.t:3;
+ const x=scene.stance191??={weights:stanceTargets191.map((_,i)=>+(i===mode))};
+ const rate=1-Math.exp(-Math.max(0,Math.min(100,dt))/185);
+ for(let k=0;k<4;k++)x.weights[k]=L(x.weights[k],+(k===mode),rate);
+ const w=(1-.9*Math.max(hold,near?1:0))*(1-.45*tired), out={angle:0,dy:0,dx:0,arms:[[0,0],[0,0]]};
+ for(let k=0;k<4;k++){const a=stanceTargets191[k],v=x.weights[k]*w;for(const key of ['angle','dy','dx'])out[key]+=a[key]*v;for(let j=0;j<2;j++)for(let n=0;n<2;n++)out.arms[j][n]+=a.arms[j][n]*v;}
+ return out;
+}
 function base7(f,b,now,live,dt){
  const i=f.i,p=f.p=neutral(i,now),m=f.walk7,near=b.range===2,
   identity=i?window.stance82?.profile(b.o):null,tired=C((46-(i?b.est:b.st))/46),style=i?b.o?.style:0,
@@ -8546,12 +8565,18 @@ function base7(f,b,now,live,dt){
  p.dy=22+5.7*deep+4.2*pulse+4*rolling+13*tired+13*dip+11*shell+(near?3:0)+(style===1?7:0);
  const accent=identity?(1-.92*Math.max(hold,+near*.57))*(1-.28*tired):0;
  if(identity){p.angle+=accent*identity.angle*.52;p.dy+=accent*(identity.dy-12)*.69;p.dx+=accent*(identity.angle*46+deep*identity.amp);}
+ const own191=!i&&!view.rm?stanceAccent191(b,dt,near,hold,tired):null;
+ if(own191){p.angle+=own191.angle;p.headTurn-=own191.angle*.68;p.dy+=own191.dy;p.dx+=own191.dx;}
  p.root=0;p.plantM1=1;p.turnM1=-7*probe+5*sway;p.toeM1=0;
  for(let j=0;j<2;j++)leg(p,j,[...m.feet[j]]);
  sit7(p);
  const n=rot(p,R.neck);
  arm(p,0,shift(n,29+4*pulse+shell*6,4+5*sway+23*tired-31*shell));
  arm(p,1,shift(n,114+7*rolling+35*probe-23*shell,17-16*probe-5*deep+28*tired-29*shell));
+ if(own191){
+   for(let j=0;j<2;j++){const a=p.arms[j],v=own191.arms[j];p.arms[j]={target:shift(a.target,v[0],v[1]),hint:a.hint};tallyM191.maxArmOffset=Math.max(tallyM191.maxArmOffset,Math.hypot(...v));}
+   tallyM191.frames++;tallyM191.byTactic[stanceTargets191[b.t]?b.t:3]++;
+ }
  if(identity)for(let j=0;j<2;j++){
    const delta=identity.arms[j],offset=shift(n,delta[0]-R.neck[0]+(j?16*probe:4*pulse),delta[1]-R.neck[1]+5*rolling+18*tired);
    arm(p,j,offset,.56*accent);
@@ -13214,8 +13239,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M190';
- document.title='FIGHT CAMP — Ver.222-M190';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M191';
+ document.title='FIGHT CAMP — Ver.222-M191';
 })();
 </script>
 
@@ -13446,7 +13471,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    write(g.channel,mission.startsWith('RIVAL')?'模擬戦':mission.startsWith('SPARRING')?'スパーリング':mission||((s.v14?.cup?.active?'GRAND PRIX':'FIGHT CAMP')+'  /  '+tactics16[b.t].n));
    const situation=['遠距離','打撃の間合い','接近戦',b.pos===1?'青が上をキープ':b.pos===-1?'赤が上をキープ':'グラウンド'][b.range];
    write(g.situation,e?e.m:situation);
-   write(g.clock,'0:'+String(Math.max(0,b.time)).padStart(2,'0'));
+   const sec=Math.max(0,Math.ceil(b.time));write(g.clock,Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
    g.dirty=wait||!!(!finish&&!paused&&hit&&now<hit.t&&hit.t-now<900);
    if(g.dirty)return;
    const events=exchange165.snapshot(b);

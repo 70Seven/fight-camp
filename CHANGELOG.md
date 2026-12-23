@@ -1,3 +1,10 @@
+## 222-M191 TACTICAL STANCE — 2026-12-23 JST
+Base main 56613c21f7e547601030f628e3df84cf40e5b865; index b88a3dfed5bf8fa395f1533eab4854729f2e1c43.
+Candidate 8,808,653 bytes; SHA-256 fbbb62be4eff0ccef02481b0087ad051aa26f8eba393c6e6514d0069e4debb59; Git blob 3f5ce79de064f880cfa3d26380ff421c51cfe577.
+- Four player tactical stance profiles with eased upper-body changes, reduced accent in guard, clinch and fatigue, reduced-motion bypass. Existing foot targets, contact solvers, combat rules and save schema preserved. Broadcast clock formats minutes and seconds.
+- 167 inline scripts compile; 86 embedded image strings identical. Chromium exact candidate with memory storage, new registration and direct rival setup: 390x844 KO/TKO win 21s HP89/ST77, 547 stance frames; 320x568 KO/TKO win 20s HP98/ST61, 317 stance frames. Test fixture changed bout.t across four tactics during live matches; all four observed by diagnostics, maximum arm offset 5 rig units in both, so large visual distinctions not established. Week 1 and official W/L 0/0 preserved, no page errors. Native file navigation failed. Live 390 screenshot inspected. No iPhone hardware, native save reload, weigh-in, injury, synchronized A/B or long-term test.
+- V242 absent from mounted files and targeted title search; archive/transfer refs returned 422. Original size/SHA unknown, zero parts; not integrated. Isolated exact-hash reconstruction before promotion.
+
 ## 222-M190 STAGGERED EXIT — 2026-12-23 JST
 Base main addeebd84559eeb00dee1fca119fa986f8c843d1; index 6e7ad563390e3f76f2465db1915d75fe34a54644.
 Candidate 8,806,894 bytes; SHA-256 58152080444d1ddd3e7e2a8fbd3e8e3e7333d0a3da3de89855eafa991a256341; Git blob b88a3dfed5bf8fa395f1533eab4854729f2e1c43.
