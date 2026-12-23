@@ -1,3 +1,10 @@
+## 222-M183 KICK ENTRY — 2026-12-23 JST
+Base main 84d6ed7d339fdb5fe041c94b03af926c7eda123a; base index 40333b9bf65badcb0f8943f0f86418e69f4e4352.
+Exact candidate 8,797,747 bytes; SHA-256 a6b67379bf8f5ce3f36845fbbea29f9923dec3b3b00a657702437ad01dbfb74d; Git blob 2db8e2d907cd291098d1573c3bda98375c820300.
+- Isolated kick/high-kick entry inherits shoulder-relative prior glove targets, max 110ms at 1x, ends before phase .24 or contact-.18. Both legs, pivot, pelvis and hit logic untouched. Cancel at range change, exchange, finish, reduced motion or protected beat. Guard-flow now also cancels on reduced motion.
+- 167 scripts parse; all 86 embedded image strings unchanged. Chromium exact HTML (set_content, memory-backed localStorage) at 390x844 and 320x568: new registration, League > auto rival vs Kanzaki, 1x to 4x, KO/TKO wins at 26s HP93/ST80 and 21s HP68/ST62; week 1 and official record 0/0/0 unchanged; zero page errors. Live screenshot inspected. New kick-entry did not trigger in either match. Test-only browser fixture using actual candidate rig and functions: 9,565 clock/pose cases, 256 changed glove targets, maximum target offset 30.6 rig units; non-arm pose and prior unchanged, exclusions pass. No synchronized A/B video, iPhone, native save, weigh-in, injury or long-term test.
+- V242 absent from mounted files and targeted conversation/Library search. Archive and transfer refs 404; original bytes/SHA unknown, zero parts, not integrated. Pinned helper located but not executed without original. Large blob failed h2; isolated workflow 51230221148 succeeded and candidate index SHA matches. Pages confirmation separate.
+
 ## 222-M182 COUNTER ENTRY — 2026-12-23 JST
 Base main 673ce247f87f8548a50f17917ea02d1a24f5c6bb; base index 82c7bb540983f325bd12d9846d122f71a4475fb0.
 Exact candidate 8,795,865 bytes; SHA-256 153497298c5908b62ca198afdda92fd75df041338cbb1bd0ef40b4bc8f05a723; Git blob 40333b9bf65badcb0f8943f0f86418e69f4e4352.
