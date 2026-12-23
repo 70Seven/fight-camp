@@ -1,3 +1,10 @@
+## 222-M189 PAIRED EXIT — 2026-12-23 JST
+Base main f2fd29a3072788b3e80e2b224e5356c23bb608c5; base index a8fd05f8fc8cede924a224f73f3d70377e0ae911.
+Candidate 8,805,218 bytes; SHA-256 24a2a8bdb32420d35d0ca21412e622b9bfdc322ac8d4ea5e2c951d1a52bf5e22; Git blob 6e7ad563390e3f76f2465db1915d75fe34a54644.
+- Paired late hand-strike exits use a common upper-body return clock, bounded at 104ms at 1x, using the existing ankle-safe solver; excludes kicks, feints, protected contact, range/finish changes, reduced motion and long frame gaps. Existing isolated exits, game logic, save schema and 86 embedded images unchanged.
+- Exact candidate 167 inline scripts compile. Chromium with memory localStorage, fresh registration, direct rival setup, auto Kanzaki bout at 1x then 4x: 390x844 KO/TKO win at 21s HP82/ST62, paired exit 2 actor starts (1 exchange), 8 accepted frames, no rejected/reduced, max normalized foot error 0; 320x568 KO/TKO win at 24s HP92/ST73, no paired exit in this bout. 93 isolated exit frames across both; no page errors, career week counter 0 and official record 0/0 unchanged; live 390 screenshot inspected. No synchronized A/B, iPhone hardware, native save reload, weigh-in or injury tests.
+- V242 absent from mounted files, targeted Library/conversation search and archive/transfer branch search. Original size/SHA unknown, zero parts, no integration. Pinned transfer helper identified by Git blob; not executed without original. Isolated exact-hash reconstruction before promotion. Pages verification separate.
+
 ## 222-M188 EXCHANGE EXIT — 2026-12-23 JST
 Base main 9548684ec6c157f3269bec5523f0dfdcc5f22f23; base index 8bc7d55c4c0728683fabf0575a5a65a47acec25e.
 Candidate 8,803,781 bytes; SHA-256 e90a8e21e92d1053c4ec857ec893f2c23ca067bcbdb881d7ec6b25554f5b3209; Git blob a8fd05f8fc8cede924a224f73f3d70377e0ae911.
