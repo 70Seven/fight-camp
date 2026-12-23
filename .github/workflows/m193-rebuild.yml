@@ -1,0 +1,32 @@
+name: Rebuild verified M193 candidate
+on:
+  push:
+    branches: ['verify/m193-rival-stance']
+    paths: ['.github/workflows/m193-rebuild.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify on isolated ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          git show 52cee61f82c50a70df3d278b6898447e151340b2:fc-M193.patch > /tmp/m193.patch
+          git show 52cee61f82c50a70df3d278b6898447e151340b2:M193-VERIFICATION.md > /tmp/m193.log
+          git checkout --detach 891d7872c527a3fdcef901e070ad244a25357442
+          test "$(git hash-object index.html)" = b2f2b34a47c6fff99e5d4a3ad3a2e5a887efb520
+          git apply --unidiff-zero /tmp/m193.patch
+          test "$(git hash-object index.html)" = fae35427d7aa7ad6797c517d3876fec610f42a6f
+          echo 'e6dcba9256c0df8dfa767d43616b4ca55e5f8e798b983e81cd14c9f03a31ed67  index.html' | sha256sum -c -
+          { cat /tmp/m193.log; printf '\n'; cat CHANGELOG.md; } > /tmp/m193.changelog
+          mv /tmp/m193.changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M193 RIVAL STANCE'
+          git push origin HEAD:refs/heads/transfer/m193-verified
