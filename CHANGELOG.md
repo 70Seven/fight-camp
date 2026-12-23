@@ -1,3 +1,10 @@
+## 222-M184 LOW KICK LANDING — 2026-12-23 JST
+Base main a51e4d765f9d4cadd32a7db64f3ef2ad37bfbb51; base index 2db8e2d907cd291098d1573c3bda98375c820300.
+Exact candidate 8,798,513 bytes; SHA-256 e7c950e31477a90263b3d1fcf620439bb9eb90b2b4d229d63631513b9438e387; Git blob 68cec252954356e37ab5ad71570a365d3b7e8959.
+- Late low-kick descent blends the kicking ankle toward the live gait target (after .76 phase and contact dwell + .09, ending .96). Skip if insufficient recovery window, clinch, transition, finish, or reduced motion. Existing high kick, knee, pivot foot, impact, battle rules and embedded image strings unchanged.
+- 167 inline scripts parse. Exact candidate Chromium with set_content and memory-backed localStorage: new registration, League > auto rival vs Kanzaki, speed 1x to 4x, 390x844 KO/TKO win at 36s HP85/ST19, M184 41 active frames including 8 fully settled samples; 320x568 KO/TKO win at 16s HP96/ST78, no new correction in that match. No page errors; week 1 and official record 0/0/0 maintained. Inspected live 390x844 screenshot; synchronized A/B video, native storage/old save, iPhone, official weigh-in and injury not tested.
+- V242 absent from mounted files and targeted conversation/Library search; branch search for ver-242 empty. Original bytes/SHA unknown, zero parts, not integrated. Pinned helper fetched by matching Git blob, not executed without original. Direct large blob failed h2; isolated workflow 51239213435 succeeded with exact candidate blob. Pages verification separate.
+
 ## 222-M183 KICK ENTRY — 2026-12-23 JST
 Base main 84d6ed7d339fdb5fe041c94b03af926c7eda123a; base index 40333b9bf65badcb0f8943f0f86418e69f4e4352.
 Exact candidate 8,797,747 bytes; SHA-256 a6b67379bf8f5ce3f36845fbbea29f9923dec3b3b00a657702437ad01dbfb74d; Git blob 2db8e2d907cd291098d1573c3bda98375c820300.
