@@ -8803,6 +8803,20 @@ function lowLanding184(p,until){
  if(!Number.isFinite(p)||!Number.isFinite(until)||end-begin<.08)return 0;
  return step(p,begin,end);
 }
+// M185: a high kick folds back through a modest radial chamber before
+// landing. Keep the exact M38 contact/descent endpoints and do not lift
+// a nearly grounded ankle or change the support leg.
+const tallyM185={frames:0,maxFold:0};
+window.ringsideHighKickM185={diagnostics:()=>({...tallyM185})};
+function highFold185(o,foot,from,p,until,length){
+ const start=until+.045,end=.843;
+ if(![...o,...foot,...from,p,until,length].every(Number.isFinite)||end-start<.12||length<=0)return foot;
+ const u=C((p-start)/(end-start)),w=16*u*u*(1-u)*(1-u);
+ const d=D(o,foot),air=C((from[1]-foot[1]-38)/100);
+ const fold=Math.min(length*.075,Math.max(0,d-length*.62))*w*air;
+ if(fold<=0||d<=0)return foot;
+ return P(foot,o,fold/d);
+}
 function strike7(a,v,q,t,b,sc){
  if(q.feint)return;
  const r=a.p,{high,knee,leggy,hand}=q,{extension:ext,hip,p}=t;
@@ -8852,6 +8866,10 @@ function strike7(a,v,q,t,b,sc){
        const descent=[L(zt[0],from[0],back),L(zt[1],from[1],u)];
        const handoff=step(p,t.t,t.t+.038);
        foot=P(foot,descent,handoff);
+       if(!view.rm&&!view.tr&&!view.end&&b.range<2){
+         const next=highFold185(o,foot,from,p,t.until,l.l+l.r),fold=D(foot,next);
+         if(fold>0){foot=next;tallyM185.frames++;tallyM185.maxFold=Math.max(tallyM185.maxFold,fold);}
+       }
      }
    }
    // M184: a low kick returns to the live gait ankle, not the frozen
@@ -13101,8 +13119,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M184';
- document.title='FIGHT CAMP — Ver.222-M184';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M185';
+ document.title='FIGHT CAMP — Ver.222-M185';
 })();
 </script>
 

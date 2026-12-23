@@ -1,3 +1,10 @@
+## 222-M185 HIGH KICK CHAMBER — 2026-12-23 JST
+Base main 1c597759f30b81a95a9af4251e613d91495f6ff7; base index 68cec252954356e37ab5ad71570a365d3b7e8959.
+Candidate 8,799,481 bytes; SHA-256 eba206021a591207b30db48d0c9ba18532bdd5edb73a95feba79a5c956fc3332; Git blob 6f6134245e41e6a17abcadb0af035ce0f4920130.
+- High-kick post-contact retraction adds a bounded radial chamber, only while airborne and in upright non-finish non-transition frames. Exact contact and descent endpoints, support foot, low kick, knees, gameplay rules, save format and embedded images unchanged.
+- All 167 inline scripts parse; 42,210 extracted solver samples, 3,910 adjusted; bounds and exclusion assertions pass. Exact candidate Chromium 390x844 and 320x568: new registration, auto rival simulation versus Kanzaki at 4x, KO/TKO at 19s HP94/ST68 and 20s HP83/ST65, zero page errors. New high-kick correction did not activate in these bouts; no controlled video A/B, native save, iPhone, weigh-in or injury verification.
+- V242 absent from mounted files, targeted Library/conversation search and branch search; pinned helper fetched, not executed without original. Original byte count/SHA unknown, zero parts, not integrated. Direct large blob failed h2; candidate reconstruction requires exact hash. Pages verification separate.
+
 ## 222-M184 LOW KICK LANDING — 2026-12-23 JST
 Base main a51e4d765f9d4cadd32a7db64f3ef2ad37bfbb51; base index 2db8e2d907cd291098d1573c3bda98375c820300.
 Exact candidate 8,798,513 bytes; SHA-256 e7c950e31477a90263b3d1fcf620439bb9eb90b2b4d229d63631513b9438e387; Git blob 68cec252954356e37ab5ad71570a365d3b7e8959.
