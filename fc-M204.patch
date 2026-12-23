@@ -1,0 +1,44 @@
+diff --git a/index.html b/index.html
+index 145b462..0cbbf3e 100644
+--- a/index.html
++++ b/index.html
+@@ -11559,0 +11560,32 @@ window.ringsideMotionM91={diagnostics:()=>({...tallyM91})};
++// M204: re-solve the receiver's defensive shoulder frame after the coupled
++// drive and body clearance. Preserve lower-body anchors and the shooter's grip.
++const tallyM204={samples:0,accepted:0,playerShot:0,enemyShot:0,before:0,after:0,maxWrist:0,maxElbow:0};
++window.ringsideFrameM204={diagnostics:()=>({...tallyM204})};
++function receiverFrame204(fs,b,sc,now,tr,end,dt){
++ if(end||view.rm||tr?.kind56!=='takedown'||tr.kind51||tr.to!==3||!scene.last||!(sc>0)||!(dt>0&&dt<=100))return;
++ const u=C((now-tr.t)/tr.d),w=gate(u,.21,.33,.43,.56);
++ if(w<.02)return;
++ const a=fs[tr.actor56],v=fs[1-tr.actor56],past=scene.last[v.i];
++ if(!past||past.dir!==v.dir)return;
++ // The near defensive hand frames the attacker's shoulder, not the face.
++ // The other arm and the late landing post remain owned by the existing rig.
++ const j=1,old=v.p.arms[j],raw=limb(v,j,b,sc),prev=limb(past,j,b,sc);
++ if(!old)return;
++ const shoulder=world(a,b,sc,sh(a.p,0)),neck=contact56(a,R.neck,sc,b);
++ const goal=shift(P(shoulder,neck,.26),-a.dir*3*sc,4*sc);
++ const error=D(raw.tipWorld,goal),travel=z=>D(z.tipWorld,prev.tipWorld)+.65*D(z.midWorld,prev.midWorld);
++ const base=travel(raw),floor=view.h*.916;
++ if(!Number.isFinite(error+base)||error<.5*sc)return;
++ tallyM204.samples++;tallyM204.before+=error/sc;
++ let best=old,after=error,bestW=0,bestE=0;
++ for(const k of [1,.7,.4])for(const bend of [0,.5]){
++   v.p.arms[j]=old;
++   reach(v,j,P(raw.tipWorld,goal,Math.min(.78*w,9*sc*w/error)*k),b,sc,1);
++   if(bend)v.p.arms[j]={...v.p.arms[j],hint:P(old.hint,loc(v,b,sc,prev.midWorld),bend*w)};
++   const z=limb(v,j,b,sc),e=D(z.tipWorld,goal),wr=D(z.tipWorld,raw.tipWorld),el=D(z.midWorld,raw.midWorld);
++   if(!Number.isFinite(e+wr+el)||e>=after-.02*sc||wr>9.01*sc*w||el>8*sc*w||travel(z)>base+1.5*sc*w||z.tipWorld[1]>Math.max(floor,raw.tipWorld[1])||z.midWorld[1]>Math.max(floor,raw.midWorld[1]))continue;
++   best=v.p.arms[j];after=e;bestW=wr/sc;bestE=el/sc;
++ }
++ v.p.arms[j]=best;tallyM204.after+=after/sc;
++ if(best!==old){tallyM204.accepted++;tallyM204[tr.actor56===0?'playerShot':'enemyShot']++;tallyM204.maxWrist=Math.max(tallyM204.maxWrist,bestW);tallyM204.maxElbow=Math.max(tallyM204.maxElbow,bestE);}
++}
+@@ -13286,0 +13319 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
++   receiverFrame204(fs,b,sc,now,tr,end,dt);
+@@ -13524,2 +13557,2 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M203';
+- document.title='FIGHT CAMP — Ver.222-M203';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M204';
++ document.title='FIGHT CAMP — Ver.222-M204';
