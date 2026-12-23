@@ -1,0 +1,43 @@
+--- a/index.html
++++ b/index.html
+@@ -8457,0 +8458,17 @@
++// M197: authored gait signatures. Only free-standing movement gets these
++// accents; range changes, carried ankles and strike-driven shuffles retain M196.
++const gaitOwn197=[[1.12,.20],[.70,-.18],[.84,-.08],[.96,.02]];
++const gaitRival197=[[.98,-.12],[.65,-.20],[.85,.04],[.83,.22],[.69,-.12],[1.23,.22],[1.10,.10],[.79,-.04]];
++const tallyM197={steps:0,frames:0,protected:0,byIdentity:Array(8).fill(0),byTactic:Array(4).fill(0),maxLiftDelta:0};
++function gait197(b,i){
++ const id=i?identity81.id(b.o):b.t;
++ const v=(i?gaitRival197:gaitOwn197)[id];
++ if(!v)return null;
++ const fatigue=C((50-(i?b.est:b.st))/50);
++ return {id,height:L(v[0],.83,fatigue),skew:v[1]*(1-.55*fatigue)};
++}
++function swing197(u,g){
++ const x=C(u);return g?C(x+g.skew*x*x*(1-x)*(1-x)*4):x;
++}
++function lift197(u,g){return g?g.height*(1+g.skew*(2*C(u)-1)):1;}
++window.ringsideGaitM197={diagnostics:()=>({...tallyM197,byIdentity:[...tallyM197.byIdentity],byTactic:[...tallyM197.byTactic]})};
+@@ -8492 +8509,4 @@
+-   scene.walk7={clock,t:begin,d:clock?.d||365/Math.sqrt(b.speed34||1),starter,from,carry};
++   const safeGait197=!view.rm&&!view.tr&&!reframe&&b.range<2&&!carry.some(Boolean)&&!live.some(a=>a&&a.k!=='step');
++   const gait=safeGait197?[gait197(b,0),gait197(b,1)]:null;
++   if(gait){tallyM197.steps++;}else tallyM197.protected++;
++   scene.walk7={clock,t:begin,d:clock?.d||365/Math.sqrt(b.speed34||1),starter,from,carry,gait};
+@@ -8509 +8529,7 @@
+-     const normal=Math.sin(pi*speed)**2*(first?30:22)*C(footDistance/34,0,1);
++     const baseLift=Math.sin(pi*speed)**2*(first?30:22)*C(footDistance/34,0,1);
++     const gait=mv?.gait?.[i];
++     const normal=baseLift*lift197(speed,gait);
++     if(gait&&speed>0&&speed<1&&footDistance>.25){
++       tallyM197.frames++;(i?tallyM197.byIdentity:tallyM197.byTactic)[gait.id]++;
++       tallyM197.maxLiftDelta=Math.max(tallyM197.maxLiftDelta,Math.abs(normal-baseLift));
++     }
+@@ -8515 +8541 @@
+-     return L(from,destination,S(speed));
++     return L(from,destination,S(swing197(speed,mv?.gait?.[i])));
+@@ -13353,2 +13379,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M196';
+- document.title='FIGHT CAMP — Ver.222-M196';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M197';
++ document.title='FIGHT CAMP — Ver.222-M197';
