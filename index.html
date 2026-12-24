@@ -8728,6 +8728,9 @@ function evadeReply199(q,other,old,otherOld,b,now,dt,enter){
  const d=Math.min(110/Math.sqrt(b.speed34||1),attack.t+attack.d*(attack.contact-.10)-now);
  return d>=Math.max(16,dt*.65)?d:0;
 }
+// M226: body-shot recovery is a separate post-contact beat, not a head recoil.
+const body226={frames:0,blue:0,red:0,maxCover:0};
+window.bodyRecoveryM226={diagnostics:()=>({...body226})};
 function receive7(v,q,t,b,sc){
  const {k,high,low,knee,blocked,avoid,force}=q,{p,t:at,until}=t,r=v.p;
  const oldN=rot(r,R.neck),headshot=!knee&&!low;
@@ -8795,6 +8798,15 @@ function receive7(v,q,t,b,sc){
  const lowCover39=low&&!avoid&&!q.feint?(blocked?brace:gate(p,at+.065,at+.21,.765,.98)*C(force)):0;
  r.turnM1-=(k==='jab'?12:high?24:20)*recover;
  r.dy+=(k==='jab'?6:high?15:11)*recover;
+ // Keep the contact target unchanged; only a clean knee's withdrawal opens
+ // the abdominal cover. Bend at the hips, then raise the guard in two beats.
+ const cover226=knee&&q.hit&&!blocked&&!avoid&&!q.feint&&!view.rm&&!view.tr&&!view.end&&!view.duel21
+   ?gate(p,Math.max(at+.105,until+.035),Math.max(at+.23,until+.15),.78,.985)*C(force,.48,1):0;
+ if(cover226>0){
+   r.angle+=.16*cover226;r.dy+=22*cover226;r.dx-=12*cover226;
+   r.headTurn-=.09*cover226;r.turnM1-=13*cover226;
+   body226.frames++;body226[v.i?'red':'blue']++;body226.maxCover=Math.max(body226.maxCover,cover226);
+ }
  sit7(r);
  const n=rot(r,R.neck);
  for(let j=0;j<2;j++){
@@ -8809,6 +8821,11 @@ function receive7(v,q,t,b,sc){
      // Recover the rear glove first, without changing the actual guard state.
      if(recover)arm(r,j,shift(n,j?102:24,j?9:5),C(recover*(j?.24:.58)+settle*(j?.32:.23)));
      if(lowCover39)arm(r,j,shift(n,j?100:27,j?-8:-18),lowCover39*(j?.62:.82));
+     if(cover226){
+       // One elbow shields the ribs while the other glove stays high.
+       // The existing IK and later continuity passes remain authoritative.
+       arm(r,j,shift(n,j?72:22,j?112:-11),cover226*(j?.84:.72));
+     }
    }
  }
 }
@@ -13972,8 +13989,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M225';
- document.title='FIGHT CAMP — Ver.222-M225';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M226';
+ document.title='FIGHT CAMP — Ver.222-M226';
 })();
 </script>
 
