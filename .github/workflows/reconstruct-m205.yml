@@ -1,0 +1,32 @@
+name: Reconstruct verified M205
+on:
+  push:
+    branches: ['verify/m205-landing-guard']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=c3a281432e19d9a51c5fab7de40d7bc5981d64d6
+          cp fc-M205.patch M205-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = 0cbbf3eb7c69aefb07ee0d0fe0f45744629a101b
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M205.patch"
+          test "$(wc -c < index.html)" = 8831886
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 6d30903eef2da16563511820765d932512939c02523642281f7f60b9c24e5f05
+          test "$(git hash-object index.html)" = 61354903bdf446ba9bf2b641696d709665be22fc
+          cat "$RUNNER_TEMP/M205-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M205 LANDING GUARD'
+          git push origin HEAD:refs/heads/release/m205-landing-guard
