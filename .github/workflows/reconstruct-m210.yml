@@ -1,0 +1,32 @@
+name: Reconstruct verified M210
+on:
+  push:
+    branches: ['verify/m210-sweep-legs']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=6a04c050b5d203d4073576957f385f75395dcfd9
+          cp fc-M210.patch M210-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = cb9b00bd54c918864cc5f7997e7651f43a7e2feb
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M210.patch"
+          test "$(wc -c < index.html)" = 8844826
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 7902cd08a502cd58a193bbc7f14a98818321c4f987ca31950fcc2f54f4f7786c
+          test "$(git hash-object index.html)" = 37dacf9a49b63f51833df88589bb49021f95569b
+          cat "$RUNNER_TEMP/M210-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M210 SWEEP LEGS'
+          git push origin HEAD:refs/heads/release/m210-sweep-legs
