@@ -13068,6 +13068,47 @@ function prepareSweep73(b,tr,live,end,now,dt){
  scene.support70={i:b.pos===1?0:1,at:now-140,now,w:1};
  tallyM73.starts++;
 }
+// M210: sweep leg choreography. Both athletes keep their authored pelvis and
+// supporting ankles. Search only the unloaded knee/ankle path; prefer joint
+// continuity and clearance against the other shins, not arbitrary separation.
+const tallyM210={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxKnee:0,maxFoot:0,maxPlanted:0};
+window.ringsideSweepLegM210={diagnostics:()=>({...tallyM210})};
+function sweepLeg210(fs,b,sc,now,tr,live,end,dt){
+ if(end||view.rm||view.pair||!scene.last||!(sc>0)||!(dt>0&&dt<=100)||b.range!==3)return;
+ const rev=tr&&!tr.kind51&&tr.from===3&&tr.to===3&&tr.fromPos*tr.toPos===-1&&tr.toPos===b.pos&&tr.d>0;
+ if(!rev||live.some(m=>realReversalAttack56(m,tr)))return;
+ const u=C((now-tr.t)/tr.d),w=gate(u,.32,.48,.76,.97);if(w<.03)return;
+ if(!fs.every(f=>scene.last[f.i]?.dir===f.dir))return;
+ const pts=(f,j)=>{const z=limb(f,j,b,sc,true);return [world(f,b,sc,z.origin),z.midWorld,z.tipWorld]};
+ const raw=fs.map(f=>[pts(f,0),pts(f,1)]),prev=scene.last.map(f=>[pts(f,0),pts(f,1)]),floor=view.h*.916;
+ const distance=(p,x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],t=C(((p[0]-x[0])*dx+(p[1]-x[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[x[0]+t*dx,x[1]+t*dy])/sc};
+ const penalty=(a,c)=>[a[1],P(a[1],a[2],.5),a[2]].reduce((n,p)=>n+Math.max(0,7-Math.min(distance(p,c[0],c[1]),distance(p,c[1],c[2])))**2,0);
+ const pair=(a,c)=>penalty(a,c)+penalty(c,a);
+ const score=z=>z[0].reduce((n,a)=>n+z[1].reduce((m,c)=>m+pair(a,c),0),0)+.45*(pair(...z[0])+pair(...z[1]));
+ const bend=p=>(p[1][0]-p[0][0])*(p[2][1]-p[1][1])-(p[1][1]-p[0][1])*(p[2][0]-p[1][0]);
+ const before=score(raw);if(!Number.isFinite(before)||before<.1)return;
+ let best=null,value=before;
+ // Prefer a single leg change across the pair. Never trade a planted foot
+ // or an inverted knee for a lower screen-space overlap score.
+ for(const f of fs)for(const j of [0,1]){
+   const i=f.i,p=raw[i][j],old=f.p.legs[j];if(!old)continue;
+   const planted=p[2][1]>=floor-3*sc;
+   for(const dir of [-1,1])for(const factor of [.45,.8,1]){
+     f.p.legs[j]=old;
+     const g=w*factor,goal=planted?p[2]:shift(p[2],dir*6*sc*g,-3*sc*g);
+     leg(f.p,j,loc(f,b,sc,goal));
+     f.p.legs[j]={...f.p.legs[j],hint:loc(f,b,sc,shift(p[1],dir*10*sc*g,-3*sc*g))};
+     const z=pts(f,j),knee=D(z[1],p[1])/sc,foot=D(z[2],p[2])/sc;
+     if(!Number.isFinite(knee+foot)||knee>6*w||foot>(planted?.15:6.8*w)||bend(z)*bend(p)<0&&Math.abs(bend(p))>4*sc*sc)continue;
+     if([1,2].some(k=>z[k][1]>Math.max(floor,p[k][1])+.02*sc||D(z[k],prev[i][j][k])>D(p[k],prev[i][j][k])+.6*sc*w))continue;
+     const rows=raw.map(a=>a.slice());rows[i][j]=z;const e=score(rows);
+     if(Number.isFinite(e)&&e<value-.02){value=e;best={f,j,slot:f.p.legs[j],knee,foot,planted};}
+   }
+   f.p.legs[j]=old;
+ }
+ tallyM210.samples++;tallyM210.before+=before;tallyM210.after+=value;
+ if(best){best.f.p.legs[best.j]=best.slot;tallyM210.accepted++;tallyM210[b.pos===1?'blue':'red']++;tallyM210.maxKnee=Math.max(tallyM210.maxKnee,best.knee);tallyM210.maxFoot=Math.max(tallyM210.maxFoot,best.foot);if(best.planted)tallyM210.maxPlanted=Math.max(tallyM210.maxPlanted,best.foot);}
+}
 function settleSweep73(fs,b,sc,now){
  const q=scene.settle73;if(!q)return;
  const u=step(now-q.at,0,q.d);
@@ -13459,6 +13500,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    alignM8(fs,b,sc);
    counterBridge57(fs,b,sc,now,tr,live,end,dt);
    settleSweep73(fs,b,sc,now);
+   sweepLeg210(fs,b,sc,now,tr,live,end,dt);
    attackHandoff74(fs,b,sc,now);
    settleRecovery76(fs,b,sc,now);
    finalPost82(fs,b,sc,now,tr,live,end);
@@ -13706,8 +13748,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M209';
- document.title='FIGHT CAMP — Ver.222-M209';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M210';
+ document.title='FIGHT CAMP — Ver.222-M210';
 })();
 </script>
 
