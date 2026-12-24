@@ -1,0 +1,39 @@
+name: M226 exact reconstruction
+on:
+  push:
+    branches: ['verify/m226-body-cover']
+    paths: ['.github/workflows/reconstruct-m226.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified release from pinned parent
+        shell: bash
+        run: |
+          set -euo pipefail
+          git switch --detach 6268a2e16ae9a97ee475fe1bbc8e17c42b95c279
+          test "$(git hash-object index.html)" = 14493dae6db35b7db29bc64170e353eb279575ed
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('index.html');s=p.read_bytes().decode('utf-8')
+          for a,b in json.loads("[[\"function receive7(v,q,t,b,sc){\",\"// M226: body-shot recovery is a separate post-contact beat, not a head recoil.\\nconst body226={frames:0,blue:0,red:0,maxCover:0};\\nwindow.bodyRecoveryM226={diagnostics:()=>({...body226})};\\nfunction receive7(v,q,t,b,sc){\"],[\" r.dy+=(k==='jab'?6:high?15:11)*recover;\\n sit7(r);\",\" r.dy+=(k==='jab'?6:high?15:11)*recover;\\n // Keep the contact target unchanged; only a clean knee's withdrawal opens\\n // the abdominal cover. Bend at the hips, then raise the guard in two beats.\\n const cover226=knee&&q.hit&&!blocked&&!avoid&&!q.feint&&!view.rm&&!view.tr&&!view.end&&!view.duel21\\n   ?gate(p,Math.max(at+.105,until+.035),Math.max(at+.23,until+.15),.78,.985)*C(force,.48,1):0;\\n if(cover226>0){\\n   r.angle+=.16*cover226;r.dy+=22*cover226;r.dx-=12*cover226;\\n   r.headTurn-=.09*cover226;r.turnM1-=13*cover226;\\n   body226.frames++;body226[v.i?'red':'blue']++;body226.maxCover=Math.max(body226.maxCover,cover226);\\n }\\n sit7(r);\"],[\"     if(lowCover39)arm(r,j,shift(n,j?100:27,j?-8:-18),lowCover39*(j?.62:.82));\",\"     if(lowCover39)arm(r,j,shift(n,j?100:27,j?-8:-18),lowCover39*(j?.62:.82));\\n     if(cover226){\\n       // One elbow shields the ribs while the other glove stays high.\\n       // The existing IK and later continuity passes remain authoritative.\\n       arm(r,j,shift(n,j?72:22,j?112:-11),cover226*(j?.84:.72));\\n     }\"],[\"logo.textContent='222 M225';\",\"logo.textContent='222 M226';\"],[\"document.title='FIGHT CAMP — Ver.222-M225';\",\"document.title='FIGHT CAMP — Ver.222-M226';\"]]"):
+           assert s.count(a)==1,(a[:80],s.count(a))
+           s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M226 BODY COVER — 2026-12-25 JST\nPinned main 6268a2e16ae9a97ee475fe1bbc8e17c42b95c279, index 14493dae6db35b7db29bc64170e353eb279575ed matches mounted M225. Candidate 8871086 bytes, SHA256 64e5fb73181f17c098cc8061679d80ddb5fcffbf9477ad1e141ef7e824d475be; Git blob a81976e15313bc8cde7b164ecc05e8b50f82995b. All 86 embedded images identical, 168 scripts compiled.\nClean standing knee receipt adds a phase-local post-contact abdominal cover, hip bend, asymmetric gloves, return to guard; excludes blocked/missed/feint/reduced-motion/transition/finish/simultaneous exchanges. No new damage, timing, AI or save rules. Static recovery screenshot inspected, no synchronized A/B or global collision improvement claimed.\nChromium mobile set_content with memory localStorage: 390x844 OPEN natural AUTO KO/TKO victory at 18s; 320x568 TAKEDOWN legal player knee fixture with RNG controlled and clock stopped, hit 14.9, 12 cover render calls on red, max cover .745, resumed ordinary 4x AUTO submission victory 21s. Career name/eight stats/week/funds/WLD/injury unchanged; dialogs 654/654 and 514/514; no page errors. First fixture test had incorrect test harness clock restart name, corrected and repeated. No blue-side activation, actual native storage, iPhone, official weigh-in, injury or old save re-test. V242 missing from mount; title search v222 only, branch search empty; original size/SHA unknown, 0 parts, no archive/integration. Pinned helper retrieved, not executed. Pages direct lookup inaccessible. Reconstruct exact tested bytes on pinned parent, no force.\n\n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8871086
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 64e5fb73181f17c098cc8061679d80ddb5fcffbf9477ad1e141ef7e824d475be
+          test "$(git hash-object index.html)" = a81976e15313bc8cde7b164ecc05e8b50f82995b
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M226 BODY COVER'
+          git push origin HEAD:refs/heads/release/m226-body-cover
