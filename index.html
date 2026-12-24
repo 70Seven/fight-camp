@@ -10201,7 +10201,13 @@ function seamFlow68(now,dt){
  // M123: during armbar load use the same articulated waistband/cuffs
  // as the takedown; fade with the continuous pair load on entry/release.
  const pairLoad=view.pair?.kind==='arm'&&!view.pair.stop?step(view.pair.load||0,.18,.85):0;
- const goal=active?(scene.inStand7||take||settling||view.support66&&view.mount61!=null?1:pairLoad):0;
+ // M212: the moving thigh cuffs remain present throughout a successful
+ // reversal. Keep the articulated waist mask instead of restoring the rigid
+ // standing shorts panel over them. Carry into the existing sweep settle.
+ const tr=view.tr;
+ const sweep=!!tr&&!tr.kind51&&tr.from===3&&tr.to===3&&tr.fromPos*tr.toPos===-1&&view.b.range===3&&view.b.pos===tr.toPos;
+ const sweepSettle=!tr&&!!scene.settle73&&view.b.range===3&&Math.abs(view.b.pos)===1;
+ const goal=active?(scene.inStand7||take||settling||sweep||sweepSettle||view.support66&&view.mount61!=null?1:pairLoad):0;
  if(active&&(take||settling))tallyM118.seamFrames++;
  const w=old&&active?L(old.w,goal,1-Math.exp(-Math.min(50,Math.max(0,now-old.now))/85)):goal;
  const value=Math.abs(w-goal)<.005?goal:w;
@@ -13773,8 +13779,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M211';
- document.title='FIGHT CAMP — Ver.222-M211';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M212';
+ document.title='FIGHT CAMP — Ver.222-M212';
 })();
 </script>
 
