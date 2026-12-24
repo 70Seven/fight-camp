@@ -1548,7 +1548,14 @@ const pause39=togglePause;togglePause=function(){if(!bout?.cine39)pause39()};
 (function(){
 const R=rig41.ref, smooth=x=>{x=clip35(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 const hash=t=>{let n=2166136261;for(const c of String(t??''))n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0};
-window.body46=(i,o)=>{if(i!==1)return {width:1,height:1};const n=hash(o?.key??o?.name??'opponent'),style=o?.style??0;return {width:[.96,1.09,1.02][style%3]+((n%7)-3)*.014,height:1+((n>>>8)%9-4)*.012}};
+// M224 FIGHTER SILHOUETTE: stable proportions belong to the portrait, not the match key.
+// Heights and widths remain within the original rig's supported envelope. All IK,
+// ground contact, shadows and camera bounds still read the same shared body46.
+const silhouette224=Object.freeze([[.94,1.045],[1.13,.955],[1.025,1.018],[.985,1.04],[1.12,.975],[.925,1.033],[1.065,.965],[1.045,1.005]].map(Object.freeze));
+window.body46=(i,o)=>{if(i!==1)return {width:1,height:1};const id=Number.isInteger(o?.id)&&o.id>=0&&o.id<8?o.id:typeof leagueNames14!=='undefined'?leagueNames14.indexOf(o?.name):-1;
+ if(id>=0&&id<8){const [width,height]=silhouette224[id];return {width,height};}
+ const n=hash(o?.key??o?.name??'opponent'),style=o?.style??0;return {width:[.96,1.09,1.02][style%3]+((n%7)-3)*.014,height:1+((n>>>8)%9-4)*.012};
+};
 window.footwork46=(b,i,t,sc)=>{const phase=t*.003+i*2.4;return Math.sin(phase)*sc*(b.range===0?3.4:b.range===1?2.1:.9)*(i?-1:1)};
 window.motion46=(p,b,i,k,ph,g,t)=>{if(g)return p;const stamina=i?b.est:b.st;const wave=Math.sin(t*.005+i*2.2),a=smooth(ph/.40)*(1-smooth((ph-.48)/.52));
 if(k==='idle'&&stamina>24){p.dy+=wave*2.6;p.angle+=wave*.018;for(let j=0;j<2;j++){let z=j?wave:-wave;p.legs[j]={target:[R.ank[j][0]+z*8,R.ank[j][1]-Math.max(0,z)*5],hint:R.knee[j]};}}
@@ -13949,8 +13956,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M223';
- document.title='FIGHT CAMP — Ver.222-M223';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M224';
+ document.title='FIGHT CAMP — Ver.222-M224';
 })();
 </script>
 
