@@ -1,0 +1,32 @@
+name: Reconstruct verified M214
+on:
+  push:
+    branches: ['verify/m214-sweep-frame']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=580bb5112ef8ccfd8748218265c752e6a5096434
+          cp fc-M214.patch M214-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = abfd99981b29ed0edb425b42e3a300a85dfbd3b5
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M214.patch"
+          test "$(wc -c < index.html)" = 8851495
+          test "$(sha256sum index.html | cut -d' ' -f1)" = e6ce309a425faa603545e91f42dc4400c3eea2ff82ae566b1a437f8856e3f806
+          test "$(git hash-object index.html)" = 5d61b18233da5f12a29b2a35f3c9aea19b8cfbe7
+          cat "$RUNNER_TEMP/M214-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M214 SWEEP FRAME'
+          git push origin HEAD:refs/heads/release/m214-sweep-frame
