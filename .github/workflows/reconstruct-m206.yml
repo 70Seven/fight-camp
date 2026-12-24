@@ -1,0 +1,32 @@
+name: Reconstruct verified M206
+on:
+  push:
+    branches: ['verify/m206-landing-legs']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=98bc119e9bc4c31b64db19c077712322db40b00d
+          cp fc-M206.patch M206-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = 61354903bdf446ba9bf2b641696d709665be22fc
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M206.patch"
+          test "$(wc -c < index.html)" = 8834581
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 9657868863591b9d637b1ba4da90cdc86482cd181e26c7e1c97c7f950dc9eecb
+          test "$(git hash-object index.html)" = bbae7617e3f1ebe48f1f3fa8b49ea70eb4ab0f7c
+          cat "$RUNNER_TEMP/M206-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M206 LANDING LEGS'
+          git push origin HEAD:refs/heads/release/m206-landing-legs
