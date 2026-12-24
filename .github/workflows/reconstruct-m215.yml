@@ -1,0 +1,33 @@
+name: M215 exact reconstruction
+on:
+  push:
+    branches: ['verify/m215-sweep-head']
+    paths: ['.github/workflows/reconstruct-m215.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=5601c1ad2883f1dbc92a5ebb8b5ab2dbbf8c4f78
+          cp fc-M215.patch M215-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = 5d61b18233da5f12a29b2a35f3c9aea19b8cfbe7
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M215.patch"
+          test "$(wc -c < index.html)" = 8853827
+          test "$(sha256sum index.html | cut -d' ' -f1)" = c8301bc57c71d45499ede270734081399e464070fbc671a96da3611e5300e243
+          test "$(git hash-object index.html)" = 9969ae348ab30b1b3129fe2a6db0d6d2c44e2f1b
+          cat "$RUNNER_TEMP/M215-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M215 SWEEP HEAD'
+          git push origin HEAD:refs/heads/release/m215-sweep-head
