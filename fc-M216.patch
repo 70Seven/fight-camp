@@ -1,0 +1,59 @@
+--- a/index.html
++++ b/index.html
+@@ -13239,12 +13239,39 @@
+-function settleSweep73(fs,b,sc,now){
+- const q=scene.settle73;if(!q)return;
+- const u=step(now-q.at,0,q.d);
+- const sample=f=>[head(f,b,sc),...[true,false].flatMap(lo=>[0,1].flatMap(j=>{const l=limb(f,j,b,sc,lo);return [l.midWorld,l.tipWorld]}))];
+- const past=scene.last.map(sample);
+- const jump=()=>Math.max(...fs.flatMap((f,i)=>sample(f).map((p,j)=>D(p,past[i][j])/sc)));
+- const raw=jump();if(Number.isFinite(raw))tallyM73.peakRaw=Math.max(tallyM73.peakRaw,raw);
+- if(u<1)for(const f of fs)blendActor(f,q.source[f.i],1-u);
+- const shown=jump();if(Number.isFinite(shown))tallyM73.peakShown=Math.max(tallyM73.peakShown,shown);
+- tallyM73.frames++;
+- if(u>=1){scene.settle73=null;tallyM73.completed++;}
+-}
++ // M216: land the reversal as one coupled pose rather than independently
++ // dragging both athletes into the new mount. Reject a blend if it breaks
++ // a planted ankle, close hand contact, or worsens projected core clearance.
++ const tallyM216={frames:0,accepted:0,complete:0,raw:0,shown:0,maxFoot:0,maxHand:0,clearanceRejected:0,contactRejected:0};
++ window.ringsideSweepLandM216={diagnostics:()=>({...tallyM216})};
++ function settleSweep73(fs,b,sc,now){
++  const q=scene.settle73;if(!q)return;
++  const u=step(now-q.at,0,q.d);
++  if(u>=1){scene.settle73=null;tallyM73.completed++;tallyM216.complete++;return;}
++  if(view.rm||!(sc>0)||!scene.last||!fs.every(f=>f.dir===q.source[f.i]?.dir)){scene.settle73=null;tallyM73.interrupted++;return;}
++  const dest=fs.map(captureActor),base=bridgeSample58(fs,b,sc),past=bridgeSample58(scene.last,b,sc);
++  const jump=z=>Math.max(...z.rows.flatMap((r,i)=>r.points.map((p,j)=>D(p,past.rows[i].points[j])/sc)));
++  const raw=jump(base);if(!Number.isFinite(raw+base.clearance))return;
++  tallyM73.peakRaw=Math.max(tallyM73.peakRaw,raw);tallyM216.frames++;tallyM216.raw+=raw;
++  const restore=()=>{for(const f of fs){const a=dest[f.i];f.x=a.x;f.y=a.y;f.p=clone(a.p);}};
++  const floor=view.h*.916,weight=1-u;
++  let best=null,value=raw,foot=0,hand=0;
++  for(const factor of [1,.75,.5,.25]){
++    restore();for(const f of fs)blendActor(f,q.source[f.i],weight*factor);
++    // Restore the lower athlete's support and the upper athlete's nearest
++    // existing shoulder contact against the new paired pose, not old screen XY.
++    for(const f of fs){const row=base.rows[f.i];for(let j=0;j<2;j++){
++      if(row.feet[j][1]>=floor-5*sc)leg(f.p,j,loc(f,b,sc,row.feet[j]));
++      if(base.contacts[f.i*2+j]<10){const idx=D(row.hands[j],base.rows[1-f.i].shoulders[0])<=D(row.hands[j],base.rows[1-f.i].shoulders[1])?0:1;
++        const shoulder=contact56(fs[1-f.i],R.sh[idx],sc,b),old=base.rows[1-f.i].shoulders[idx];
++        reach(f,j,shift(row.hands[j],shoulder[0]-old[0],shoulder[1]-old[1]),b,sc,1);
++      }
++    }}
++    const z=bridgeSample58(fs,b,sc),n=jump(z);
++    const feet=Math.max(...z.rows.flatMap((r,i)=>r.feet.map((p,j)=>D(p,base.rows[i].feet[j])/sc)));
++    const hands=Math.max(...z.rows.flatMap((r,i)=>r.hands.map((p,j)=>D(p,base.rows[i].hands[j])/sc)));
++    const below=z.rows.some((r,i)=>r.points.some((p,j)=>p[1]>Math.max(floor,base.rows[i].points[j][1])+.05*sc));
++    if(!Number.isFinite(n+z.clearance+feet+hands)||z.clearance>base.clearance+.01||below){tallyM216.clearanceRejected++;continue;}
++    if(feet>5*weight+1||hands>7*weight+1||z.contacts.some((v,j)=>base.contacts[j]<10&&v>base.contacts[j]+2)){tallyM216.contactRejected++;continue;}
++    if(n<value-.001){best=fs.map(captureActor);value=n;foot=feet;hand=hands;}
++  }
++  restore();if(best){for(const f of fs){const a=best[f.i];f.x=a.x;f.y=a.y;f.p=a.p;}tallyM216.accepted++;tallyM216.maxFoot=Math.max(tallyM216.maxFoot,foot);tallyM216.maxHand=Math.max(tallyM216.maxHand,hand);}
++  tallyM216.shown+=value;tallyM73.peakShown=Math.max(tallyM73.peakShown,value);tallyM73.frames++;
++ }
+@@ -13880,2 +13907,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M215';
+- document.title='FIGHT CAMP — Ver.222-M215';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M216';
++ document.title='FIGHT CAMP — Ver.222-M216';
