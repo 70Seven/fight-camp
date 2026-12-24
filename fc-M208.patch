@@ -1,0 +1,54 @@
+--- a/index.html
++++ b/index.html
+@@ -11790,0 +11791,44 @@
++// M208: quiet mount weight exchange. A small, continuous defensive bridge
++// and a delayed rider counterbalance share one clock. Preserve existing
++// hand/foot contact points; any unsafe IK candidate fades to the base pose.
++const tallyM208={frames:0,accepted:0,playerBottom:0,enemyBottom:0,peakHip:0,peakRider:0,maxFoot:0,maxHand:0};
++window.ringsideBalanceM208={diagnostics:()=>({...tallyM208})};
++function quietBalance208(fs,b,sc,now,tr,live,end,dt){
++ const i=b.pos===1?0:b.pos===-1?1:-1;
++ const stable=!tr&&!end&&!view.rm&&b.range===3&&i>=0&&view.support66?.top===i&&view.mount61===i&&!view.pair&&!live.some(Boolean)&&!scene.take9&&!scene.ground30?.base&&!scene.settle73&&!scene.attack74&&!scene.recovery76&&!scene.release31&&scene.support70?.w>=.99&&sc>0&&dt>0&&dt<=100;
++ if(!stable){scene.balance208=null;return;}
++ const a=fs[i],v=fs[1-i];if(a.k!=='idle'||!['idle','guard'].includes(v.k)){scene.balance208=null;return;}
++ let q=scene.balance208;if(!q||q.i!==i)q=scene.balance208={i,at:now,gain:0};
++ const t=now-q.at,ramp=step(t,0,240),pulse=(u)=>Math.sin(pi*C(u/1050))**2;
++ const cycle=t%1550,drive=ramp*pulse(cycle),reply=ramp*pulse(Math.max(0,cycle-100));
++ if(drive+reply<.005){q.gain=0;return;}
++ const base=[captureActor(a),captureActor(v)],floor=view.h*.916;
++ const points=f=>({hip:contact56(f,R.hip,sc,b),head:head(f,b,sc),arms:[0,1].map(j=>limb(f,j,b,sc)),legs:[0,1].map(j=>limb(f,j,b,sc,true))});
++ const old=base.map(points);tallyM208.frames++;
++ // Fixed neck pivot on the bottom athlete; rider shifts toward his support
++ // hand after the bridge starts. Neither motion creates a gameplay reversal.
++ const propose=g=>{
++   const top=captureActor(base[0]),bot=captureActor(base[1]),neck=rot(bot.p,R.neck),hip=rot(bot.p,R.hip);
++   bot.p.angle+=Math.sign(neck[0]-hip[0])*.075*drive*g;
++   const n=rot(bot.p,R.neck);bot.p.dx+=neck[0]-n[0];bot.p.dy+=neck[1]-n[1];
++   top.p.dx+=14*reply*g;top.p.dy-=9*reply*g;top.p.angle+=.052*reply*g;
++   // Use current world-space hand targets, not stale anchors from a previous action.
++   for(const [k,f] of [top,bot].entries())for(let j=0;j<2;j++)reach(f,j,old[k].arms[j].tipWorld,b,sc,1);
++   const cur=[points(top),points(bot)];let foot=0,hand=0;
++   for(let k=0;k<2;k++)for(let j=0;j<2;j++){
++     const l=cur[k].legs[j],p=old[k].legs[j],h=cur[k].arms[j],r=old[k].arms[j];
++     foot=Math.max(foot,D(l.tipWorld,p.tipWorld)/sc);hand=Math.max(hand,D(h.tipWorld,r.tipWorld)/sc);
++     if(D(l.midWorld,p.midWorld)>5*sc||D(h.midWorld,r.midWorld)>5*sc||[l,h].some((z,j)=>z.midWorld[1]>Math.max(floor,(j?r:p).midWorld[1])+.05*sc||z.tipWorld[1]>Math.max(floor,(j?r:p).tipWorld[1])+.05*sc))return null;
++   }
++   const lift=(old[1].hip[1]-cur[1].hip[1])/sc,rider=D(old[0].hip,cur[0].hip)/sc;
++   if(!Number.isFinite(foot+hand+lift+rider)||foot>.85||hand>1.2||lift<-.05||lift>4.5||rider>4||cur[1].head[1]>old[1].head[1]+.4*sc)return null;
++   return {top,bot,foot,hand,lift,rider};
++ };
++ // Bound amplitude changes, so a rejected high-amplitude candidate does not
++ // alternate visibly between full and zero on adjacent render frames.
++ const wanted=Math.min(1,q.gain+dt/140);let best=null,g=0;
++ for(const x of [wanted,wanted*.7,wanted*.4]){const p=propose(x);if(p){best=p;g=x;break;}}
++ q.gain=g;if(!best)return;
++ a.p=best.top.p;v.p=best.bot.p;tallyM208.accepted++;tallyM208[v.i?'enemyBottom':'playerBottom']++;
++ tallyM208.peakHip=Math.max(tallyM208.peakHip,best.lift);tallyM208.peakRider=Math.max(tallyM208.peakRider,best.rider);tallyM208.maxFoot=Math.max(tallyM208.maxFoot,best.foot);tallyM208.maxHand=Math.max(tallyM208.maxHand,best.hand);
++}
+@@ -13426,0 +13471 @@
++   quietBalance208(fs,b,sc,now,tr,live,end,dt);
+@@ -13659,2 +13704,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M207';
+- document.title='FIGHT CAMP — Ver.222-M207';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M208';
++ document.title='FIGHT CAMP — Ver.222-M208';

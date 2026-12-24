@@ -1,0 +1,32 @@
+name: Reconstruct verified M208
+on:
+  push:
+    branches: ['verify/m208-mount-balance']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=41cd7ca1ce75e51cbffb3d8e79892936cb4f3aae
+          cp fc-M208.patch M208-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = 92927471972d5044a2dd1f5f8c42dddce8d2beb5
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M208.patch"
+          test "$(wc -c < index.html)" = 8841085
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 300a0150b69e3210103835a5e0a93293791692e3fe30d835f9628b202b45e397
+          test "$(git hash-object index.html)" = d754078fd3f4df2a954ae5d3b8399112c8593521
+          cat "$RUNNER_TEMP/M208-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M208 MOUNT BALANCE'
+          git push origin HEAD:refs/heads/release/m208-mount-balance
