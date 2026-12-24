@@ -10956,6 +10956,8 @@ const pieces={
  thigh1:[2,397,98,110,271,457],shin1:[104,397,120,227,297,513]
 };
 // M223 CORNER TAPE: preserve equipped fabric and face; distinguish wrists in close contact.
+const depth225={builds:0,farArms:0,farLegs:0};
+window.fighterDepthM225={diagnostics:()=>({...depth225})};
 const surfaces=new Map(),cornerTape223={builds:0,blue:0,red:0,pixels:0};
 window.cornerTapeM223={diagnostics:()=>({...cornerTape223})};
 function tape223(g,i){
@@ -11033,6 +11035,13 @@ function surface(im,i){
  }
  const o={im:c,colors:[color(.58),color(.86),color(1.08),color(.81),color(.55)],
    flesh:[color(.76),color(1.00),color(1.07),color(.92),color(.70)]};
+ // M225: directional light on rear limbs. A second opaque atlas is baked once;
+ // never darken the head, near limbs, or the opponent underneath via canvas filters.
+ const rear=document.createElement('canvas');rear.width=c.width;rear.height=c.height;
+ const rg=rear.getContext('2d');rg.drawImage(c,0,0);rg.globalCompositeOperation='source-atop';
+ rg.fillStyle='rgba(13,23,38,0.19)';rg.fillRect(0,0,rear.width,rear.height);
+ const shade=v=>v.replace(/\d+/g,n=>String(Math.round(+n*.81)));
+ o.rear={im:rear,colors:o.colors.map(shade),flesh:o.flesh.map(shade)};depth225.builds++;
  const pair=entry||[];pair[key]=o;surfaces.set(im,pair);if(surfaces.size>4)surfaces.delete(surfaces.keys().next().value);return o;
 }
 function art(i,o){
@@ -11082,7 +11091,14 @@ function contactTorso158(ctx,f,asset,b,sc,pivot,n,turn){
 }
 window.ringsideMotionM158={diagnostics:()=>({...tallyM158})};
 function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearArm=true,farDistal=true){
- const p=f.p,id=body46(f.i,b.o),scale=sc*id.height/6.35,im=asset.im;
+ const p=f.p,id=body46(f.i,b.o),scale=sc*id.height/6.35;
+ let paintAsset=asset,im=asset.im;
+ function depthSide(j,kind,fn){
+   if(j!==1||!asset.rear)return fn();
+   const prev=paintAsset,prevIm=im;paintAsset=asset.rear;im=paintAsset.im;
+   depth225[kind]++;
+   try{return fn()}finally{paintAsset=prev;im=prevIm}
+ }
  const mv=id.muscle||1,lv=id.legMass||1;
  ctx.save();ctx.translate(f.x,f.y);ctx.scale(scale*id.width*f.dir,scale);ctx.translate(p.root-256,-758);
  // M118: all opaque layer passes in a frame share the final painted rig.
@@ -11102,7 +11118,7 @@ function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearAr
    const t=1-bend/pi,rx=r*(.91+.12*t),ry=r*thickness*(.82+.18*t);
    ctx.save();ctx.translate(...l.mid);ctx.rotate(bend>3.05?A(l.origin,l.mid):axis);ctx.scale(rx,ry);
    const g=ctx.createRadialGradient(-.19,-.18,.04,0,0,1);
-   g.addColorStop(0,asset.flesh[2]);g.addColorStop(.48,asset.flesh[1]);g.addColorStop(.76,asset.flesh[3]);g.addColorStop(.88,asset.flesh[4]);g.addColorStop(1,'rgba(0,0,0,0)');
+   g.addColorStop(0,paintAsset.flesh[2]);g.addColorStop(.48,paintAsset.flesh[1]);g.addColorStop(.76,paintAsset.flesh[3]);g.addColorStop(.88,paintAsset.flesh[4]);g.addColorStop(1,'rgba(0,0,0,0)');
    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,1,0,2*pi);ctx.fill();ctx.restore();
    tallyM157.seams++;
  }
@@ -11112,7 +11128,7 @@ function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearAr
  }
  function cut(key){const m=pieces[key];ctx.drawImage(im,m[0],m[1],m[2],m[3],m[4],m[5],m[2],m[3])}
  function part(key,a,z,from,to,w,skew){ctx.save();orient(a,z,from,to,w,skew);cut(key);ctx.restore()}
- function joint(q,x,y,angle=0,colors=asset.colors){
+ function joint(q,x,y,angle=0,colors=paintAsset.colors){
    ctx.save();ctx.translate(...q);ctx.rotate(angle);const g=ctx.createLinearGradient(-x,0,x,0);
    colors.forEach((s,i)=>g.addColorStop([0,.21,.54,.81,1][i],s));ctx.fillStyle=g;
    ctx.beginPath();ctx.ellipse(0,0,x,y,0,0,pi*2);ctx.fill();ctx.restore()
@@ -11139,7 +11155,7 @@ function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearAr
     if(onMat)tallyM66.footFrames++;
     const twist=toe-(planted?1:.94*floor)*C(rel,-.83,.83)+settled*(j?-.65-rel:-.73)+matTwist;
     if(Math.abs(twist)<.012){part(key,b0,b1,a,z,1+(lv-1)*.51);return}
-    joint(z,j?19:20,21,rel,asset.flesh);
+    joint(z,j?19:20,21,rel,paintAsset.flesh);
     const split=b1[1]-m[5];
     ctx.save();orient(b0,b1,a,z,1+(lv-1)*.51);
     const strip=245+j*136;
@@ -11148,36 +11164,36 @@ function renderSkin(ctx,f,asset,b,sc,layer=0,farOpacity=1,farLegOpacity=1,nearAr
     ctx.save();ctx.translate(...z);ctx.rotate(rel+twist);ctx.translate(-b1[0],-b1[1]);
     ctx.drawImage(im,strip,400,m[2],m[3]-split+12,m[4],m[5]+split-12,m[2],m[3]-split+12);ctx.restore()
  }
- function legLayer(j){
+ function legLayer(j){return depthSide(j,'farLegs',()=>{
    const l=legs[j],v=P(l.origin,l.mid,.37),al=A(l.origin,l.mid)-pi/2;
    joint(v,35*lv,64,al);if(matSeam157)seam157(l,27*lv,.91);else joint(l.mid,25*lv,26,al);
    part('thigh'+j,R.th[j],R.knee[j],l.origin,l.mid,lv);
    shin(j,l);shorts(j,l)
- }
- function upper(j){
+ })}
+ function upper(j){return depthSide(j,'farArms',()=>{
    const l=arms[j];
    const shoulder=A(l.origin,l.mid),dir=shoulder-pi*.5;
    if(scene.inStand7){
      // The deltoid follows the clavicle while the arm rotates under it.
      const inside=rot(p,[j?292:197,R.sh[j][1]+8]);
      const anchor=P(inside,l.origin,.54),r=D(inside,l.origin);
-     if(j)joint(anchor,23*mv,19+r*.44,A(inside,l.origin)-pi*.5,asset.flesh);
-     else joint(l.origin,23*mv,24,dir,asset.flesh);
-     joint(P(l.origin,l.mid,.27),24*mv,44,dir,asset.flesh);
-     joint(P(l.origin,l.mid,.73),19*mv,37,dir,asset.flesh);
+     if(j)joint(anchor,23*mv,19+r*.44,A(inside,l.origin)-pi*.5,paintAsset.flesh);
+     else joint(l.origin,23*mv,24,dir,paintAsset.flesh);
+     joint(P(l.origin,l.mid,.27),24*mv,44,dir,paintAsset.flesh);
+     joint(P(l.origin,l.mid,.73),19*mv,37,dir,paintAsset.flesh);
    }else if(matSeam157){
-     joint(l.origin,22*mv,23,dir,asset.flesh);
-     joint(P(l.origin,l.mid,.28),22*mv,42,dir,asset.flesh);
-     joint(P(l.origin,l.mid,.72),18*mv,36,dir,asset.flesh);
+     joint(l.origin,22*mv,23,dir,paintAsset.flesh);
+     joint(P(l.origin,l.mid,.28),22*mv,42,dir,paintAsset.flesh);
+     joint(P(l.origin,l.mid,.72),18*mv,36,dir,paintAsset.flesh);
    }else joint(shift(l.origin,3*Math.cos(shoulder),3*Math.sin(shoulder)),22*mv,21,shoulder);
-   if(matSeam157)seam157(l,21*mv,.92);else joint(l.mid,19*mv,20,dir,asset.flesh);
+   if(matSeam157)seam157(l,21*mv,.92);else joint(l.mid,19*mv,20,dir,paintAsset.flesh);
    part('arm',R.sh[0],R.el[0],l.origin,l.mid,mv*(j?.95:1));
- }
- function lower(j){
+ })}
+ function lower(j){return depthSide(j,'farArms',()=>{
    const l=arms[j];
-   if(scene.inStand7||matSeam157)joint(P(l.mid,l.tip,.14),18*mv,31,A(l.mid,l.tip)-pi*.5,asset.flesh);
+   if(scene.inStand7||matSeam157)joint(P(l.mid,l.tip,.14),18*mv,31,A(l.mid,l.tip)-pi*.5,paintAsset.flesh);
    part('glove'+j,R.el[j],R.fist[j],l.mid,l.tip,1+(mv-1)*.58);
- }
+ })}
  function torso(){
    ctx.save();orient(R.hip,R.neck,pivot,n,1);
    const turn=(p.turnM1||0)/83;
@@ -13956,8 +13972,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M224';
- document.title='FIGHT CAMP — Ver.222-M224';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M225';
+ document.title='FIGHT CAMP — Ver.222-M225';
 })();
 </script>
 
