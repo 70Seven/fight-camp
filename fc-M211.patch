@@ -1,0 +1,34 @@
+--- a/index.html
++++ b/index.html
+@@ -11347,0 +11348,11 @@
++// M211: retain the mount's straddle topology through a clean reversal.
++// The existing M54 latch owns the foreground actor; split only that actor's
++// far leg into a single opaque background pass. No pose or rule changes.
++const tallyM211={frames:0,blue:0,red:0,handOffs:0,protected:0};
++window.ringsideSweepDepthM211={diagnostics:()=>({...tallyM211})};
++function sweepDepth211(){
++ const tr=view.tr,b=view.b;
++ if(view.rm||view.end||view.pair||!tr||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||b.range!==3||b.pos!==tr.toPos||!(tr.d>0))return null;
++ if(view.fs.some(f=>{const m=pose114.activeAction(scene35.acts[f.i],view.now);return m&&view.now>=m.t&&view.now<m.t+m.d&&realReversalAttack56(m,tr); })){tallyM211.protected++;return null;}
++ const a=art(0,b.o),z=art(1,b.o);return a&&z?[a,z]:null;
++}
+@@ -11427,0 +11439,14 @@
++ }
++ const sweep=view.sweep211??(view.sweep211=sweepDepth211()||false);
++ if(sweep){
++   if(++view.drawn===1)return;
++   const b=view.b,back=1-i,old=scene.sweepDepth211;
++   // Actual second painter is the authoritative foreground, including
++   // interrupted/chained M54 reversals. Each leg and body is painted once.
++   renderSkin(ctx,view.fs[i],sweep[i],b,sc,7);
++   renderSkin(ctx,view.fs[back],sweep[back],b,sc);
++   renderSkin(ctx,view.fs[i],sweep[i],b,sc,0,1,0);
++   if(old?.tr===view.tr&&old.i!==i)tallyM211.handOffs++;
++   scene.sweepDepth211={tr:view.tr,i};
++   tallyM211.frames++;tallyM211[i?'red':'blue']++;
++   afterActors(ctx,view);return;
+@@ -13751,2 +13776,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M210';
+- document.title='FIGHT CAMP — Ver.222-M210';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M211';
++ document.title='FIGHT CAMP — Ver.222-M211';
