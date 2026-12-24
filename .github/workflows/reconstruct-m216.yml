@@ -1,0 +1,33 @@
+name: M216 exact reconstruction
+on:
+  push:
+    branches: ['verify/m216-sweep-land']
+    paths: ['.github/workflows/reconstruct-m216.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=c837d32363cba1ea988aa2b7955e75eaef8054dc
+          cp fc-M216.patch M216-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = 9969ae348ab30b1b3129fe2a6db0d6d2c44e2f1b
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M216.patch"
+          test "$(wc -c < index.html)" = 8856190
+          test "$(sha256sum index.html | cut -d' ' -f1)" = b07cf317a89d466027d394f36919dc124f0027cb232b6b8bb96772dd59da831c
+          test "$(git hash-object index.html)" = c5a8d84507cab9819a1a0e285d8b91f2f34e216c
+          cat "$RUNNER_TEMP/M216-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M216 SWEEP LAND'
+          git push origin HEAD:refs/heads/release/m216-sweep-land
