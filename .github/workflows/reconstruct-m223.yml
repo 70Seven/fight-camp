@@ -1,0 +1,39 @@
+name: M223 exact reconstruction
+on:
+  push:
+    branches: ['verify/m223-corner-tape']
+    paths: ['.github/workflows/reconstruct-m223.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified release from pinned parent
+        shell: bash
+        run: |
+          set -euo pipefail
+          git switch --detach eb080b549a19843a49e9f6a14b133b4004c02cae
+          test "$(git hash-object index.html)" = b6f13215f50696c29dbab16d502d86d2e90bebcf
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          for a,b in json.loads("[[\"logo.textContent='222 M222'\",\"logo.textContent='222 M223'\"],[\"document.title='FIGHT CAMP — Ver.222-M222'\",\"document.title='FIGHT CAMP — Ver.222-M223'\"],[\"const surfaces=new Map();\\nfunction surface(im,i){\\n if(surfaces.has(im))return surfaces.get(im);\",\"// M223 CORNER TAPE: preserve equipped fabric and face; distinguish wrists in close contact.\\nconst surfaces=new Map(),cornerTape223={builds:0,blue:0,red:0,pixels:0};\\nwindow.cornerTapeM223={diagnostics:()=>({...cornerTape223})};\\nfunction tape223(g,i){\\n // Glove cuffs share atlas coordinates across the original kits and rival art.\\n // Soft polygon masks and a dark-material gate leave exposed skin and alpha untouched.\\n const rgb=i?[220,65,61]:[55,135,233];\\n for(const [x,y,w,h,pts] of [[470,41,43,47,[[19,1],[41,17],[22,43],[4,29],[2,19]]],[673,51,44,39,[[5,4],[37,2],[40,28],[32,34],[12,33],[5,23]]]]){\\n   const m=document.createElement('canvas');m.width=w;m.height=h;const q=m.getContext('2d');\\n   q.beginPath();pts.forEach((p,j)=>j?q.lineTo(...p):q.moveTo(...p));q.closePath();q.fill();\\n   const mask=q.getImageData(0,0,w,h).data,raw=g.getImageData(x,y,w,h),d=raw.data;\\n   for(let k=0;k<d.length;k+=4){\\n     if(!d[k+3]||!mask[k+3])continue;\\n     const lum=.2126*d[k]+.7152*d[k+1]+.0722*d[k+2];\\n     // The black leather strap is dark even on light-skinned fighters.\\n     const strength=mask[k+3]/255*C((112-lum)/42)*.92;\\n     if(strength<=0)continue;\\n     const light=.48+.92*Math.sqrt(lum/255);\\n     for(let n=0;n<3;n++)d[k+n]=Math.round(d[k+n]*(1-strength)+Math.min(255,rgb[n]*light)*strength);\\n     cornerTape223.pixels++;\\n   }\\n   g.putImageData(raw,x,y);\\n }\\n cornerTape223.builds++;cornerTape223[i?'red':'blue']++;\\n}\\nfunction surface(im,i){\\n const key=i?1:0,entry=surfaces.get(im);\\n if(entry?.[key])return entry[key];\"],[\"g.fillStyle=tint;g.fillRect(0,0,1024,626);g.globalCompositeOperation='source-over';\\n // Cache the skin hue\",\"g.fillStyle=tint;g.fillRect(0,0,1024,626);g.globalCompositeOperation='source-over';\\n tape223(g,i);\\n // Cache the skin hue\"],[\"surfaces.set(im,o);if(surfaces.size>4)surfaces.delete(surfaces.keys().next().value);return o;\",\"const pair=entry||[];pair[key]=o;surfaces.set(im,pair);if(surfaces.size>4)surfaces.delete(surfaces.keys().next().value);return o;\"]]"):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_bytes(s.encode('utf-8'))
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_bytes("# M223 CORNER TAPE — 2026-12-25 JST\nPinned main eb080b549a19843a49e9f6a14b133b4004c02cae, index b6f13215f50696c29dbab16d502d86d2e90bebcf matches mounted M222. Candidate 8868342 bytes; SHA256 994c01b395ab8591b989464772939aba130a8fa1d345c05537e74c145a538fea; Git blob 415f9afd67ce8e3af19ced5c2e04dfc1acd07ad4.\nCorner-specific blue/red wrist tape in the cached articulated combat atlas; localized soft polygon and luminance masks preserve original material shading, face, kit, alpha, and IK. Same source atlas is cached separately for each side. No per-frame pixel processing, combat rules, save schema or pose changes. 86 long asset strings unchanged; 168 inline scripts compiled.\nChromium mobile set_content: new career, 390x844 natural AUTO CONTROL submission win at 20s, 320x568 natural AUTO OPEN KO win at 22s, actual result/replay/return; career name/eight abilities/week/funds/record/injury invariant. Result dialog 654/654 and 514/514px. Zero page errors in completed tests. Two cache builds each (both corners); 3731 and 3695 affected pixels across both athletes respectively. Screenshots confirm visible blue/red tape in ground and standing. One concurrent small-screen run timed out, repeat at higher speed completed. No motion/overlap improvement claimed. Not all kits, old save, iPhone, official weigh-in, persistent storage, injury or reduced-motion paths tested.\nV242 not mounted; title search found v222 only; archive/transfer branch search empty. Original bytes and SHA unknown, zero parts, no preservation or integration. Pinned transfer helper retrieved but not executed. Pages direct lookup inaccessible; Git DNS failed. Main changelog read; AGENTS/HANDOVER absent.\n\n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8868342
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 994c01b395ab8591b989464772939aba130a8fa1d345c05537e74c145a538fea
+          test "$(git hash-object index.html)" = 415f9afd67ce8e3af19ced5c2e04dfc1acd07ad4
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M223 CORNER TAPE'
+          git push origin HEAD:refs/heads/release/m223-corner-tape
