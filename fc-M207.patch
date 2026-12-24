@@ -1,0 +1,42 @@
+--- a/index.html
++++ b/index.html
+@@ -11758,0 +11759,32 @@
++// M207: maintain a readable bottom guard during a quiet, supported mount.
++// The top athlete's post and both feet are immutable. No adjustment during
++// a technique, entry, reversal, submission, finish or reduced-motion mode.
++const tallyM207={samples:0,accepted:0,playerBottom:0,enemyBottom:0,before:0,after:0,maxWrist:0,maxElbow:0};
++window.ringsideMountM207={diagnostics:()=>({...tallyM207})};
++function quietMount207(fs,b,sc,now,tr,live,end,dt){
++ const i=b.pos===1?0:b.pos===-1?1:-1;
++ const stable=!tr&&!end&&!view.rm&&b.range===3&&i>=0&&view.support66?.top===i&&view.mount61===i&&!view.pair&&!live.some(Boolean)&&!scene.take9&&!scene.ground30?.base&&!scene.settle73&&!scene.attack74&&!scene.recovery76&&!scene.release31&&sc>0&&dt>0&&dt<=100;
++ if(!stable){scene.quiet207=null;return;}
++ const a=fs[i],v=fs[1-i],past=scene.last?.[v.i];
++ if(!past||past.dir!==v.dir||!['idle','guard'].includes(v.k)||a.k!=='idle'){scene.quiet207=null;return;}
++ let q=scene.quiet207;if(!q||q.i!==i)q=scene.quiet207={i,at:now};
++ const w=step(now-q.at,0,180);if(w<.025)return;
++ const j=1,old=v.p.arms[j];if(!old)return;
++ const raw=limb(v,j,b,sc),prev=limb(past,j,b,sc),near=limb(v,0,b,sc),post=limb(a,1,b,sc),face=head(v,b,sc);
++ const dist=(p,x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],t=C(((p[0]-x[0])*dx+(p[1]-x[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[x[0]+t*dx,x[1]+t*dy])/sc;};
++ const penalty=(p,z,r)=>Math.max(0,r-dist(p,z.midWorld,z.tipWorld))**2;
++ const score=z=>[z.tipWorld,z.midWorld,P(z.midWorld,z.tipWorld,.5)].reduce((n,p)=>n+penalty(p,near,8)+.7*penalty(p,post,6),0)+penalty(near.tipWorld,z,8)+.7*penalty(post.tipWorld,z,6);
++ const before=score(raw),floor=view.h*.916,faceGap=D(raw.tipWorld,face),travel=z=>D(z.tipWorld,prev.tipWorld)+D(z.midWorld,prev.midWorld);
++ if(!Number.isFinite(before+faceGap)||before<.1)return;
++ let best=old,value=before,mw=0,me=0;
++ for(const sign of [-1,1])for(const rise of [-1,0,1])for(const k of [.55,1]){
++   v.p.arms[j]=old;
++   reach(v,j,shift(raw.tipWorld,sign*4*sc*w*k,rise*3*sc*w*k),b,sc,1);
++   v.p.arms[j]={...v.p.arms[j],hint:loc(v,b,sc,shift(raw.midWorld,sign*5*sc*w*k,rise*2*sc*w*k))};
++   const z=limb(v,j,b,sc),n=score(z),wr=D(z.tipWorld,raw.tipWorld)/sc,el=D(z.midWorld,raw.midWorld)/sc;
++   if(!Number.isFinite(n+wr+el)||n>=value-.02||wr>5.1*w||el>5.5*w||travel(z)>travel(raw)+1.5*sc*w||D(z.tipWorld,face)>faceGap+3*sc*w||D(z.tipWorld,face)<Math.min(faceGap,4*sc)-.02*sc||z.tipWorld[1]>Math.max(floor,raw.tipWorld[1])+.02*sc||z.midWorld[1]>Math.max(floor,raw.midWorld[1])+.02*sc)continue;
++   best=v.p.arms[j];value=n;mw=wr;me=el;
++ }
++ v.p.arms[j]=best;tallyM207.samples++;tallyM207.before+=before;tallyM207.after+=value;
++ if(best!==old){tallyM207.accepted++;tallyM207[v.i?'enemyBottom':'playerBottom']++;tallyM207.maxWrist=Math.max(tallyM207.maxWrist,mw);tallyM207.maxElbow=Math.max(tallyM207.maxElbow,me);}
++}
+@@ -13394,0 +13427 @@
++   quietMount207(fs,b,sc,now,tr,live,end,dt);
+@@ -13626,2 +13659,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M206';
+- document.title='FIGHT CAMP — Ver.222-M206';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M207';
++ document.title='FIGHT CAMP — Ver.222-M207';
