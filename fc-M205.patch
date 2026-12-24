@@ -1,0 +1,42 @@
+--- a/index.html
++++ b/index.html
+@@ -11691,0 +11692,32 @@
++// M205: release the near shoulder frame into a compact landing guard.
++// The opposite arm owns the mat brace. Do not alter either fighter's hips,
++// feet, contact clock or the shooter's grip. Select only feasible IK poses.
++const tallyM205={samples:0,accepted:0,playerShot:0,enemyShot:0,before:0,after:0,maxWrist:0,maxElbow:0};
++window.ringsideLandingM205={diagnostics:()=>({...tallyM205})};
++function landingGuard205(fs,b,sc,now,tr,end,dt){
++ if(end||view.rm||tr?.kind56!=='takedown'||tr.kind51||tr.to!==3||!scene.last||!(sc>0)||!(dt>0&&dt<=100))return;
++ const u=C((now-tr.t)/tr.d),w=gate(u,.55,.67,.82,.96);
++ if(w<.025)return;
++ const v=fs[1-tr.actor56],past=scene.last[v.i],j=1,old=v.p.arms[j];
++ if(!old||!past||past.dir!==v.dir)return;
++ const raw=limb(v,j,b,sc),prev=limb(past,j,b,sc),brace=limb(v,0,b,sc);
++ const chest=world(v,b,sc,rot(v.p,P(R.neck,R.hip,.27))),goal=shift(chest,-v.dir*5*sc,-11*sc);
++ const error=D(raw.tipWorld,goal),floor=view.h*.916;
++ const travel=z=>D(z.tipWorld,prev.tipWorld)+.75*D(z.midWorld,prev.midWorld);
++ const clearance=z=>Math.min(D(z.tipWorld,brace.tipWorld),D(z.midWorld,brace.midWorld));
++ const base=travel(raw),gap=clearance(raw);
++ if(!Number.isFinite(error+base+gap)||error<.5*sc)return;
++ tallyM205.samples++;tallyM205.before+=error/sc;
++ let best=old,after=error,bestW=0,bestE=0;
++ for(const k of [1,.65,.35])for(const bend of [0,.65])for(const lag of [.25,.5,.75]){
++   v.p.arms[j]=old;
++   const target=P(raw.tipWorld,goal,Math.min(.7*w,8*sc*w/error)*k);
++   reach(v,j,P(target,prev.tipWorld,lag*w),b,sc,1);
++   if(bend)v.p.arms[j]={...v.p.arms[j],hint:P(old.hint,loc(v,b,sc,prev.midWorld),bend*w)};
++   const z=limb(v,j,b,sc),e=D(z.tipWorld,goal),wr=D(z.tipWorld,raw.tipWorld),el=D(z.midWorld,raw.midWorld);
++   if(!Number.isFinite(e+wr+el)||e>=after-.02*sc||wr>8.01*sc*w||el>8*sc*w||travel(z)>base+1.2*sc*w||clearance(z)<Math.min(gap,7*sc)-.01*sc||z.tipWorld[1]>Math.max(floor,raw.tipWorld[1])||z.midWorld[1]>Math.max(floor,raw.midWorld[1]))continue;
++   best=v.p.arms[j];after=e;bestW=wr/sc;bestE=el/sc;
++ }
++ v.p.arms[j]=best;tallyM205.after+=after/sc;
++ if(best!==old){tallyM205.accepted++;tallyM205[tr.actor56===0?'playerShot':'enemyShot']++;tallyM205.maxWrist=Math.max(tallyM205.maxWrist,bestW);tallyM205.maxElbow=Math.max(tallyM205.maxElbow,bestE);}
++}
+@@ -13325,0 +13358 @@
++   landingGuard205(fs,b,sc,now,tr,end,dt);
+@@ -13557,2 +13590,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M204';
+- document.title='FIGHT CAMP — Ver.222-M204';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M205';
++ document.title='FIGHT CAMP — Ver.222-M205';
