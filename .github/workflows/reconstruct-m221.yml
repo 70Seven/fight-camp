@@ -1,0 +1,33 @@
+name: M221 exact reconstruction
+on:
+  push:
+    branches: ['verify/m221-sweep-camera']
+    paths: ['.github/workflows/reconstruct-m221.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=4ccfff41702e9a9b8ad1ecc6437b5af8af80e0a4
+          cp fc-M221.patch M221-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = 5d0a5531b7683be639a4b1c93b4db04abbafe4d3
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M221.patch"
+          test "$(wc -c < index.html)" = 8860267
+          test "$(sha256sum index.html | cut -d' ' -f1)" = b0b1a68a4e629ad614b9b65519681637c099d85d4a209275e949730650e8fb1f
+          test "$(git hash-object index.html)" = 72ae69f31d15d7072bac298d31786cc66c9d64a4
+          cat "$RUNNER_TEMP/M221-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M221 SWEEP CAMERA'
+          git push origin HEAD:refs/heads/release/m221-sweep-camera
