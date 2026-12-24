@@ -1,0 +1,34 @@
+name: M221 exact reconstruction
+on:
+  push:
+    branches: ['verify/m221-decisive-moment']
+    paths: ['.github/workflows/reconstruct-m221.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=4ccfff41702e9a9b8ad1ecc6437b5af8af80e0a4
+          base64 -d fc-M221.patch.gz.b64 | gzip -d > "$RUNNER_TEMP/fc-M221.patch"
+          cp M221-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = 5d0a5531b7683be639a4b1c93b4db04abbafe4d3
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M221.patch"
+          test "$(wc -c < index.html)" = 8864450
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 4a5c4514918714119e4feca43ef86ea5d38d0de7d3384934b8fe43f41ba05af5
+          test "$(git hash-object index.html)" = 2f91c1fe2aedb6a8fd004be228b071ce438257ea
+          cat "$RUNNER_TEMP/M221-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M221 DECISIVE MOMENT'
+          git push origin HEAD:refs/heads/release/m221-decisive-moment
