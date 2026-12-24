@@ -13170,6 +13170,36 @@ function sweepLeg210(fs,b,sc,now,tr,live,end,dt){
 // pelvis, supporting hand and all leg contacts remain authored.
 const tallyM213={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxWrist:0,maxElbow:0};
 window.ringsideSweepGuardM213={diagnostics:()=>({...tallyM213})};
+// M215: keep both heads clear of the opposing chest and mat during a roll.
+// Rotate around the real neck joint; no change to grip, limbs, roots or rules.
+const tallyM215={samples:0,accepted:0,before:0,after:0,maxTurn:0,blue:0,red:0};
+window.ringsideSweepHeadM215={diagnostics:()=>({...tallyM215})};
+function sweepHead215(fs,b,sc,now,tr,live,end,dt){
+ if(end||view.rm||view.pair||!(sc>0&&dt>0&&dt<=100)||b.range!==3||!tr||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||tr.toPos!==b.pos||!(tr.d>0)||live.some(m=>realReversalAttack56(m,tr))){scene.head215=null;return;}
+ const u=C((now-tr.t)/tr.d),w=gate(u,.13,.32,.72,.95);
+ if(w<.005){scene.head215=null;return;}
+ let q=scene.head215;if(!q||q.tr!==tr||now<q.at||now-q.at>100)q=scene.head215={tr,at:now,offset:[0,0]};q.at=now;
+ const floor=view.h*.916, maxStep=.035*C(dt/16.667,.25,3),base=fs.map(f=>f.p.headTurn||0);
+ const chest=f=>{const hip=world(f,b,sc,rot(f.p,R.hip)),neck=world(f,b,sc,rot(f.p,R.neck));return [neck,P(neck,hip,.35),P(neck,hip,.70)];};
+ const ch=fs.map(chest),raw=fs.map(f=>head(f,b,sc));
+ const score=(p,i,other)=>{let z=Math.max(0,(p[1]-floor)/sc+9)**2*2;for(let j=0;j<3;j++)z+=Math.max(0,[18,21,18][j]-D(p,ch[1-i][j])/sc)**2;z+=Math.max(0,22-D(p,other)/sc)**2;return z;};
+ // Both heads use the other athlete's final position for the second solve.
+ for(const i of [b.pos===1?1:0,b.pos===1?0:1]){
+   const f=fs[i],other=head(fs[1-i],b,sc),prior=q.offset[i],start=score(raw[i],i,other);
+   if(!Number.isFinite(start))continue;
+   let best=0,cost=start,rank=start;
+   for(const target of [-.24,-.16,-.08,0,.08,.16,.24,prior]){
+     const v=C(C(target*w,prior-maxStep,prior+maxStep),-.24*w,.24*w);
+     f.p.headTurn=base[i]+v;const p=head(f,b,sc),next=score(p,i,other);
+     // Do not introduce additional floor penetration or excessive rotation.
+     if(!Number.isFinite(next)||p[1]>Math.max(floor-9*sc,raw[i][1])+.05*sc||next>start+1e-7)continue;
+     const r=next+.18*(v-prior)**2+.05*v*v;
+     if(r<rank-1e-7){rank=r;cost=next;best=v;}
+   }
+   f.p.headTurn=base[i]+best;q.offset[i]=best;tallyM215.samples++;tallyM215.before+=start;tallyM215.after+=cost;
+   if(Math.abs(best)>.001){tallyM215.accepted++;tallyM215[i?'red':'blue']++;tallyM215.maxTurn=Math.max(tallyM215.maxTurn,Math.abs(best));}
+ }
+}
 function sweepGuard213(fs,b,sc,now,tr,live,end,dt){
  if(end||view.rm||view.pair||!scene.last||!(sc>0)||!(dt>0&&dt<=100)||b.range!==3)return;
  if(!tr||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||tr.toPos!==b.pos||!(tr.d>0)||live.some(m=>realReversalAttack56(m,tr)))return;
@@ -13599,6 +13629,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    settleSweep73(fs,b,sc,now);
    sweepLeg210(fs,b,sc,now,tr,live,end,dt);
    sweepGuard213(fs,b,sc,now,tr,live,end,dt);
+   sweepHead215(fs,b,sc,now,tr,live,end,dt);
    attackHandoff74(fs,b,sc,now);
    settleRecovery76(fs,b,sc,now);
    finalPost82(fs,b,sc,now,tr,live,end);
@@ -13846,8 +13877,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M214';
- document.title='FIGHT CAMP — Ver.222-M214';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M215';
+ document.title='FIGHT CAMP — Ver.222-M215';
 })();
 </script>
 
