@@ -13529,6 +13529,8 @@ const tallyM127={frames:0,closeFrames:0,maxZoom:1,maxBase:1,maxOverflow:0,stageF
 window.ringsideMotionM127={diagnostics:()=>({...tallyM127})};
 const tallyM209={frames:0,fitted:0,fallbacks:0,minWeight:1,maxZoomStep:0};
 window.ringsideSweepCameraM209={diagnostics:()=>({...tallyM209})};
+const tallyM221={frames:0,roll:0,land:0,maxOverflow:0,maxShift:0,maxZoomStep:0};
+window.ringsideSweepCameraM221={diagnostics:()=>({...tallyM221})};
 function matCamera127(cam,b,fs,w,h,sc,dt,rm,end,tr){
  if(rm||end||!(sc>0)||!(dt>=0&&dt<=100)){scene.matShot127=null;return cam;}
  // M141: begin the same mat shot during the visible descent, not after
@@ -13547,7 +13549,46 @@ function matCamera127(cam,b,fs,w,h,sc,dt,rm,end,tr){
  const fit=Math.min((w-2*mx)/Math.max(1,r-l),(h-2*my)/Math.max(1,bt-t));
  const hardFit=Math.min(w/Math.max(1,r-l),h/Math.max(1,bt-t));
  const desired=Math.max(cam.zoom,Math.min(1.48,fit));
+ // M221: a sweep-specific framing dead zone. Track the paired athletes as
+ // one subject instead of following each pose's changing silhouette centre.
+ // Preserve the established mat zoom, project onto a full-body safe viewport,
+ // and release the dead zone continuously after landing.
  const target=L(cam.zoom,desired,weight),z=Math.min(hardFit,L(old.z,target,1-Math.exp(-dt/(reversal&&target<old.z?80:145))));
+ const settle221=!tr&&b.range===3&&old.sweep221&&view.now-old.sweep221.last<=180;
+ if((reversal||settle221)&&Number.isFinite(z)&&z>0){
+   const q=reversal&&old.sweep221?.tr!==tr?{tr,last:view.now}:old.sweep221;
+   if(reversal)q.last=view.now;
+   const phase=reversal?C((view.now-tr.t)/Math.max(1,tr.d)):1;
+   const hold=reversal?step(phase,0,.12)*(1-step(phase,.32,.67)):0;
+   const pin=(span,lo,hi,margin,aim)=>{
+     const a=-lo*z,b=span-hi*z;
+     if(a>b+1e-6)return (a+b)/2;
+     const sa=a+margin,sb=b-margin;
+     const ca=sa<=sb?sa:a,cb=sa<=sb?sb:b;
+     const stageA=Math.min(0,span*(1-z)),stageB=Math.max(0,span*(1-z));
+     const ia=Math.max(ca,stageA),ib=Math.min(cb,stageB);
+     return ia<=ib?C(aim,ia,ib):C(aim,ca,cb);
+   };
+   // Zoom changes about the previous optical centre rather than the canvas origin.
+   const track=(prior,aim,centre,dead)=>{
+     const anchored=centre+(prior-centre)*z/Math.max(.01,old.z);
+     const delta=aim-anchored,excess=Math.sign(delta)*Math.max(0,Math.abs(delta)-dead*hold);
+     return anchored+excess*(1-Math.exp(-dt/170));
+   };
+   const x=pin(w,l,r,mx,track(old.tx,w*.5-(l+r)*.5*z,w*.5,w*.040));
+   const y=pin(h,t,bt,my,track(old.ty,h*.59-(t+bt)*.5*z,h*.59,h*.035));
+   if(Number.isFinite(x+y)){
+     const overflow=Math.max(0,-(l*z+x),r*z+x-w,-(t*z+y),bt*z+y-h);
+     const delta=Math.hypot(x-old.tx,y-old.ty),zoomDelta=Math.abs(z-old.z);
+     tallyM221.frames++;if(reversal)tallyM221.roll++;else tallyM221.land++;
+     tallyM221.maxOverflow=Math.max(tallyM221.maxOverflow,overflow);
+     tallyM221.maxShift=Math.max(tallyM221.maxShift,delta);tallyM221.maxZoomStep=Math.max(tallyM221.maxZoomStep,zoomDelta);
+     scene.matShot127={weight,z,tx:x,ty:y,sweep221:q};
+     if(reversal){tallyM209.frames++;tallyM209.fitted++;tallyM209.minWeight=Math.min(tallyM209.minWeight,weight);tallyM209.maxZoomStep=Math.max(tallyM209.maxZoomStep,zoomDelta);}
+     return {...cam,zoom:z,tx:x,ty:y,shake:0,mat127:true};
+   }
+ }
+
  if(reversal){tallyM209.frames++;tallyM209.minWeight=Math.min(tallyM209.minWeight,weight);tallyM209.maxZoomStep=Math.max(tallyM209.maxZoomStep,Math.abs(z-old.z));}
  const fallback=()=>{if(reversal)tallyM209.fallbacks++;tallyM127.fallbackFrames++;scene.matShot127={weight,z:cam.zoom,tx:cam.tx,ty:cam.ty};return cam;};
  if(!Number.isFinite(z)||z<1.001||z<cam.zoom-.02)return fallback();
@@ -13923,8 +13964,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M219';
- document.title='FIGHT CAMP — Ver.222-M219';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M221';
+ document.title='FIGHT CAMP — Ver.222-M221';
 })();
 </script>
 
