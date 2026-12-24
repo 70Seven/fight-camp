@@ -1223,7 +1223,11 @@ const pause39=togglePause;togglePause=function(){if(!bout?.cine39)pause39()};
  }
  function capture(now,c,b){if(reduced()||paused||now-J.lastCapture<44)return;if(J.lastCapture>=0&&now-J.lastCapture>1000)J.frames=[];J.lastCapture=now;let f;if(J.frames.length>=84)f=J.frames.shift();else f={canvas:document.createElement('canvas')};const max=Math.min(448,Math.floor(Math.sqrt(141000*c.width/c.height))),w=Math.min(max,c.width),h=Math.max(1,Math.round(w*c.height/c.width));if(f.canvas.width!==w||f.canvas.height!==h){f.canvas.width=w;f.canvas.height=h;}f.canvas.getContext('2d').drawImage(c,0,0,w,h);f.t=J.frames.length?J.frames[J.frames.length-1].t+Math.min(110,Math.max(1,now-(J.prevWall??now-55))):0;J.prevWall=now;f.round=b.r;f.time=b.time;J.frames.push(f);}
  frame35=function(now){scene35.raf=0;const b=bout,c=scene35.canvas;if(!b||!c?.isConnected||b.intermission)return;ensure(b);const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,2);window.ringside117?.resize(b,w,h);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){window.contact85?.clear?.();window.pose114?.invalidate(c);c.width=Math.round(w*d);c.height=Math.round(h*d)}if(paused&&window.pose114?.frozen(c,b)) {scene35.raf=requestAnimationFrame(frame35);return;} const ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);const rm=reduced(),elapsed=paused?scene35.lastTime||now:now;scene35.lastTime=elapsed;
-   const end=b.cine39,ct=end?clip35((now-end.start)/end.duration):0;if(end?.repeat&&now-end.start>=end.duration&&broadcast170.replay(ctx,b,w,h,now)){scene35.raf=requestAnimationFrame(frame35);return;}let tr=J.transition,blendT=tr?rm?1:smooth((elapsed-tr.t)/tr.d):1;if(tr&&blendT>=1){J.transition=null;tr=null;}const takePhase=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3?clip35((elapsed-tr.t)/tr.d):blendT;const g=b.range===3,groundMix=tr?mix(tr.from===3?1:0,g?1:0,blendT):g?1:0;
+   const end=b.cine39,ct=end?clip35((now-end.start)/end.duration):0;if(end?.repeat&&now-end.start>=end.duration&&broadcast170.replay(ctx,b,w,h,now)){scene35.raf=requestAnimationFrame(frame35);return;}let tr=J.transition,blendT=tr?rm?1:smooth((elapsed-tr.t)/tr.d):1;
+   // M219: the paired sweep spline already eases its individual beats.
+   // Share a less compressed phase across bodies, anchors, and depth so the
+   // loading phase is visible rather than waiting then abruptly exchanging roles.
+   if(tr&&!rm&&!end&&!tr.kind51&&tr.from===3&&tr.to===3&&tr.fromPos*tr.toPos===-1){const u=clip35((elapsed-tr.t)/tr.d);blendT=.72*u+.28*blendT;}if(tr&&blendT>=1){J.transition=null;tr=null;}const takePhase=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3?clip35((elapsed-tr.t)/tr.d):blendT;const g=b.range===3,groundMix=tr?mix(tr.from===3?1:0,g?1:0,blendT):g?1:0;
    const scale113=Math.min(h/139,w/205)*(1+.035*groundMix)*(window.finishScale89?.(b,h,ct)??1),gapFor113=r=>Math.min([.275,.185,.115,.065][r],[92,70,45,27][r]*scale113/(2*w)),groundGap113=gapFor113(3),gap=tr?.kind56==='takedown'?mix(gapFor113(tr.from),groundGap113,smooth(blendT/.75)):tr?.kind87==='rise'?mix(groundGap113,gapFor113(b.range),smooth((blendT-.10)/.90))+Math.min(.045,14*scale113/w)*smooth((blendT-.15)/.35)*(1-smooth((blendT-.64)/.36)):tr?.kind51==='down'?mix(gapFor113(tr.from),groundGap113,blendT):tr?.kind51==='rise'?mix(groundGap113,gapFor113(b.range),smooth(blendT/.60)):gapFor113(b.range),shift61=(window.cage61?.data(b).pressure||0)/100*w*Math.min(.19,.35-gap),target=[w*(.5-gap)+shift61,w*(.5+gap)+shift61],dt=J.lastFrame?Math.min(60,Math.max(0,elapsed-J.lastFrame)):16;J.lastFrame=elapsed;const follow=rm?1:1-Math.exp(-dt/80);if(!scene35.positions[0])scene35.positions=target.slice();for(let i=0;i<2;i++)scene35.positions[i]+= (target[i]-scene35.positions[i])*follow;
    const age=J.hit?elapsed-J.hit.t:10000,impact=rm||age<0||age>180?0:1-age/180;const sc=Math.min(h/139,w/205)*(1+.035*groundMix)*(window.finishScale89?.(b,h,ct)??1),base=h*.916;
    const force=J.hit?Math.min(1.4,Math.max(.35,J.hit.damage/20)):0;
@@ -3373,8 +3377,11 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
   // top simultaneously rises into it. Keep the existing entry/end poses and
   // neutral-control transitions; only author the middle of a clean reversal.
   if(tr.fromPos*tr.toPos===-1){
-    const roll=a?pose(old,.27,-13,294,[[[172,646],[196,578]],[[292,579],[269,528]]],[[[399,697],[340,573]],[[485,713],[422,606]]],-.12):pose(p,.04,9,240,[[[137,705],[172,593]],[[370,529],[311,489]]],[[[129,716],[181,634]],[[329,711],[321,609]]],.11);
-    const catchMat=a?pose(p,-1.02,-12,295,[[[178,629],[208,638]],[[281,571],[292,623]]],[[[438,704],[362,573]],[[495,713],[427,597]]],.08):pose(p,.52,10,202,[[[142,711],[195,627]],[[391,577],[334,510]]],[[[115,716],[164,673]],[[336,714],[325,652]]],-.07);
+    // M219: stagger the roll around a low shoulder instead of two vertical torsos.
+    // The losing rider folds sideways first; the advancing rider stays compact
+    // until the receiver's shoulder approaches the floor, then rises into mount.
+    const roll=a?pose(old,-.65,-36,302,[[[164,648],[186,601]],[[282,606],[263,560]]],[[[410,698],[344,578]],[[492,713],[425,607]]],.06):pose(p,.54,18,260,[[[190,700],[211,593]],[[373,573],[311,508]]],[[[126,716],[171,635]],[[330,713],[321,611]]],-.08);
+    const catchMat=a?pose(p,-1.25,-22,302,[[[176,631],[208,638]],[[281,571],[292,623]]],[[[438,704],[362,573]],[[495,713],[427,597]]],.08):pose(p,.77,14,220,[[[192,711],[222,625]],[[391,594],[334,534]]],[[[115,716],[164,673]],[[336,714],[325,652]]],-.10);
     stats.roll217=(stats.roll217||0)+1;
     if(t>=.49&&t<.84)stats.post217=(stats.post217||0)+1;
     return path([[0,old],[.24,load],[.43,bridge],[.59,roll],[.76,catchMat],[.89,post],[1,p]],t);
@@ -13916,8 +13923,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M217';
- document.title='FIGHT CAMP — Ver.222-M217';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M219';
+ document.title='FIGHT CAMP — Ver.222-M219';
 })();
 </script>
 
