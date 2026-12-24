@@ -1,0 +1,33 @@
+name: M217 exact reconstruction
+on:
+  push:
+    branches: ['verify/m217-sweep-roll']
+    paths: ['.github/workflows/reconstruct-m217.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=53edaf434dc37991be3e2dc77676c04fde6503ef
+          cp fc-M217.patch M217-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = c5a8d84507cab9819a1a0e285d8b91f2f34e216c
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M217.patch"
+          test "$(wc -c < index.html)" = 8857241
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 545581e7a29726bd5dc48bc3bc855d47983aa58c8cdbe3424a6e45ddfd246dab
+          test "$(git hash-object index.html)" = 938351f3f0911518f2442f41c0db856d9bf35146
+          cat "$RUNNER_TEMP/M217-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M217 SWEEP ROLL'
+          git push origin HEAD:refs/heads/release/m217-sweep-roll
