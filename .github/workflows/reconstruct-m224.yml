@@ -1,0 +1,39 @@
+name: M224 exact reconstruction
+on:
+  push:
+    branches: ['verify/m224-fighter-silhouette']
+    paths: ['.github/workflows/reconstruct-m224.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified release from pinned parent
+        shell: bash
+        run: |
+          set -euo pipefail
+          git switch --detach d1ff631c4c7850be88786191bfb683bf9097db2b
+          test "$(git hash-object index.html)" = 415f9afd67ce8e3af19ced5c2e04dfc1acd07ad4
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          for a,b in json.loads("[[\"window.body46=(i,o)=>{if(i!==1)return {width:1,height:1};const n=hash(o?.key??o?.name??'opponent'),style=o?.style??0;return {width:[.96,1.09,1.02][style%3]+((n%7)-3)*.014,height:1+((n>>>8)%9-4)*.012}};\",\"// M224 FIGHTER SILHOUETTE: stable proportions belong to the portrait, not the match key.\\n// Heights and widths remain within the original rig's supported envelope. All IK,\\n// ground contact, shadows and camera bounds still read the same shared body46.\\nconst silhouette224=Object.freeze([[.94,1.045],[1.13,.955],[1.025,1.018],[.985,1.04],[1.12,.975],[.925,1.033],[1.065,.965],[1.045,1.005]].map(Object.freeze));\\nwindow.body46=(i,o)=>{if(i!==1)return {width:1,height:1};const id=Number.isInteger(o?.id)&&o.id>=0&&o.id<8?o.id:typeof leagueNames14!=='undefined'?leagueNames14.indexOf(o?.name):-1;\\n if(id>=0&&id<8){const [width,height]=silhouette224[id];return {width,height};}\\n const n=hash(o?.key??o?.name??'opponent'),style=o?.style??0;return {width:[.96,1.09,1.02][style%3]+((n%7)-3)*.014,height:1+((n>>>8)%9-4)*.012};\\n};\"],[\"logo.textContent='222 M223'\",\"logo.textContent='222 M224'\"],[\"document.title='FIGHT CAMP — Ver.222-M223'\",\"document.title='FIGHT CAMP — Ver.222-M224'\"]]"):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_bytes(s.encode('utf-8'))
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_bytes("# M224 FIGHTER SILHOUETTE — 2026-12-25 JST\nPinned main d1ff631c4c7850be88786191bfb683bf9097db2b, index 415f9afd67ce8e3af19ced5c2e04dfc1acd07ad4 matches mounted M223. Candidate 8868962 bytes; SHA256 0706856a4a9615b81e0c5f26170670c3bbc9b96d249faf07e559fa6e56e1cddf; Git blob 7d0054ebba88fea0e3dfcc1c153c45610ea9c871.\nEight stable roster-specific base silhouettes tied to portrait ID rather than match key; height .955–1.045, width .925–1.13 before existing V70 physique modifiers. Shared geometry for IK, shadows and camera; player physique, unknown opponent fallback, assets, game rules and save schema unchanged. All 86 long asset strings identical; 168 inline scripts compiled. Tested all eight IDs with two different match keys at equal stats, identical proportions within each ID.\nChromium mobile set_content, memory localStorage, fresh registration and actual sparring menu: 390x844 striker OPEN natural AUTO KO/TKO at 22s, 320x568 wrestler ESCAPE natural AUTO KO/TKO at 23s; both victories, career name/eight abilities/week/funds/WLD/injury invariant, no page errors, result dialogs 654/654 and 514/514px. Static live screenshots inspected: tall/narrow versus short/wide profiles visible, remaining ground overlap; not a synchronized A/B. First combined test timed out after first replay screenshot; second independent run completed. Replay return, all roster combat paths, iPhone, native storage, old save, official weigh-in and injury not fully verified. No new motion algorithm or collision fix claimed.\nV242 original not mounted; title search returned only v222, ver-242 branch search empty. Original bytes and SHA unknown; zero parts, no transfer/integration. Pinned helper fetched by blob, path lookup 404, not executed. Main changelog consulted; HANDOVER missing. \n\n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8868962
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 0706856a4a9615b81e0c5f26170670c3bbc9b96d249faf07e559fa6e56e1cddf
+          test "$(git hash-object index.html)" = 7d0054ebba88fea0e3dfcc1c153c45610ea9c871
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M224 FIGHTER SILHOUETTE'
+          git push origin HEAD:refs/heads/release/m224-fighter-silhouette
