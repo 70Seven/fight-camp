@@ -13140,6 +13140,47 @@ function sweepLeg210(fs,b,sc,now,tr,live,end,dt){
  tallyM210.samples++;tallyM210.before+=before;tallyM210.after+=value;
  if(best){best.f.p.legs[best.j]=best.slot;tallyM210.accepted++;tallyM210[b.pos===1?'blue':'red']++;tallyM210.maxKnee=Math.max(tallyM210.maxKnee,best.knee);tallyM210.maxFoot=Math.max(tallyM210.maxFoot,best.foot);if(best.planted)tallyM210.maxPlanted=Math.max(tallyM210.maxPlanted,best.foot);}
 }
+// M213: a reversing pair needs a readable receiving guard. Only the new
+// bottom athlete's free elbow/hand may move; the established sweep grip,
+// pelvis, supporting hand and all leg contacts remain authored.
+const tallyM213={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxWrist:0,maxElbow:0};
+window.ringsideSweepGuardM213={diagnostics:()=>({...tallyM213})};
+function sweepGuard213(fs,b,sc,now,tr,live,end,dt){
+ if(end||view.rm||view.pair||!scene.last||!(sc>0)||!(dt>0&&dt<=100)||b.range!==3)return;
+ if(!tr||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||tr.toPos!==b.pos||!(tr.d>0)||live.some(m=>realReversalAttack56(m,tr)))return;
+ const w=gate(C((now-tr.t)/tr.d),.23,.40,.75,.96);if(w<.04)return;
+ const a=fs[b.pos===1?0:1],v=fs[1-a.i],past=scene.last[v.i];if(!past||past.dir!==v.dir)return;
+ const bones=(f,j)=>{const z=limb(f,j,b,sc);return [world(f,b,sc,sh(f.p,j)),z.midWorld,z.tipWorld]};
+ const own=[bones(v,0),bones(v,1)],other=[bones(a,0),bones(a,1)],face=head(v,b,sc),oppFace=head(a,b,sc),floor=view.h*.916;
+ const seg=(p,x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],t=C(((p[0]-x[0])*dx+(p[1]-x[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[x[0]+t*dx,x[1]+t*dy])/sc;};
+ const dist=(p,z)=>Math.min(seg(p,z[0],z[1]),seg(p,z[1],z[2]));
+ const penalty=(a,c,r)=>[a[1],P(a[1],a[2],.5),a[2]].reduce((n,p)=>n+Math.max(0,r-dist(p,c))**2,0);
+ const pair=(a,c,r)=>penalty(a,c,r)+penalty(c,a,r);
+ const score=z=>pair(z[0],z[1],7)+.72*z.reduce((n,a)=>n+other.reduce((m,c)=>m+pair(a,c,6.5),0),0)+.6*z.reduce((n,a)=>n+Math.max(0,8-dist(oppFace,a))**2,0);
+ const before=score(own);if(!Number.isFinite(before)||before<.1)return;
+ let best=null,value=before;
+ for(const j of [0,1]){
+   const raw=own[j],old=v.p.arms[j];if(!old)continue;
+   // A wrist on the mat or within reach of the partner's shoulder is a
+   // contact anchor, not a collision to push out of the way.
+   const anchors=[...other.map(x=>x[0]),...other.map(x=>x[2])];
+   const anchored=raw[2][1]>=floor-4*sc||anchors.some(x=>D(x,raw[2])<8*sc);
+   const prior=bones(past,j),guard=D(raw[2],face),bend=z=>(z[1][0]-z[0][0])*(z[2][1]-z[1][1])-(z[1][1]-z[0][1])*(z[2][0]-z[1][0]);
+   for(const sign of [-1,1])for(const dy of [-1,0,1])for(const k of [.55,1]){
+     v.p.arms[j]=old;const g=w*k;
+     const goal=anchored?raw[2]:shift(raw[2],sign*4*sc*g,dy*3*sc*g);
+     reach(v,j,goal,b,sc,1);v.p.arms[j]={...v.p.arms[j],hint:loc(v,b,sc,shift(raw[1],sign*7*sc*g,dy*4*sc*g))};
+     const z=bones(v,j),wr=D(z[2],raw[2])/sc,el=D(z[1],raw[1])/sc;
+     if(!Number.isFinite(wr+el)||wr>(anchored?.12:5*w)||el>6*w||bend(z)*bend(raw)<0&&Math.abs(bend(raw))>4*sc*sc)continue;
+     if(D(z[2],face)>guard+2.5*sc*w||D(z[2],face)<Math.min(guard,5*sc)-.02*sc)continue;
+     if([1,2].some(k=>z[k][1]>Math.max(floor,raw[k][1])+.02*sc||D(z[k],prior[k])>D(raw[k],prior[k])+1.1*sc*w))continue;
+     const q=own.slice();q[j]=z;const n=score(q);if(Number.isFinite(n)&&n<value-.025){value=n;best={j,slot:v.p.arms[j],wr,el};}
+   }
+   v.p.arms[j]=old;
+ }
+ tallyM213.samples++;tallyM213.before+=before;tallyM213.after+=value;
+ if(best){v.p.arms[best.j]=best.slot;tallyM213.accepted++;tallyM213[v.i?'red':'blue']++;tallyM213.maxWrist=Math.max(tallyM213.maxWrist,best.wr);tallyM213.maxElbow=Math.max(tallyM213.maxElbow,best.el);}
+}
 function settleSweep73(fs,b,sc,now){
  const q=scene.settle73;if(!q)return;
  const u=step(now-q.at,0,q.d);
@@ -13532,6 +13573,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    counterBridge57(fs,b,sc,now,tr,live,end,dt);
    settleSweep73(fs,b,sc,now);
    sweepLeg210(fs,b,sc,now,tr,live,end,dt);
+   sweepGuard213(fs,b,sc,now,tr,live,end,dt);
    attackHandoff74(fs,b,sc,now);
    settleRecovery76(fs,b,sc,now);
    finalPost82(fs,b,sc,now,tr,live,end);
@@ -13779,8 +13821,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M212';
- document.title='FIGHT CAMP — Ver.222-M212';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M213';
+ document.title='FIGHT CAMP — Ver.222-M213';
 })();
 </script>
 
