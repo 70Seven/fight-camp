@@ -8731,6 +8731,10 @@ function evadeReply199(q,other,old,otherOld,b,now,dt,enter){
 // M226: body-shot recovery is a separate post-contact beat, not a head recoil.
 const body226={frames:0,blue:0,red:0,maxCover:0};
 window.bodyRecoveryM226={diagnostics:()=>({...body226})};
+// M227: clean low-kick recovery transfers weight onto the unstruck leg.
+// A single smooth post-contact envelope leaves impact and existing foot targets intact.
+const leg227={frames:0,blue:0,red:0,maxLoad:0};
+window.legRecoveryM227={diagnostics:()=>({...leg227})};
 function receive7(v,q,t,b,sc){
  const {k,high,low,knee,blocked,avoid,force}=q,{p,t:at,until}=t,r=v.p;
  const oldN=rot(r,R.neck),headshot=!knee&&!low;
@@ -8807,6 +8811,17 @@ function receive7(v,q,t,b,sc){
    r.headTurn-=.09*cover226;r.turnM1-=13*cover226;
    body226.frames++;body226[v.i?'red':'blue']++;body226.maxCover=Math.max(body226.maxCover,cover226);
  }
+ const start227=Math.max(at+.15,until+.035), peak227=start227+.12;
+ const load227=low&&q.hit&&!blocked&&!avoid&&!q.feint&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&peak227<.79
+   ?gate(p,start227,peak227,.79,.98)*C(force,.48,1):0;
+ if(load227>0){
+   // Sink toward the rear support leg rather than sliding either ankle.
+   // The recovery is layered after impact and before the ordinary IK solver.
+   const support=r.legs[0].target, hip=rot(r,R.hip);
+   r.dx+=C(support[0]-hip[0],-34,0)*load227*.72;
+   r.dy+=19*load227;r.angle-=.075*load227;r.headTurn+=.04*load227;
+   leg227.frames++;leg227[v.i?'red':'blue']++;leg227.maxLoad=Math.max(leg227.maxLoad,load227);
+ }
  sit7(r);
  const n=rot(r,R.neck);
  for(let j=0;j<2;j++){
@@ -8821,6 +8836,7 @@ function receive7(v,q,t,b,sc){
      // Recover the rear glove first, without changing the actual guard state.
      if(recover)arm(r,j,shift(n,j?102:24,j?9:5),C(recover*(j?.24:.58)+settle*(j?.32:.23)));
      if(lowCover39)arm(r,j,shift(n,j?100:27,j?-8:-18),lowCover39*(j?.62:.82));
+     if(load227)arm(r,j,shift(n,j?94:24,j?13:-13),load227*(j?.58:.68));
      if(cover226){
        // One elbow shields the ribs while the other glove stays high.
        // The existing IK and later continuity passes remain authoritative.
@@ -13989,8 +14005,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M226';
- document.title='FIGHT CAMP — Ver.222-M226';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M227';
+ document.title='FIGHT CAMP — Ver.222-M227';
 })();
 </script>
 
