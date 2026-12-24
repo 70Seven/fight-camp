@@ -13313,13 +13313,17 @@ function clearRise98(fs,b,sc,dt){
 // the preferred margins only when they are feasible at that zoom.
 const tallyM127={frames:0,closeFrames:0,maxZoom:1,maxBase:1,maxOverflow:0,stageFrames:0,softMarginFrames:0,fallbackFrames:0,maxZoomStep:0};
 window.ringsideMotionM127={diagnostics:()=>({...tallyM127})};
+const tallyM209={frames:0,fitted:0,fallbacks:0,minWeight:1,maxZoomStep:0};
+window.ringsideSweepCameraM209={diagnostics:()=>({...tallyM209})};
 function matCamera127(cam,b,fs,w,h,sc,dt,rm,end,tr){
  if(rm||end||!(sc>0)||!(dt>=0&&dt<=100)){scene.matShot127=null;return cam;}
  // M141: begin the same mat shot during the visible descent, not after
  // the transition token disappears. The continuous weight survives landing.
  const shot=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3;
  const u=shot?C((view.now-tr.t)/Math.max(1,tr.d)):0;
- const active=b.range===3&&(!tr||shot&&u>.40),old=scene.matShot127||{weight:0,z:cam.zoom,tx:cam.tx,ty:cam.ty};
+ // M209: a sweep stays on the mat. Retain the same optical shot through the role exchange.
+ const reversal=!!tr&&!tr.kind51&&tr.from===3&&tr.to===3&&tr.fromPos*tr.toPos===-1;
+ const active=b.range===3&&(!tr||reversal||shot&&u>.40),old=scene.matShot127||{weight:0,z:cam.zoom,tx:cam.tx,ty:cam.ty};
  const intent=active?(shot?step(u,.40,.85):1):0;
  const weight=L(old.weight,intent,1-Math.exp(-dt/(active?(shot?160:240):125)));
  if(weight<.008&&!active){scene.matShot127=null;return cam;}
@@ -13329,8 +13333,9 @@ function matCamera127(cam,b,fs,w,h,sc,dt,rm,end,tr){
  const fit=Math.min((w-2*mx)/Math.max(1,r-l),(h-2*my)/Math.max(1,bt-t));
  const hardFit=Math.min(w/Math.max(1,r-l),h/Math.max(1,bt-t));
  const desired=Math.max(cam.zoom,Math.min(1.48,fit));
- const target=L(cam.zoom,desired,weight),z=Math.min(hardFit,L(old.z,target,1-Math.exp(-dt/145)));
- const fallback=()=>{tallyM127.fallbackFrames++;scene.matShot127={weight,z:cam.zoom,tx:cam.tx,ty:cam.ty};return cam;};
+ const target=L(cam.zoom,desired,weight),z=Math.min(hardFit,L(old.z,target,1-Math.exp(-dt/(reversal&&target<old.z?80:145))));
+ if(reversal){tallyM209.frames++;tallyM209.minWeight=Math.min(tallyM209.minWeight,weight);tallyM209.maxZoomStep=Math.max(tallyM209.maxZoomStep,Math.abs(z-old.z));}
+ const fallback=()=>{if(reversal)tallyM209.fallbacks++;tallyM127.fallbackFrames++;scene.matShot127={weight,z:cam.zoom,tx:cam.tx,ty:cam.ty};return cam;};
  if(!Number.isFinite(z)||z<1.001||z<cam.zoom-.02)return fallback();
  function axis(size,min,max,margin){
    const lo=Math.max(size*(1-z),-min*z),hi=Math.min(0,size-max*z);
@@ -13352,7 +13357,7 @@ function matCamera127(cam,b,fs,w,h,sc,dt,rm,end,tr){
  if(!X||!Y)return fallback();
  if(X.soft||Y.soft)tallyM127.softMarginFrames++;
  const rate=1-Math.exp(-dt/170),x=C(L(old.tx,L(cam.tx,w*.5-(l+r)*.5*z,weight),rate),X.lo,X.hi),y=C(L(old.ty,L(cam.ty,h*.59-(t+bt)*.5*z,weight),rate),Y.lo,Y.hi);
- scene.matShot127={weight,z,tx:x,ty:y};tallyM127.frames++;if(z>cam.zoom+.025)tallyM127.closeFrames++;
+ scene.matShot127={weight,z,tx:x,ty:y};if(reversal)tallyM209.fitted++;tallyM127.frames++;if(z>cam.zoom+.025)tallyM127.closeFrames++;
  tallyM127.maxZoom=Math.max(tallyM127.maxZoom,z);tallyM127.maxBase=Math.max(tallyM127.maxBase,cam.zoom);
  tallyM127.maxZoomStep=Math.max(tallyM127.maxZoomStep,Math.abs(z-old.z));
  tallyM127.maxOverflow=Math.max(tallyM127.maxOverflow,0,-(l*z+x),r*z+x-w,-(t*z+y),bt*z+y-h);
@@ -13701,8 +13706,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M208';
- document.title='FIGHT CAMP — Ver.222-M208';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M209';
+ document.title='FIGHT CAMP — Ver.222-M209';
 })();
 </script>
 
