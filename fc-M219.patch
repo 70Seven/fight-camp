@@ -1,0 +1,22 @@
+--- a/index.html
++++ b/index.html
+@@ -1226 +1226,5 @@
+-   const end=b.cine39,ct=end?clip35((now-end.start)/end.duration):0;if(end?.repeat&&now-end.start>=end.duration&&broadcast170.replay(ctx,b,w,h,now)){scene35.raf=requestAnimationFrame(frame35);return;}let tr=J.transition,blendT=tr?rm?1:smooth((elapsed-tr.t)/tr.d):1;if(tr&&blendT>=1){J.transition=null;tr=null;}const takePhase=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3?clip35((elapsed-tr.t)/tr.d):blendT;const g=b.range===3,groundMix=tr?mix(tr.from===3?1:0,g?1:0,blendT):g?1:0;
++   const end=b.cine39,ct=end?clip35((now-end.start)/end.duration):0;if(end?.repeat&&now-end.start>=end.duration&&broadcast170.replay(ctx,b,w,h,now)){scene35.raf=requestAnimationFrame(frame35);return;}let tr=J.transition,blendT=tr?rm?1:smooth((elapsed-tr.t)/tr.d):1;
++   // M219: the paired sweep spline already eases its individual beats.
++   // Share a less compressed phase across bodies, anchors, and depth so the
++   // loading phase is visible rather than waiting then abruptly exchanging roles.
++   if(tr&&!rm&&!end&&!tr.kind51&&tr.from===3&&tr.to===3&&tr.fromPos*tr.toPos===-1){const u=clip35((elapsed-tr.t)/tr.d);blendT=.72*u+.28*blendT;}if(tr&&blendT>=1){J.transition=null;tr=null;}const takePhase=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3?clip35((elapsed-tr.t)/tr.d):blendT;const g=b.range===3,groundMix=tr?mix(tr.from===3?1:0,g?1:0,blendT):g?1:0;
+@@ -3376,2 +3380,5 @@
+-    const roll=a?pose(old,.27,-13,294,[[[172,646],[196,578]],[[292,579],[269,528]]],[[[399,697],[340,573]],[[485,713],[422,606]]],-.12):pose(p,.04,9,240,[[[137,705],[172,593]],[[370,529],[311,489]]],[[[129,716],[181,634]],[[329,711],[321,609]]],.11);
+-    const catchMat=a?pose(p,-1.02,-12,295,[[[178,629],[208,638]],[[281,571],[292,623]]],[[[438,704],[362,573]],[[495,713],[427,597]]],.08):pose(p,.52,10,202,[[[142,711],[195,627]],[[391,577],[334,510]]],[[[115,716],[164,673]],[[336,714],[325,652]]],-.07);
++    // M219: stagger the roll around a low shoulder instead of two vertical torsos.
++    // The losing rider folds sideways first; the advancing rider stays compact
++    // until the receiver's shoulder approaches the floor, then rises into mount.
++    const roll=a?pose(old,-.65,-36,302,[[[164,648],[186,601]],[[282,606],[263,560]]],[[[410,698],[344,578]],[[492,713],[425,607]]],.06):pose(p,.54,18,260,[[[190,700],[211,593]],[[373,573],[311,508]]],[[[126,716],[171,635]],[[330,713],[321,611]]],-.08);
++    const catchMat=a?pose(p,-1.25,-22,302,[[[176,631],[208,638]],[[281,571],[292,623]]],[[[438,704],[362,573]],[[495,713],[427,597]]],.08):pose(p,.77,14,220,[[[192,711],[222,625]],[[391,594],[334,534]]],[[[115,716],[164,673]],[[336,714],[325,652]]],-.10);
+@@ -13919,2 +13926,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M217';
+- document.title='FIGHT CAMP — Ver.222-M217';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M219';
++ document.title='FIGHT CAMP — Ver.222-M219';

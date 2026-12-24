@@ -1,0 +1,33 @@
+name: M219 exact reconstruction
+on:
+  push:
+    branches: ['verify/m219-sweep-rhythm']
+    paths: ['.github/workflows/reconstruct-m219.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=6c2d5f0867b014201f49fed9d2cf5da6f5b8269f
+          cp fc-M219.patch M219-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = 938351f3f0911518f2442f41c0db856d9bf35146
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M219.patch"
+          test "$(wc -c < index.html)" = 8857866
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 36ac468d064930e79fbe60a9effff8eb0cc35b2598fffc6c42a896c3e5792060
+          test "$(git hash-object index.html)" = 5d0a5531b7683be639a4b1c93b4db04abbafe4d3
+          cat "$RUNNER_TEMP/M219-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M219 SWEEP RHYTHM'
+          git push origin HEAD:refs/heads/release/m219-sweep-rhythm
