@@ -1,0 +1,52 @@
+diff --git a/index.html b/index.html
+index 5d0a553..1cc9688 100644
+--- a/index.html
++++ b/index.html
+@@ -13668,4 +13668,38 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
+      }
+    }
++   // M220: open a lateral lane before the final shoulder contact is solved.
++   // The two pelvis roots follow a common authored path. Keep this after
++   // legacy continuity, which otherwise cancels the stage-root travel.
++   if(tr&&!tr.kind51&&tr.from===3&&tr.to===3&&tr.fromPos*tr.toPos===-1&&tr.toPos===b.pos&&tr.d>0&&!end&&!view.pair&&!live.some(m=>realReversalAttack56(m,tr))){
++     const u=C((now-tr.t)/tr.d),w=gate(u,.15,.37,.65,.93);
++     // Solve the separation as an absolute lane width, not an additive
++     // offset. The continuity pass retains the prior painted roots.
++     const signed=fs[1].x-fs[0].x,desired=(6+8*w)*sc;
++     const delta=Math.max(0,desired-signed)*w;
++     const old=tr.fromPos===1?0:1, floor=view.h*.916;
++     // Use IK for supported ankles and retain close shoulder contacts.
++     // If the authored stance cannot support the travel, use a shorter lane.
++     const raw=fs.map(captureActor),base=bridgeSample58(fs,b,sc);
++     const restore=()=>{for(const f of fs){const q=raw[f.i];f.x=q.x;f.p=clone(q.p);}};
++     for(const factor of [1,.6,.3]){
++       restore();
++       for(const f of fs)f.x-=f.dir*delta*factor*(f.i===old?.6:.4);
++       for(const f of fs){
++         const i=f.i;
++         for(const j of [0,1]){
++           const foot=base.rows[i].feet[j];
++           if(foot[1]>=floor-4*sc)leg(f.p,j,loc(f,b,sc,foot));
++           if(base.contacts[2*i+j]<10){
++             const h=base.rows[i].hands[j];
++             const target=shift(h,fs[1-i].x-raw[1-i].x,0);
++             reach(f,j,target,b,sc,1);
++           }
++         }
++       }
++       const z=bridgeSample58(fs,b,sc);
++       if(Number.isFinite(z.clearance)&&z.clearance<=base.clearance+.01&&z.contacts.every((v,j)=>base.contacts[j]>=10||v<=base.contacts[j]+3)&&z.rows.every((r,i)=>r.feet.every((f,j)=>base.rows[i].feet[j][1]<floor-4*sc||D(f,base.rows[i].feet[j])<=2*sc)))break;
++       if(factor===.3)restore();
++     }
++   }
+    reversalClear50(fs,b,sc,now,tr,live,end);
+    reversalLink47(fs,b,sc,now,tr,live,end);
+@@ -13924,6 +13958,6 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
+  };
+  window.identityM169={face,ownFace};
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M219';
+- document.title='FIGHT CAMP — Ver.222-M219';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M220';
++ document.title='FIGHT CAMP — Ver.222-M220';
+ })();
+ </script>
