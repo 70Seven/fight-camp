@@ -1,0 +1,68 @@
+name: M225 exact reconstruction
+on:
+  push:
+    branches: ['verify/m225-fighter-depth']
+    paths: ['.github/workflows/reconstruct-m225.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified release from pinned parent
+        shell: bash
+        run: |
+          set -euo pipefail
+          git switch --detach b2ad58bead0cc9dc3688151f8b9fb164fcbc3d17
+          test "$(git hash-object index.html)" = 7d0054ebba88fea0e3dfcc1c153c45610ea9c871
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html');s=p.read_bytes().decode('utf-8')
+          def replace(a,b):
+           global s
+           assert s.count(a)==1,(a[:100],s.count(a))
+           s=s.replace(a,b)
+          replace("const surfaces=new Map(),cornerTape223=", "const depth225={builds:0,farArms:0,farLegs:0};\nwindow.fighterDepthM225={diagnostics:()=>({...depth225})};\nconst surfaces=new Map(),cornerTape223=")
+          replace("const pair=entry||[];pair[key]=o;surfaces.set(im,pair);", """// M225: directional light on rear limbs. A second opaque atlas is baked once;
+           // never darken the head, near limbs, or the opponent underneath via canvas filters.
+           const rear=document.createElement('canvas');rear.width=c.width;rear.height=c.height;
+           const rg=rear.getContext('2d');rg.drawImage(c,0,0);rg.globalCompositeOperation='source-atop';
+           rg.fillStyle='rgba(13,23,38,0.19)';rg.fillRect(0,0,rear.width,rear.height);
+           const shade=v=>v.replace(/\\d+/g,n=>String(Math.round(+n*.81)));
+           o.rear={im:rear,colors:o.colors.map(shade),flesh:o.flesh.map(shade)};depth225.builds++;
+           const pair=entry||[];pair[key]=o;surfaces.set(im,pair);""")
+          replace("const p=f.p,id=body46(f.i,b.o),scale=sc*id.height/6.35,im=asset.im;", """const p=f.p,id=body46(f.i,b.o),scale=sc*id.height/6.35;
+           let paintAsset=asset,im=asset.im;
+           function depthSide(j,kind,fn){
+             if(j!==1||!asset.rear)return fn();
+             const prev=paintAsset,prevIm=im;paintAsset=asset.rear;im=paintAsset.im;
+             depth225[kind]++;
+             try{return fn()}finally{paintAsset=prev;im=prevIm}
+           }""")
+          start=s.index('function renderSkin(');end=s.index('// M25: retain',start);block=s[start:end];new=block.replace('asset.flesh','paintAsset.flesh').replace('asset.colors','paintAsset.colors')
+          for name,arg,kind,nextfn in [('legLayer','j','farLegs','upper'),('upper','j','farArms','lower'),('lower','j','farArms','torso')]:
+           marker=f' function {name}({arg}){{';i=new.index(marker);stop=new.index(f' function {nextfn}(',i);tail=new[i:stop];assert tail.rstrip().endswith('}');inner=tail.rstrip()[:-1];new=new[:i]+inner.replace(marker,marker+f"return depthSide(j,'{kind}',()=>{{",1)+'})}\n'+new[stop:]
+          replace(block,new)
+          replace("logo.textContent='222 M224';", "logo.textContent='222 M225';")
+          replace("document.title='FIGHT CAMP — Ver.222-M224';", "document.title='FIGHT CAMP — Ver.222-M225';")
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md')
+          c.write_bytes("""# M225 FIGHTER DEPTH — 2026-12-25 JST
+          Pinned main b2ad58bead0cc9dc3688151f8b9fb164fcbc3d17, index 7d0054ebba88fea0e3dfcc1c153c45610ea9c871 matches mounted M224. Candidate 8870075 bytes, SHA256 8da3674a85982609c0645db6ccef10ba7727b56acaf02e480f28c1af6424057a; Git blob 14493dae6db35b7db29bc64170e353eb279575ed. All 86 embedded image strings unchanged; 168 inline scripts compiled.
+          Cached rear-limb lighting: a separate opaque color atlas with 19% cool shade and matching shaded joint palette, shared by all normal and split paint passes; no per-frame pixel readback, no new pose/IK/rules/save changes. Near limbs, face and torso retain original colors. Extra cached atlas per source/side costs ~2.56 MB pixel storage. Static screenshot inspected; no synchronized A/B or collision/animation fix claimed.
+          Chromium mobile set_content with memory localStorage, fresh registration and real sparring menu: 390x844 OPEN natural AUTO KO/TKO win at 18s, 320x568 CONTROL natural AUTO submission win at 21s. Both preserved name/eight abilities/week/funds/record/injury; result dialogs 654/654 and 514/514px; zero page errors, 2 cached atlases built per fight, 4728/5728 far-arm and 2364/2864 far-leg paint calls. 390 replay opened and returned; 320 concurrent test timed out after result screenshot; persistent storage, old save, official weigh-in/injury, physical iPhone and FPS/memory regression not fully verified. Direct browser navigation was blocked.
+          V242 not mounted, title search only v222, archive/transfer branch search empty; no original bytes or SHA, zero parts, no archive/integration. Pinned helper retrieved, not executed. Main changelog consulted; AGENTS/HANDOVER/ROADMAP absent. Direct large blob creation returned HTTP2 connection error; reconstruct exactly on pinned parent. Pages URL inaccessible.
+           
+          """.encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8870075
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 8da3674a85982609c0645db6ccef10ba7727b56acaf02e480f28c1af6424057a
+          test "$(git hash-object index.html)" = 14493dae6db35b7db29bc64170e353eb279575ed
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M225 FIGHTER DEPTH'
+          git push origin HEAD:refs/heads/release/m225-fighter-depth
