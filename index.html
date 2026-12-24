@@ -11362,6 +11362,22 @@ function sweepDepth211(){
  if(view.fs.some(f=>{const m=pose114.activeAction(scene35.acts[f.i],view.now);return m&&view.now>=m.t&&view.now<m.t+m.d&&realReversalAttack56(m,tr); })){tallyM211.protected++;return null;}
  const a=art(0,b.o),z=art(1,b.o);return a&&z?[a,z]:null;
 }
+// M214: the near forearm can frame the rider during a sweep, just as in
+// a stable mount. Keep its opaque paint ownership and carry the latch to
+// the next stable mount. No changes to pose, contacts or combat state.
+const tallyM214={frames:0,split:0,blue:0,red:0,switches:0,carried:0};
+window.ringsideSweepFrameM214={diagnostics:()=>({...tallyM214})};
+function sweepFrame214(i,back,b,sc){
+ const rider=view.fs[i],receiver=view.fs[back],old=scene.sweepFrame214;
+ const h=world(rider,b,sc,rot(rider.p,R.hip)),n=limb(receiver,0,b,sc);
+ const tip=(n.tipWorld[0]-h[0])*rider.dir/sc,elbow=(n.midWorld[0]-h[0])*rider.dir/sc;
+ const valid=old&&old.tr===view.tr&&old.i===i&&view.now>=old.now&&view.now-old.now<=100;
+ const split=frameDepth72(valid&&old.split,tip,elbow);
+ if(valid&&old.split!==split)tallyM214.switches++;
+ scene.sweepFrame214={tr:view.tr,i,now:view.now,split};
+ tallyM214.frames++;if(split){tallyM214.split++;tallyM214[back?'red':'blue']++;}
+ return split;
+}
 const drawBase=rig41.draw;
 rig41.draw=function(ctx,x,y,dir,sc,p,col,i,opp){
  const use=view&&ctx.canvas===scene35.canvas&&view.b===bout&&view.fs[i]?.p===p;
@@ -11424,7 +11440,11 @@ rig41.draw=function(ctx,x,y,dir,sc,p,col,i,opp){
      const receiver=view.fs[v],rider=view.fs[a];
      const h=world(rider,b,sc,rot(rider.p,R.hip)),n=limb(receiver,0,b,sc);
      const tip=(n.tipWorld[0]-h[0])*rider.dir/sc,elbow=(n.midWorld[0]-h[0])*rider.dir/sc;
-     const old=scene.depth72,valid=old&&old.a===a&&view.now>=old.now&&view.now-old.now<=100;
+     const carry=scene.sweepFrame214;
+     const bridge=!scene.depth72&&carry&&carry.i===a&&view.now>=carry.now&&view.now-carry.now<=100;
+     const old=scene.depth72||(bridge?{a,now:carry.now,split:carry.split}:null),valid=old&&old.a===a&&view.now>=old.now&&view.now-old.now<=100;
+     if(bridge)tallyM214.carried++;
+     scene.sweepFrame214=null;
      const split=frameDepth72(valid&&old.split,tip,elbow);
      if(!valid)tallyM72.reset++;
      else if(old.split!==split)tallyM72.switches++;
@@ -11450,8 +11470,13 @@ rig41.draw=function(ctx,x,y,dir,sc,p,col,i,opp){
    // Actual second painter is the authoritative foreground, including
    // interrupted/chained M54 reversals. Each leg and body is painted once.
    renderSkin(ctx,view.fs[i],sweep[i],b,sc,7);
-   renderSkin(ctx,view.fs[back],sweep[back],b,sc);
-   renderSkin(ctx,view.fs[i],sweep[i],b,sc,0,1,0);
+   const frame=sweepFrame214(i,back,b,sc);
+   renderSkin(ctx,view.fs[back],sweep[back],b,sc,0,1,1,frame?'upper':true);
+   renderSkin(ctx,view.fs[i],sweep[i],b,sc,0,1,0,!frame);
+   if(frame){
+     renderSkin(ctx,view.fs[back],sweep[back],b,sc,9);
+     renderSkin(ctx,view.fs[i],sweep[i],b,sc,8);
+   }
    if(old?.tr===view.tr&&old.i!==i)tallyM211.handOffs++;
    scene.sweepDepth211={tr:view.tr,i};
    tallyM211.frames++;tallyM211[i?'red':'blue']++;
@@ -13821,8 +13846,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M213';
- document.title='FIGHT CAMP — Ver.222-M213';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M214';
+ document.title='FIGHT CAMP — Ver.222-M214';
 })();
 </script>
 
