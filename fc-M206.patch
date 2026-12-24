@@ -1,0 +1,45 @@
+--- a/index.html
++++ b/index.html
+@@ -11723,0 +11724,35 @@
++// M206: a late landing leg settles around the shooter's shins rather than
++// crossing through them. The drive arc and gripping phase remain untouched.
++const tallyM206={samples:0,accepted:0,player:0,enemy:0,before:0,after:0,maxKnee:0,maxAnkle:0};
++window.ringsideLegM206={diagnostics:()=>({...tallyM206})};
++function landingLeg206(fs,b,sc,now,tr,end,dt){
++ if(end||view.rm||tr?.kind56!=='takedown'||tr.kind51||tr.to!==3||!scene.last||!(sc>0)||!(dt>0&&dt<=100))return;
++ const u=C((now-tr.t)/tr.d),w=gate(u,.74,.81,.91,.985);
++ if(w<.025)return;
++ const a=fs[tr.actor56],v=fs[1-tr.actor56],past=scene.last[v.i];
++ if(!past||past.dir!==v.dir)return;
++ const pts=(f,j)=>{const z=limb(f,j,b,sc,true);return [world(f,b,sc,z.origin),z.midWorld,z.tipWorld]};
++ const fixed=[pts(a,0),pts(a,1)],raw=[pts(v,0),pts(v,1)],prev=[pts(past,0),pts(past,1)],floor=view.h*.916;
++ const dist=(p,x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],t=C(((p[0]-x[0])*dx+(p[1]-x[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[x[0]+t*dx,x[1]+t*dy])/sc};
++ const penalty=(p,q)=>[p[1],P(p[1],p[2],.5),p[2]].reduce((n,x)=>n+Math.max(0,7-Math.min(dist(x,q[0],q[1]),dist(x,q[1],q[2])))**2,0);
++ const score=z=>z.reduce((n,p)=>n+fixed.reduce((m,q)=>m+penalty(p,q)+penalty(q,p),0),0)+.5*(penalty(z[0],z[1])+penalty(z[1],z[0]));
++ const travel=(z,j,k)=>D(z[j][k],prev[j][k]);
++ const bend=p=>(p[1][0]-p[0][0])*(p[2][1]-p[1][1])-(p[1][1]-p[0][1])*(p[2][0]-p[1][0]);
++ const before=score(raw);if(!Number.isFinite(before)||before<.1)return;
++ const old=v.p.legs.slice();let best=old,value=before,mk=0,ma=0;
++ // Only one leg changes at a time, and a planted foot may not be lifted.
++ for(const j of [0,1])for(const dir of [-1,1])for(const k of [.45,.8,1]){
++   v.p.legs=old.slice();const p=raw[j],slot=old[j];if(!slot)continue;
++   const grounded=p[2][1]>=floor-3*sc;
++   const goal=grounded?p[2]:shift(p[2],dir*6*sc*w*k,-3*sc*w*k);
++   leg(v.p,j,loc(v,b,sc,goal));
++   v.p.legs[j]={...v.p.legs[j],hint:loc(v,b,sc,shift(p[1],dir*10*sc*w*k,-3*sc*w*k))};
++   const z=[pts(v,0),pts(v,1)],s=score(z),kn=D(z[j][1],p[1])/sc,an=D(z[j][2],p[2])/sc;
++   if(!Number.isFinite(s+kn+an)||s>=value-.02||kn>6*w||an>(grounded?.15:6.8*w))continue;
++   if(bend(z[j])*bend(p)<0&&Math.abs(bend(p))>4*sc*sc)continue;
++   if([1,2].some(i=>z[j][i][1]>Math.max(floor,p[i][1])+.02*sc||travel(z,j,i)>travel(raw,j,i)+.5*sc*w))continue;
++   best=v.p.legs.slice();value=s;mk=kn;ma=an;
++ }
++ v.p.legs=best;tallyM206.samples++;tallyM206.before+=before;tallyM206.after+=value;
++ if(best!==old){tallyM206.accepted++;tallyM206[tr.actor56===0?'player':'enemy']++;tallyM206.maxKnee=Math.max(tallyM206.maxKnee,mk);tallyM206.maxAnkle=Math.max(tallyM206.maxAnkle,ma);}
++}
+@@ -13358,0 +13394 @@
++   landingLeg206(fs,b,sc,now,tr,end,dt);
+@@ -13590,2 +13626,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M205';
+- document.title='FIGHT CAMP — Ver.222-M205';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M206';
++ document.title='FIGHT CAMP — Ver.222-M206';
