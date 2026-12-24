@@ -1,0 +1,32 @@
+name: Reconstruct verified M211
+on:
+  push:
+    branches: ['verify/m211-sweep-depth']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=b886e2b8208250488583fddcf406cc8d5c42bcd5
+          cp fc-M211.patch M211-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = 37dacf9a49b63f51833df88589bb49021f95569b
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M211.patch"
+          test "$(wc -c < index.html)" = 8846277
+          test "$(sha256sum index.html | cut -d' ' -f1)" = f870561f4e83e40ede2846fcd6baaa9a06b7c95af9245fb8f271a0ef8b92507f
+          test "$(git hash-object index.html)" = 184c5c7ed7418539c04eedb58db1ddf1c3a2de70
+          cat "$RUNNER_TEMP/M211-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M211 SWEEP DEPTH'
+          git push origin HEAD:refs/heads/release/m211-sweep-depth
