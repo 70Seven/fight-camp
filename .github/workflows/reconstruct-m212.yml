@@ -1,0 +1,32 @@
+name: Reconstruct verified M212
+on:
+  push:
+    branches: ['verify/m212-sweep-seam']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=4f62b747d648626cf3c82068fdf6aa432d96a9d6
+          cp fc-M212.patch M212-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = 184c5c7ed7418539c04eedb58db1ddf1c3a2de70
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M212.patch"
+          test "$(wc -c < index.html)" = 8846748
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 19cc6fc13abb6b8974a3cb7aea1e2b141061a62cd30881c9b011c39f4a238581
+          test "$(git hash-object index.html)" = f547ef4f981d304e9aa33839393eef76bb5e49b1
+          cat "$RUNNER_TEMP/M212-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M212 SWEEP SEAM'
+          git push origin HEAD:refs/heads/release/m212-sweep-seam
