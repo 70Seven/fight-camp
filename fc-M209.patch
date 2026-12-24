@@ -1,0 +1,24 @@
+--- a/index.html
++++ b/index.html
+@@ -13315,0 +13316,2 @@
++const tallyM209={frames:0,fitted:0,fallbacks:0,minWeight:1,maxZoomStep:0};
++window.ringsideSweepCameraM209={diagnostics:()=>({...tallyM209})};
+@@ -13322 +13324,3 @@
+- const active=b.range===3&&(!tr||shot&&u>.40),old=scene.matShot127||{weight:0,z:cam.zoom,tx:cam.tx,ty:cam.ty};
++ // M209: a sweep stays on the mat. Retain the same optical shot through the role exchange.
++ const reversal=!!tr&&!tr.kind51&&tr.from===3&&tr.to===3&&tr.fromPos*tr.toPos===-1;
++ const active=b.range===3&&(!tr||reversal||shot&&u>.40),old=scene.matShot127||{weight:0,z:cam.zoom,tx:cam.tx,ty:cam.ty};
+@@ -13332,2 +13336,3 @@
+- const target=L(cam.zoom,desired,weight),z=Math.min(hardFit,L(old.z,target,1-Math.exp(-dt/145)));
+- const fallback=()=>{tallyM127.fallbackFrames++;scene.matShot127={weight,z:cam.zoom,tx:cam.tx,ty:cam.ty};return cam;};
++ const target=L(cam.zoom,desired,weight),z=Math.min(hardFit,L(old.z,target,1-Math.exp(-dt/(reversal&&target<old.z?80:145))));
++ if(reversal){tallyM209.frames++;tallyM209.minWeight=Math.min(tallyM209.minWeight,weight);tallyM209.maxZoomStep=Math.max(tallyM209.maxZoomStep,Math.abs(z-old.z));}
++ const fallback=()=>{if(reversal)tallyM209.fallbacks++;tallyM127.fallbackFrames++;scene.matShot127={weight,z:cam.zoom,tx:cam.tx,ty:cam.ty};return cam;};
+@@ -13355 +13360 @@
+- scene.matShot127={weight,z,tx:x,ty:y};tallyM127.frames++;if(z>cam.zoom+.025)tallyM127.closeFrames++;
++ scene.matShot127={weight,z,tx:x,ty:y};if(reversal)tallyM209.fitted++;tallyM127.frames++;if(z>cam.zoom+.025)tallyM127.closeFrames++;
+@@ -13704,2 +13709,2 @@
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M208';
+- document.title='FIGHT CAMP — Ver.222-M208';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M209';
++ document.title='FIGHT CAMP — Ver.222-M209';
