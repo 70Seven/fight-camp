@@ -1,0 +1,32 @@
+name: Reconstruct verified M213
+on:
+  push:
+    branches: ['verify/m213-sweep-guard']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify clean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=ff1123885edd351c2b25b76954c02dc14dbf1612
+          cp fc-M213.patch M213-VERIFICATION.md "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          test "$(git hash-object index.html)" = f547ef4f981d304e9aa33839393eef76bb5e49b1
+          git apply --unidiff-zero "$RUNNER_TEMP/fc-M213.patch"
+          test "$(wc -c < index.html)" = 8850071
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 6b621805675d41888de52d0a3ed001490a3a4d73f1089c96493de3aaca2e3ba8
+          test "$(git hash-object index.html)" = abfd99981b29ed0edb425b42e3a300a85dfbd3b5
+          cat "$RUNNER_TEMP/M213-VERIFICATION.md" CHANGELOG.md > "$RUNNER_TEMP/changelog"
+          cp "$RUNNER_TEMP/changelog" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M213 SWEEP GUARD'
+          git push origin HEAD:refs/heads/release/m213-sweep-guard
