@@ -1,0 +1,36 @@
+name: M232 exact reconstruction
+on:
+  push:
+    branches: [verify/m232-continuous-shot]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested release on pinned parent
+        run: |
+          set -euo pipefail
+          git switch --detach 77800a42ab856e4f96eef8016461cad6e2d557d1
+          test "$(git hash-object index.html)" = eaf0598eda9bbfaab7c7ae55a99ad6a257bb8ece
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html');s=p.read_bytes().decode('utf-8')
+          changes=[["const previous=director101.frame;\ndirector101.frame=function","// M232: preserve optical continuity when the live camera changes shot family.\n// Blend only the handoff, not the underlying combat/KO choreography. Fit the\n// solved skeleton each frame; if a safe framing cannot be found, use the director.\nconst tallyM232={handoffs:0,frames:0,accepted:0,limited:0,before:0,after:0,maxOverflow:0};\nwindow.ringsideShotM232={diagnostics:()=>({...tallyM232})};\nfunction shotHandoff232(cam,b,fs,w,h,sc,dt,rm,end,tr){\n const family=cam.mat127?'mat':tr?'transition':b.range===2?'clinch':b.range===3?'ground':'standing';\n let q=scene.shot232;\n if(rm||end||!(dt>0&&dt<=100)||!(sc>0)||!q){scene.shot232=rm||end?null:{family,raw:cam,shown:cam,age:400};return cam;}\n const metric=(a,z)=>Math.hypot((a.zoom-z.zoom)*Math.min(w,h),a.tx-z.tx,a.ty-z.ty);\n if(q.family!==family){q.family=family;q.age=0;q.anchor=q.shown;tallyM232.handoffs++;}\n q.age+=dt;\n const prior=q.shown,raw=q.raw;q.raw=cam;\n if(q.age>=360){q.shown=cam;return cam;}\n const a=step(q.age,0,360),base=q.anchor;\n const boxes=fs.map(f=>director101.bounds(f,b,sc));\n const l=Math.min(...boxes.map(x=>x.l)),r=Math.max(...boxes.map(x=>x.r)),t=Math.min(...boxes.map(x=>x.t)),bt=Math.max(...boxes.map(x=>x.b));\n const mx=Math.max(3,w*.015),my=Math.max(3,h*.015),fit=Math.min((w-2*mx)/Math.max(1,r-l),(h-2*my)/Math.max(1,bt-t));\n const z=Math.min(fit,L(base.zoom,cam.zoom,a));\n const shake=cam.shake||0;\n const x0=mx-l*z-shake,x1=w-mx-r*z-shake,y0=my-t*z,y1=h-my-bt*z;\n const fallback=()=>{q.shown=cam;tallyM232.limited++;return cam;};\n if(!Number.isFinite(z+x0+x1+y0+y1)||z<.60||x0>x1||y0>y1)return fallback();\n // Interpolate optical centres rather than actor coordinates. The hard fit\n // overrides the easing when an extended limb would otherwise leave frame.\n const tx=C(L(base.tx,cam.tx,a),x0,x1),ty=C(L(base.ty,cam.ty,a),y0,y1);\n const next={...cam,zoom:z,tx,ty,handoff232:true};\n const before=metric(cam,raw),after=metric(next,prior);\n if(!Number.isFinite(before+after))return fallback();\n q.shown=next;tallyM232.frames++;tallyM232.before+=before;tallyM232.after+=after;\n if(after<before)tallyM232.accepted++;\n tallyM232.maxOverflow=Math.max(tallyM232.maxOverflow,0,-(l*z+tx+shake),r*z+tx+shake-w,-(t*z+ty),bt*z+ty-h);\n return next;\n}\n\nconst previous=director101.frame;\ndirector101.frame=function"],["view.cam=cam;return cam;","const shown=shotHandoff232(cam,b,fs,w,h,sc,dt,rm,end,tr);\n view.cam=shown;return shown;"],["if(cam.mat127){tallyM127.stageFrames++;return baseStage.call(this,ctx,img,w,h,cam);}","if(cam.handoff232)return baseStage.call(this,ctx,img,w,h,cam);\n if(cam.mat127){tallyM127.stageFrames++;return baseStage.call(this,ctx,img,w,h,cam);}"],["logo.textContent='222 M231'","logo.textContent='222 M232'"],["Ver.222-M231","Ver.222-M232"]]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md');c.write_bytes("# M232 CONTINUOUS SHOT — 2026-12-25 JST\nPinned main 77800a42ab856e4f96eef8016461cad6e2d557d1; index eaf0598eda9bbfaab7c7ae55a99ad6a257bb8ece matches mounted M231. Candidate 8882104 bytes, SHA256 a3e4f57dc1f5707158766375b1dce26ee343f1d349e067967de6f6cd9df27530, Git blob 9b7a8b76b0a86435b35735ee3e9f38f1a69a2321.\nCamera shot-family handoff across live standing/clinch/transition/mat: 360ms eased optical continuity, hard solved-joint fit, background edge fill; does not change poses, damage, AI, save schema, finish/reduced-motion cameras or embedded assets. 168 scripts compile, embedded images identical.\nChromium mobile set_content with memory localStorage, real registration and sparring menus, natural 4x AUTO. 390x844 TAKEDOWN KO win 39s, 14 handoffs, 104 correction frames, 527.20 to 385.72 local transform travel; 320x568 TAKEDOWN submission win 36s, 4 handoffs, 48 frames, 149.61 to 126.00; 320x568 ESCAPE submission win 36s, no handoff sampled. Across 152 handoff frames combined travel proxy fell 24.4%, 65 individual frame reductions, zero computed bounds overflow or fallback. Not a synchronized M231 video comparison or full-fight motion metric. Three career snapshots identical, no page errors, result dialogs 654/654 or 514/514. Static images inspected; body overlap remains. Old save, persistent storage, iPhone, official weighing/injury, replay and performance not retested.\nV242 not mounted, exact title search returned only v222, ver-242 branches empty; original size/SHA unknown, zero parts, no archive/integration. Pinned helper fetched but not executed. Git DNS failed. Exact reconstruction on pinned parent, no force.\n\n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8882104
+          test "$(sha256sum index.html | cut -d' ' -f1)" = a3e4f57dc1f5707158766375b1dce26ee343f1d349e067967de6f6cd9df27530
+          test "$(git hash-object index.html)" = 9b7a8b76b0a86435b35735ee3e9f38f1a69a2321
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M232 CONTINUOUS SHOT'
+          git push origin HEAD:refs/heads/release/m232-continuous-shot
