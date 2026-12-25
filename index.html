@@ -12761,6 +12761,8 @@ function releaseClear236(fs,b,sc,dt){
 // M237: shape-preserving cubic Hermite with shared interior tangents.
 // Flat intervals and direction reversals use zero tangent; endpoints ease.
 const releaseStats237={samples:0,blue:0,red:0,delta:0};
+const releaseStats238={frames:0,travel:0,maxOffset:0};
+window.ringsideReleaseM238={diagnostics:()=>({...releaseStats238})};
 function releaseCurve237(times,values,i,t){
  const h=times[i+1]-times[i];if(!(h>0))return values[i+1];
  const a=values[i],b=values[i+1],u=C((t-times[i])/h),d=(b-a)/h;
@@ -12810,6 +12812,23 @@ function separateM2(q,a,v,b,sc,t){
         };
         apply(f,'x',z=>z.x);apply(f,'y',z=>z.y);
         for(const key of ['angle','dx','dy','root','headTurn','headDrop'])apply(f.p,key,z=>z.p[key]||0);
+        // M238: keep the free glove moving through the intermediate rise keys.
+        // The near posting arm, all foot targets and IK hints remain under the
+        // original support/contact pipeline until the athlete is fully upright.
+        if(f.i===a.i&&t>=.579&&t<=.965){
+          const slot=f.p.arms[1];
+          for(let axis=0;axis<2;axis++){
+            const base=slot.target[axis],goal=sample(z=>z.p.arms[1].target[axis]);
+            if(Number.isFinite(goal)){
+              const weight=.82*step(t,.579,.672);
+              const next=L(base,goal,weight);
+              slot.target[axis]=next;
+              releaseStats238.travel+=Math.abs(next-base);
+              releaseStats238.maxOffset=Math.max(releaseStats238.maxOffset,Math.abs(next-base));
+            }
+          }
+          releaseStats238.frames++;
+        }
         releaseStats237.samples++;releaseStats237[f.i?'red':'blue']++;
         return;
       }
@@ -12834,16 +12853,18 @@ function separateM2(q,a,v,b,sc,t){
  poseAt(a,[[q.releaseAt,win],[.579,kneel],[.672,push],[.764,stand],[.825,straight],[.965,salute],[1,salute]]);
  tallyM32.riseFrames++;if(t>=.825)tallyM32.celebrationFrames++;
  if(t>.579&&t<.825)view.support33={i:a.i,t,from:kneel,to:straight};
- const bend=.09*Math.sin(step(t,.645,1)*pi);
+ // M238: pose keys are immutable within the release. Do not move the
+ // interpolation endpoints on every frame as the recovery lean progresses.
+ const bendAt=key=>.09*Math.sin(step(key,.645,1)*pi);
  // M99: release, brace, then sit. Pull the feet toward the hips rather
  // than extending them into the winner's stance. Keep the same seated
  // endpoints after the brace so the final pose does not drift back.
- const oldSeat=pose(v,far,15,-.317+bend,.37,[[47,719],[439,601]],[[471,704],[618,701]]);
+ const oldSeat=pose(v,far,15,-.317+bendAt(.555),.37,[[47,719],[439,601]],[[471,704],[618,701]]);
  const brace=captureActor(def);blendActor(brace,oldSeat,step(.555,q.releaseAt,.677));
  // M103: a braced, knees-up recovery silhouette. Author explicit knee
  // bend directions instead of inheriting the submission lock's IK hints.
- const seated=pose(v,far+d*6*sc,18,-.15+bend,.29,[[52,720],[400,564]],[[365,704],[475,708]]);
- const tired=pose(v,far+d*6*sc,17,.06,.31,[[116,710],[398,548]],[[365,704],[475,708]]);
+ const seated=pose(v,far+d*6*sc,18,-.15+bendAt(.665),.29,[[52,720],[400,564]],[[365,704],[475,708]]);
+ const tired=pose(v,far+d*6*sc,17,.06+bendAt(1),.31,[[116,710],[398,548]],[[365,704],[475,708]]);
  for(const z of [seated,tired]){
    z.p.legs[0].hint=[320,490];z.p.legs[1].hint=[460,500];
    z.p.arms[0].hint=[90,577];z.p.arms[1].hint=[421,491];
@@ -14271,8 +14292,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M237';
- document.title='FIGHT CAMP — Ver.222-M237';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M238';
+ document.title='FIGHT CAMP — Ver.222-M238';
 })();
 </script>
 
