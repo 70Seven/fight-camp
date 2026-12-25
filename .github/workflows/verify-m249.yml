@@ -1,0 +1,37 @@
+name: Verify M249 exact candidate
+on:
+  push:
+    branches: ['verify/m249-stable-two-shot']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct pinned tested candidate
+        run: |
+          git show 26c328f801192aba6afe854374491f0773274f17:index.html > index.html
+          git show 26c328f801192aba6afe854374491f0773274f17:CHANGELOG.md > CHANGELOG.md
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, subprocess
+          p=Path('index.html')
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='cd9ecbeafac521c635b129097783d131452ab2bd4caf192a4fad35a667bc3759'
+          s=p.read_text(encoding='utf-8')
+          pairs=[["const previous=director101.frame;","// M249: stabilized live two-shot. Track the final solved bodies, not action\n// labels. Hold a little zoom reserve after an extended limb forces a wide shot.\n// Never delay a safety zoom-out; transitions and finish choreography own their camera.\nconst tallyM249={samples:0,holds:0,limited:0,bypassed:0,rawTravel:0,shownTravel:0,maxOverflow:0,maxNewOverflow:0};\nwindow.ringsideStabilizerM249={diagnostics:()=>({...tallyM249})};\nfunction stabilize249(cam,b,fs,w,h,sc,dt,rm,end,tr){\n const family=cam.mat127?'mat':b.range===3?'ground':b.range===2?'clinch':'stand';\n const prior=scene.stabilizer249;\n const reset=()=>{scene.stabilizer249={family,raw:cam,shown:cam,hold:0};return cam;};\n if(rm||end||tr||cam.handoff232||!(dt>0&&dt<=100)||!(sc>0)){scene.stabilizer249=null;tallyM249.bypassed++;return cam;}\n if(!prior||prior.family!==family)return reset();\n const boxes=fs.map(f=>director101.bounds(f,b,sc));\n const l=Math.min(...boxes.map(q=>q.l)),r=Math.max(...boxes.map(q=>q.r)),t=Math.min(...boxes.map(q=>q.t)),bt=Math.max(...boxes.map(q=>q.b));\n const mx=Math.max(3,w*.015),my=Math.max(3,h*.015),shake=cam.shake||0;\n const fit=Math.min((w-2*mx)/Math.max(1,r-l),(h-2*my)/Math.max(1,bt-t));\n if(!Number.isFinite(fit)||fit<.60)return reset();\n const old=prior.shown,raw=prior.raw;\n let hold=Math.max(0,prior.hold-dt);\n if(cam.zoom<old.zoom-.008||fit<old.zoom-.008)hold=180;\n let z=Math.min(fit,cam.zoom,hold?old.zoom:L(old.zoom,cam.zoom,1-Math.exp(-dt/230)));\n // Do not invent a wide shot when the source was already inside the stage.\n if(cam.zoom>=1&&fit>=1)z=Math.max(1,z);\n const axis=(lo,hi,span,margin,s,oldPos,rawPos)=>{\n   let a=margin-lo*z-s,b=span-margin-hi*z-s;\n   if(a>b)return null;\n   // Prefer no new exposed background edge when the source used full coverage.\n   const minStage=span*(1-z)-s,maxStage=-s;\n   if(z>=1&&rawPos+s>=span*(1-cam.zoom)-.5&&rawPos+s<=.5&&Math.max(a,minStage)<=Math.min(b,maxStage)){\n     a=Math.max(a,minStage);b=Math.min(b,maxStage);\n   }\n   const delta=rawPos-oldPos,dead=span*.005;\n   const desired=Math.abs(delta)<=dead?oldPos:rawPos-Math.sign(delta)*dead;\n   return C(L(oldPos,desired,1-Math.exp(-dt/125)),a,b);\n };\n // Match the source camera's optical centre at the adjusted zoom.\n const tx=axis(l,r,w,mx,shake,old.tx,cam.tx+(w*.5-cam.tx)*(1-z/cam.zoom));\n const ty=axis(t,bt,h,my,0,old.ty,cam.ty+(h*.516-cam.ty)*(1-z/cam.zoom));\n if(tx===null||ty===null||!Number.isFinite(z+tx+ty))return reset();\n const next={...cam,zoom:z,tx,ty,stabilized249:true};\n const overflow=q=>Math.max(0,-(l*q.zoom+q.tx+shake),r*q.zoom+q.tx+shake-w,-(t*q.zoom+q.ty),bt*q.zoom+q.ty-h);\n const before=overflow(cam),after=overflow(next);\n if(after>before+.05)return reset();\n const travel=(a,b)=>Math.hypot((a.zoom-b.zoom)*Math.min(w,h),a.tx-b.tx,a.ty-b.ty);\n tallyM249.samples++;if(hold)tallyM249.holds++;if(z<cam.zoom-.001)tallyM249.limited++;\n tallyM249.rawTravel+=travel(raw,cam);tallyM249.shownTravel+=travel(old,next);\n tallyM249.maxOverflow=Math.max(tallyM249.maxOverflow,after);tallyM249.maxNewOverflow=Math.max(tallyM249.maxNewOverflow,after-before);\n scene.stabilizer249={family,raw:cam,shown:next,hold};return next;\n}\n\nconst previous=director101.frame;"],["const shown=shotHandoff232(framed,b,fs,w,h,sc,dt,rm,end,tr);","const shown=stabilize249(shotHandoff232(framed,b,fs,w,h,sc,dt,rm,end,tr),b,fs,w,h,sc,dt,rm,end,tr);"],["if(cam.handoff232||cam.matFrame233)return baseStage.call(this,ctx,img,w,h,cam);","if(cam.handoff232||cam.matFrame233||cam.stabilized249)return baseStage.call(this,ctx,img,w,h,cam);"],["logo.textContent='222 M248';","logo.textContent='222 M249';"],["document.title='FIGHT CAMP — Ver.222-M248';","document.title='FIGHT CAMP — Ver.222-M249';"]]
+          for a,b in pairs:
+           assert s.count(a)==1
+           s=s.replace(a,b,1)
+          p.write_text(s,encoding='utf-8')
+          assert len(p.read_bytes())==8907650
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='ca92157d79f8dc412457edc0f2bdd116465c7ccc6bf88da985b179f60bcf5f8c'
+          assert subprocess.check_output(['git','hash-object','index.html']).decode().strip()=='b4aec60bdb1ead4ba25ac368cc7e69dcba0000ef'
+          p=Path('CHANGELOG.md')
+          p.write_text("# M249 STABLE TWO-SHOT — 2026-12-26 JST\nPinned main 26c328f801192aba6afe854374491f0773274f17; remote index 7f3ae3ed49cc968e9593b8141e897345b5872638 matches mounted M248. Candidate 8907650 bytes; SHA256 ca92157d79f8dc412457edc0f2bdd116465c7ccc6bf88da985b179f60bcf5f8c; blob b4aec60bdb1ead4ba25ac368cc7e69dcba0000ef.\nLive optical stabilizer: 180ms zoom-in reserve after safety widening, eased pan/deadband, hard post-IK fit and no new overflow; bypass transition, handoff, finish and reduced motion. Existing choreography, combat, save schema and 86 image strings unchanged; 168 scripts parse.\nChromium set_content with memory localStorage, registered M248 save loaded 390x844 OPEN 4x AUTO KO/TKO victory 23s; fresh 320x568 ESCAPE 4x AUTO submission victory 21s, mission clear. Zero page errors, core career unchanged, no live/result dialog overflow. 367 and 155 filtered samples; same-frame raw vs shown combined optical travel 521.31 to 471.62 and 116.90 to 63.12; no sampled skeleton overflow. These are optical metric results, not proof of perceived smoothness or overlap fix. No physical iPhone, native storage, official weighing/injury, full video A/B, replay or performance validation.\nSeparate V242 not mounted; title search only v222; matching branches empty. Original bytes/SHA unknown, zero parts, archive/integration incomplete. Pinned transfer helper retrieved, not executed. README/CHANGELOG reviewed. Pages URL inaccessible via web. Publish only exact tested bytes on pinned parent and non-force main update.\n\n"+p.read_text(encoding='utf-8'),encoding='utf-8')
+          PY
+          git config user.name 'fight-camp build'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M249 STABLE TWO-SHOT'
+          git push origin HEAD:refs/heads/verify/m249-stable-two-shot
