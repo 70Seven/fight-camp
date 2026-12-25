@@ -14200,8 +14200,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M234';
- document.title='FIGHT CAMP — Ver.222-M234';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M235';
+ document.title='FIGHT CAMP — Ver.222-M235';
 })();
 </script>
 
@@ -14480,6 +14480,13 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 #dialog .replayM221 .m221bar{display:flex;align-items:center;gap:8px;font-size:11px;font-variant-numeric:tabular-nums}
 #dialog .replayM221 input{min-width:0;flex:1;accent-color:#e7c987;margin:0;padding:0}
 #dialog .replayM221 .m221controls{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:5px}
+#dialog .replayM221 .m235film{display:grid;grid-template-columns:1fr minmax(88px,1.4fr) 1fr;align-items:center;gap:5px}
+#dialog .replayM221 .m235film button{min-height:36px;color:#d4e4f6;background:#182637;border-color:#46576d;font-weight:700}
+#dialog .replayM221 .m235film button:disabled{opacity:.36}
+#dialog .replayM221 .m235film output{display:grid;gap:2px;text-align:center;font-size:10px;color:#b7c9dc;font-variant-numeric:tabular-nums}
+#dialog .replayM221 .m235film output strong{color:#e9d09a;font-size:11px}
+#dialog .replayM221 .m235film output[data-after="true"] strong{color:#ffb0a3}
+@media(max-height:620px){#dialog .replayM221 canvas{max-height:25dvh}#dialog .replayM221 .m235film button{min-height:32px;padding:3px}}
 #dialog .replayM221 button{min-height:42px;padding:6px;font-size:12px}#dialog .m221open{min-height:34px;width:100%;padding:5px;margin:0;color:#f4d8a2;border-color:#8c7750;background:#17212d;font-weight:800;font-size:12px}
 @media(max-height:620px){#dialog .replayM221{gap:5px}#dialog .replayM221 canvas{max-height:36dvh}#dialog .replayM221 button{min-height:34px}#dialog .m221open{min-height:28px}}
 #dialog .m222hud{display:grid;grid-template-columns:1fr 78px 1fr;align-items:center;gap:6px;background:#111c2b;border:1px solid #344255;border-radius:7px;padding:6px 8px;font:10px system-ui;line-height:1.2;font-variant-numeric:tabular-nums}
@@ -14508,18 +14515,21 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    if(bout||viewer||!data?.frames?.length)return;
    const dlg=$('dialog'),old=[...dlg.childNodes],scroll=dlg.scrollTop;
    const root=document.createElement('section');root.className='replayM221';
-   root.innerHTML='<span class="tag">FIGHT CAMP / INSTANT REPLAY</span><h2 class="m222title">決着の瞬間</h2><p class="m221caption"></p><canvas aria-label="実際の試合映像"></canvas><div class="m222hud" aria-label="収録時点の試合情報"><div class="m222side" data-side="blue"><b>BLUE</b><span></span><i><em></em></i></div><div class="m222center"><strong></strong><small></small></div><div class="m222side" data-side="red"><b>RED</b><span></span><i><em></em></i></div></div><div class="m221bar"><span>0.0s</span><input type="range" min="0" step="1" value="0" aria-label="再生位置"><span></span></div><div class="m221controls"><button type="button">停止 Ⅱ</button><button type="button">速度 ×0.5</button><button type="button">最初から</button></div><p>収録時のHP・ST・間合いを表示。育成・戦績は変わりません。</p><button type="button" class="primary m221back">結果へ戻る</button>';
+   root.innerHTML='<span class="tag">FIGHT CAMP / INSTANT REPLAY</span><h2 class="m222title">決着の瞬間</h2><p class="m221caption"></p><canvas aria-label="実際の試合映像"></canvas><div class="m222hud" aria-label="収録時点の試合情報"><div class="m222side" data-side="blue"><b>BLUE</b><span></span><i><em></em></i></div><div class="m222center"><strong></strong><small></small></div><div class="m222side" data-side="red"><b>RED</b><span></span><i><em></em></i></div></div><div class="m221bar"><span>0.0s</span><input type="range" min="0" step="1" value="0" aria-label="再生位置"><span></span></div><div class="m221controls"><button type="button">停止 Ⅱ</button><button type="button">速度 ×0.5</button><button type="button">最初から</button></div><div class="m235film"><button type="button" aria-label="前の収録フレーム">‹ 1コマ</button><output aria-label="収録コマ番号"><strong></strong><span></span></output><button type="button" aria-label="次の収録フレーム">1コマ ›</button></div><p>収録時のHP・ST・間合いを表示。育成・戦績は変わりません。</p><button type="button" class="primary m221back">結果へ戻る</button>';
    root.querySelector('.m221caption').textContent=data.name+' vs '+data.opponent+' / '+data.method;
    if(data.method==='判定')root.querySelector('.m222title').textContent='最終ラウンドの攻防';
    dlg.replaceChildren(root);dlg.scrollTop=0;
    const f=data.frames,base=f[0].t,total=Math.max(1,f.at(-1).t-base),c=root.querySelector('canvas'),ctx=c.getContext('2d');c.width=f[0].canvas.width;c.height=f[0].canvas.height;
-   const input=root.querySelector('input'),sp=root.querySelectorAll('.m221bar span'),buttons=root.querySelectorAll('.m221controls button');input.max=total;sp[1].textContent=(total/1000).toFixed(1)+'s';
+   const input=root.querySelector('input'),sp=root.querySelectorAll('.m221bar span'),buttons=root.querySelectorAll('.m221controls button');input.step="any";input.max=total;sp[1].textContent=(total/1000).toFixed(1)+'s';
    const q=viewer={root,raf:0,t:0,speed:.5,play:!rm(),last:0,shown:null};stats.opened++;
+   const film=root.querySelector('.m235film'),stepButtons=film.querySelectorAll('button'),counter=film.querySelector('output'),phase=counter.querySelector('strong'),number=counter.querySelector('span');
+   const anchor=Number.isFinite(data.anchor)?data.anchor:null;
    const hud=root.querySelector('.m222hud'),sides=[...hud.querySelectorAll('.m222side')],center=hud.querySelector('.m222center');
-   function draw(){const shot=f.findLast(v=>v.t<=base+q.t)||f[0];if(q.shown!==shot){const a=shot.snapshot222;hud.hidden=!a;if(a){for(let i=0;i<2;i++){sides[i].querySelector('span').textContent='HP '+a.hp[i]+' · ST '+a.st[i];sides[i].querySelector('em').style.width=a.hp[i]+'%';}const sec=Math.max(0,Math.ceil(shot.time));center.querySelector('strong').textContent=shot.round+'R '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');center.querySelector('small').textContent=['遠距離','打撃','接近戦',a.pos===1?'青が上':a.pos===-1?'赤が上':'寝技'][a.range]||'試合';}ctx.clearRect(0,0,c.width,c.height);const k=Math.min(c.width/shot.canvas.width,c.height/shot.canvas.height),w=shot.canvas.width*k,h=shot.canvas.height*k;ctx.fillStyle='#080d16';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(shot.canvas,(c.width-w)/2,(c.height-h)/2,w,h);q.shown=shot;}input.value=q.t;sp[0].textContent=(q.t/1000).toFixed(1)+'s';buttons[0].textContent=q.play?'停止 Ⅱ':'再生 ▶';}
+   function draw(){const shot=f.findLast(v=>v.t-base<=q.t)||f[0];if(q.shown!==shot){const a=shot.snapshot222;hud.hidden=!a;if(a){for(let i=0;i<2;i++){sides[i].querySelector('span').textContent='HP '+a.hp[i]+' · ST '+a.st[i];sides[i].querySelector('em').style.width=a.hp[i]+'%';}const sec=Math.max(0,Math.ceil(shot.time));center.querySelector('strong').textContent=shot.round+'R '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');center.querySelector('small').textContent=['遠距離','打撃','接近戦',a.pos===1?'青が上':a.pos===-1?'赤が上':'寝技'][a.range]||'試合';}ctx.clearRect(0,0,c.width,c.height);const k=Math.min(c.width/shot.canvas.width,c.height/shot.canvas.height),w=shot.canvas.width*k,h=shot.canvas.height*k;ctx.fillStyle='#080d16';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(shot.canvas,(c.width-w)/2,(c.height-h)/2,w,h);q.shown=shot;}const index=f.indexOf(shot);number.textContent=(index+1)+' / '+f.length+' FRAME';const after=anchor!==null&&shot.t>anchor;counter.dataset.after=String(after);phase.textContent=data.method==='判定'?'FINAL ROUND':anchor===null?'FIGHT FILM':after?'決着後':'決着前';stepButtons[0].disabled=index===0;stepButtons[1].disabled=index===f.length-1;input.value=q.t;sp[0].textContent=(q.t/1000).toFixed(1)+'s';buttons[0].textContent=q.play?'停止 Ⅱ':'再生 ▶';}
    function frame(n){q.raf=0;if(viewer!==q||!root.isConnected){if(viewer===q)stop();return;}if(!q.play)return;if(q.last)q.t=Math.min(total,q.t+Math.min(100,n-q.last)*q.speed);q.last=n;if(q.t>=total)q.play=false;draw();if(q.play)q.raf=requestAnimationFrame(frame);}
    function schedule(){q.last=0;if(q.raf)cancelAnimationFrame(q.raf);q.raf=0;if(q.play)q.raf=requestAnimationFrame(frame);draw();}
-   buttons[0].onclick=()=>{if(q.t>=total)q.t=0;q.play=!q.play;schedule();};buttons[1].onclick=()=>{q.speed=q.speed===.5?1:.5;buttons[1].textContent='速度 ×'+q.speed;schedule();};buttons[2].onclick=()=>{q.t=0;schedule();};input.oninput=()=>{q.t=+input.value;q.play=false;schedule();};
+   buttons[0].onclick=()=>{if(q.t>=total)q.t=0;q.play=!q.play;schedule();};buttons[1].onclick=()=>{q.speed=q.speed===.5?.25:q.speed===.25?1:.5;buttons[1].textContent='速度 ×'+q.speed;schedule();};buttons[2].onclick=()=>{q.t=0;schedule();};input.oninput=()=>{q.t=+input.value;q.play=false;schedule();};
+   stepButtons.forEach((button,i)=>button.onclick=()=>{if(viewer!==q||!root.isConnected||button.disabled)return;const index=f.indexOf(q.shown),target=f[index+(i?1:-1)];if(!target)return;q.t=target.t-base;q.play=false;schedule();});
    root.querySelector('.m221back').onclick=()=>{if(viewer!==q)return;stop();dlg.replaceChildren(...old);dlg.scrollTop=scroll;stats.returned++;};schedule();
  }
  function mount(data,practice){const dlg=$('dialog');if(!dlg||bout||!data?.frames?.length)return;const result=practice?dlg.querySelector('.sp122result'):dlg;if(!result)return;const existing=dlg.querySelector('.replayOpen42');if(existing){existing.textContent=data.method==='判定'?'▶ 最終ラウンドの攻防':'▶ 決着の瞬間';existing.onclick=()=>open(data);stats.official++;return;}
@@ -14527,7 +14537,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
  }
  const fin=finish;
  finish=function(r,m){const b=bout,practice=!!window.sparring122?.active(),q=J.highlight221,clip=q?.b===b&&q.frames.length>=5?q.frames.slice():null;
-   const data=clip&&b?{frames:clip,name:s.name,opponent:b.o.name,method:m}:null;
+   const data=clip&&b?{frames:clip,name:s.name,opponent:b.o.name,method:m,anchor:q.anchor}:null;
    const out=fin.apply(this,arguments);
    if(data){if(practice)queueMicrotask(()=>mount(data,true));else mount(data,false);}return out;};
  const close=closeM;closeM=function(){stop();return close.apply(this,arguments);};
