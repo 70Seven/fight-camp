@@ -1,0 +1,103 @@
+name: M238 exact reconstruction
+on:
+  push:
+    branches: [verify/m238-glove-flow]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified release on pinned parent
+        run: |
+          set -euo pipefail
+          git switch --detach 18205c9c8bf3c343b69c7c188701f0261b54474b
+          test "$(git hash-object index.html)" = 6028d9b105d3dfe3d0bd8cf013de1914dbdd1904
+          cat >/tmp/m238.patch <<'PATCH'
+          --- a/index.html
+          +++ b/index.html
+          @@ -12761,6 +12761,8 @@
+           // M237: shape-preserving cubic Hermite with shared interior tangents.
+           // Flat intervals and direction reversals use zero tangent; endpoints ease.
+           const releaseStats237={samples:0,blue:0,red:0,delta:0};
+          +const releaseStats238={frames:0,travel:0,maxOffset:0};
+          +window.ringsideReleaseM238={diagnostics:()=>({...releaseStats238})};
+           function releaseCurve237(times,values,i,t){
+            const h=times[i+1]-times[i];if(!(h>0))return values[i+1];
+            const a=values[i],b=values[i+1],u=C((t-times[i])/h),d=(b-a)/h;
+          @@ -12810,6 +12812,23 @@
+                   };
+                   apply(f,'x',z=>z.x);apply(f,'y',z=>z.y);
+                   for(const key of ['angle','dx','dy','root','headTurn','headDrop'])apply(f.p,key,z=>z.p[key]||0);
+          +        // M238: keep the free glove moving through the intermediate rise keys.
+          +        // The near posting arm, all foot targets and IK hints remain under the
+          +        // original support/contact pipeline until the athlete is fully upright.
+          +        if(f.i===a.i&&t>=.579&&t<=.965){
+          +          const slot=f.p.arms[1];
+          +          for(let axis=0;axis<2;axis++){
+          +            const base=slot.target[axis],goal=sample(z=>z.p.arms[1].target[axis]);
+          +            if(Number.isFinite(goal)){
+          +              const weight=.82*step(t,.579,.672);
+          +              const next=L(base,goal,weight);
+          +              slot.target[axis]=next;
+          +              releaseStats238.travel+=Math.abs(next-base);
+          +              releaseStats238.maxOffset=Math.max(releaseStats238.maxOffset,Math.abs(next-base));
+          +            }
+          +          }
+          +          releaseStats238.frames++;
+          +        }
+                   releaseStats237.samples++;releaseStats237[f.i?'red':'blue']++;
+                   return;
+                 }
+          @@ -12834,16 +12853,18 @@
+            poseAt(a,[[q.releaseAt,win],[.579,kneel],[.672,push],[.764,stand],[.825,straight],[.965,salute],[1,salute]]);
+            tallyM32.riseFrames++;if(t>=.825)tallyM32.celebrationFrames++;
+            if(t>.579&&t<.825)view.support33={i:a.i,t,from:kneel,to:straight};
+          - const bend=.09*Math.sin(step(t,.645,1)*pi);
+          + // M238: pose keys are immutable within the release. Do not move the
+          + // interpolation endpoints on every frame as the recovery lean progresses.
+          + const bendAt=key=>.09*Math.sin(step(key,.645,1)*pi);
+            // M99: release, brace, then sit. Pull the feet toward the hips rather
+            // than extending them into the winner's stance. Keep the same seated
+            // endpoints after the brace so the final pose does not drift back.
+          - const oldSeat=pose(v,far,15,-.317+bend,.37,[[47,719],[439,601]],[[471,704],[618,701]]);
+          + const oldSeat=pose(v,far,15,-.317+bendAt(.555),.37,[[47,719],[439,601]],[[471,704],[618,701]]);
+            const brace=captureActor(def);blendActor(brace,oldSeat,step(.555,q.releaseAt,.677));
+            // M103: a braced, knees-up recovery silhouette. Author explicit knee
+            // bend directions instead of inheriting the submission lock's IK hints.
+          - const seated=pose(v,far+d*6*sc,18,-.15+bend,.29,[[52,720],[400,564]],[[365,704],[475,708]]);
+          - const tired=pose(v,far+d*6*sc,17,.06,.31,[[116,710],[398,548]],[[365,704],[475,708]]);
+          + const seated=pose(v,far+d*6*sc,18,-.15+bendAt(.665),.29,[[52,720],[400,564]],[[365,704],[475,708]]);
+          + const tired=pose(v,far+d*6*sc,17,.06+bendAt(1),.31,[[116,710],[398,548]],[[365,704],[475,708]]);
+            for(const z of [seated,tired]){
+              z.p.legs[0].hint=[320,490];z.p.legs[1].hint=[460,500];
+              z.p.arms[0].hint=[90,577];z.p.arms[1].hint=[421,491];
+          @@ -14271,8 +14292,8 @@
+              return out;
+            };
+            window.identityM169={face,ownFace};
+          - const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M237';
+          - document.title='FIGHT CAMP — Ver.222-M237';
+          + const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M238';
+          + document.title='FIGHT CAMP — Ver.222-M238';
+           })();
+           </script>
+           
+          PATCH
+          git apply /tmp/m238.patch
+          python3 - <<'PY'
+          from pathlib import Path
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M238 GLOVE FLOW — 2026-12-25 JST\nPinned main 18205c9c8bf3c343b69c7c188701f0261b54474b; index 6028d9b105d3dfe3d0bd8cf013de1914dbdd1904 matches mounted M237. Candidate 8893776 bytes; SHA256 be6924f9fdc464f2cfe6d09bf46d78f15b6e993142cea61f7f344b27afdf776e; Git blob 6e758bb0a472544630d3f06282adf9ed588b9471.\nSubmission rise: interpolate free glove target with monotone curve, ramped weight, retaining support arm, foot targets, IK hints and previous contact solvers. Fix recovery pose angles that were changing with playback time rather than fixed key times. 86 embedded image strings unchanged; 168 scripts compile. No gameplay/save changes.\nMobile Chromium set_content, memory localStorage, seeded 4x AUTO: actual M237 registered save loaded at 390x844; ESCAPE KO win 34s; fresh M238 320x568 CONTROL KO win 24s. Retried with other seeds: imported 390 CONTROL submission win 24s, 77 new samples; fresh 320 ESCAPE submission win 27s, 79 new samples; max target-axis offset 13.594 normalized units, not a visual-quality metric. Four natural bouts complete, zero page errors, core career snapshots invariant, result dialogs 654/654 x 364/364 or 514/514 x 304/304. Forced finish calls did not exercise the new pose and are not counted as natural tests. No synchronized comparison, replay operation, natural submission loss, iPhone, persistent storage, official weighing/injury or performance retest.\nV242 absent from mounts and conversation/Library search (v222 only); ver-242 branch search empty. Original bytes/SHA unknown, zero parts, no archive/integration. Pinned helper fetched with matching Git blob SHA, not executed. Pages direct access failed; reconstruct exact candidate on pinned parent with SHA gates; no force.\n \n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8893776
+          test "$(sha256sum index.html | cut -d' ' -f1)" = be6924f9fdc464f2cfe6d09bf46d78f15b6e993142cea61f7f344b27afdf776e
+          test "$(git hash-object index.html)" = 6e758bb0a472544630d3f06282adf9ed588b9471
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M238 GLOVE FLOW'
+          git push origin HEAD:refs/heads/release/m238-glove-flow
