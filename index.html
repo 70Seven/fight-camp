@@ -12174,6 +12174,7 @@ director101.stage=function(ctx,img,w,h,cam){
  // outside its original bounds. Reuse the director's edge-fill path instead
  // of leaving a transparent strip. A genuine wide shot must also retain the
  // same projection as the actors; never force its background above 1x.
+ if(cam.handoff232)return baseStage.call(this,ctx,img,w,h,cam);
  if(cam.mat127){tallyM127.stageFrames++;return baseStage.call(this,ctx,img,w,h,cam);}
  if(cam.zoom<=1.006)return baseStage.call(this,ctx,img,w,h,cam);
  const z=Math.max(1.006,cam.zoom),x=C(cam.tx+cam.shake,w*(1-z)+.25,-.25),y=C(cam.ty,h*(1-z)+.25,-.25);
@@ -13788,6 +13789,41 @@ function standingCamera195(cam,b,fs,w,h,sc,dt,rm,end,tr){
  return {...cam,zoom:z,tx,ty};
 }
 
+// M232: preserve optical continuity when the live camera changes shot family.
+// Blend only the handoff, not the underlying combat/KO choreography. Fit the
+// solved skeleton each frame; if a safe framing cannot be found, use the director.
+const tallyM232={handoffs:0,frames:0,accepted:0,limited:0,before:0,after:0,maxOverflow:0};
+window.ringsideShotM232={diagnostics:()=>({...tallyM232})};
+function shotHandoff232(cam,b,fs,w,h,sc,dt,rm,end,tr){
+ const family=cam.mat127?'mat':tr?'transition':b.range===2?'clinch':b.range===3?'ground':'standing';
+ let q=scene.shot232;
+ if(rm||end||!(dt>0&&dt<=100)||!(sc>0)||!q){scene.shot232=rm||end?null:{family,raw:cam,shown:cam,age:400};return cam;}
+ const metric=(a,z)=>Math.hypot((a.zoom-z.zoom)*Math.min(w,h),a.tx-z.tx,a.ty-z.ty);
+ if(q.family!==family){q.family=family;q.age=0;q.anchor=q.shown;tallyM232.handoffs++;}
+ q.age+=dt;
+ const prior=q.shown,raw=q.raw;q.raw=cam;
+ if(q.age>=360){q.shown=cam;return cam;}
+ const a=step(q.age,0,360),base=q.anchor;
+ const boxes=fs.map(f=>director101.bounds(f,b,sc));
+ const l=Math.min(...boxes.map(x=>x.l)),r=Math.max(...boxes.map(x=>x.r)),t=Math.min(...boxes.map(x=>x.t)),bt=Math.max(...boxes.map(x=>x.b));
+ const mx=Math.max(3,w*.015),my=Math.max(3,h*.015),fit=Math.min((w-2*mx)/Math.max(1,r-l),(h-2*my)/Math.max(1,bt-t));
+ const z=Math.min(fit,L(base.zoom,cam.zoom,a));
+ const shake=cam.shake||0;
+ const x0=mx-l*z-shake,x1=w-mx-r*z-shake,y0=my-t*z,y1=h-my-bt*z;
+ const fallback=()=>{q.shown=cam;tallyM232.limited++;return cam;};
+ if(!Number.isFinite(z+x0+x1+y0+y1)||z<.60||x0>x1||y0>y1)return fallback();
+ // Interpolate optical centres rather than actor coordinates. The hard fit
+ // overrides the easing when an extended limb would otherwise leave frame.
+ const tx=C(L(base.tx,cam.tx,a),x0,x1),ty=C(L(base.ty,cam.ty,a),y0,y1);
+ const next={...cam,zoom:z,tx,ty,handoff232:true};
+ const before=metric(cam,raw),after=metric(next,prior);
+ if(!Number.isFinite(before+after))return fallback();
+ q.shown=next;tallyM232.frames++;tallyM232.before+=before;tallyM232.after+=after;
+ if(after<before)tallyM232.accepted++;
+ tallyM232.maxOverflow=Math.max(tallyM232.maxOverflow,0,-(l*z+tx+shake),r*z+tx+shake-w,-(t*z+ty),bt*z+ty-h);
+ return next;
+}
+
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -13889,7 +13925,8 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  seamFlow68(now,dt);
  const baseCam=matCamera127(finishCamera96(previous.apply(this,arguments),b,fs,w,h,sc,dt,rm),b,fs,w,h,sc,dt,rm,end,tr);
  const cam=standingCamera195(baseCam,b,fs,w,h,sc,dt,rm,end,tr);
- view.cam=cam;return cam;
+ const shown=shotHandoff232(cam,b,fs,w,h,sc,dt,rm,end,tr);
+ view.cam=shown;return shown;
 };
 // M24: keep a coherent actor-depth order during continuous upright exchanges.
 // The visual action list also includes strikes retained through a recoil event.
@@ -14100,8 +14137,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M231';
- document.title='FIGHT CAMP — Ver.222-M231';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M232';
+ document.title='FIGHT CAMP — Ver.222-M232';
 })();
 </script>
 
