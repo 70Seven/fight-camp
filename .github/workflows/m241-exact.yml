@@ -1,0 +1,39 @@
+name: M241 exact reconstruction
+on:
+  push:
+    branches: [verify/m241-clear-corner]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested candidate on pinned parent
+        run: |
+          set -euo pipefail
+          git switch --detach 3fbfbd878255f629c166e55f438e2d4912f50478
+          test "$(git hash-object index.html)" = 431cc9dc8c2e783844df9d1c8b39d377820b85c2
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["window.official44=function(c,b,w,h,sc,ct){let end=","window.official44=function(c,b,w,h,sc,ct,retreat241=0){let end="],["window.broadcast170?.official(c,x,y,size,t,mode,side)","window.broadcast170?.official(c,x,y,size,t,mode,side,retreat241)"],["const official=window.official44;\nwindow.official44=function(ctx,b,w,h,sc,t){","// M241: a late, depth-axis retreat for KO as well as submission. Preserve\n// the stopping gesture and camera, then clear the downed athlete's silhouette.\nconst referee241={koFrames:0,submissionFrames:0,maxDepth:0,maxProgress:0};\nwindow.refereeMotionM241={diagnostics:()=>({...referee241})};\nconst official=window.official44;\nwindow.official44=function(ctx,b,w,h,sc,t){"],["const q=view.pair,retreat=q?.stop?step(q.t,.48,.83):0;\n // Retreat along the depth axis, staying behind the fighters and retaining the stop gesture.\n if(retreat){const dy=h*.135*retreat;ctx.translate(0,-dy);tallyM96.refFrames++;tallyM96.maxRefRetreat=Math.max(tallyM96.maxRefRetreat,dy);}\n official(ctx,b,w,h,sc*(.84+.16*u)*(1-.13*retreat),t);ctx.restore()","const q=view.pair,ko=b.cine39.m==='KO/TKO',retreat=q?.stop?step(q.t,.48,.83):ko?step(t,.55,.94):0;\n // The KO retreat begins only after the referee has signalled the stoppage.\n // Submission retains its earlier paired clock. Both use the same gait cue.\n const depth=ko?.155:.135;\n if(retreat){const dy=h*depth*retreat;ctx.translate(0,-dy);tallyM96.refFrames++;tallyM96.maxRefRetreat=Math.max(tallyM96.maxRefRetreat,dy);\n   referee241[ko?'koFrames':'submissionFrames']++;referee241.maxDepth=Math.max(referee241.maxDepth,dy/h);referee241.maxProgress=Math.max(referee241.maxProgress,retreat);}\n official(ctx,b,w,h,sc*(.84+.16*u)*(1-(ko?.16:.13)*retreat),t,retreat);ctx.restore()"],["function official(c,x,y,scale,t,mode,side){\n   if(!refImage.complete","function official(c,x,y,scale,t,mode,side,retreat241=0){\n   if(!refImage.complete"],["const check=stopping?u(.5,.84):0,decision=mode==='decision',move=stopping?u(.13,.49):0;\n   const step=Math.sin(move*2*Math.PI),lean=side*check*-.082;","const back=stopping?Math.max(0,Math.min(1,retreat241)):0;\n   const check=stopping?u(.5,.84)*(1-.85*back):0,decision=mode==='decision',move=stopping?u(.13,.49):0;\n   // Alternate the shoe lift during the backward walk rather than sliding\n   // a frozen referee. At both endpoints the two soles return to the mat.\n   const step=Math.sin(move*2*Math.PI)*(1-back)+.82*Math.sin(back*2*Math.PI),lean=side*check*-.082;"],["center.querySelector('small').textContent=['遠距離','打撃','接近戦',a.pos===1?'青が上':a.pos===-1?'赤が上':'寝技'][a.range]||'試合';","center.querySelector('small').textContent=anchor!==null&&shot.t>anchor&&data.method!=='判定'?(data.method==='一本'?'一本決着':'KO/TKO 決着'):['遠距離','打撃','接近戦',a.pos===1?'青が上':a.pos===-1?'赤が上':'寝技'][a.range]||'試合';"],["logo.textContent='222 M240'","logo.textContent='222 M241'"],["document.title='FIGHT CAMP — Ver.222-M240'","document.title='FIGHT CAMP — Ver.222-M241'"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md')
+          c.write_bytes(json.loads(r'''"# M241 CLEAR CORNER — 2026-12-25 JST\nPinned main 3fbfbd878255f629c166e55f438e2d4912f50478; mounted M240 index blob 431cc9dc8c2e783844df9d1c8b39d377820b85c2 matches remote. Candidate 8896061 bytes; SHA256 38788dd4be8e2325c041e8f4a00a018b779666fac40f8c4c5d5f6cf92c596777; blob 6123f18cc975aed80d3ad69bcb5fa82c0ed86c15.\nAfter KO stoppage, referee retreats along depth axis with alternate foot lift and perspective scale; submission retains prior retreat clock with shared gait and straightening. Result replay displays the actual finish method rather than obsolete range after the anchor. No changes to fighter poses, combat/AI, assets or save schema. All 86 embedded images unchanged; 168 scripts compiled.\nMobile Chromium set_content, memory localStorage, real registration and sparring menu, seeded natural 4x AUTO: 390x844 CONTROL (M240 save imported) submission victory 24s, 50/50 replay frames, 125 retreat frames; 320x568 ESCAPE submission victory 19s, 50/50 replay frames, 131 retreat frames; 390x844 OPEN KO/TKO victory 25s, 42/42 replay frames, 72 retreat frames. Full retreat depth .135 or .155 of arena height. Zero page errors, core career invariant, replays seeked to end with correct method and returned; dimensions 681/681 x 364/364 or 476/476 x 304/304. KO final screenshot shows referee farther behind the downed athlete; no synchronized before/after comparison, fighter collision metric or native iPhone test. No official weigh-in/injury, native storage, normal-speed broadcast or performance retest.\nV242 absent from mounts; conversation/Library search found only v222; archive/transfer branch searches empty. Original bytes/SHA unknown, zero parts, no archive/integration. Pinned transfer helper retrieved by matching Git blob, not executed. README and CHANGELOG checked; AGENTS/HANDOVER missing. Pages URL inaccessible via web. Reconstruct only verified candidate, hash gates and non-force update.\n \n"''').encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8896061
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 38788dd4be8e2325c041e8f4a00a018b779666fac40f8c4c5d5f6cf92c596777
+          test "$(git hash-object index.html)" = 6123f18cc975aed80d3ad69bcb5fa82c0ed86c15
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M241 CLEAR CORNER'
+          git push origin HEAD:refs/heads/release/m241-clear-corner
