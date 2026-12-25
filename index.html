@@ -8879,6 +8879,10 @@ function transferM200(q,t,b){
  return [dx,dy,lean,turn];
 }
 window.ringsideTransferM200={diagnostics:()=>({...tallyM200,byKind:{...tallyM200.byKind}})};
+// M228: restore a two-handed guard during the kick landing, not at the next idle frame.
+// The near glove returns before the counterbalancing arm; impact and leg IK are unchanged.
+const kickGuard228={frames:0,low:0,high:0,peak:0};
+window.kickGuardM228={diagnostics:()=>({...kickGuard228})};
 function prepareBody7(a,q,t,b,sc,receiver){
  const {p,load,hip,shoulder,returning}=t,{k,leggy,knee,low,high,style:c}=q;
  const r=a.p,counter=k==='counter',jab=k==='jab';
@@ -8963,6 +8967,18 @@ function prepareBody7(a,q,t,b,sc,receiver){
    const sweep=gate(p,.143,t.t+.012,t.until+.037,.894);
    arm(r,0,shift(n,38+10*sweep,-3-19*sweep),engage);
    arm(r,1,shift(n,126+44*sweep,10+(high?59:92)*sweep),engage);
+   if(!knee&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2){
+     const start=Math.max(t.until+.045,t.t+.12),end=.97;
+     if(end-start>.20){
+       const near=gate(p,start,start+.095,.82,end),far=gate(p,start+.055,start+.155,.86,end);
+       if(near>0||far>0){
+         arm(r,0,shift(n,27,-18),.78*near);
+         arm(r,1,shift(n,99,-7),.76*far);
+         kickGuard228.frames++;kickGuard228[high?'high':'low']++;
+         kickGuard228.peak=Math.max(kickGuard228.peak,near,far);
+       }
+     }
+   }
  }else{
    arm(r,cover,shift(n,cover?102-32*shoulder:32,cover?7-24*shoulder:-14),engage);
    const ready=shift(n,jab?117:36,jab?7:0);
@@ -14005,8 +14021,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M227';
- document.title='FIGHT CAMP — Ver.222-M227';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M228';
+ document.title='FIGHT CAMP — Ver.222-M228';
 })();
 </script>
 
