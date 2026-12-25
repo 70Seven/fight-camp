@@ -9114,6 +9114,20 @@ function punchAccent198(a,q,t,b,curve){
  return [dx,dy];
 }
 window.ringsidePunchM198={diagnostics:()=>({...tallyM198,byIdentity:[...tallyM198.byIdentity],byTactic:[...tallyM198.byTactic]})};
+// M243: the last part of a solo straight/hand strike returns to the moving
+// guard through a compact lane, rather than carrying the old world contact
+// or the minimum shoulder reach into the first idle frame.
+const return243={frames:0,settled:0,blue:0,red:0,maxOffset:0};
+function returnHand243(z,rest,o,p,until,jab){
+ const begin=until+.045,end=.97;
+ if(![...z,...rest,...o,p,until].every(Number.isFinite)||end-begin<.14||p<=begin)return z;
+ const u=C((p-begin)/(end-begin));
+ const settle=ease242(u),arc=16*u*u*(1-u)*(1-u);
+ // Compact elbow-side return; both offsets and their velocities vanish at the ends.
+ const reach=C((z[0]-o[0])/125),dip=(jab?5:9)*arc*reach;
+ return [L(z[0],rest[0],settle)-dip*.65,L(z[1],rest[1],settle)+dip];
+}
+window.ringsideReturnM243={diagnostics:()=>({...return243}),sample:returnHand243};
 function strike7(a,v,q,t,b,sc){
  if(q.feint)return;
  const r=a.p,{high,knee,leggy,hand}=q,{extension:ext,hip,p}=t;
@@ -9123,7 +9137,7 @@ function strike7(a,v,q,t,b,sc){
    target[0]=Math.min(target[0],edge-28);
  }
  if(!leggy){
-   const o=sh(r,hand),jab=q.k==='jab';
+   const o=sh(r,hand),jab=q.k==='jab',rest243=r.arms[hand].target.slice();
    // M175: after the protected impact, retract through a compact guard lane
    // in the current shoulder frame. The glove follows the returning torso
    // instead of lingering at the old contact mark. Fade into the live guard.
@@ -9137,7 +9151,13 @@ function strike7(a,v,q,t,b,sc){
    const accent198=punchAccent198(a,q,t,b,curve);
    z[0]=Math.max(z[0]+accent198[0],o[0]+18);z[1]+=accent198[1];
    const bone178=localBones[0][hand];
-   arm(r,hand,reach178(o,z,bone178.l+bone178.r,p,t.t,t.until,jab));
+   let target243=reach178(o,z,bone178.l+bone178.r,p,t.t,t.until,jab);
+   if(!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2&&!q.avoid&&!q.blocked&&['jab','punch','counter'].includes(q.k)){
+     const next243=returnHand243(target243,rest243,o,p,t.until,jab),delta243=D(next243,target243);
+     if(delta243>.001){return243.frames++;return243[a.i?'red':'blue']++;return243.maxOffset=Math.max(return243.maxOffset,delta243);if(p>=.97) return243.settled++;}
+     target243=next243;
+   }
+   arm(r,hand,target243);
  }else{
    const o=rot(r,R.th[1]),l=localBones[1][1],from=r.legs[1].target,
     lift=gate(p,.108,t.t-.122,t.until+.051,.849),
@@ -14328,8 +14348,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M242';
- document.title='FIGHT CAMP — Ver.222-M242';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M243';
+ document.title='FIGHT CAMP — Ver.222-M243';
 })();
 </script>
 
