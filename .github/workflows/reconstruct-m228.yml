@@ -1,0 +1,39 @@
+name: M228 exact reconstruction
+on:
+  push:
+    branches: ['verify/m228-kick-guard']
+    paths: ['.github/workflows/reconstruct-m228.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified release from pinned parent
+        shell: bash
+        run: |
+          set -euo pipefail
+          git switch --detach dc2be9d69003f19359d857cf489534add38f0516
+          test "$(git hash-object index.html)" = 46cb7fe2ff92a113ee53f09e2c16d3ed687b4af1
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('index.html');s=p.read_bytes().decode('utf-8')
+          for a,b in json.loads("[[\"function prepareBody7(a,q,t,b,sc,receiver){\",\"// M228: restore a two-handed guard during the kick landing, not at the next idle frame.\\n// The near glove returns before the counterbalancing arm; impact and leg IK are unchanged.\\nconst kickGuard228={frames:0,low:0,high:0,peak:0};\\nwindow.kickGuardM228={diagnostics:()=>({...kickGuard228})};\\nfunction prepareBody7(a,q,t,b,sc,receiver){\"],[\"   arm(r,1,shift(n,126+44*sweep,10+(high?59:92)*sweep),engage);\",\"   arm(r,1,shift(n,126+44*sweep,10+(high?59:92)*sweep),engage);\\n   if(!knee&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2){\\n     const start=Math.max(t.until+.045,t.t+.12),end=.97;\\n     if(end-start>.20){\\n       const near=gate(p,start,start+.095,.82,end),far=gate(p,start+.055,start+.155,.86,end);\\n       if(near>0||far>0){\\n         arm(r,0,shift(n,27,-18),.78*near);\\n         arm(r,1,shift(n,99,-7),.76*far);\\n         kickGuard228.frames++;kickGuard228[high?'high':'low']++;\\n         kickGuard228.peak=Math.max(kickGuard228.peak,near,far);\\n       }\\n     }\\n   }\"],[\"logo.textContent='222 M227'\",\"logo.textContent='222 M228'\"],[\"document.title='FIGHT CAMP — Ver.222-M227'\",\"document.title='FIGHT CAMP — Ver.222-M228'\"]]"):
+           assert s.count(a)==1,(a[:80],s.count(a))
+           s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M228 KICK GUARD — 2026-12-25 JST\nPinned main dc2be9d69003f19359d857cf489534add38f0516; index 46cb7fe2ff92a113ee53f09e2c16d3ed687b4af1 matches mounted M227. Candidate 8872893 bytes; SHA256 3559652db361d705368ac009e1386e7e6ca68633858a21f180356a0483e795a8; Git blob 4d3a0877000d72e188a8b5bb142e8b952c8299c3.\nPost-contact standing low/high kick: near glove returns first, other glove follows, fade back into existing live guard. No leg target, damage, timing, save schema or asset changes. Excludes knee, reduced motion, transition, finish, simultaneous and clinch/ground. 168 scripts compile, embedded assets identical.\nChromium mobile set_content with memory localStorage, fresh careers and actual sparring menu. Taught high kick via fixture; stopped clock, range 0 and controlled RNG, legal player high kick dealt 25.5 at 390x844, 16 guard render calls, peak 1; resumed 4x AUTO KO win 19s. 320x568 legal low kick dealt 8.5, 14 calls peak 1; resumed AUTO KO win 22s. Both preserved name/eight stats/week/funds/WLD/injury; dialog 654/654 and 514/514, no page errors. Further low/high guard calls during resumed auto. Static high-kick screenshot inspected; no synchronized A/B or ground overlap fix claimed. Native storage, old save, iPhone, injury, official weigh-in and replay not re-tested.\nV242 not mounted, title search found v222 only, ver-242 branch search empty; original size/SHA unknown, 0 parts, no archive/integration. Pinned helper retrieved but not executed. Main changelog read. Direct large blob transfer failed HTTP2; exact reconstruction on pinned parent. Pages URL inaccessible.\n\n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8872893
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 3559652db361d705368ac009e1386e7e6ca68633858a21f180356a0483e795a8
+          test "$(git hash-object index.html)" = 4d3a0877000d72e188a8b5bb142e8b952c8299c3
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M228 KICK GUARD'
+          git push origin HEAD:refs/heads/release/m228-kick-guard
