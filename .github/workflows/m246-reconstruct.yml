@@ -1,0 +1,39 @@
+name: M246 exact reconstruction
+on:
+  push:
+    branches: [verify/m246-low-landing]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested candidate
+        run: |
+          set -euo pipefail
+          git switch --detach dbd83184356418348d2dcce66d21eae3e66198f6
+          test "$(git hash-object index.html)" = 4f14c7c5957b85ae593d5f7a88c0c82272899a1c
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["// M198: distinct hand-strike arcs in shoulder-local coordinates. Solo","// M246: low-kick recovery shares a continuous ankle/toe landing clock.\n// Fold only the airborne ankle, and do not disturb the planted support leg.\nconst landing246={frames:0,blue:0,red:0,foldFrames:0,settled:0,maxFold:0};\nfunction lowRecovery246(p,until){\n const start=Math.max(.76,until+.09),end=.96;\n if(!Number.isFinite(p)||!Number.isFinite(until)||end-start<.08)return null;\n const u=C((p-start)/(end-start));\n return {weight:ease242(u),fold:arc242(u)};\n}\nfunction lowAnkle246(o,foot,from,phase,length){\n const z=P(foot,from,phase.weight),d=D(o,z);\n // Only fold while visibly airborne; no backward drag on a grounded ankle.\n const air=C((from[1]-z[1]-9)/65);\n const amount=Math.min(length*.045,Math.max(0,d-length*.73))*phase.fold*air;\n return {foot:amount>0&&d>0?P(z,o,amount/d):z,amount};\n}\nwindow.ringsideLowLandingM246={sample:lowRecovery246,diagnostics:()=>({...landing246})};\n// M198: distinct hand-strike arcs in shoulder-local coordinates. Solo"],["   if(q.low&&!view.rm&&!view.tr&&!view.end&&b.range<2){\n     const w=lowLanding184(p,t.until);\n     if(w>0){foot=P(foot,from,w);tallyM184.frames++;if(w===1)tallyM184.settled++;}\n   }\n   leg(r,1,foot);\n   r.toeM1=(knee?.49:1.42)*ext+.24*lift*(1-ext);","   let settle246=0;\n   if(q.low&&!view.rm&&!view.tr&&!view.end&&b.range<2){\n     const w=lowLanding184(p,t.until);\n     if(w>0){\n       const phase=!view.duel21?lowRecovery246(p,t.until):null;\n       if(phase){\n         const result=lowAnkle246(o,foot,from,phase,l.l+l.r);\n         foot=result.foot;settle246=phase.weight;\n         landing246.frames++;landing246[a.i?'red':'blue']++;\n         if(result.amount>0){landing246.foldFrames++;landing246.maxFold=Math.max(landing246.maxFold,result.amount);}\n         if(phase.weight===1)landing246.settled++;\n       }else foot=P(foot,from,w);\n       tallyM184.frames++;if(w===1)tallyM184.settled++;\n     }\n   }\n   leg(r,1,foot);\n   r.toeM1=((knee?.49:1.42)*ext+.24*lift*(1-ext))*(1-settle246);"],["logo.textContent='222 M245'","logo.textContent='222 M246'"],["document.title='FIGHT CAMP — Ver.222-M245'","document.title='FIGHT CAMP — Ver.222-M246'"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md')
+          c.write_bytes(json.loads(r'''"# M246 LOW LANDING — 2026-12-26 JST\nPinned main dbd83184356418348d2dcce66d21eae3e66198f6; remote index 4f14c7c5957b85ae593d5f7a88c0c82272899a1c matches mounted M245. Candidate 8902427 bytes; SHA256 04a2411b02680cac0ae0d5852ee5967bead8f29f2f80ce3dd323f1a14520f2b2; Git blob 1de3d20c539fafd9c05a484fa4f2a26a5e350f25.\nLow kick recovery: shared quintic ankle/toe landing clock with bounded airborne-only radial tuck, exact live gait endpoint; solo standing only, preserve existing protected contact, support leg, duel and reduced-motion fallback. All 86 embedded image strings unchanged; 168 scripts compile; no gameplay or save schema changes.\nChromium set_content with seeded RNG and memory localStorage: M245 registered save imported 390x844 OPEN natural 4x AUTO KO/TKO victory 17s, four blue samples (two settled); fresh 320x568 ESCAPE submission victory 18s, no new samples. Both no page errors, core career snapshot invariant; result dialogs 344/344 x 634/634 and 284/284 x 494/494. Scalar 1001 samples each viewport finite/monotone and exact endpoints, invalid/short windows rejected. Separate stopped-clock legal low kick at range 0, controlled RNG: ST100->90, enemy HP100->91.5, nine blue samples, one tuck sample (0.00291 normalized units), no page errors. Tuck effect tiny in fixture, no demonstrated perceptual improvement. Harness retries after file navigation blocked and incorrect injection/DOM locator; completed tests only counted. Red-side motion, full video comparison, native storage, iPhone, official weighing/injury, performance and replay not tested.\nSeparate V242 not mounted; conversation/Library title search returned only V222, matching branches empty. Original byte count/SHA unknown, zero parts, not archived/integrated. Pinned helper retrieved with matching Git blob but not executed or independently SHA256 verified. README/CHANGELOG checked; AGENTS/HANDOVER/ROADMAP absent. Pages direct access failed. Reconstruct exact verified candidate on pinned parent, non-force main update only.\n\n"''').encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8902427
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 04a2411b02680cac0ae0d5852ee5967bead8f29f2f80ce3dd323f1a14520f2b2
+          test "$(git hash-object index.html)" = 1de3d20c539fafd9c05a484fa4f2a26a5e350f25
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M246 LOW LANDING'
+          git push origin HEAD:refs/heads/release/m246-low-landing
