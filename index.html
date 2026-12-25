@@ -12340,7 +12340,7 @@ director101.stage=function(ctx,img,w,h,cam){
  // outside its original bounds. Reuse the director's edge-fill path instead
  // of leaving a transparent strip. A genuine wide shot must also retain the
  // same projection as the actors; never force its background above 1x.
- if(cam.handoff232||cam.matFrame233)return baseStage.call(this,ctx,img,w,h,cam);
+ if(cam.handoff232||cam.matFrame233||cam.stabilized249)return baseStage.call(this,ctx,img,w,h,cam);
  if(cam.mat127){tallyM127.stageFrames++;return baseStage.call(this,ctx,img,w,h,cam);}
  if(cam.zoom<=1.006)return baseStage.call(this,ctx,img,w,h,cam);
  const z=Math.max(1.006,cam.zoom),x=C(cam.tx+cam.shake,w*(1-z)+.25,-.25),y=C(cam.ty,h*(1-z)+.25,-.25);
@@ -14125,6 +14125,55 @@ function shotHandoff232(cam,b,fs,w,h,sc,dt,rm,end,tr){
  return next;
 }
 
+// M249: stabilized live two-shot. Track the final solved bodies, not action
+// labels. Hold a little zoom reserve after an extended limb forces a wide shot.
+// Never delay a safety zoom-out; transitions and finish choreography own their camera.
+const tallyM249={samples:0,holds:0,limited:0,bypassed:0,rawTravel:0,shownTravel:0,maxOverflow:0,maxNewOverflow:0};
+window.ringsideStabilizerM249={diagnostics:()=>({...tallyM249})};
+function stabilize249(cam,b,fs,w,h,sc,dt,rm,end,tr){
+ const family=cam.mat127?'mat':b.range===3?'ground':b.range===2?'clinch':'stand';
+ const prior=scene.stabilizer249;
+ const reset=()=>{scene.stabilizer249={family,raw:cam,shown:cam,hold:0};return cam;};
+ if(rm||end||tr||cam.handoff232||!(dt>0&&dt<=100)||!(sc>0)){scene.stabilizer249=null;tallyM249.bypassed++;return cam;}
+ if(!prior||prior.family!==family)return reset();
+ const boxes=fs.map(f=>director101.bounds(f,b,sc));
+ const l=Math.min(...boxes.map(q=>q.l)),r=Math.max(...boxes.map(q=>q.r)),t=Math.min(...boxes.map(q=>q.t)),bt=Math.max(...boxes.map(q=>q.b));
+ const mx=Math.max(3,w*.015),my=Math.max(3,h*.015),shake=cam.shake||0;
+ const fit=Math.min((w-2*mx)/Math.max(1,r-l),(h-2*my)/Math.max(1,bt-t));
+ if(!Number.isFinite(fit)||fit<.60)return reset();
+ const old=prior.shown,raw=prior.raw;
+ let hold=Math.max(0,prior.hold-dt);
+ if(cam.zoom<old.zoom-.008||fit<old.zoom-.008)hold=180;
+ let z=Math.min(fit,cam.zoom,hold?old.zoom:L(old.zoom,cam.zoom,1-Math.exp(-dt/230)));
+ // Do not invent a wide shot when the source was already inside the stage.
+ if(cam.zoom>=1&&fit>=1)z=Math.max(1,z);
+ const axis=(lo,hi,span,margin,s,oldPos,rawPos)=>{
+   let a=margin-lo*z-s,b=span-margin-hi*z-s;
+   if(a>b)return null;
+   // Prefer no new exposed background edge when the source used full coverage.
+   const minStage=span*(1-z)-s,maxStage=-s;
+   if(z>=1&&rawPos+s>=span*(1-cam.zoom)-.5&&rawPos+s<=.5&&Math.max(a,minStage)<=Math.min(b,maxStage)){
+     a=Math.max(a,minStage);b=Math.min(b,maxStage);
+   }
+   const delta=rawPos-oldPos,dead=span*.005;
+   const desired=Math.abs(delta)<=dead?oldPos:rawPos-Math.sign(delta)*dead;
+   return C(L(oldPos,desired,1-Math.exp(-dt/125)),a,b);
+ };
+ // Match the source camera's optical centre at the adjusted zoom.
+ const tx=axis(l,r,w,mx,shake,old.tx,cam.tx+(w*.5-cam.tx)*(1-z/cam.zoom));
+ const ty=axis(t,bt,h,my,0,old.ty,cam.ty+(h*.516-cam.ty)*(1-z/cam.zoom));
+ if(tx===null||ty===null||!Number.isFinite(z+tx+ty))return reset();
+ const next={...cam,zoom:z,tx,ty,stabilized249:true};
+ const overflow=q=>Math.max(0,-(l*q.zoom+q.tx+shake),r*q.zoom+q.tx+shake-w,-(t*q.zoom+q.ty),bt*q.zoom+q.ty-h);
+ const before=overflow(cam),after=overflow(next);
+ if(after>before+.05)return reset();
+ const travel=(a,b)=>Math.hypot((a.zoom-b.zoom)*Math.min(w,h),a.tx-b.tx,a.ty-b.ty);
+ tallyM249.samples++;if(hold)tallyM249.holds++;if(z<cam.zoom-.001)tallyM249.limited++;
+ tallyM249.rawTravel+=travel(raw,cam);tallyM249.shownTravel+=travel(old,next);
+ tallyM249.maxOverflow=Math.max(tallyM249.maxOverflow,after);tallyM249.maxNewOverflow=Math.max(tallyM249.maxNewOverflow,after-before);
+ scene.stabilizer249={family,raw:cam,shown:next,hold};return next;
+}
+
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -14229,7 +14278,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const baseCam=matCamera127(finishCamera96(previous.apply(this,arguments),b,fs,w,h,sc,dt,rm),b,fs,w,h,sc,dt,rm,end,tr);
  const cam=standingCamera195(baseCam,b,fs,w,h,sc,dt,rm,end,tr);
  const framed=matFrame233(cam,b,fs,w,h,sc,dt,rm,end,tr);
- const shown=shotHandoff232(framed,b,fs,w,h,sc,dt,rm,end,tr);
+ const shown=stabilize249(shotHandoff232(framed,b,fs,w,h,sc,dt,rm,end,tr),b,fs,w,h,sc,dt,rm,end,tr);
  view.cam=shown;return shown;
 };
 // M24: keep a coherent actor-depth order during continuous upright exchanges.
@@ -14441,8 +14490,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M248';
- document.title='FIGHT CAMP — Ver.222-M248';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M249';
+ document.title='FIGHT CAMP — Ver.222-M249';
 })();
 </script>
 
