@@ -8428,7 +8428,10 @@ const styles7={ // apex lean, shoulder advance, hip height, chamber, dwell in ms
 };
 const cycle7=(v,start,end)=>Math.sin(pi*C((v-start)/(end-start)))**2;
 const phase7=(a,now)=>C((now-a.t)/a.d);
-const restFoot7=(j,r)=>[j?(r===2?285:341):123,j?695:701];
+// M250: the front foot in punching range stays under the lead knee,
+// rather than reaching into the other corner. The same authored stance
+// drives initialization, step destinations, recovery and finishing poses.
+const restFoot7=(j,r)=>[j?(r===2?285:r===1?305:341):123,j?695:701];
 function prepareExchange(b,i,act){
  let q=entry.get(act);
  if(q&&q.scene===scene)return q;
@@ -14490,8 +14493,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M249';
- document.title='FIGHT CAMP — Ver.222-M249';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M250';
+ document.title='FIGHT CAMP — Ver.222-M250';
 })();
 </script>
 
