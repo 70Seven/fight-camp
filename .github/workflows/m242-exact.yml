@@ -1,0 +1,39 @@
+name: M242 exact reconstruction
+on:
+  push:
+    branches: [verify/m242-support-step]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate on pinned parent
+        run: |
+          set -euo pipefail
+          git switch --detach 010ac7d2ec3bf84f05d4aca69beabbbd769e202b
+          test "$(git hash-object index.html)" = 6123f18cc975aed80d3ad69bcb5fa82c0ed86c15
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["function travel7(fs,b,sc,now,live,target){","// M242: synchronize free footwork with a smooth acceleration/deceleration\n// profile and the actual support ankle. Reframes, carries and strikes keep\n// their established contact tracks.\nconst gait242={swingFrames:0,loadFrames:0,blue:0,red:0,maxLiftDelta:0,maxLoad:0};\nfunction ease242(u){u=C(u);return u*u*u*(10+u*(-15+6*u));}\nfunction arc242(u){u=C(u);return 64*(u*(1-u))**3;}\nwindow.ringsideStepM242={diagnostics:()=>({...gait242}),ease:ease242,arc:arc242};\nfunction travel7(fs,b,sc,now,live,target){"],["const u=behind?C((phase-.115)/.885):phase,progress=step(u,.065,.915);","const u=behind?C((phase-.115)/.885):phase,free=!!mv?.gait?.[i],\n   progress=free?L(step(u,.065,.915),ease242((u-.065)/.85),.45):step(u,.065,.915);"],["const normal=baseLift*lift197(speed,gait);","const arc=free?L(Math.sin(pi*speed)**2,arc242(speed),.65):Math.sin(pi*speed)**2;\n     const normal=arc*(first?30:22)*C(footDistance/34,0,1)*lift197(speed,gait);\n     if(free&&speed>0&&speed<1&&footDistance>.25){gait242.swingFrames++;gait242.maxLiftDelta=Math.max(gait242.maxLiftDelta,Math.abs(normal-baseLift*lift197(speed,gait)));}"],["return L(from,destination,S(swing197(speed,mv?.gait?.[i])));","const phaseFoot=swing197(speed,mv?.gait?.[i]);\n     return L(from,destination,free?L(S(phaseFoot),ease242(phaseFoot),.45):S(phaseFoot));"],["f.x=x;f.walk7={u,adv,lift,stride,feet:","f.x=x;f.walk7={u,adv,lift,stride,free,feet:"],["p.root=0;p.plantM1=1;p.turnM1=-7*probe+5*sway;p.toeM1=0;","// A lifted foot cannot carry the torso. Lean toward the planted foot\n // before solving legs; the normal guard then follows the shifted neck.\n if(m.free&&!near&&!view.rm&&!view.tr&&!view.end&&live.every(a=>!a||a.k==='step')){\n   const swing=m.lift[0]>m.lift[1]?0:1,load=C((m.lift[swing]-m.lift[1-swing])/30);\n   const shiftX=C((m.feet[1-swing][0]-256)*.10,-10,10)*load;\n   p.dx+=shiftX;p.dy+=3*load;p.angle-=shiftX*.002;p.headTurn+=shiftX*.0013;\n   if(load>.001){gait242.loadFrames++;gait242[i?'red':'blue']++;gait242.maxLoad=Math.max(gait242.maxLoad,Math.abs(shiftX));}\n }\n p.root=0;p.plantM1=1;p.turnM1=-7*probe+5*sway;p.toeM1=0;"],["logo.textContent='222 M241'","logo.textContent='222 M242'"],["document.title='FIGHT CAMP — Ver.222-M241'","document.title='FIGHT CAMP — Ver.222-M242'"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md')
+          c.write_bytes(json.loads(r'''"# M242 SUPPORT STEP — 2026-12-26 JST\nPinned main 010ac7d2ec3bf84f05d4aca69beabbbd769e202b; index blob 6123f18cc975aed80d3ad69bcb5fa82c0ed86c15 matches mounted M241. Candidate 8897547 bytes; SHA256 6e74731906157d870207690a352fb8a0a5fac5798f4a7d4fe9fff8813383ff58; blob 6d1ad57e3215984acf66e693c7855a2b78a34ae0.\nFree standing gait: blend quintic horizontal easing and a sixth-degree lift arc with existing curves; shift pelvis, torso and guard toward supporting ankle in non-striking free footwork. Protected contact tracks, range changes and carried feet, saves, combat and embedded art unchanged. All 86 embedded image strings identical; 168 scripts compile. 1001 curve points tested in Chromium, endpoints and monotonicity/symmetry passed.\nMobile Chromium set_content with memory localStorage, fresh registered careers, natural 4x AUTO: 390x844 OPEN KO victory 25s, 25 swing samples and no load samples; 320x568 ESCAPE submission victory 19s, no new gait activation. Additional 390 OPEN controlled fixture: stopped sim clock, placed cage pressure -70, legal circle with controlled RNG, 18 swing samples and 17 support load samples (blue 8, red 9); resumed 4x AUTO and finished KO victory 29s, 35 total swing samples. All three core career snapshots unchanged, zero page errors, result dialog 654/654 x 364/364 or 514/514 x 304/304. Replays seeked to final and returned (41,51,43 frames). Static gait screenshot inspected; no full-motion A/B or whole-body collision metric. Prior save import, native storage, iPhone, official weigh-in/injury and rendering performance not retested.\nV242 original not mounted; conversation/Library title search returned v222 only, ver-242 branches empty. Original bytes/SHA unknown, zero parts, no archive/integration. Pinned transfer helper fetched by matching Git blob, not executed. README and changelog read, AGENTS/HANDOVER missing. Public Pages direct lookup inaccessible. Exact reconstruction on pinned parent and non-force update only.\n\n"''').encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8897547
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 6e74731906157d870207690a352fb8a0a5fac5798f4a7d4fe9fff8813383ff58
+          test "$(git hash-object index.html)" = 6d1ad57e3215984acf66e693c7855a2b78a34ae0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M242 SUPPORT STEP'
+          git push origin HEAD:refs/heads/release/m242-support-step
