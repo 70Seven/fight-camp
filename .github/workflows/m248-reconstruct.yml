@@ -1,0 +1,39 @@
+name: M248 exact reconstruction
+on:
+  push:
+    branches: [verify/m248-ringside-display]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested candidate
+        run: |
+          set -euo pipefail
+          git switch --detach f3f999c906da26066974fea7cb67a21addea64a3
+          test "$(git hash-object index.html)" = b73bc6aa73f238203803c838ccbf64d22efe65b6
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["222 M247","222 M248"],["Ver.222-M247","Ver.222-M248"],["height:clamp(172px,min(86vw,calc(100dvh - 276px)),449px)!important","height:clamp(172px,min(110vw,calc(100dvh - 276px)),480px)!important"],["height:min(78vw,calc(100dvh - 238px))!important","height:min(96vw,calc(100dvh - 238px))!important"],[".tvTrack.st170{height:3px}","/* M248: delayed damage trail, independent of the authoritative HP bar. */\n.tvTrack.hp170{position:relative;height:9px}\n.tvTrack.hp170 i{position:absolute;inset:0}\n.tvTrack.hp170 .hpTrail248{background:#ffcf7d;opacity:.92;transition:transform .55s cubic-bezier(.2,.6,.35,1) .18s}\n.tvTrack.hp170 .hpLive248{z-index:1;transition:transform .12s ease-out}\n@media(prefers-reduced-motion:reduce){.tvTrack.hp170 i{transition:none}}\n.tvTrack.st170{height:3px}"],["   const hp=fill('hp170'),st=fill('st170'),value=element('div','tvValue',info);\n   return {hp,st,value};","   const hpTrack=element('div','tvTrack hp170',info),trail=element('i','hpTrail248',hpTrack),hp=element('i','hpLive248',hpTrack),st=fill('st170'),value=element('div','tvValue',info);\n   return {hp,trail,st,value};"],["     if(side.h!==hp){side.hp.style.transform='scaleX('+hp/100+')';side.h=hp;}","     if(side.h!==hp){\n       const scale='scaleX('+hp/100+')';\n       // On initial mount or healing, do not show fictional lost health.\n       const damage=Number.isFinite(side.h)&&hp<side.h;\n       side.trail.style.transition=damage?'':'none';\n       side.trail.style.transform=scale;side.hp.style.transform=scale;side.h=hp;\n     }"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md')
+          c.write_bytes(json.loads(r'''"# M248 RINGSIDE DISPLAY — 2026-12-26 JST\nPinned main f3f999c906da26066974fea7cb67a21addea64a3; remote index b73bc6aa73f238203803c838ccbf64d22efe65b6 matches mounted M247. Candidate 8904444 bytes; SHA256 cd9ecbeafac521c635b129097783d131452ab2bd4caf192a4fad35a667bc3759; blob 7f3ae3ed49cc968e9593b8141e897345b5872638.\nLarger portrait arena using available screen height, landscape override retained. HP bar gains separate delayed amber damage trail; initial mount and healing bypass trail animation, reduced-motion CSS disables transitions. No pose/AI/rules/save changes. 86 embedded images byte-identical; 168 scripts parse.\nChromium mobile set_content with memory localStorage and seeded RNG, new registrations and actual sparring controls: 390x844 OPEN 4x AUTO KO/TKO win 28s, 17 damage trail samples; 320x568 ESCAPE 4x AUTO submission win 18s, 16 samples and mission clear. Both no page errors, core career snapshot unchanged, no horizontal/vertical dialog overflow in live or results. At 390 arena 374x335 (M247 baseline) -> 374x429; 320 arena 304x307. Screenshots inspected. Old save import, native storage, physical iPhone, reduced-motion and healing fixture, official weighing/injury, replay, landscape and performance not tested. Existing pose overlaps remain; this is broadcast presentation, not motion reconstruction.\nSeparate V242 not mounted; conversation/Library title search only v222, matching branches empty. Original bytes/SHA unknown, zero parts, archive/integration incomplete. Pinned transfer helper retrieved by blob, not executed or independently SHA256 checked. README/CHANGELOG reviewed. Pages URL inaccessible via web. Reconstruct exact tested candidate on pinned parent and non-force main update only.\n\n"''').encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8904444
+          test "$(sha256sum index.html | cut -d' ' -f1)" = cd9ecbeafac521c635b129097783d131452ab2bd4caf192a4fad35a667bc3759
+          test "$(git hash-object index.html)" = 7f3ae3ed49cc968e9593b8141e897345b5872638
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M248 RINGSIDE DISPLAY'
+          git push origin HEAD:refs/heads/release/m248-ringside-display
