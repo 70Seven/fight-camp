@@ -12657,6 +12657,16 @@ const tallyM32={riseFrames:0,celebrationFrames:0};
 // authored pose controls the torso; feet follow staggered world-space arcs.
 // Apply only inside the rise, after the existing pair and mat constraints.
 const tallyM33={frames:0,accepted:0,rejected:0,rawError:0,finalError:0};
+// M239: shared swing-foot trajectory for step placement and pelvis loading.
+// The old sine lift had nonzero vertical velocity at toe-off and landing.
+// Quartic lift preserves the same height and zeroes both endpoint velocities.
+const tallyM239={samples:0,airborne:0,maxLift:0};
+function riseFoot239(start,end,u,sc){
+ u=C(u);const goal=P(start,end,S(u)),lift=80*u*u*(1-u)*(1-u)*sc;
+ goal[1]-=lift;tallyM239.samples++;if(u>0&&u<1)tallyM239.airborne++;
+ tallyM239.maxLift=Math.max(tallyM239.maxLift,lift/sc);return goal;
+}
+window.ringsideFootM239={diagnostics:()=>({...tallyM239})};
 function supportStep33(fs,b,sc){
  const plan=view.support33;if(!plan)return;
  const {i,t,from,to}=plan,f=fs[i];
@@ -12667,8 +12677,8 @@ function supportStep33(fs,b,sc){
    const start=limb(from,j,b,sc,true).tipWorld,end=limb(to,j,b,sc,true).tipWorld;
    // Rear foot repositions first. The front foot supports the rise until
    // the rear lands; the front foot then follows, never both airborne.
-   const u=j?C((t-.708)/.107):C((t-.587)/.121),v=S(u);
-   const goal=P(start,end,v);goal[1]-=Math.sin(pi*u)*5*sc;
+   const u=j?C((t-.708)/.107):C((t-.587)/.121);
+   const goal=riseFoot239(start,end,u,sc);
    const before=limb(f,j,b,sc,true).tipWorld,err=D(before,goal);
    if(!Number.isFinite(err)||err<.1*sc)continue;
    const old=f.p.legs[j],target=P(before,goal,weight*Math.min(.92,11*sc/err));
@@ -12691,7 +12701,7 @@ function riseLoad101(fs,b,sc,dt){
  const anchors=[0,1].map(j=>{
    const start=limb(from,j,b,sc,true).tipWorld,end=limb(to,j,b,sc,true).tipWorld;
    const u=j?C((t-.708)/.107):C((t-.587)/.121);
-   const goal=P(start,end,S(u));goal[1]-=Math.sin(pi*u)*5*sc;return goal;
+   return riseFoot239(start,end,u,sc);
  });
  // Only one limb bears the load; crossfade as the first step lands.
  const transfer=step(t,.687,.719),weights=[.25+.75*transfer,1-.75*transfer];
@@ -14292,8 +14302,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M238';
- document.title='FIGHT CAMP — Ver.222-M238';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M239';
+ document.title='FIGHT CAMP — Ver.222-M239';
 })();
 </script>
 
