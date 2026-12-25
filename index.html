@@ -12719,6 +12719,45 @@ function riseLoad101(fs,b,sc,dt){
  restore();tallyM101.frames++;tallyM101.before+=before;tallyM101.after+=value;tallyM101[i?'enemy':'player']++;
  if(best){f.x=best.x;f.y=best.y;f.p=best.p;tallyM101.accepted++;tallyM101.maxRoot=Math.max(tallyM101.maxRoot,D([f.x,f.y],[base.x,base.y])/sc);tallyM101.maxKnee=Math.max(tallyM101.maxKnee,maxKnee);}
 }
+// M236: allow the seated athlete to withdraw the free shin as the winner rises.
+// Only the release/rise cinematic is affected. The winner's support, the
+// recipient's planted ankle, the lock, referee timing and gameplay stay fixed.
+const tallyM236={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxKnee:0,maxAnkle:0};
+window.ringsideReleaseM236={diagnostics:()=>({...tallyM236})};
+function releaseClear236(fs,b,sc,dt){
+ const q=view.pair;
+ if(!q?.stop||view.rm||!scene.last||!(sc>0)||!(dt>0&&dt<=100))return;
+ const weight=gate(q.t,.49,.57,.78,.825);if(weight<.015)return;
+ const a=fs[q.w],v=fs[1-q.w],past=scene.last[v.i],floor=view.h*.916;
+ if(!past||past.dir!==v.dir)return;
+ const pts=(f,j)=>{const z=limb(f,j,b,sc,true);return [world(f,b,sc,z.origin),z.midWorld,z.tipWorld];};
+ const other=[pts(a,0),pts(a,1)],raw=[pts(v,0),pts(v,1)],prior=[pts(past,0),pts(past,1)];
+ const seg=(p,x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],u=C(((p[0]-x[0])*dx+(p[1]-x[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[x[0]+u*dx,x[1]+u*dy])/sc;};
+ const cost=(x,y,r)=>[x[1],P(x[1],x[2],.45),x[2]].reduce((n,p)=>n+Math.max(0,r-Math.min(seg(p,y[0],y[1]),seg(p,y[1],y[2])))**2,0);
+ const cross=z=>z.reduce((n,x)=>n+other.reduce((m,y)=>m+cost(x,y,9)+cost(y,x,9),0),0);
+ const self=z=>cost(z[0],z[1],6)+cost(z[1],z[0],6);
+ const bend=z=>(z[1][0]-z[0][0])*(z[2][1]-z[1][1])-(z[1][1]-z[0][1])*(z[2][0]-z[1][0]);
+ const before=cross(raw),own=self(raw),rate=C(dt/16.667,.25,3);
+ if(!Number.isFinite(before+own)||before<.1)return;
+ const original=v.p.legs.slice();let best=original,value=before,mk=0,ma=0;
+ for(let j=0;j<2;j++){
+   const slot=original[j];if(!slot)continue;
+   const p=raw[j],fixed=p[2][1]>=floor-3*sc;
+   for(const k of [.4,.7,1])for(const lift of [1,4]){
+     v.p.legs=original.slice();
+     const target=fixed?p[2]:shift(p[2],a.dir*8*sc*k*weight,-lift*sc*k*weight);
+     leg(v.p,j,loc(v,b,sc,target));
+     v.p.legs[j]={...v.p.legs[j],hint:loc(v,b,sc,shift(p[1],a.dir*12*sc*k*weight,-lift*sc*k*weight))};
+     const z=[pts(v,0),pts(v,1)],n=cross(z),kn=D(z[j][1],p[1])/sc,an=D(z[j][2],p[2])/sc;
+     if(!Number.isFinite(n+kn+an)||n>=value-.02||self(z)>own+.15||kn>9*weight||an>(fixed?.25:9*weight))continue;
+     if(bend(z[j])*bend(p)<0&&Math.abs(bend(p))>4*sc*sc)continue;
+     if([1,2].some(i=>z[j][i][1]>Math.max(floor,p[i][1])+.03*sc||D(z[j][i],prior[j][i])>D(p[i],prior[j][i])+1.8*sc*rate))continue;
+     best=v.p.legs.slice();value=n;mk=kn;ma=an;
+   }
+ }
+ v.p.legs=best;tallyM236.samples++;tallyM236.before+=before;tallyM236.after+=value;
+ if(best!==original){tallyM236.accepted++;tallyM236[v.i?'red':'blue']++;tallyM236.maxKnee=Math.max(tallyM236.maxKnee,mk);tallyM236.maxAnkle=Math.max(tallyM236.maxAnkle,ma);}
+}
 function separateM2(q,a,v,b,sc,t){
  const d=a.dir,floor=view.h*.916,w=view.w;
  if(!q.release){
@@ -13967,6 +14006,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    quietLeg229(fs,b,sc,now,tr,live,end,dt);
    quietRider231(fs,b,sc,now,tr,live,end,dt);
    quietGaze234(fs,b,sc,now,tr,live,end,dt);
+   releaseClear236(fs,b,sc,dt);
    landingContact90(fs,b,sc,now,tr,end);
    const q88=scene.take9;
    if(tr&&q88?.tr===tr&&q88.support87&&C((now-tr.t)/tr.d)<.43){
@@ -14200,8 +14240,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M235';
- document.title='FIGHT CAMP — Ver.222-M235';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M236';
+ document.title='FIGHT CAMP — Ver.222-M236';
 })();
 </script>
 
