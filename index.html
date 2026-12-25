@@ -12758,6 +12758,25 @@ function releaseClear236(fs,b,sc,dt){
  v.p.legs=best;tallyM236.samples++;tallyM236.before+=before;tallyM236.after+=value;
  if(best!==original){tallyM236.accepted++;tallyM236[v.i?'red':'blue']++;tallyM236.maxKnee=Math.max(tallyM236.maxKnee,mk);tallyM236.maxAnkle=Math.max(tallyM236.maxAnkle,ma);}
 }
+// M237: shape-preserving cubic Hermite with shared interior tangents.
+// Flat intervals and direction reversals use zero tangent; endpoints ease.
+const releaseStats237={samples:0,blue:0,red:0,delta:0};
+function releaseCurve237(times,values,i,t){
+ const h=times[i+1]-times[i];if(!(h>0))return values[i+1];
+ const a=values[i],b=values[i+1],u=C((t-times[i])/h),d=(b-a)/h;
+ const slope=j=>{
+   if(j===0||j===values.length-1)return 0;
+   const l=times[j]-times[j-1],r=times[j+1]-times[j];
+   if(!(l>0&&r>0))return 0;
+   const p=(values[j]-values[j-1])/l,q=(values[j+1]-values[j])/r;
+   if(p*q<=0)return 0;
+   const w1=2*r+l,w2=r+2*l;
+   return (w1+w2)/(w1/p+w2/q);
+ };
+ const v=a+(b-a)*u*u*(3-2*u)+h*(slope(i)*u*(1-u)*(1-u)+slope(i+1)*u*u*(u-1));
+ return C(v,Math.min(a,b),Math.max(a,b));
+}
+window.ringsideReleaseM237={diagnostics:()=>({...releaseStats237})};
 function separateM2(q,a,v,b,sc,t){
  const d=a.dir,floor=view.h*.916,w=view.w;
  if(!q.release){
@@ -12774,14 +12793,26 @@ function separateM2(q,a,v,b,sc,t){
  };
  const mid=C(q.mid,w*.32,w*.68),near=mid-d*Math.min(w*.19,38*sc),far=mid+d*Math.min(w*.20,42*sc);
  const poseAt=(f,keys)=>{
-    let prev=keys[0];
-    for(const next of keys.slice(1)){
+    for(let i=0;i<keys.length-1;i++){
+      const prev=keys[i],next=keys[i+1];
       if(t<=next[0]){
         const k=step(t,prev[0],next[0]);
         f.x=prev[1].x;f.y=prev[1].y;f.p=clone(prev[1].p);
-        blendActor(f,next[1],k);return
+        blendActor(f,next[1],k);
+        // M237: keep velocity through intermediate body keys, without
+        // overshooting authored poses. Feet/glove targets stay owned by
+        // the existing contact and support solvers.
+        const times=keys.map(v=>v[0]);
+        const sample=get=>releaseCurve237(times,keys.map(v=>get(v[1])),i,t);
+        const apply=(obj,key,get)=>{
+          const base=obj[key]||0,goal=sample(get);
+          if(Number.isFinite(goal)){obj[key]=L(base,goal,.72);releaseStats237.delta+=Math.abs(obj[key]-base);}
+        };
+        apply(f,'x',z=>z.x);apply(f,'y',z=>z.y);
+        for(const key of ['angle','dx','dy','root','headTurn','headDrop'])apply(f.p,key,z=>z.p[key]||0);
+        releaseStats237.samples++;releaseStats237[f.i?'red':'blue']++;
+        return;
       }
-      prev=next
     }
  };
  const win=q.release[a.i],def=q.release[v.i];
@@ -14240,8 +14271,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M236';
- document.title='FIGHT CAMP — Ver.222-M236';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M237';
+ document.title='FIGHT CAMP — Ver.222-M237';
 })();
 </script>
 
