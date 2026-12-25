@@ -1,0 +1,39 @@
+name: M239 exact reconstruction
+on:
+  push:
+    branches: [verify/m239-soft-step]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified release on pinned parent
+        run: |
+          set -euo pipefail
+          git switch --detach c2dcab6c7d4c4c26c28ef54ee155835e3da14d94
+          test "$(git hash-object index.html)" = 6e758bb0a472544630d3f06282adf9ed588b9471
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["function supportStep33(fs,b,sc){","// M239: shared swing-foot trajectory for step placement and pelvis loading.\n// The old sine lift had nonzero vertical velocity at toe-off and landing.\n// Quartic lift preserves the same height and zeroes both endpoint velocities.\nconst tallyM239={samples:0,airborne:0,maxLift:0};\nfunction riseFoot239(start,end,u,sc){\n u=C(u);const goal=P(start,end,S(u)),lift=80*u*u*(1-u)*(1-u)*sc;\n goal[1]-=lift;tallyM239.samples++;if(u>0&&u<1)tallyM239.airborne++;\n tallyM239.maxLift=Math.max(tallyM239.maxLift,lift/sc);return goal;\n}\nwindow.ringsideFootM239={diagnostics:()=>({...tallyM239})};\nfunction supportStep33(fs,b,sc){"],["const u=j?C((t-.708)/.107):C((t-.587)/.121),v=S(u);\n   const goal=P(start,end,v);goal[1]-=Math.sin(pi*u)*5*sc;","const u=j?C((t-.708)/.107):C((t-.587)/.121);\n   const goal=riseFoot239(start,end,u,sc);"],["const goal=P(start,end,S(u));goal[1]-=Math.sin(pi*u)*5*sc;return goal;","return riseFoot239(start,end,u,sc);"],["logo.textContent='222 M238'","logo.textContent='222 M239'"],["document.title='FIGHT CAMP — Ver.222-M238'","document.title='FIGHT CAMP — Ver.222-M239'"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md')
+          c.write_bytes(json.loads(r'''"# M239 SOFT STEP — 2026-12-25 JST\nPinned main c2dcab6c7d4c4c26c28ef54ee155835e3da14d94; index 6e758bb0a472544630d3f06282adf9ed588b9471 matches mounted M238. Candidate 8894301 bytes; SHA256 e9b1b8cd1a3f84d0dc94f3e9303d408f6ab7793c1315a94695aed4412f6b863e; Git blob e4e0409dac5c89cdfa1c8cc60fc61ece05514686.\nSubmission rise: share a quartic foot-lift trajectory between stepping and pelvis loading. Same maximum lift and endpoints, zero lift velocity at both endpoints; existing horizontal timing, foot placement and IK constraints retained. 86 embedded image strings unchanged; 168 scripts compile. No gameplay/save changes.\nMobile Chromium set_content, memory localStorage: actual M238 registered save imported at 390x844 CONTROL, seeded natural AUTO submission victory 24s, 220 trajectory calls (102 airborne). Fresh registration at 320x568 ESCAPE submission victory 30s, 220 calls (104 airborne). Zero page errors on completed tests, career core invariant, result dialogs 654/654 x 364/364 and 514/514 x 304/304. Replay opened, sought to end, returned. Initial reload in same page invalidated harness; fresh page with imported save fixed it. First 320 attempt timed out, retry completed. Static screenshot still shows overlap; no synchronized video comparison, physical iPhone, persistent storage, official weighing/injury, performance, or natural submission loss test.\nV242 absent from mounts, conversation/Library title search only v222, branch search empty. Original bytes/SHA unknown, zero parts, not archived or integrated. Pinned helper Git blob matched; not executed. Direct blob transfer HTTP2 failed; reconstruct with exact hashes. Pages direct access failed.\n \n"''').encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8894301
+          test "$(sha256sum index.html | cut -d' ' -f1)" = e9b1b8cd1a3f84d0dc94f3e9303d408f6ab7793c1315a94695aed4412f6b863e
+          test "$(git hash-object index.html)" = e4e0409dac5c89cdfa1c8cc60fc61ece05514686
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M239 SOFT STEP'
+          git push origin HEAD:refs/heads/release/m239-soft-step
