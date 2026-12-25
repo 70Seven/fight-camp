@@ -11974,6 +11974,40 @@ function quietMount207(fs,b,sc,now,tr,live,end,dt){
 // M231: clear the rider's free striking arm; rear post and all feet fixed.
 const tallyM231={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxWrist:0,maxElbow:0};
 window.ringsideRiderM231={diagnostics:()=>({...tallyM231})};
+// M234: shared gaze/neck response in quiet supported mount. Only tilt the
+// head around its existing neck pivot; authored body support stays fixed.
+const tallyM234={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxTurn:0};
+window.ringsideGazeM234={diagnostics:()=>({...tallyM234})};
+function quietGaze234(fs,b,sc,now,tr,live,end,dt){
+ const i=b.pos===1?0:b.pos===-1?1:-1;
+ const stable=!tr&&!end&&!view.rm&&b.range===3&&i>=0&&view.support66?.top===i&&view.mount61===i&&!view.pair&&!live.some(Boolean)&&!scene.take9&&!scene.ground30?.base&&!scene.settle73&&!scene.attack74&&!scene.recovery76&&!scene.release31&&sc>0&&dt>0&&dt<=100;
+ if(!stable||fs[i].k!=='idle'||!['idle','guard'].includes(fs[1-i].k)){scene.gaze234=null;return;}
+ let q=scene.gaze234;if(!q||q.i!==i||now<q.last||now-q.last>100)q=scene.gaze234={i,at:now,last:now,offset:[0,0]};q.last=now;
+ const ramp=step(now-q.at,0,240),floor=view.h*.916;
+ if(ramp<.01)return;
+ const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
+ for(const k of [i,1-i]){
+   const f=fs[k],o=fs[1-k],n=contact56(f,R.neck,sc,b),h=head(f,b,sc),target=head(o,b,sc),on=contact56(o,R.neck,sc,b),oh=contact56(o,R.hip,sc,b);
+   const axis=Math.atan2(h[1]-n[1],h[0]-n[0]);
+   const angle=Math.atan2(target[1]-h[1],target[0]-h[0]);
+   const error=wrap(angle-axis-f.dir*pi/2),base=f.p.headTurn||0;
+   if(!Number.isFinite(error+base)||D(h,n)<2*sc||D(h,target)<18*sc){q.offset[k]=0;continue;}
+   const hazards=[target,on,P(on,oh,.35),P(on,oh,.68),...o.p.arms.flatMap((_,j)=>{const a=limb(o,j,b,sc);return [a.midWorld,a.tipWorld];})];
+   const clearance=p=>hazards.reduce((v,c,j)=>v+Math.max(0,(j===0?22:j<4?18:12)-D(p,c)/sc)**2,0);
+   const before=clearance(h),maxTurn=(k===i?.18:.10)*ramp;
+   const desired=C(error*f.dir,-maxTurn,maxTurn),prior=q.offset[k],limit=.025*C(dt/16.667,.25,3);
+   const smooth=C(L(prior,desired,1-Math.exp(-dt/170)),prior-limit,prior+limit);
+   let best=0,value=Math.abs(error);
+   for(const v of [smooth,smooth*.65,smooth*.3]){
+     f.p.headTurn=base+v;const p=head(f,b,sc),a=Math.atan2(p[1]-n[1],p[0]-n[0]),e=Math.abs(wrap(angle-a-f.dir*pi/2));
+     if(!Number.isFinite(e)||e>=value||clearance(p)>before+.025||p[1]>Math.max(floor-9*sc,h[1])+.02*sc)continue;
+     best=v;value=e;
+   }
+   f.p.headTurn=base+best;q.offset[k]=best;tallyM234.samples++;tallyM234.before+=Math.abs(error);tallyM234.after+=value;
+   if(Math.abs(best)>.001){tallyM234.accepted++;tallyM234[k?'red':'blue']++;tallyM234.maxTurn=Math.max(tallyM234.maxTurn,Math.abs(best));}
+ }
+}
+
 function quietRider231(fs,b,sc,now,tr,live,end,dt){
  const i=b.pos===1?0:b.pos===-1?1:-1;
  const stable=!tr&&!end&&!view.rm&&b.range===3&&i>=0&&view.support66?.top===i&&view.mount61===i&&!view.pair&&!live.some(Boolean)&&!scene.take9&&!scene.ground30?.base&&!scene.settle73&&!scene.attack74&&!scene.recovery76&&!scene.release31&&sc>0&&dt>0&&dt<=100;
@@ -13932,6 +13966,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    quietMount207(fs,b,sc,now,tr,live,end,dt);
    quietLeg229(fs,b,sc,now,tr,live,end,dt);
    quietRider231(fs,b,sc,now,tr,live,end,dt);
+   quietGaze234(fs,b,sc,now,tr,live,end,dt);
    landingContact90(fs,b,sc,now,tr,end);
    const q88=scene.take9;
    if(tr&&q88?.tr===tr&&q88.support87&&C((now-tr.t)/tr.d)<.43){
@@ -14165,8 +14200,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M233';
- document.title='FIGHT CAMP — Ver.222-M233';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M234';
+ document.title='FIGHT CAMP — Ver.222-M234';
 })();
 </script>
 
