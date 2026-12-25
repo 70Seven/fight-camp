@@ -1,0 +1,39 @@
+name: M240 exact reconstruction
+on:
+  push:
+    branches: [verify/m240-full-finish]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested candidate on pinned parent
+        run: |
+          set -euo pipefail
+          git switch --detach 4973217f3af349d42858bb0098aca6cb5d0f0bd3
+          test "$(git hash-object index.html)" = e4e0409dac5c89cdfa1c8cc60fc61ece05514686
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["if(J.highlight221?.frames.includes(f))f=null;","if(J.highlight221?.frames.includes(f)||J.highlight221?.resultFrames240?.includes(f)||J.highlight221?.last240===f)f=null;"],["J.highlight221={b,r,m,anchor,frames};stats.starts++;","J.highlight221={b,r,m,anchor,frames,resultFrames240:frames.slice(),last240:null};stats.starts++;"],["function capture(b,f){const q=J.highlight221;if(q?.b===b&&q.m!=='判定'&&f.round===b.r&&f.t>q.anchor&&f.t<=q.anchor+1550&&q.frames.length<56){q.frames.push(f);stats.captured++;}}","function capture(b,f){const q=J.highlight221;if(q?.b!==b||q.m==='判定'||f.round!==b.r||f.t<=q.anchor)return;\n   if(f.t<=q.anchor+1550&&q.frames.length<56){q.frames.push(f);stats.captured++;}\n   // M240: retain the actual full finish cinematic for result review, separately\n   // from the short live broadcast clip. Never retain the automatic replay itself.\n   const e=b.cine39;if(!e||performance.now()-e.start>e.duration+20)return;\n   const rows=q.resultFrames240;if(f.t<=rows.at(-1).t)return;\n   q.last240=f;if(rows.length<72&&f.t-rows.at(-1).t>=72)rows.push(f);\n }"],["clip=q?.b===b&&q.frames.length>=5?q.frames.slice():null;","clip=q?.b===b&&q.frames.length>=5?(q.resultFrames240||q.frames).slice():null;\n   if(clip&&q.last240&&q.last240.t>clip.at(-1).t)clip.push(q.last240);"],["logo.textContent='222 M239'","logo.textContent='222 M240'"],["document.title='FIGHT CAMP — Ver.222-M239'","document.title='FIGHT CAMP — Ver.222-M240'"],["if(data.method==='判定')root.querySelector('.m222title').textContent='最終ラウンドの攻防';","if(data.method==='判定')root.querySelector('.m222title').textContent='最終ラウンドの攻防';else if(data.frames.at(-1).t-data.anchor>1550)root.querySelector('.m222title').textContent='決着からフィニッシュ演出まで';"],["f.findLast(v=>v.t-base<=q.t)||f[0]","f.findLast(v=>v.t-base<=q.t+1e-6)||f[0]"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md')
+          c.write_bytes(json.loads(r'''"# M240 FULL FINISH — 2026-12-25 JST\nPinned main 4973217f3af349d42858bb0098aca6cb5d0f0bd3; mounted M239 Git blob e4e0409dac5c89cdfa1c8cc60fc61ece05514686 matches remote. Candidate 8895042 bytes; SHA256 e8d0100097ec72607a2904f06af5852bfa4a14109fc8762a4ec8a9d682df7c01; Git blob 431cc9dc8c2e783844df9d1c8b39d377820b85c2.\nSeparate full-length captured finish for result viewer from the existing short broadcast clip. Protect retained frame objects from recycling, sample at >=72ms, cap retained sequence at 72 plus latest, fix floating-point last frame selection. No combat/AI/save schema changes. 86 embedded image strings identical, 168 scripts compiled.\nMobile Chromium set_content, memory localStorage, fresh registered careers, natural seeded AUTO at 4x: 390x844 CONTROL KO/TKO victory 22s, 3.4s 43/43 replay; 320x568 ESCAPE submission victory 24s, 4.3s 52/52 replay. Both result replays sought to end and returned, zero page errors, replay dialog client/scroll 681/681 x 364/364 and 476/476 x 304/304. Initial small replay sought to penultimate due to rounding; corrected and retested both sizes. No old save import, native storage, physical iPhone, official weighing/injury, normal-speed auto replay, performance or synchronized motion comparison. This is a recording improvement, not a new pose.\nV242 original not in mounts; conversation/Library search only v222, branch search empty. Original size/SHA unknown, zero transfer parts, no archive/integration; helper Git blob matched but not executed. README/CHANGELOG reviewed; AGENTS/HANDOVER/ROADMAP 404. Public Pages access failed. Exact reconstruction and non-force update only.\n \n"''').encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8895042
+          test "$(sha256sum index.html | cut -d' ' -f1)" = e8d0100097ec72607a2904f06af5852bfa4a14109fc8762a4ec8a9d682df7c01
+          test "$(git hash-object index.html)" = 431cc9dc8c2e783844df9d1c8b39d377820b85c2
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M240 FULL FINISH'
+          git push origin HEAD:refs/heads/release/m240-full-finish
