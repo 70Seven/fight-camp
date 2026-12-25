@@ -8754,9 +8754,23 @@ window.bodyRecoveryM226={diagnostics:()=>({...body226})};
 // A single smooth post-contact envelope leaves impact and existing foot targets intact.
 const leg227={frames:0,blue:0,red:0,maxLoad:0};
 window.legRecoveryM227={diagnostics:()=>({...leg227})};
+// M244: a caught hand strike compresses the defender's whole guard briefly.
+// After the contact window only: knees absorb the load, elbows close, and
+// guard returns with zero velocity. Existing contact and foot anchors own impact.
+const block244={frames:0,blue:0,red:0,maxLoad:0};
+function blockLoad244(p,until,force){
+ const start=until+.025,end=.94;
+ if(![p,until,force].every(Number.isFinite)||end-start<.16||p<=start||p>=end)return 0;
+ const u=C((p-start)/(end-start));
+ // Early peak, slower release; normalized beta envelope, C1 at endpoints.
+ return (3125/108)*u*u*(1-u)*(1-u)*(1-u)*C(force,.25,1);
+}
+window.ringsideBlockM244={sample:blockLoad244,diagnostics:()=>({...block244})};
 function receive7(v,q,t,b,sc){
  const {k,high,low,knee,blocked,avoid,force}=q,{p,t:at,until}=t,r=v.p;
  const oldN=rot(r,R.neck),headshot=!knee&&!low;
+ const compression244=blocked&&!q.leggy&&!q.feint&&!avoid&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2
+   ?blockLoad244(p,until,force):0;
  // M39: react from the actual gait target, not a fixed neutral ankle.
  // In a pressure step, blending to a fixed ankle dragged the planted foot
  // toward center and could send an already lifted foot back down at impact.
@@ -8841,11 +8855,19 @@ function receive7(v,q,t,b,sc){
    r.dy+=19*load227;r.angle-=.075*load227;r.headTurn+=.04*load227;
    leg227.frames++;leg227[v.i?'red':'blue']++;leg227.maxLoad=Math.max(leg227.maxLoad,load227);
  }
+ if(compression244>0){
+   r.dx-=9*compression244;r.dy+=10*compression244;r.angle-=.035*compression244;
+   r.headTurn+=.028*compression244;r.turnM1-=7*compression244;
+   block244.frames++;block244[v.i?'red':'blue']++;block244.maxLoad=Math.max(block244.maxLoad,compression244);
+ }
  sit7(r);
  const n=rot(r,R.neck);
  for(let j=0;j<2;j++){
    const a=r.arms[j].target;arm(r,j,shift(a,n[0]-oldN[0],n[1]-oldN[1]));
-   if(blocked&&!low)arm(r,j,shift(n,j?91:32,knee?(j?166:132):(j?-17:-28)),brace);
+   if(blocked&&!low){
+     arm(r,j,shift(n,j?91:32,knee?(j?166:132):(j?-17:-28)),brace);
+     if(compression244>0)arm(r,j,shift(r.arms[j].target,-(j?14:6)*compression244,-(j?8:4)*compression244));
+   }
    else if(avoid||q.feint){
      arm(r,j,shift(n,j?95:18,j?5:0),brace*.62);
      if(slip199>0)arm(r,j,shift(n,j?94:24,j?-8:-14),slip199*(j?.38:.62));
@@ -14348,8 +14370,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M243';
- document.title='FIGHT CAMP — Ver.222-M243';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M244';
+ document.title='FIGHT CAMP — Ver.222-M244';
 })();
 </script>
 
