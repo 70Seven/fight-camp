@@ -8498,6 +8498,13 @@ function swing197(u,g){
 }
 function lift197(u,g){return g?g.height*(1+g.skew*(2*C(u)-1)):1;}
 window.ringsideGaitM197={diagnostics:()=>({...tallyM197,byIdentity:[...tallyM197.byIdentity],byTactic:[...tallyM197.byTactic]})};
+// M242: synchronize free footwork with a smooth acceleration/deceleration
+// profile and the actual support ankle. Reframes, carries and strikes keep
+// their established contact tracks.
+const gait242={swingFrames:0,loadFrames:0,blue:0,red:0,maxLiftDelta:0,maxLoad:0};
+function ease242(u){u=C(u);return u*u*u*(10+u*(-15+6*u));}
+function arc242(u){u=C(u);return 64*(u*(1-u))**3;}
+window.ringsideStepM242={diagnostics:()=>({...gait242}),ease:ease242,arc:arc242};
 function travel7(fs,b,sc,now,live,target){
  const [s0]=body(fs[0],b,sc),[s1]=body(fs[1],b,sc),mid=(target[0]+target[1])*.5;
  const reachScale=Math.min(s0,s1)*.67+(s0+s1)*.165;
@@ -8542,7 +8549,8 @@ function travel7(fs,b,sc,now,live,target){
  scene.base7=fs.map((f,i)=>{
    const sx=i?s1:s0,dir=f.dir,init=(mv?.from||scene.base7)[i],dx=scene.goal7[i]-init.x;
    const phase=mv?C((now-mv.t)/mv.d):1,behind=mv&&mv.starter!==i;
-   const u=behind?C((phase-.115)/.885):phase,progress=step(u,.065,.915);
+   const u=behind?C((phase-.115)/.885):phase,free=!!mv?.gait?.[i],
+   progress=free?L(step(u,.065,.915),ease242((u-.065)/.85),.45):step(u,.065,.915);
    const x=init.x+dx*progress,lift=[0,0],adv=dx*dir>0;
    // M173: torso weight transfer is proportional to actual ankle travel.
    const stride=mv?C(Math.max(...init.feet.map((z,j)=>Math.abs(scene.goal7[i]+dir*sx*(restFoot7(j,scene.range7)[0]-256)-z)/sx),...(mv.carry?.[i]?[mv.carry[i].h]:[0]))/34):0;
@@ -8554,7 +8562,9 @@ function travel7(fs,b,sc,now,live,target){
      const footDistance=Math.abs(destination-from)/sx;
      const baseLift=Math.sin(pi*speed)**2*(first?30:22)*C(footDistance/34,0,1);
      const gait=mv?.gait?.[i];
-     const normal=baseLift*lift197(speed,gait);
+     const arc=free?L(Math.sin(pi*speed)**2,arc242(speed),.65):Math.sin(pi*speed)**2;
+     const normal=arc*(first?30:22)*C(footDistance/34,0,1)*lift197(speed,gait);
+     if(free&&speed>0&&speed<1&&footDistance>.25){gait242.swingFrames++;gait242.maxLiftDelta=Math.max(gait242.maxLiftDelta,Math.abs(normal-baseLift*lift197(speed,gait)));}
      if(gait&&speed>0&&speed<1&&footDistance>.25){
        tallyM197.frames++;(i?tallyM197.byIdentity:tallyM197.byTactic)[gait.id]++;
        tallyM197.maxLiftDelta=Math.max(tallyM197.maxLiftDelta,Math.abs(normal-baseLift));
@@ -8564,9 +8574,10 @@ function travel7(fs,b,sc,now,live,target){
      const blend=carry&&first?S(C(speed/.42)):1;
      lift[j]=carry&&first?L(carry.h,normal,blend):normal;
      if(carry&&first&&blend<1)tallyM34.carryFrames++;
-     return L(from,destination,S(swing197(speed,mv?.gait?.[i])));
+     const phaseFoot=swing197(speed,mv?.gait?.[i]);
+     return L(from,destination,free?L(S(phaseFoot),ease242(phaseFoot),.45):S(phaseFoot));
    });
-   f.x=x;f.walk7={u,adv,lift,stride,feet:feet.map((z,j)=>[256+(z-x)*dir/sx,R.ank[j][1]-lift[j]])};
+   f.x=x;f.walk7={u,adv,lift,stride,free,feet:feet.map((z,j)=>[256+(z-x)*dir/sx,R.ank[j][1]-lift[j]])};
    return {x,feet,lift};
  });
  if(mv&&now>=mv.t+mv.d)scene.walk7=null;
@@ -8679,6 +8690,14 @@ function base7(f,b,now,live,dt){
  if(own191){p.angle+=own191.angle;p.headTurn-=own191.angle*.68;p.dy+=own191.dy;p.dx+=own191.dx;}
  const rival193=identity&&!view.rm?rivalAccent193(b,identity,dt,near,hold,tired,!!(live[0]||live[1]),time,m.stride):null;
  if(rival193){p.angle+=rival193.angle;p.headTurn-=rival193.angle*.62;p.dy+=rival193.dy;p.dx+=rival193.dx;}
+ // A lifted foot cannot carry the torso. Lean toward the planted foot
+ // before solving legs; the normal guard then follows the shifted neck.
+ if(m.free&&!near&&!view.rm&&!view.tr&&!view.end&&live.every(a=>!a||a.k==='step')){
+   const swing=m.lift[0]>m.lift[1]?0:1,load=C((m.lift[swing]-m.lift[1-swing])/30);
+   const shiftX=C((m.feet[1-swing][0]-256)*.10,-10,10)*load;
+   p.dx+=shiftX;p.dy+=3*load;p.angle-=shiftX*.002;p.headTurn+=shiftX*.0013;
+   if(load>.001){gait242.loadFrames++;gait242[i?'red':'blue']++;gait242.maxLoad=Math.max(gait242.maxLoad,Math.abs(shiftX));}
+ }
  p.root=0;p.plantM1=1;p.turnM1=-7*probe+5*sway;p.toeM1=0;
  for(let j=0;j<2;j++)leg(p,j,[...m.feet[j]]);
  sit7(p);
@@ -14309,8 +14328,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M241';
- document.title='FIGHT CAMP — Ver.222-M241';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M242';
+ document.title='FIGHT CAMP — Ver.222-M242';
 })();
 </script>
 
