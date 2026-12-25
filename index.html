@@ -11971,6 +11971,37 @@ function quietMount207(fs,b,sc,now,tr,live,end,dt){
  if(best){tallyM230.maxStep=Math.max(tallyM230.maxStep,Math.hypot(best.dx-q.dx,best.dy-q.dy));q.dx=best.dx;q.dy=best.dy;if(value<before-.01){tallyM230.accepted++;tallyM230[v.i?'red':'blue']++;}}
  else q.dx=q.dy=0;
 }
+// M231: clear the rider's free striking arm; rear post and all feet fixed.
+const tallyM231={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxWrist:0,maxElbow:0};
+window.ringsideRiderM231={diagnostics:()=>({...tallyM231})};
+function quietRider231(fs,b,sc,now,tr,live,end,dt){
+ const i=b.pos===1?0:b.pos===-1?1:-1;
+ const stable=!tr&&!end&&!view.rm&&b.range===3&&i>=0&&view.support66?.top===i&&view.mount61===i&&!view.pair&&!live.some(Boolean)&&!scene.take9&&!scene.ground30?.base&&!scene.settle73&&!scene.attack74&&!scene.recovery76&&!scene.release31&&sc>0&&dt>0&&dt<=100;
+ if(!stable){scene.rider231=null;return;}
+ const a=fs[i],v=fs[1-i],past=scene.last?.[i];
+ if(!past||past.dir!==a.dir||a.k!=='idle'||!['idle','guard'].includes(v.k)){scene.rider231=null;return;}
+ let q=scene.rider231;if(!q||q.i!==i||now<q.last||now-q.last>100)q=scene.rider231={i,at:now,last:now,dx:0,dy:0};q.last=now;
+ const w=step(now-q.at,0,200);if(w<.025)return;
+ const old=a.p.arms[0];if(!old)return;
+ const raw=limb(a,0,b,sc),prev=limb(past,0,b,sc),post=limb(a,1,b,sc),guard=[limb(v,0,b,sc),limb(v,1,b,sc)],face=head(v,b,sc),floor=view.h*.916;
+ const distance=(p,x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],t=C(((p[0]-x[0])*dx+(p[1]-x[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[x[0]+t*dx,x[1]+t*dy])/sc;};
+ const cost=(z)=>{const pts=[z.midWorld,P(z.midWorld,z.tipWorld,.5),z.tipWorld];let n=0;for(const [k,h] of [post,...guard].entries())for(const p of pts)n+=Math.max(0,(k?9:7)-distance(p,h.midWorld,h.tipWorld))**2;return n+1.5*Math.max(0,15-distance(face,z.midWorld,z.tipWorld))**2;};
+ const before=cost(raw),rate=C(dt/16.667,.25,3),limit=.8*rate;
+ if(!Number.isFinite(before)||raw.tipWorld[1]>=floor-4*sc){q.dx=q.dy=0;return;}
+ let best=null,score=Infinity,value=before;
+ for(const [x,y] of [[0,-5],[-4,-4],[4,-4],[-4,0],[4,0],[0,0],[q.dx,q.dy]]){
+   const dx=C(C(x*w,q.dx-limit,q.dx+limit),-4*w,4*w),dy=C(C(y*w,q.dy-limit,q.dy+limit),-5*w,0);
+   a.p.arms[0]=old;reach(a,0,shift(raw.tipWorld,dx*sc,dy*sc),b,sc,1);
+   a.p.arms[0]={...a.p.arms[0],hint:loc(a,b,sc,shift(raw.midWorld,dx*.7*sc,dy*.35*sc))};
+   const z=limb(a,0,b,sc),n=cost(z),wr=D(z.tipWorld,raw.tipWorld)/sc,el=D(z.midWorld,raw.midWorld)/sc;
+   if(!Number.isFinite(n+wr+el)||n>before+.02||wr>6.5*w||el>5*w||D(z.tipWorld,prev.tipWorld)>D(raw.tipWorld,prev.tipWorld)+1.5*sc*rate||D(z.midWorld,prev.midWorld)>D(raw.midWorld,prev.midWorld)+1.5*sc*rate||z.tipWorld[1]>Math.max(floor,raw.tipWorld[1])+.02*sc||z.midWorld[1]>Math.max(floor,raw.midWorld[1])+.02*sc)continue;
+   const rank=n+.06*(dx*dx+dy*dy)+.35*((dx-q.dx)**2+(dy-q.dy)**2);
+   if(rank<score){score=rank;value=n;best={slot:a.p.arms[0],dx,dy,wr,el};}
+ }
+ a.p.arms[0]=best?.slot||old;q.dx=best?.dx||0;q.dy=best?.dy||0;
+ tallyM231.samples++;tallyM231.before+=before;tallyM231.after+=value;
+ if(best&&value<before-.01){tallyM231.accepted++;tallyM231[i?'red':'blue']++;tallyM231.maxWrist=Math.max(tallyM231.maxWrist,best.wr);tallyM231.maxElbow=Math.max(tallyM231.maxElbow,best.el);}
+}
 // M208: quiet mount weight exchange. A small, continuous defensive bridge
 // and a delayed rider counterbalance share one clock. Preserve existing
 // hand/foot contact points; any unsafe IK candidate fades to the base pose.
@@ -13837,6 +13868,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    quietBalance208(fs,b,sc,now,tr,live,end,dt);
    quietMount207(fs,b,sc,now,tr,live,end,dt);
    quietLeg229(fs,b,sc,now,tr,live,end,dt);
+   quietRider231(fs,b,sc,now,tr,live,end,dt);
    landingContact90(fs,b,sc,now,tr,end);
    const q88=scene.take9;
    if(tr&&q88?.tr===tr&&q88.support87&&C((now-tr.t)/tr.d)<.43){
@@ -14068,8 +14100,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M230';
- document.title='FIGHT CAMP — Ver.222-M230';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M231';
+ document.title='FIGHT CAMP — Ver.222-M231';
 })();
 </script>
 
