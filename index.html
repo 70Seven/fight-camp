@@ -9142,6 +9142,16 @@ function lowAnkle246(o,foot,from,phase,length){
  return {foot:amount>0&&d>0?P(z,o,amount/d):z,amount};
 }
 window.ringsideLowLandingM246={sample:lowRecovery246,diagnostics:()=>({...landing246})};
+// M247: release the clinch-knee as a coordinated whole-body recovery.
+// Contact and simultaneous exchanges retain the existing pose and clock.
+const knee247={frames:0,blue:0,red:0,maxFoot:0,maxGlove:0,settled:0};
+function kneeRelease247(p,until){
+ const start=Math.max(.64,until+.065),end=.95;
+ if(!Number.isFinite(p)||!Number.isFinite(until)||end-start<.14)return null;
+ const u=C((p-start)/(end-start));
+ return {foot:ease242(u),hands:ease242((u-.06)/.94)};
+}
+window.ringsideKneeM247={sample:kneeRelease247,diagnostics:()=>({...knee247})};
 // M198: distinct hand-strike arcs in shoulder-local coordinates. Solo
 // free-standing punches only; keep the impact window and hit targets intact.
 const punchOwn198=[[.82,-.24],[.48,.55],[.66,.31],[.65,0]];
@@ -9266,11 +9276,25 @@ function strike7(a,v,q,t,b,sc){
        tallyM184.frames++;if(w===1)tallyM184.settled++;
      }
    }
+   const release247=knee&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range===2&&!q.avoid?kneeRelease247(p,t.until):null;
+   if(release247&&release247.foot>0){
+     const next=P(foot,from,release247.foot),delta=D(foot,next);
+     knee247.frames++;knee247[a.i?'red':'blue']++;knee247.maxFoot=Math.max(knee247.maxFoot,delta);
+     if(release247.foot===1)knee247.settled++;
+     foot=next;
+   }
    leg(r,1,foot);
-   r.toeM1=((knee?.49:1.42)*ext+.24*lift*(1-ext))*(1-settle246);
+   r.toeM1=((knee?.49:1.42)*ext+.24*lift*(1-ext))*(1-settle246)*(1-(release247?.foot||0));
    if(knee){
      const neck=contact56(v,R.neck,sc,b),[sx,sy]=body(v,b,sc);
-     for(let j=0;j<2;j++)reach(a,j,shift(neck,-a.dir*(j?38:115)*sx,(j?39:82)*sy),b,sc,hip*(q.avoid?.28:j?.93:.74));
+     for(let j=0;j<2;j++){
+       const rest=r.arms[j].target.slice();
+       reach(a,j,shift(neck,-a.dir*(j?38:115)*sx,(j?39:82)*sy),b,sc,hip*(q.avoid?.28:j?.93:.74));
+       if(release247?.hands>0){
+         const target=r.arms[j].target,next=P(target,rest,release247.hands);
+         knee247.maxGlove=Math.max(knee247.maxGlove,D(target,next));arm(r,j,next);
+       }
+     }
    }
  }
  view.struck.push({q,t});
@@ -14417,8 +14441,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M246';
- document.title='FIGHT CAMP — Ver.222-M246';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M247';
+ document.title='FIGHT CAMP — Ver.222-M247';
 })();
 </script>
 
