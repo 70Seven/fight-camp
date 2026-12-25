@@ -1,0 +1,39 @@
+name: M245 exact reconstruction
+on:
+  push:
+    branches: [verify/m245-high-landing]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested candidate
+        run: |
+          set -euo pipefail
+          git switch --detach b7a059942e73f5580bf1c1a78e26ce5b2a86659b
+          test "$(git hash-object index.html)" = 8216ce09e74f62d81dd9b50031009d06156f44bd
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["// M198: distinct hand-strike arcs in shoulder-local coordinates. Solo","// M245: high-kick descent uses a C2 landing trajectory after protected contact.\n// Preserve M38 world contact, M185 radial fold, and the live gait ankle.\nconst landing245={frames:0,blue:0,red:0,maxOffset:0};\nfunction highLanding245(p,until){\n const end=.843;\n if(!Number.isFinite(p)||!Number.isFinite(until)||end-until<.15)return null;\n const u=ease242((p-until)/(end-until));\n return [u*(.45+.55*u),u];\n}\nwindow.ringsideHighLandingM245={sample:highLanding245,diagnostics:()=>({...landing245})};\n// M198: distinct hand-strike arcs in shoulder-local coordinates. Solo"],["      const descent=[L(zt[0],from[0],back),L(zt[1],from[1],u)];","      let descent=[L(zt[0],from[0],back),L(zt[1],from[1],u)];\n        if(!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2&&p>t.until){\n          const weights=highLanding245(p,t.until);\n          if(weights){\n            const next=[L(zt[0],from[0],weights[0]),L(zt[1],from[1],weights[1])];\n            const delta=D(next,descent);\n            if(delta>.001){landing245.frames++;landing245[a.i?'red':'blue']++;landing245.maxOffset=Math.max(landing245.maxOffset,delta);}\n            descent=next;\n          }\n        }"],["logo.textContent='222 M244'","logo.textContent='222 M245'"],["document.title='FIGHT CAMP — Ver.222-M244'","document.title='FIGHT CAMP — Ver.222-M245'"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md')
+          c.write_bytes(json.loads(r'''"# M245 HIGH LANDING — 2026-12-26 JST\nPinned main b7a059942e73f5580bf1c1a78e26ce5b2a86659b; index 8216ce09e74f62d81dd9b50031009d06156f44bd matches mounted M244. Candidate 8901051 bytes; SHA256 3c82e00d8fadda460aca6037e31268e02d6fce07e22b764f72e84f2bf80ec566; Git blob 4f14c7c5957b85ae593d5f7a88c0c82272899a1c.\nHigh-kick recovery: quintic post-contact descent weights preserve world contact, existing radial fold, target live ankle and exact landing endpoint. Only free standing, non-duel, non-transition, non-finish, non-reduced-motion path; short windows retain old curve. No game rules, save schema or art changes; 86 image strings identical, 168 scripts parse.\nChromium mobile set_content with memory localStorage, actual registration and sparring menus: imported M244 save at 390x844 OPEN 4x AUTO KO victory 29s; fresh 320x568 defense reaction 4x AUTO KO victory 20s, mission 3/3. No page errors; core career snapshot unchanged in both; both natural bouts had zero new high-kick samples. Curve 1001 points each viewport monotonic and finite, exact endpoints, invalid/short windows rejected. Separate stopped-clock 390x844 fixture granted high-kick technique and legal attack at range 0 with controlled RNG: HIT -26, 15 blue samples, max target offset 32.634, no page errors. Initial fixture harness used wrong diagnostic object; retried successfully. Not a whole bout or visual quality metric. Red-side high kick, native storage, iPhone, official weigh-in/injury, replay, performance and synchronized A/B motion not verified.\nSeparate V242 absent in mounts/title search (only V222); matching branches empty, size/SHA unknown, zero parts, archive/integration not done. Transfer helper retrieved by pinned blob, not executed or independently SHA256 verified. README/CHANGELOG read; HANDOVER/AGENTS/ROADMAP absent. Public Pages direct access failed. Reconstruct exact tested candidate on pinned parent, no force.\n\n"''').encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8901051
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 3c82e00d8fadda460aca6037e31268e02d6fce07e22b764f72e84f2bf80ec566
+          test "$(git hash-object index.html)" = 4f14c7c5957b85ae593d5f7a88c0c82272899a1c
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M245 HIGH LANDING'
+          git push origin HEAD:refs/heads/release/m245-high-landing
