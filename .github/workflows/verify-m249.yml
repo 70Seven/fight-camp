@@ -11,8 +11,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Reconstruct pinned tested candidate
         run: |
-          git show 26c328f801192aba6afe854374491f0773274f17:index.html > index.html
-          git show 26c328f801192aba6afe854374491f0773274f17:CHANGELOG.md > CHANGELOG.md
           python3 - <<'PY'
           from pathlib import Path
           import hashlib, subprocess
