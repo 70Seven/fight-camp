@@ -1,0 +1,54 @@
+name: M250 exact verified candidate reconstruction
+on:
+  push:
+    branches: ['build/m250-stance-gap']
+    paths: ['.github/workflows/m250-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 25fd9519bd20f06ef37f668cc4512decebcf1617
+          fetch-depth: 0
+      - name: Reconstruct verified bytes
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          p=Path('index.html')
+          b=p.read_bytes()
+          assert len(b)==8907650
+          assert hashlib.sha256(b).hexdigest()=='ca92157d79f8dc412457edc0f2bdd116465c7ccc6bf88da985b179f60bcf5f8c'
+          s=b.decode('utf-8')
+          changes=[
+            ('const restFoot7=(j,r)=>[j?(r===2?285:341):123,j?695:701];','// M250: the front foot in punching range stays under the lead knee,\n// rather than reaching into the other corner. The same authored stance\n// drives initialization, step destinations, recovery and finishing poses.\nconst restFoot7=(j,r)=>[j?(r===2?285:r===1?305:341):123,j?695:701];'),
+            ("logo.textContent='222 M249'","logo.textContent='222 M250'"),
+            ("document.title='FIGHT CAMP — Ver.222-M249'","document.title='FIGHT CAMP — Ver.222-M250'")]
+          for old,new in changes:
+              assert s.count(old)==1,old
+              s=s.replace(old,new)
+          b=s.encode('utf-8')
+          assert len(b)==8907876
+          assert hashlib.sha256(b).hexdigest()=='0fabd314ec7858fb4b91653fb31cbdd5ea2caf392ad96715e80680fa410849a2'
+          p.write_bytes(b)
+          log=Path('CHANGELOG.md')
+          entry="""# M250 STANCE GAP — 2026-12-26 JST
+          Pinned main 25fd9519bd20f06ef37f668cc4512decebcf1617; base index b4aec60bdb1ead4ba25ac368cc7e69dcba0000ef matched mounted M249. Candidate 8907876 bytes; SHA256 0fabd314ec7858fb4b91653fb31cbdd5ea2caf392ad96715e80680fa410849a2; Git blob b36895e5f44d70e67c45fac9d90b65f3cb3a6df8.
+          Midrange lead foot rest anchor 341 -> 305 in rig coordinates. Shared existing planted-foot initialization, step destinations and kick recovery use this rest stance; long range, clinch rest positions, bone lengths, combat/AI and save schema unchanged. 86 embedded images identical; 168 scripts compile.
+          Chromium mobile set_content, memory localStorage, seeded actual registered sparring: 390x844 old/new OPEN both KO/TKO win 20s; 320x568 new ESCAPE KO/TKO win 23s, mission 1/1. Core career fields invariant, zero page errors, no live or result dialog overflow. Same neutral fixture solved lead ankle horizontal gap 32.62 -> 43.56 normalized units (+33.5%), screenshots inspected. Ankle gap is not a full sprite collision metric, neutral only. No iPhone, native storage, official weighing/injury, or synchronized full-motion A/B verified.
+          Original separate V242 not mounted, title search only v222, matching branches empty; original bytes/SHA unknown, 0 parts, archive/integration incomplete. Pinned transfer helper fetched, not executed. Main and README/CHANGELOG checked. Public Pages lookup unavailable.
+          
+          """
+          log.write_bytes(entry.encode('utf-8')+log.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = b36895e5f44d70e67c45fac9d90b65f3cb3a6df8
+          git config user.name "FIGHT CAMP development"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "222-M250 STANCE GAP"
+          git push origin HEAD:refs/heads/verify/m250-stance-gap
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
