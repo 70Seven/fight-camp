@@ -1,0 +1,36 @@
+name: M235 exact reconstruction
+on:
+  push:
+    branches: [verify/m235-frame-review]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified release on pinned parent
+        run: |
+          set -euo pipefail
+          git switch --detach 1321abf60081573964407c3da20e7a5d7783ec47
+          test "$(git hash-object index.html)" = 0f9978ea9f52307f5c7c8224a2850e2bd443198b
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html');s=p.read_bytes().decode('utf-8')
+          changes=[["f.findLast(v=>v.t<=base+q.t)","f.findLast(v=>v.t-base<=q.t)"],["input.max=total;sp[1]","input.step=\"any\";input.max=total;sp[1]"],["222 M234","222 M235"],["Ver.222-M234","Ver.222-M235"],["#dialog .replayM221 .m221controls{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:5px}","#dialog .replayM221 .m221controls{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:5px}\n#dialog .replayM221 .m235film{display:grid;grid-template-columns:1fr minmax(88px,1.4fr) 1fr;align-items:center;gap:5px}\n#dialog .replayM221 .m235film button{min-height:36px;color:#d4e4f6;background:#182637;border-color:#46576d;font-weight:700}\n#dialog .replayM221 .m235film button:disabled{opacity:.36}\n#dialog .replayM221 .m235film output{display:grid;gap:2px;text-align:center;font-size:10px;color:#b7c9dc;font-variant-numeric:tabular-nums}\n#dialog .replayM221 .m235film output strong{color:#e9d09a;font-size:11px}\n#dialog .replayM221 .m235film output[data-after=\"true\"] strong{color:#ffb0a3}\n@media(max-height:620px){#dialog .replayM221 canvas{max-height:25dvh}#dialog .replayM221 .m235film button{min-height:32px;padding:3px}}"],["<button type=\"button\">最初から</button></div><p>収録時のHP","<button type=\"button\">最初から</button></div><div class=\"m235film\"><button type=\"button\" aria-label=\"前の収録フレーム\">‹ 1コマ</button><output aria-label=\"収録コマ番号\"><strong></strong><span></span></output><button type=\"button\" aria-label=\"次の収録フレーム\">1コマ ›</button></div><p>収録時のHP"],["const q=viewer={root,raf:0,t:0,speed:.5,play:!rm(),last:0,shown:null};stats.opened++;","const q=viewer={root,raf:0,t:0,speed:.5,play:!rm(),last:0,shown:null};stats.opened++;\n   const film=root.querySelector('.m235film'),stepButtons=film.querySelectorAll('button'),counter=film.querySelector('output'),phase=counter.querySelector('strong'),number=counter.querySelector('span');\n   const anchor=Number.isFinite(data.anchor)?data.anchor:null;"],["q.shown=shot;}input.value=q.t;","q.shown=shot;}const index=f.indexOf(shot);number.textContent=(index+1)+' / '+f.length+' FRAME';const after=anchor!==null&&shot.t>anchor;counter.dataset.after=String(after);phase.textContent=data.method==='判定'?'FINAL ROUND':anchor===null?'FIGHT FILM':after?'決着後':'決着前';stepButtons[0].disabled=index===0;stepButtons[1].disabled=index===f.length-1;input.value=q.t;"],["q.speed=q.speed===.5?1:.5;buttons[1].textContent='速度 ×'+q.speed;","q.speed=q.speed===.5?.25:q.speed===.25?1:.5;buttons[1].textContent='速度 ×'+q.speed;"],["root.querySelector('.m221back').onclick=()=>{if(viewer!==q)return;","stepButtons.forEach((button,i)=>button.onclick=()=>{if(viewer!==q||!root.isConnected||button.disabled)return;const index=f.indexOf(q.shown),target=f[index+(i?1:-1)];if(!target)return;q.t=target.t-base;q.play=false;schedule();});\n   root.querySelector('.m221back').onclick=()=>{if(viewer!==q)return;"],["{frames:clip,name:s.name,opponent:b.o.name,method:m}","{frames:clip,name:s.name,opponent:b.o.name,method:m,anchor:q.anchor}"]]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md');c.write_bytes("# M235 FRAME REVIEW — 2026-12-25 JST\nPinned main 1321abf60081573964407c3da20e7a5d7783ec47; index 0f9978ea9f52307f5c7c8224a2850e2bd443198b matches mounted M234. Candidate 8888262 bytes; SHA256 b12133a0c59acb48c2b20db473443e32fb56f8e944f2adfc7265da06f58aceec; Git blob 7e441156507ee94c72cf4750bdec28eb1b09c145. 86 embedded image strings unchanged; 168 inline scripts compiled.\nActual captured replay frame stepping, current frame count, pre/post decision indicator, quarter speed, precise fractional slider and frame comparison; no fabricated frames, combat, pose, AI, asset or save changes. Both first attempts exposed final-frame rounding issue; fixed and retested. No claim of improved live animation.\nChromium mobile set_content, memory localStorage, fresh M234 registrations and imported actual saves in M235, seeded natural 4x AUTO: 390x844 CONTROL submission win 20s, 320x568 OPEN KO win 21s. Both 45 captured frames. Verified first/last bounds, next/previous frame, automatic pause, speed .25/1, seek end, back to result, career snapshot invariance, no page errors; replay dialog scroll/client 681/681 and 476/476, horizontal 364/364 and 304/304. Inspected screenshot. Browser navigation blocked by administrator; native storage, iPhone, official weighing/injury, decision/official replay, full motion improvement and performance not verified.\nV242 not mounted; conversation/Library title search returned v222 only; branch search 242 empty. Original size/SHA unknown, zero parts; no archive/integration. Pinned helper retrieved but not executed. Exact reconstruction on pinned parent; only clean release should advance main, no force.\n\n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8888262
+          test "$(sha256sum index.html | cut -d' ' -f1)" = b12133a0c59acb48c2b20db473443e32fb56f8e944f2adfc7265da06f58aceec
+          test "$(git hash-object index.html)" = 7e441156507ee94c72cf4750bdec28eb1b09c145
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M235 FRAME REVIEW'
+          git push origin HEAD:refs/heads/release/m235-frame-review
