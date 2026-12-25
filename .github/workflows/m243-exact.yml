@@ -1,0 +1,39 @@
+name: M243 exact reconstruction
+on:
+  push:
+    branches: [verify/m243-guard-return]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested candidate
+        run: |
+          set -euo pipefail
+          git switch --detach 4b35ddcc981e76dddff84073b090524d6ebb2beb
+          test "$(git hash-object index.html)" = 6d1ad57e3215984acf66e693c7855a2b78a34ae0
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["function strike7(a,v,q,t,b,sc){","// M243: the last part of a solo straight/hand strike returns to the moving\n// guard through a compact lane, rather than carrying the old world contact\n// or the minimum shoulder reach into the first idle frame.\nconst return243={frames:0,settled:0,blue:0,red:0,maxOffset:0};\nfunction returnHand243(z,rest,o,p,until,jab){\n const begin=until+.045,end=.97;\n if(![...z,...rest,...o,p,until].every(Number.isFinite)||end-begin<.14||p<=begin)return z;\n const u=C((p-begin)/(end-begin));\n const settle=ease242(u),arc=16*u*u*(1-u)*(1-u);\n // Compact elbow-side return; both offsets and their velocities vanish at the ends.\n const reach=C((z[0]-o[0])/125),dip=(jab?5:9)*arc*reach;\n return [L(z[0],rest[0],settle)-dip*.65,L(z[1],rest[1],settle)+dip];\n}\nwindow.ringsideReturnM243={diagnostics:()=>({...return243}),sample:returnHand243};\nfunction strike7(a,v,q,t,b,sc){"],["const o=sh(r,hand),jab=q.k==='jab';","const o=sh(r,hand),jab=q.k==='jab',rest243=r.arms[hand].target.slice();"],["arm(r,hand,reach178(o,z,bone178.l+bone178.r,p,t.t,t.until,jab));","let target243=reach178(o,z,bone178.l+bone178.r,p,t.t,t.until,jab);\n   if(!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2&&!q.avoid&&!q.blocked&&['jab','punch','counter'].includes(q.k)){\n     const next243=returnHand243(target243,rest243,o,p,t.until,jab),delta243=D(next243,target243);\n     if(delta243>.001){return243.frames++;return243[a.i?'red':'blue']++;return243.maxOffset=Math.max(return243.maxOffset,delta243);if(p>=.97) return243.settled++;}\n     target243=next243;\n   }\n   arm(r,hand,target243);"],["logo.textContent='222 M242'","logo.textContent='222 M243'"],["document.title='FIGHT CAMP — Ver.222-M242'","document.title='FIGHT CAMP — Ver.222-M243'"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md')
+          c.write_bytes(json.loads(r'''"# M243 GUARD RETURN — 2026-12-26 JST\nPinned main 4b35ddcc981e76dddff84073b090524d6ebb2beb; mounted M242 Git blob 6d1ad57e3215984acf66e693c7855a2b78a34ae0 equals remote. Candidate 8898854 bytes; SHA256 9c3f31015aaafbdae495d84f344acb15f6f8fcb4451e9d285e13b718a3b4b12f; Git blob d2b8e7aaeaf0f1c060f94b0ba31dc09aced17de8.\nSolo hand-strike recovery: quintic return to live guard with compact quartic elbow-side arc after contact; excludes simultaneous exchanges, blocks, evades, transitions, finish, and reduced motion. No game rules/save schema/asset changes. 86 embedded images unchanged; 168 inline scripts parse; 1001 scalar samples checked in Chromium (contact protected, exact guard endpoint, finite).\nChromium set_content with memory storage: registered M242 career imported into M243 at 390x844. Natural 4x OPEN KO victory 26s, no new motion samples. Separate controlled fixture stopped clock and executed legal straight with controlled RNG, 14 blue recovery samples, resumed natural AUTO KO victory 27s (20 total blue samples). Fresh 320x568 ESCAPE registered/reloaded memory save, natural AUTO submission victory 20s, 26 blue samples. All three bouts no page errors, unchanged core career fields, results fit 654/654 x 364/364 or 514/514 x 304/304; replay end/return passed. Actual endpoint counter zero; no red samples, no synchronized motion comparison, real persistent storage, iPhone, official weighing/injury or performance retest. Local HTTP blocked, initial UI harness timed out, retried with actual DOM click handlers.\nOriginal separate V242 not mounted, conversation/Library title search only v222; archive and transfer refs unavailable (422). Original bytes/SHA unknown, zero parts, archive/integration not done. Pinned fc_delta.py retrieved, not executed; no independent SHA256 verification. CHANGELOG read, AGENTS/HANDOVER/ROADMAP missing. Exact reconstruction with hash gates on pinned parent; non-force update only.\n\n"''').encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8898854
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 9c3f31015aaafbdae495d84f344acb15f6f8fcb4451e9d285e13b718a3b4b12f
+          test "$(git hash-object index.html)" = d2b8e7aaeaf0f1c060f94b0ba31dc09aced17de8
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M243 GUARD RETURN'
+          git push origin HEAD:refs/heads/release/m243-guard-return
