@@ -12005,6 +12005,42 @@ function quietBalance208(fs,b,sc,now,tr,live,end,dt){
  a.p=best.top.p;v.p=best.bot.p;tallyM208.accepted++;tallyM208[v.i?'enemyBottom':'playerBottom']++;
  tallyM208.peakHip=Math.max(tallyM208.peakHip,best.lift);tallyM208.peakRider=Math.max(tallyM208.peakRider,best.rider);tallyM208.maxFoot=Math.max(tallyM208.maxFoot,best.foot);tallyM208.maxHand=Math.max(tallyM208.maxHand,best.hand);
 }
+// M229: in a stable mount, separate the bottom fighter's free shin from
+// overlapping shins. Never move a planted ankle or change the authored pelvis.
+const tallyM229={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxFoot:0,maxKnee:0};
+window.ringsideMatLegM229={diagnostics:()=>({...tallyM229})};
+function quietLeg229(fs,b,sc,now,tr,live,end,dt){
+ const i=b.pos===1?0:b.pos===-1?1:-1;
+ const stable=!tr&&!end&&!view.rm&&b.range===3&&i>=0&&view.support66?.top===i&&view.mount61===i&&!view.pair&&!live.some(Boolean)&&!scene.take9&&!scene.ground30?.base&&!scene.settle73&&!scene.attack74&&!scene.recovery76&&!scene.release31&&sc>0&&dt>0&&dt<=100;
+ if(!stable){scene.leg229=null;return;}
+ const a=fs[i],v=fs[1-i],prev=scene.last?.[v.i];
+ if(!prev||prev.dir!==v.dir||a.k!=='idle'||!['idle','guard'].includes(v.k)){scene.leg229=null;return;}
+ let q=scene.leg229;if(!q||q.i!==i||now-q.last>100)q=scene.leg229={i,at:now,last:now,j:-1,dx:0,dy:0};q.last=now;
+ const w=step(now-q.at,0,220);if(w<.02)return;
+ const pts=(f,j)=>{const l=limb(f,j,b,sc,true);return [world(f,b,sc,l.origin),l.midWorld,l.tipWorld];};
+ const own=[pts(v,0),pts(v,1)],other=[pts(a,0),pts(a,1)],floor=view.h*.916;
+ const seg=(p,x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],t=C(((p[0]-x[0])*dx+(p[1]-x[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[x[0]+t*dx,x[1]+t*dy])/sc;};
+ const pen=(x,y)=>[P(x[1],x[2],.25),P(x[1],x[2],.7),x[2]].reduce((n,p)=>n+Math.max(0,7-seg(p,y[1],y[2]))**2,0);
+ const score=(x,j)=>pen(x,own[1-j])+pen(own[1-j],x)+other.reduce((n,y)=>n+pen(x,y)+pen(y,x),0);
+ const bend=z=>(z[1][0]-z[0][0])*(z[2][1]-z[1][1])-(z[1][1]-z[0][1])*(z[2][0]-z[1][0]);
+ // Choose the freer foot only at the start of a quiet beat, not every frame.
+ if(q.j<0){q.j=own[0][2][1]<own[1][2][1]?0:1;}
+ const j=q.j,raw=own[j],old=v.p.legs[j];if(!old||raw[2][1]>=floor-5*sc){q.dx=q.dy=0;return;}
+ const before=score(raw,j),prior=pts(prev,j);if(!Number.isFinite(before))return;
+ const rate=C(dt/16.667,.25,3),maxStep=.65*rate;
+ let best=null,value=before,rank=before;
+ for(const [x,y] of [[-5,-2],[5,-2],[-3,-4],[3,-4],[0,-4],[0,0],[q.dx,q.dy]]){
+   const dx=C(C(x*w,q.dx-maxStep,q.dx+maxStep),-5*w,5*w),dy=C(C(y*w,q.dy-maxStep,q.dy+maxStep),-4*w,0);
+   v.p.legs[j]=old;leg(v.p,j,loc(v,b,sc,shift(raw[2],dx*sc,dy*sc)));
+   const z=pts(v,j),foot=D(z[2],raw[2])/sc,knee=D(z[1],raw[1])/sc,n=score(z,j);
+   if(!Number.isFinite(n+foot+knee)||foot>6.5*w||knee>5.5*w||bend(z)*bend(raw)<0&&Math.abs(bend(raw))>4*sc*sc||[1,2].some(k=>z[k][1]>Math.max(floor,raw[k][1])+.02*sc||D(z[k],prior[k])>D(raw[k],prior[k])+1.2*sc*rate))continue;
+   const cost=n+.04*(dx*dx+dy*dy)+.12*((dx-q.dx)**2+(dy-q.dy)**2);
+   if(cost<rank-.01){rank=cost;value=n;best={slot:v.p.legs[j],dx,dy,foot,knee};}
+ }
+ v.p.legs[j]=best?.slot||old;q.dx=best?.dx||0;q.dy=best?.dy||0;
+ tallyM229.samples++;tallyM229.before+=before;tallyM229.after+=value;
+ if(best){tallyM229.accepted++;tallyM229[v.i?'red':'blue']++;tallyM229.maxFoot=Math.max(tallyM229.maxFoot,best.foot);tallyM229.maxKnee=Math.max(tallyM229.maxKnee,best.knee);}
+}
 function landingContact90(fs,b,sc,now,tr,end){
  const take=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3?tr:!tr&&scene.take9?.land?scene.take9.tr:null;
  if(!take||end||view.rm||!(sc>0)||b.range!==3)return;
@@ -13790,6 +13826,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    landingLeg206(fs,b,sc,now,tr,end,dt);
    quietBalance208(fs,b,sc,now,tr,live,end,dt);
    quietMount207(fs,b,sc,now,tr,live,end,dt);
+   quietLeg229(fs,b,sc,now,tr,live,end,dt);
    landingContact90(fs,b,sc,now,tr,end);
    const q88=scene.take9;
    if(tr&&q88?.tr===tr&&q88.support87&&C((now-tr.t)/tr.d)<.43){
@@ -14021,8 +14058,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M228';
- document.title='FIGHT CAMP — Ver.222-M228';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M229';
+ document.title='FIGHT CAMP — Ver.222-M229';
 })();
 </script>
 
