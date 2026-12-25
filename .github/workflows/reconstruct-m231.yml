@@ -1,0 +1,39 @@
+name: M231 exact reconstruction
+on:
+  push:
+    branches: [verify/m231-rider-arm]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested release on pinned parent
+        run: |
+          set -euo pipefail
+          git switch --detach cbf9cc5383f930ac7070735116935918e8d2d04d
+          test "$(git hash-object index.html)" = ff6f15370183bc857f839ac84d2608c8614b2032
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html');s=p.read_bytes().decode('utf-8')
+          a='// M208: quiet mount weight exchange.'
+          assert s.count(a)==1
+          s=s.replace(a,"// M231: clear the rider's free striking arm; rear post and all feet fixed.\nconst tallyM231={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxWrist:0,maxElbow:0};\nwindow.ringsideRiderM231={diagnostics:()=>({...tallyM231})};\nfunction quietRider231(fs,b,sc,now,tr,live,end,dt){\n const i=b.pos===1?0:b.pos===-1?1:-1;\n const stable=!tr&&!end&&!view.rm&&b.range===3&&i>=0&&view.support66?.top===i&&view.mount61===i&&!view.pair&&!live.some(Boolean)&&!scene.take9&&!scene.ground30?.base&&!scene.settle73&&!scene.attack74&&!scene.recovery76&&!scene.release31&&sc>0&&dt>0&&dt<=100;\n if(!stable){scene.rider231=null;return;}\n const a=fs[i],v=fs[1-i],past=scene.last?.[i];\n if(!past||past.dir!==a.dir||a.k!=='idle'||!['idle','guard'].includes(v.k)){scene.rider231=null;return;}\n let q=scene.rider231;if(!q||q.i!==i||now<q.last||now-q.last>100)q=scene.rider231={i,at:now,last:now,dx:0,dy:0};q.last=now;\n const w=step(now-q.at,0,200);if(w<.025)return;\n const old=a.p.arms[0];if(!old)return;\n const raw=limb(a,0,b,sc),prev=limb(past,0,b,sc),post=limb(a,1,b,sc),guard=[limb(v,0,b,sc),limb(v,1,b,sc)],face=head(v,b,sc),floor=view.h*.916;\n const distance=(p,x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],t=C(((p[0]-x[0])*dx+(p[1]-x[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[x[0]+t*dx,x[1]+t*dy])/sc;};\n const cost=(z)=>{const pts=[z.midWorld,P(z.midWorld,z.tipWorld,.5),z.tipWorld];let n=0;for(const [k,h] of [post,...guard].entries())for(const p of pts)n+=Math.max(0,(k?9:7)-distance(p,h.midWorld,h.tipWorld))**2;return n+1.5*Math.max(0,15-distance(face,z.midWorld,z.tipWorld))**2;};\n const before=cost(raw),rate=C(dt/16.667,.25,3),limit=.8*rate;\n if(!Number.isFinite(before)||raw.tipWorld[1]>=floor-4*sc){q.dx=q.dy=0;return;}\n let best=null,score=Infinity,value=before;\n for(const [x,y] of [[0,-5],[-4,-4],[4,-4],[-4,0],[4,0],[0,0],[q.dx,q.dy]]){\n   const dx=C(C(x*w,q.dx-limit,q.dx+limit),-4*w,4*w),dy=C(C(y*w,q.dy-limit,q.dy+limit),-5*w,0);\n   a.p.arms[0]=old;reach(a,0,shift(raw.tipWorld,dx*sc,dy*sc),b,sc,1);\n   a.p.arms[0]={...a.p.arms[0],hint:loc(a,b,sc,shift(raw.midWorld,dx*.7*sc,dy*.35*sc))};\n   const z=limb(a,0,b,sc),n=cost(z),wr=D(z.tipWorld,raw.tipWorld)/sc,el=D(z.midWorld,raw.midWorld)/sc;\n   if(!Number.isFinite(n+wr+el)||n>before+.02||wr>6.5*w||el>5*w||D(z.tipWorld,prev.tipWorld)>D(raw.tipWorld,prev.tipWorld)+1.5*sc*rate||D(z.midWorld,prev.midWorld)>D(raw.midWorld,prev.midWorld)+1.5*sc*rate||z.tipWorld[1]>Math.max(floor,raw.tipWorld[1])+.02*sc||z.midWorld[1]>Math.max(floor,raw.midWorld[1])+.02*sc)continue;\n   const rank=n+.06*(dx*dx+dy*dy)+.35*((dx-q.dx)**2+(dy-q.dy)**2);\n   if(rank<score){score=rank;value=n;best={slot:a.p.arms[0],dx,dy,wr,el};}\n }\n a.p.arms[0]=best?.slot||old;q.dx=best?.dx||0;q.dy=best?.dy||0;\n tallyM231.samples++;tallyM231.before+=before;tallyM231.after+=value;\n if(best&&value<before-.01){tallyM231.accepted++;tallyM231[i?'red':'blue']++;tallyM231.maxWrist=Math.max(tallyM231.maxWrist,best.wr);tallyM231.maxElbow=Math.max(tallyM231.maxElbow,best.el);}\n}\n"+a)
+          a='   quietLeg229(fs,b,sc,now,tr,live,end,dt);'
+          assert s.count(a)==1
+          s=s.replace(a,a+'\n   quietRider231(fs,b,sc,now,tr,live,end,dt);')
+          s=s.replace('222 M230','222 M231').replace('Ver.222-M230','Ver.222-M231')
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md');c.write_bytes("# M231 RIDER ARM — 2026-12-25 JST\nPinned main cbf9cc5383f930ac7070735116935918e8d2d04d; index ff6f15370183bc857f839ac84d2608c8614b2032 matches mounted M230. Candidate 8879755 bytes, SHA256 a50a9c84489a996e7fe29e499e8e21e8fcf7dc47205a1b830edb507ac35b522f, Git blob eaf0598eda9bbfaab7c7ae55a99ad6a257bb8ece.\nStable mount: clear rider free near arm against both receiver forearms, face and own rear post. Bounded wrist/elbow and frame travel; exclude attacks, transition, finish and reduced motion; leave post/feet, bottom correction, combat and saves unchanged. 86 embedded images identical, 168 inline scripts compile.\nChromium mobile set_content memory localStorage fresh careers, real sparring menu: 390x844 escape AUTO submission victory 21s, 83 accepted samples (blue 13 red 70), local score 433.144 to 79.940; 320x568 control AUTO KO/TKO victory 23s, 47 accepted blue samples, 309.012 to 55.581. Both career snapshots (name/eight stats/week/funds/WLD/injury/weight/class) invariant; result dialog heights equal client (654/514), no page errors. Combined local score reduction 81.74% versus solver input, not whole-body collision or M230 video comparison. Physical iPhone, native storage, old save, official weigh-in, injury, standing, replay and performance not retested.\nV242 absent from mounts, conversation/Library exact title search returned v222 only; ver-242 branch search empty. Original size/SHA unknown, zero parts, no archive or integration. Pinned helper fetched by blob; not executed. Exact reconstruction on pinned parent, no force.\n\n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8879755
+          test "$(sha256sum index.html | cut -d' ' -f1)" = a50a9c84489a996e7fe29e499e8e21e8fcf7dc47205a1b830edb507ac35b522f
+          test "$(git hash-object index.html)" = eaf0598eda9bbfaab7c7ae55a99ad6a257bb8ece
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M231 RIDER ARM'
+          git push origin HEAD:refs/heads/release/m231-rider-arm
