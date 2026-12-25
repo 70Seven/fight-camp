@@ -1,0 +1,36 @@
+name: M234 exact reconstruction
+on:
+  push:
+    branches: [verify/m234-mat-gaze]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified release on pinned parent
+        run: |
+          set -euo pipefail
+          git switch --detach 89cd3fe91e790a19fdfc0f7d9162913adb654da4
+          test "$(git hash-object index.html)" = 6bfd278fbbeef915b62a111bdbefada4159f4f46
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html');s=p.read_bytes().decode('utf-8')
+          changes=[["function quietRider231(","// M234: shared gaze/neck response in quiet supported mount. Only tilt the\n// head around its existing neck pivot; authored body support stays fixed.\nconst tallyM234={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxTurn:0};\nwindow.ringsideGazeM234={diagnostics:()=>({...tallyM234})};\nfunction quietGaze234(fs,b,sc,now,tr,live,end,dt){\n const i=b.pos===1?0:b.pos===-1?1:-1;\n const stable=!tr&&!end&&!view.rm&&b.range===3&&i>=0&&view.support66?.top===i&&view.mount61===i&&!view.pair&&!live.some(Boolean)&&!scene.take9&&!scene.ground30?.base&&!scene.settle73&&!scene.attack74&&!scene.recovery76&&!scene.release31&&sc>0&&dt>0&&dt<=100;\n if(!stable||fs[i].k!=='idle'||!['idle','guard'].includes(fs[1-i].k)){scene.gaze234=null;return;}\n let q=scene.gaze234;if(!q||q.i!==i||now<q.last||now-q.last>100)q=scene.gaze234={i,at:now,last:now,offset:[0,0]};q.last=now;\n const ramp=step(now-q.at,0,240),floor=view.h*.916;\n if(ramp<.01)return;\n const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));\n for(const k of [i,1-i]){\n   const f=fs[k],o=fs[1-k],n=contact56(f,R.neck,sc,b),h=head(f,b,sc),target=head(o,b,sc),on=contact56(o,R.neck,sc,b),oh=contact56(o,R.hip,sc,b);\n   const axis=Math.atan2(h[1]-n[1],h[0]-n[0]);\n   const angle=Math.atan2(target[1]-h[1],target[0]-h[0]);\n   const error=wrap(angle-axis-f.dir*pi/2),base=f.p.headTurn||0;\n   if(!Number.isFinite(error+base)||D(h,n)<2*sc||D(h,target)<18*sc){q.offset[k]=0;continue;}\n   const hazards=[target,on,P(on,oh,.35),P(on,oh,.68),...o.p.arms.flatMap((_,j)=>{const a=limb(o,j,b,sc);return [a.midWorld,a.tipWorld];})];\n   const clearance=p=>hazards.reduce((v,c,j)=>v+Math.max(0,(j===0?22:j<4?18:12)-D(p,c)/sc)**2,0);\n   const before=clearance(h),maxTurn=(k===i?.18:.10)*ramp;\n   const desired=C(error*f.dir,-maxTurn,maxTurn),prior=q.offset[k],limit=.025*C(dt/16.667,.25,3);\n   const smooth=C(L(prior,desired,1-Math.exp(-dt/170)),prior-limit,prior+limit);\n   let best=0,value=Math.abs(error);\n   for(const v of [smooth,smooth*.65,smooth*.3]){\n     f.p.headTurn=base+v;const p=head(f,b,sc),a=Math.atan2(p[1]-n[1],p[0]-n[0]),e=Math.abs(wrap(angle-a-f.dir*pi/2));\n     if(!Number.isFinite(e)||e>=value||clearance(p)>before+.025||p[1]>Math.max(floor-9*sc,h[1])+.02*sc)continue;\n     best=v;value=e;\n   }\n   f.p.headTurn=base+best;q.offset[k]=best;tallyM234.samples++;tallyM234.before+=Math.abs(error);tallyM234.after+=value;\n   if(Math.abs(best)>.001){tallyM234.accepted++;tallyM234[k?'red':'blue']++;tallyM234.maxTurn=Math.max(tallyM234.maxTurn,Math.abs(best));}\n }\n}\n\nfunction quietRider231("],["   quietRider231(fs,b,sc,now,tr,live,end,dt);","   quietRider231(fs,b,sc,now,tr,live,end,dt);\n   quietGaze234(fs,b,sc,now,tr,live,end,dt);"],["222 M233","222 M234"],["Ver.222-M233","Ver.222-M234"]]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md');c.write_bytes("# M234 MAT GAZE — 2026-12-25 JST\nPinned main 89cd3fe91e790a19fdfc0f7d9162913adb654da4; index 6bfd278fbbeef915b62a111bdbefada4159f4f46 matches mounted M233. Candidate 8886368 bytes, SHA256 032c34f4385544e421d6fb86a54e680d13f7b68ebfee9ce95af2cd4aad2c0436, Git blob 0f9978ea9f52307f5c7c8224a2850e2bd443198b.\nQuiet supported mount neck tilt toward opponent using neck/head axis and bounded local offset, reject increased nearby joint/torso proximity and floor penetration. No body/limb or gameplay rule changes; 86 embedded image strings identical, 168 scripts compile. No claim of actual eye tracking or global overlap reduction.\nChromium mobile set_content, memory storage, seeded RNG, actual registration and sparring menu, natural 4x AUTO: 390x844 CONTROL submission victory 30s, 42 sampled actor-frames, 35 accepted; 320x568 ESCAPE KO/TKO victory 18s, 32 samples, 30 accepted. Combined angular proxy 28.4434 to 26.2439 (7.73% reduction versus local input, not pixel or eye-gaze measure), max offset .1112 radians. Career snapshots invariant, zero page errors, result dialogs 654/654 and 514/514. Static screenshot inspected. No synchronized video comparison, old save, native storage, physical iPhone, official weighing/injury, replay, performance or reduced-motion retest.\nV242 not mounted; title search returned v222 only, ver-242 branch search empty; original byte count and SHA unknown, zero parts, no archive/integration. Transfer helper retrieved but not executed. Public Pages inaccessible, DNS lookup failed. Reconstruct tested candidate on pinned parent, exact hashes and non-force update only.\n\n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8886368
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 032c34f4385544e421d6fb86a54e680d13f7b68ebfee9ce95af2cd4aad2c0436
+          test "$(git hash-object index.html)" = 0f9978ea9f52307f5c7c8224a2850e2bd443198b
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M234 MAT GAZE'
+          git push origin HEAD:refs/heads/release/m234-mat-gaze
