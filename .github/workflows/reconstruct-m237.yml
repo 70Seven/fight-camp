@@ -1,0 +1,104 @@
+name: M237 exact reconstruction
+on:
+  push:
+    branches: [verify/m237-rise-flow]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified release on pinned parent
+        run: |
+          set -euo pipefail
+          git switch --detach 81dd07b14b52ed88bb0e9dcba6db99008c913fc6
+          test "$(git hash-object index.html)" = b30b6953e0e3dc28413b74728dee6c24a7fc267b
+          cat >/tmp/m237.patch <<'PATCH'
+          --- a/index.html
+          +++ b/index.html
+          @@ -12758,6 +12758,25 @@
+            v.p.legs=best;tallyM236.samples++;tallyM236.before+=before;tallyM236.after+=value;
+            if(best!==original){tallyM236.accepted++;tallyM236[v.i?'red':'blue']++;tallyM236.maxKnee=Math.max(tallyM236.maxKnee,mk);tallyM236.maxAnkle=Math.max(tallyM236.maxAnkle,ma);}
+           }
+          +// M237: shape-preserving cubic Hermite with shared interior tangents.
+          +// Flat intervals and direction reversals use zero tangent; endpoints ease.
+          +const releaseStats237={samples:0,blue:0,red:0,delta:0};
+          +function releaseCurve237(times,values,i,t){
+          + const h=times[i+1]-times[i];if(!(h>0))return values[i+1];
+          + const a=values[i],b=values[i+1],u=C((t-times[i])/h),d=(b-a)/h;
+          + const slope=j=>{
+          +   if(j===0||j===values.length-1)return 0;
+          +   const l=times[j]-times[j-1],r=times[j+1]-times[j];
+          +   if(!(l>0&&r>0))return 0;
+          +   const p=(values[j]-values[j-1])/l,q=(values[j+1]-values[j])/r;
+          +   if(p*q<=0)return 0;
+          +   const w1=2*r+l,w2=r+2*l;
+          +   return (w1+w2)/(w1/p+w2/q);
+          + };
+          + const v=a+(b-a)*u*u*(3-2*u)+h*(slope(i)*u*(1-u)*(1-u)+slope(i+1)*u*u*(u-1));
+          + return C(v,Math.min(a,b),Math.max(a,b));
+          +}
+          +window.ringsideReleaseM237={diagnostics:()=>({...releaseStats237})};
+           function separateM2(q,a,v,b,sc,t){
+            const d=a.dir,floor=view.h*.916,w=view.w;
+            if(!q.release){
+          @@ -12774,14 +12793,26 @@
+            };
+            const mid=C(q.mid,w*.32,w*.68),near=mid-d*Math.min(w*.19,38*sc),far=mid+d*Math.min(w*.20,42*sc);
+            const poseAt=(f,keys)=>{
+          -    let prev=keys[0];
+          -    for(const next of keys.slice(1)){
+          +    for(let i=0;i<keys.length-1;i++){
+          +      const prev=keys[i],next=keys[i+1];
+                 if(t<=next[0]){
+                   const k=step(t,prev[0],next[0]);
+                   f.x=prev[1].x;f.y=prev[1].y;f.p=clone(prev[1].p);
+          -        blendActor(f,next[1],k);return
+          +        blendActor(f,next[1],k);
+          +        // M237: keep velocity through intermediate body keys, without
+          +        // overshooting authored poses. Feet/glove targets stay owned by
+          +        // the existing contact and support solvers.
+          +        const times=keys.map(v=>v[0]);
+          +        const sample=get=>releaseCurve237(times,keys.map(v=>get(v[1])),i,t);
+          +        const apply=(obj,key,get)=>{
+          +          const base=obj[key]||0,goal=sample(get);
+          +          if(Number.isFinite(goal)){obj[key]=L(base,goal,.72);releaseStats237.delta+=Math.abs(obj[key]-base);}
+          +        };
+          +        apply(f,'x',z=>z.x);apply(f,'y',z=>z.y);
+          +        for(const key of ['angle','dx','dy','root','headTurn','headDrop'])apply(f.p,key,z=>z.p[key]||0);
+          +        releaseStats237.samples++;releaseStats237[f.i?'red':'blue']++;
+          +        return;
+                 }
+          -      prev=next
+               }
+            };
+            const win=q.release[a.i],def=q.release[v.i];
+          @@ -14240,8 +14271,8 @@
+              return out;
+            };
+            window.identityM169={face,ownFace};
+          - const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M236';
+          - document.title='FIGHT CAMP — Ver.222-M236';
+          + const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M237';
+          + document.title='FIGHT CAMP — Ver.222-M237';
+           })();
+           </script>
+           
+          PATCH
+          git apply /tmp/m237.patch
+          python3 - <<'PY'
+          from pathlib import Path
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M237 RISE FLOW — 2026-12-25 JST\nPinned main 81dd07b14b52ed88bb0e9dcba6db99008c913fc6; index b30b6953e0e3dc28413b74728dee6c24a7fc267b matches mounted M236. Candidate 8892630 bytes; SHA256 0bdae40b06827d85390f193c168a207c9511a234b862eda024de7500a8961f02; Git blob 6028d9b105d3dfe3d0bd8cf013de1914dbdd1904.\nSubmission release/rise: monotone cubic interpolation with shared tangents between authored pelvis/torso/head keys, blended at 72% with existing ease. Limb targets, support/contact solvers, KO and gameplay/save schema preserved. 86 embedded images unchanged, 168 scripts compile. Scalar tests 1616 samples, no overshoot; finite-difference key tangent continuity tests passed. Not a measured video-quality improvement.\nChromium mobile set_content with memory localStorage and seeded RNG: actual M236 registration and imported save at 390x844 ESCAPE 4x AUTO submission victory 26s; 284 actor samples (142 each), M236 release clearance 35 samples/14 accepted. New M237 registration 320x568 CONTROL 4x AUTO KO/TKO victory 20s (new rise not exercised). Both career core snapshots unchanged; zero page errors; result dialog dimensions 643/643 x 364/364 and 506/506 x 304/304; replay opened and seeked. Submission screenshot inspected, body overlap remains. No synchronized motion comparison, losing-player submission, iPhone, native storage, official weighing/injury, reduced motion, performance or full replay regression.\nV242 absent from mounts, conversation/Library search returned v222 only, branch search empty; original size/SHA unknown, zero parts; not archived/integrated. Pinned transfer helper retrieved by blob but not executed. Exact reconstruction from tested parent; no force.\n \n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8892630
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 0bdae40b06827d85390f193c168a207c9511a234b862eda024de7500a8961f02
+          test "$(git hash-object index.html)" = 6028d9b105d3dfe3d0bd8cf013de1914dbdd1904
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M237 RISE FLOW'
+          git push origin HEAD:refs/heads/release/m237-rise-flow
