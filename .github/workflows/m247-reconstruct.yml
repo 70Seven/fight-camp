@@ -1,0 +1,39 @@
+name: M247 exact reconstruction
+on:
+  push:
+    branches: [verify/m247-knee-release]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested candidate
+        run: |
+          set -euo pipefail
+          git switch --detach 07960d97785922119603cf9364811dbcb06c10da
+          test "$(git hash-object index.html)" = 1de3d20c539fafd9c05a484fa4f2a26a5e350f25
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["222 M246","222 M247"],["Ver.222-M246","Ver.222-M247"],["// M198: distinct hand-strike arcs","// M247: release the clinch-knee as a coordinated whole-body recovery.\n// Contact and simultaneous exchanges retain the existing pose and clock.\nconst knee247={frames:0,blue:0,red:0,maxFoot:0,maxGlove:0,settled:0};\nfunction kneeRelease247(p,until){\n const start=Math.max(.64,until+.065),end=.95;\n if(!Number.isFinite(p)||!Number.isFinite(until)||end-start<.14)return null;\n const u=C((p-start)/(end-start));\n return {foot:ease242(u),hands:ease242((u-.06)/.94)};\n}\nwindow.ringsideKneeM247={sample:kneeRelease247,diagnostics:()=>({...knee247})};\n// M198: distinct hand-strike arcs"],["   leg(r,1,foot);\n   r.toeM1=((knee?.49:1.42)*ext+.24*lift*(1-ext))*(1-settle246);\n   if(knee){\n     const neck=contact56(v,R.neck,sc,b),[sx,sy]=body(v,b,sc);\n     for(let j=0;j<2;j++)reach(a,j,shift(neck,-a.dir*(j?38:115)*sx,(j?39:82)*sy),b,sc,hip*(q.avoid?.28:j?.93:.74));\n   }","   const release247=knee&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range===2&&!q.avoid?kneeRelease247(p,t.until):null;\n   if(release247&&release247.foot>0){\n     const next=P(foot,from,release247.foot),delta=D(foot,next);\n     knee247.frames++;knee247[a.i?'red':'blue']++;knee247.maxFoot=Math.max(knee247.maxFoot,delta);\n     if(release247.foot===1)knee247.settled++;\n     foot=next;\n   }\n   leg(r,1,foot);\n   r.toeM1=((knee?.49:1.42)*ext+.24*lift*(1-ext))*(1-settle246)*(1-(release247?.foot||0));\n   if(knee){\n     const neck=contact56(v,R.neck,sc,b),[sx,sy]=body(v,b,sc);\n     for(let j=0;j<2;j++){\n       const rest=r.arms[j].target.slice();\n       reach(a,j,shift(neck,-a.dir*(j?38:115)*sx,(j?39:82)*sy),b,sc,hip*(q.avoid?.28:j?.93:.74));\n       if(release247?.hands>0){\n         const target=r.arms[j].target,next=P(target,rest,release247.hands);\n         knee247.maxGlove=Math.max(knee247.maxGlove,D(target,next));arm(r,j,next);\n       }\n     }\n   }"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md')
+          c.write_bytes(json.loads(r'''"# M247 KNEE RELEASE — 2026-12-26 JST\nPinned main 07960d97785922119603cf9364811dbcb06c10da; mounted M246 Git blob 1de3d20c539fafd9c05a484fa4f2a26a5e350f25 matches remote. Candidate 8903653 bytes; SHA256 d058bdc10db9aebf7d767bdf08d49ee14eda36ef031653bede92c8101950083a; Git blob b73bc6aa73f238203803c838ccbf64d22efe65b6.\nIsolated clinch knee recovery: shared quintic landing and delayed glove release toward live base guard; preserve contact window, support leg, duel, transitions and reduced-motion fallback. No game rules/save schema changes, 86 embedded images unchanged; 168 scripts compile.\nChromium mobile set_content with memory localStorage: actual M246 registered save imported 390x844 OPEN 4x AUTO KO victory 26s; fresh 320x568 ESCAPE 4x AUTO decision victory 45s, mission 1/1. No page errors and core career state invariant. Natural bouts had no new knee samples. Scalar 1001 samples each viewport monotonic and exact endpoints. Separate legal stopped-clock knee fixture at range 2, controlled RNG: ST100->87, enemy HP100->87.5, 11 blue samples, two settled; maximum local target shifts foot 19.13 and glove 13.77; no page errors. Initial two-bout harness timed out on second bout; independent rerun completed. Red side, native storage, iPhone, official weighing/injury, replay, synchronized visual comparison and performance not verified.\nSeparate V242 not mounted; conversation/Library title search found V222 only; matching branches empty. Original size/SHA unknown, zero parts, archive/integration not completed. Pinned helper retrieved, not executed or independently SHA256 checked. README/CHANGELOG reviewed. Pages direct lookup failed. Direct create_blob transfer returned HTTP2 error; exact reconstruction on pinned parent, hash gates and non-force main update only.\n\n"''').encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8903653
+          test "$(sha256sum index.html | cut -d' ' -f1)" = d058bdc10db9aebf7d767bdf08d49ee14eda36ef031653bede92c8101950083a
+          test "$(git hash-object index.html)" = b73bc6aa73f238203803c838ccbf64d22efe65b6
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M247 KNEE RELEASE'
+          git push origin HEAD:refs/heads/release/m247-knee-release
