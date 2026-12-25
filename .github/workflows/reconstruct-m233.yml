@@ -1,0 +1,36 @@
+name: M233 exact reconstruction
+on:
+  push:
+    branches: [verify/m233-mat-frame]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested release on pinned parent
+        run: |
+          set -euo pipefail
+          git switch --detach 19608a8ba96091ea9ee67897daebacdade1586ad
+          test "$(git hash-object index.html)" = 9b7a8b76b0a86435b35735ee3e9f38f1a69a2321
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html');s=p.read_bytes().decode('utf-8')
+          changes=[["// M232: preserve optical continuity","// M233: compose the live mat action above the lower HUD, even when horizontal\n// fit prevents further zoom. Preserve the solved skeleton and all contacts.\nconst tallyM233={samples:0,raised:0,before:0,after:0,maxShift:0,maxOverflow:0};\nwindow.ringsideMatFrameM233={diagnostics:()=>({...tallyM233})};\nfunction matFrame233(cam,b,fs,w,h,sc,dt,rm,end,tr){\n if(rm||end||!(dt>0&&dt<=100)||!(sc>0)){scene.matFrame233=null;return cam;}\n const active=b.range===3&&!tr;\n const old=scene.matFrame233||{dy:0};\n if(!active&&Math.abs(old.dy)<.05){scene.matFrame233=null;return cam;}\n const boxes=fs.map(f=>director101.bounds(f,b,sc));\n const t=Math.min(...boxes.map(q=>q.t)),bt=Math.max(...boxes.map(q=>q.b));\n const z=cam.zoom,y=cam.ty,mid=(t+bt)*.5*z+y,margin=Math.max(4,h*.045);\n // Hard skeleton fit and a capped bottom-edge overscan. Never zoom or move\n // the physical fighters; fade the correction away during a transition.\n const lo=Math.max(-h*.11,h*(1-z)-h*.085-y,margin-t*z-y),hi=Math.min(0,h-margin-bt*z-y);\n if(!Number.isFinite(lo+hi+mid)||lo>hi){scene.matFrame233=null;return cam;}\n const target=active?C(h*.60-mid,lo,hi):0;\n const eased=C(L(old.dy,target,1-Math.exp(-dt/(active?250:140))),lo,hi);\n const dy=active?C(Math.max(eased,target),lo,hi):eased;\n scene.matFrame233={dy};\n if(Math.abs(dy)<.05)return cam;\n if(active){tallyM233.samples++;if(dy<-.5)tallyM233.raised++;tallyM233.before+=Math.abs(mid-h*.60);tallyM233.after+=Math.abs(mid+dy-h*.60);}\n tallyM233.maxShift=Math.max(tallyM233.maxShift,-dy);\n tallyM233.maxOverflow=Math.max(tallyM233.maxOverflow,0,-(t*z+y+dy),bt*z+y+dy-h);\n return {...cam,ty:y+dy,matFrame233:true};\n}\n\n// M232: preserve optical continuity"],["if(cam.handoff232)return baseStage","if(cam.handoff232||cam.matFrame233)return baseStage"],["const shown=shotHandoff232(cam,b,fs,w,h,sc,dt,rm,end,tr);","const framed=matFrame233(cam,b,fs,w,h,sc,dt,rm,end,tr);\n const shown=shotHandoff232(framed,b,fs,w,h,sc,dt,rm,end,tr);"],["'222 M232'","'222 M233'"],["'FIGHT CAMP — Ver.222-M232'","'FIGHT CAMP — Ver.222-M233'"]]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md');c.write_bytes("# M233 MAT FRAME — 2026-12-25 JST\nPinned main 19608a8ba96091ea9ee67897daebacdade1586ad; index 9b7a8b76b0a86435b35735ee3e9f38f1a69a2321 matches mounted M232. Candidate 8883816 bytes; SHA256 d395ff02ca1963c7826fd6cb3a18885656b1973d2cf7fe8b57aacb759e785f0c; blob 6bfd278fbbeef915b62a111bdbefada4159f4f46.\nStable live mat camera vertical framing, solved-body bounds, capped edge fill and eased offset with anti-overshoot. M232 handoff and previous contact solvers preserved. No physics, assets or save schema change. 86 embedded images unchanged, 168 scripts compile.\nChromium mobile set_content, memory localStorage, seeded randomness, actual new registration and sparring menu, 4x AUTO: 390x844 CONTROL submission victory 29s, 167 samples, 157 raised, centering error 2893.855 to 1485.670; 320x568 ESCAPE decision victory 45s on completed retry, 41 samples, 38 raised, 498.531 to 294.287. Combined sampled error reduction 47.53% versus solver input, not whole-fight comparison. Max shift 18.27 CSS px; computed vertical overflow zero; career snapshots same, no page errors, result dialogs 654/654 and 514/514. Static screenshot inspected; no body overlap improvement claimed. Standing-only, old save, native storage, replay, iPhone, official weigh-in/injury, performance and reduced-motion not re-tested. Initial 320 attempt stopped at final animation before result; retry completed.\nV242 not mounted; title search returned v222 only, ver-242 branches empty; size/SHA unknown, zero parts, no archive/integration. Direct git DNS and large blob upload HTTP2 failed. Exact reconstruction on pinned parent; no force.\n\n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8883816
+          test "$(sha256sum index.html | cut -d' ' -f1)" = d395ff02ca1963c7826fd6cb3a18885656b1973d2cf7fe8b57aacb759e785f0c
+          test "$(git hash-object index.html)" = 6bfd278fbbeef915b62a111bdbefada4159f4f46
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M233 MAT FRAME'
+          git push origin HEAD:refs/heads/release/m233-mat-frame
