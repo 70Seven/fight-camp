@@ -1,0 +1,39 @@
+name: M229 exact reconstruction
+on:
+  push:
+    branches: ['verify/m229-mat-leg']
+    paths: ['.github/workflows/reconstruct-m229.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified release from pinned parent
+        shell: bash
+        run: |
+          set -euo pipefail
+          git switch --detach 98a52fa1f43cdf10968cfd90d1298464f68fd6c4
+          test "$(git hash-object index.html)" = 4d3a0877000d72e188a8b5bb142e8b952c8299c3
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('index.html');s=p.read_bytes().decode('utf-8')
+          for a,b in json.loads("[[\"function landingContact90(fs,b,sc,now,tr,end){\",\"// M229: in a stable mount, separate the bottom fighter's free shin from\\n// overlapping shins. Never move a planted ankle or change the authored pelvis.\\nconst tallyM229={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxFoot:0,maxKnee:0};\\nwindow.ringsideMatLegM229={diagnostics:()=>({...tallyM229})};\\nfunction quietLeg229(fs,b,sc,now,tr,live,end,dt){\\n const i=b.pos===1?0:b.pos===-1?1:-1;\\n const stable=!tr&&!end&&!view.rm&&b.range===3&&i>=0&&view.support66?.top===i&&view.mount61===i&&!view.pair&&!live.some(Boolean)&&!scene.take9&&!scene.ground30?.base&&!scene.settle73&&!scene.attack74&&!scene.recovery76&&!scene.release31&&sc>0&&dt>0&&dt<=100;\\n if(!stable){scene.leg229=null;return;}\\n const a=fs[i],v=fs[1-i],prev=scene.last?.[v.i];\\n if(!prev||prev.dir!==v.dir||a.k!=='idle'||!['idle','guard'].includes(v.k)){scene.leg229=null;return;}\\n let q=scene.leg229;if(!q||q.i!==i||now-q.last>100)q=scene.leg229={i,at:now,last:now,j:-1,dx:0,dy:0};q.last=now;\\n const w=step(now-q.at,0,220);if(w<.02)return;\\n const pts=(f,j)=>{const l=limb(f,j,b,sc,true);return [world(f,b,sc,l.origin),l.midWorld,l.tipWorld];};\\n const own=[pts(v,0),pts(v,1)],other=[pts(a,0),pts(a,1)],floor=view.h*.916;\\n const seg=(p,x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],t=C(((p[0]-x[0])*dx+(p[1]-x[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[x[0]+t*dx,x[1]+t*dy])/sc;};\\n const pen=(x,y)=>[P(x[1],x[2],.25),P(x[1],x[2],.7),x[2]].reduce((n,p)=>n+Math.max(0,7-seg(p,y[1],y[2]))**2,0);\\n const score=(x,j)=>pen(x,own[1-j])+pen(own[1-j],x)+other.reduce((n,y)=>n+pen(x,y)+pen(y,x),0);\\n const bend=z=>(z[1][0]-z[0][0])*(z[2][1]-z[1][1])-(z[1][1]-z[0][1])*(z[2][0]-z[1][0]);\\n // Choose the freer foot only at the start of a quiet beat, not every frame.\\n if(q.j<0){q.j=own[0][2][1]<own[1][2][1]?0:1;}\\n const j=q.j,raw=own[j],old=v.p.legs[j];if(!old||raw[2][1]>=floor-5*sc){q.dx=q.dy=0;return;}\\n const before=score(raw,j),prior=pts(prev,j);if(!Number.isFinite(before))return;\\n const rate=C(dt/16.667,.25,3),maxStep=.65*rate;\\n let best=null,value=before,rank=before;\\n for(const [x,y] of [[-5,-2],[5,-2],[-3,-4],[3,-4],[0,-4],[0,0],[q.dx,q.dy]]){\\n   const dx=C(C(x*w,q.dx-maxStep,q.dx+maxStep),-5*w,5*w),dy=C(C(y*w,q.dy-maxStep,q.dy+maxStep),-4*w,0);\\n   v.p.legs[j]=old;leg(v.p,j,loc(v,b,sc,shift(raw[2],dx*sc,dy*sc)));\\n   const z=pts(v,j),foot=D(z[2],raw[2])/sc,knee=D(z[1],raw[1])/sc,n=score(z,j);\\n   if(!Number.isFinite(n+foot+knee)||foot>6.5*w||knee>5.5*w||bend(z)*bend(raw)<0&&Math.abs(bend(raw))>4*sc*sc||[1,2].some(k=>z[k][1]>Math.max(floor,raw[k][1])+.02*sc||D(z[k],prior[k])>D(raw[k],prior[k])+1.2*sc*rate))continue;\\n   const cost=n+.04*(dx*dx+dy*dy)+.12*((dx-q.dx)**2+(dy-q.dy)**2);\\n   if(cost<rank-.01){rank=cost;value=n;best={slot:v.p.legs[j],dx,dy,foot,knee};}\\n }\\n v.p.legs[j]=best?.slot||old;q.dx=best?.dx||0;q.dy=best?.dy||0;\\n tallyM229.samples++;tallyM229.before+=before;tallyM229.after+=value;\\n if(best){tallyM229.accepted++;tallyM229[v.i?'red':'blue']++;tallyM229.maxFoot=Math.max(tallyM229.maxFoot,best.foot);tallyM229.maxKnee=Math.max(tallyM229.maxKnee,best.knee);}\\n}\\nfunction landingContact90(fs,b,sc,now,tr,end){\"],[\"   quietMount207(fs,b,sc,now,tr,live,end,dt);\",\"   quietMount207(fs,b,sc,now,tr,live,end,dt);\\n   quietLeg229(fs,b,sc,now,tr,live,end,dt);\"],[\"'222 M228'\",\"'222 M229'\"],[\"'FIGHT CAMP — Ver.222-M228'\",\"'FIGHT CAMP — Ver.222-M229'\"]]"):
+           assert s.count(a)==1,(a[:80],s.count(a))
+           s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M229 MAT LEG — 2026-12-25 JST\nPinned main 98a52fa1f43cdf10968cfd90d1298464f68fd6c4; index 4d3a0877000d72e188a8b5bb142e8b952c8299c3 matches mounted M228. Candidate 8875983 bytes; SHA256 f65c7a010487222742d71b5b80095527dac09618149125627cd72eb29028b0f2; Git blob d43d971fa960a4946f122522f357d7b9d8e4fea9.\nStable supported mount: bounded free bottom shin clearance against other shins; ramp, per-frame displacement limits, anatomical bend and mat/continuity checks. Planted feet, authored pelvis, hand contacts, combat rules, assets and save schema unchanged; excludes transitions, submissions, attacks, reduced motion. All 86 embedded assets identical; 168 scripts compile.\nChromium mobile set_content, memory localStorage, actual registration and sparring menu. 390x844 escape drill natural AUTO, submission victory 29s; 72/72 sampled corrections, blue 56 red 16, overlap score 2274.72 to 524.32. 320x568 top control natural AUTO submission victory 17s; 62/62 corrections, red 62, score 2103.47 to 393.24. Both maintained name/eight stats/week/funds/WLD/injury/weight/class; zero page errors, result scroll heights equal client heights (654/514). Score is local shin proximity metric, not global collision or measured video quality. Static image inspected; body overlap remains. Native navigation blocked, native storage, old save, iPhone, official weighing/injury, replay and performance not retested.\nV242 absent from mounts, conversation/Library title search found v222 only, ver-242 branch search empty; original bytes and SHA unknown, zero parts, no archive/integration. Helper fetched by pinned blob; not executed. Reconstruct exact tested bytes on pinned parent, no force. \n\n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8875983
+          test "$(sha256sum index.html | cut -d' ' -f1)" = f65c7a010487222742d71b5b80095527dac09618149125627cd72eb29028b0f2
+          test "$(git hash-object index.html)" = d43d971fa960a4946f122522f357d7b9d8e4fea9
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M229 MAT LEG'
+          git push origin HEAD:refs/heads/release/m229-mat-leg
