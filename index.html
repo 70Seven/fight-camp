@@ -14441,8 +14441,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M247';
- document.title='FIGHT CAMP — Ver.222-M247';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M248';
+ document.title='FIGHT CAMP — Ver.222-M248';
 })();
 </script>
 
@@ -14455,7 +14455,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 #modal #dialog .tv170 .arena.animated35>:not(.motion35,.return175),
 #modal #dialog .fight16.tv170 .arena.animated35:before,#modal #dialog .fight16.tv170 .arena.animated35:after,
 #modal #dialog .tv170 .fighttools>:not(#speed34,#soundToggle,#pauseToggle,#sp122quit,.tvLog){display:none!important}
-#modal #dialog .tv170 .arena.animated35{order:3;flex:0 0 auto!important;position:relative;aspect-ratio:auto!important;width:100%!important;height:clamp(172px,min(86vw,calc(100dvh - 276px)),449px)!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0;background:#0b121c;overflow:hidden}
+#modal #dialog .tv170 .arena.animated35{order:3;flex:0 0 auto!important;position:relative;aspect-ratio:auto!important;width:100%!important;height:clamp(172px,min(110vw,calc(100dvh - 276px)),480px)!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0;background:#0b121c;overflow:hidden}
 #modal #dialog .tv170 .arena.animated35 .motion35{width:100%!important;height:100%!important;inset:0;position:absolute;display:block}
 .tvStrip{order:1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px 7px;background:#0a0e16;font-size:11px;font-weight:750;line-height:1.2;letter-spacing:.04em;color:#c4cedd}
 .tvLive{color:#fff;background:#c83947;border-radius:3px;font:900 10px/16px Arial,sans-serif;letter-spacing:.1em;padding:1px 7px}
@@ -14474,6 +14474,12 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 .tvTrack{height:7px;overflow:hidden;border-radius:1.5px;background:#0007}
 .tvTrack i{display:block;height:100%;background:linear-gradient(90deg,var(--end),var(--corner));transition:transform .3s ease-out;transform-origin:left center}
 .side1 .tvTrack{transform:scalex(-1)}
+/* M248: delayed damage trail, independent of the authoritative HP bar. */
+.tvTrack.hp170{position:relative;height:9px}
+.tvTrack.hp170 i{position:absolute;inset:0}
+.tvTrack.hp170 .hpTrail248{background:#ffcf7d;opacity:.92;transition:transform .55s cubic-bezier(.2,.6,.35,1) .18s}
+.tvTrack.hp170 .hpLive248{z-index:1;transition:transform .12s ease-out}
+@media(prefers-reduced-motion:reduce){.tvTrack.hp170 i{transition:none}}
 .tvTrack.st170{height:3px}
 .tvTrack.st170 i{background:#f4d49a}
 .tvValue{white-space:pre;color:#d7dfed;font:700 clamp(9px,2.4vw,12px)/1.1 Arial,sans-serif}
@@ -14510,7 +14516,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 .tvUp{color:#dae4f2;font-size:11px}.tvMeter{margin:12px -10px 0;height:4px;background:#f2cb88;transform-origin:left;animation:fill170 var(--interval) linear forwards}
 @keyframes fill170{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(max-width:360px){.tvStat{font-size:10px}.tvStat b{font-size:11px}.tvValue{letter-spacing:-.04em}.tvAthlete{gap:3px}.tvStrip{font-size:10px}.tvClock{margin-inline:3px}}
-@media(max-height:620px){.tvStrip{padding:4px 8px}.tvAthlete,.tvHead .side1{padding-block:3px}.tvBio{gap:2px}#dialog .tv170 .tvFace{height:47px;width:40px}.tvFeed .tvAction{padding:5px 10px}.tvStats{padding:5px 0}#modal #dialog .fight16.tv170 .fighttools{padding:5px 6px}#modal #dialog .fight16.tv170 .fighttools button{min-height:34px}#modal #dialog .tv170 .arena.animated35{height:min(78vw,calc(100dvh - 238px))!important}}
+@media(max-height:620px){.tvStrip{padding:4px 8px}.tvAthlete,.tvHead .side1{padding-block:3px}.tvBio{gap:2px}#dialog .tv170 .tvFace{height:47px;width:40px}.tvFeed .tvAction{padding:5px 10px}.tvStats{padding:5px 0}#modal #dialog .fight16.tv170 .fighttools{padding:5px 6px}#modal #dialog .fight16.tv170 .fighttools button{min-height:34px}#modal #dialog .tv170 .arena.animated35{height:min(96vw,calc(100dvh - 238px))!important}}
 @media(max-height:480px) and (orientation:landscape){#modal #dialog:has(.fight16.tv170){width:min(100vw - 14px,calc((100dvh - 154px)*1.83))!important}.tv170 .tvStats,.tv170 .tvStrip,.tv170 .tvFace,.tv170 .tvFeed .tvAction span{display:none}.tv170 .tvFeed .tvAction b,.tv170 .tvName{font-size:12px}.tv170 .tvTime{font-size:17px}#modal #dialog .tv170 .arena.animated35{height:calc(100dvh - 154px)!important}}
 @media(prefers-reduced-motion:reduce){.tvTrack i{transition:none}.tvMeter{animation:none}}
 
@@ -14634,8 +14640,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const info=element('div','tvBio',side);
    element('div','tvName',info,i?b.o.name:s.name);
    const fill=type=>element('i','',element('div','tvTrack '+type,info));
-   const hp=fill('hp170'),st=fill('st170'),value=element('div','tvValue',info);
-   return {hp,st,value};
+   const hpTrack=element('div','tvTrack hp170',info),trail=element('i','hpTrail248',hpTrack),hp=element('i','hpLive248',hpTrack),st=fill('st170'),value=element('div','tvValue',info);
+   return {hp,trail,st,value};
  }
  function mount(){
    const root=$('dialog')?.querySelector('.fight16'),b=bout;
@@ -14683,7 +14689,13 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const events=exchange165.snapshot(b);
    for(let i=0;i<2;i++){
      const side=g.sides[i],hp=Math.ceil(clamp(i?b.oh:b.h)),st=Math.ceil(clamp(i?b.est:b.st));
-     if(side.h!==hp){side.hp.style.transform='scaleX('+hp/100+')';side.h=hp;}
+     if(side.h!==hp){
+       const scale='scaleX('+hp/100+')';
+       // On initial mount or healing, do not show fictional lost health.
+       const damage=Number.isFinite(side.h)&&hp<side.h;
+       side.trail.style.transition=damage?'':'none';
+       side.trail.style.transform=scale;side.hp.style.transform=scale;side.h=hp;
+     }
      if(side.s!==st){side.st.style.transform='scaleX('+st/100+')';side.s=st;}
      write(side.value,'HP '+hp+'  •  ST '+st);
      const a=g.actions[i],v=events[i];
