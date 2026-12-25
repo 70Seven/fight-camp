@@ -9115,6 +9115,16 @@ function highFold185(o,foot,from,p,until,length){
  if(fold<=0||d<=0)return foot;
  return P(foot,o,fold/d);
 }
+// M245: high-kick descent uses a C2 landing trajectory after protected contact.
+// Preserve M38 world contact, M185 radial fold, and the live gait ankle.
+const landing245={frames:0,blue:0,red:0,maxOffset:0};
+function highLanding245(p,until){
+ const end=.843;
+ if(!Number.isFinite(p)||!Number.isFinite(until)||end-until<.15)return null;
+ const u=ease242((p-until)/(end-until));
+ return [u*(.45+.55*u),u];
+}
+window.ringsideHighLandingM245={sample:highLanding245,diagnostics:()=>({...landing245})};
 // M198: distinct hand-strike arcs in shoulder-local coordinates. Solo
 // free-standing punches only; keep the impact window and hit targets intact.
 const punchOwn198=[[.82,-.24],[.48,.55],[.66,.31],[.65,0]];
@@ -9203,7 +9213,16 @@ function strike7(a,v,q,t,b,sc){
      // current IK solution respects reach. No change to the contact clock.
      if(p>t.t){
        const u=step(p,t.until,.843),back=u*(.45+.55*u);
-       const descent=[L(zt[0],from[0],back),L(zt[1],from[1],u)];
+       let descent=[L(zt[0],from[0],back),L(zt[1],from[1],u)];
+        if(!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2&&p>t.until){
+          const weights=highLanding245(p,t.until);
+          if(weights){
+            const next=[L(zt[0],from[0],weights[0]),L(zt[1],from[1],weights[1])];
+            const delta=D(next,descent);
+            if(delta>.001){landing245.frames++;landing245[a.i?'red':'blue']++;landing245.maxOffset=Math.max(landing245.maxOffset,delta);}
+            descent=next;
+          }
+        }
        const handoff=step(p,t.t,t.t+.038);
        foot=P(foot,descent,handoff);
        if(!view.rm&&!view.tr&&!view.end&&b.range<2){
@@ -14370,8 +14389,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M244';
- document.title='FIGHT CAMP — Ver.222-M244';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M245';
+ document.title='FIGHT CAMP — Ver.222-M245';
 })();
 </script>
 
