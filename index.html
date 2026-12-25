@@ -9125,6 +9125,23 @@ function highLanding245(p,until){
  return [u*(.45+.55*u),u];
 }
 window.ringsideHighLandingM245={sample:highLanding245,diagnostics:()=>({...landing245})};
+// M246: low-kick recovery shares a continuous ankle/toe landing clock.
+// Fold only the airborne ankle, and do not disturb the planted support leg.
+const landing246={frames:0,blue:0,red:0,foldFrames:0,settled:0,maxFold:0};
+function lowRecovery246(p,until){
+ const start=Math.max(.76,until+.09),end=.96;
+ if(!Number.isFinite(p)||!Number.isFinite(until)||end-start<.08)return null;
+ const u=C((p-start)/(end-start));
+ return {weight:ease242(u),fold:arc242(u)};
+}
+function lowAnkle246(o,foot,from,phase,length){
+ const z=P(foot,from,phase.weight),d=D(o,z);
+ // Only fold while visibly airborne; no backward drag on a grounded ankle.
+ const air=C((from[1]-z[1]-9)/65);
+ const amount=Math.min(length*.045,Math.max(0,d-length*.73))*phase.fold*air;
+ return {foot:amount>0&&d>0?P(z,o,amount/d):z,amount};
+}
+window.ringsideLowLandingM246={sample:lowRecovery246,diagnostics:()=>({...landing246})};
 // M198: distinct hand-strike arcs in shoulder-local coordinates. Solo
 // free-standing punches only; keep the impact window and hit targets intact.
 const punchOwn198=[[.82,-.24],[.48,.55],[.66,.31],[.65,0]];
@@ -9234,12 +9251,23 @@ function strike7(a,v,q,t,b,sc){
    // M184: a low kick returns to the live gait ankle, not the frozen
    // impact coordinate. Start after the protected contact and finish before
    // the next step. The pivot foot and the original high kick/knee are intact.
+   let settle246=0;
    if(q.low&&!view.rm&&!view.tr&&!view.end&&b.range<2){
      const w=lowLanding184(p,t.until);
-     if(w>0){foot=P(foot,from,w);tallyM184.frames++;if(w===1)tallyM184.settled++;}
+     if(w>0){
+       const phase=!view.duel21?lowRecovery246(p,t.until):null;
+       if(phase){
+         const result=lowAnkle246(o,foot,from,phase,l.l+l.r);
+         foot=result.foot;settle246=phase.weight;
+         landing246.frames++;landing246[a.i?'red':'blue']++;
+         if(result.amount>0){landing246.foldFrames++;landing246.maxFold=Math.max(landing246.maxFold,result.amount);}
+         if(phase.weight===1)landing246.settled++;
+       }else foot=P(foot,from,w);
+       tallyM184.frames++;if(w===1)tallyM184.settled++;
+     }
    }
    leg(r,1,foot);
-   r.toeM1=(knee?.49:1.42)*ext+.24*lift*(1-ext);
+   r.toeM1=((knee?.49:1.42)*ext+.24*lift*(1-ext))*(1-settle246);
    if(knee){
      const neck=contact56(v,R.neck,sc,b),[sx,sy]=body(v,b,sc);
      for(let j=0;j<2;j++)reach(a,j,shift(neck,-a.dir*(j?38:115)*sx,(j?39:82)*sy),b,sc,hip*(q.avoid?.28:j?.93:.74));
@@ -14389,8 +14417,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M245';
- document.title='FIGHT CAMP — Ver.222-M245';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M246';
+ document.title='FIGHT CAMP — Ver.222-M246';
 })();
 </script>
 
