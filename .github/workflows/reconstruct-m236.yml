@@ -1,0 +1,36 @@
+name: M236 exact reconstruction
+on:
+  push:
+    branches: [verify/m236-release-clear]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified release on pinned parent
+        run: |
+          set -euo pipefail
+          git switch --detach a4fe72193dbb1775b26c42a7704d57282de8aa7b
+          test "$(git hash-object index.html)" = 7e441156507ee94c72cf4750bdec28eb1b09c145
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html');s=p.read_bytes().decode('utf-8')
+          changes=[["function separateM2(q,a,v,b,sc,t){","// M236: allow the seated athlete to withdraw the free shin as the winner rises.\n// Only the release/rise cinematic is affected. The winner's support, the\n// recipient's planted ankle, the lock, referee timing and gameplay stay fixed.\nconst tallyM236={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxKnee:0,maxAnkle:0};\nwindow.ringsideReleaseM236={diagnostics:()=>({...tallyM236})};\nfunction releaseClear236(fs,b,sc,dt){\n const q=view.pair;\n if(!q?.stop||view.rm||!scene.last||!(sc>0)||!(dt>0&&dt<=100))return;\n const weight=gate(q.t,.49,.57,.78,.825);if(weight<.015)return;\n const a=fs[q.w],v=fs[1-q.w],past=scene.last[v.i],floor=view.h*.916;\n if(!past||past.dir!==v.dir)return;\n const pts=(f,j)=>{const z=limb(f,j,b,sc,true);return [world(f,b,sc,z.origin),z.midWorld,z.tipWorld];};\n const other=[pts(a,0),pts(a,1)],raw=[pts(v,0),pts(v,1)],prior=[pts(past,0),pts(past,1)];\n const seg=(p,x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],u=C(((p[0]-x[0])*dx+(p[1]-x[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[x[0]+u*dx,x[1]+u*dy])/sc;};\n const cost=(x,y,r)=>[x[1],P(x[1],x[2],.45),x[2]].reduce((n,p)=>n+Math.max(0,r-Math.min(seg(p,y[0],y[1]),seg(p,y[1],y[2])))**2,0);\n const cross=z=>z.reduce((n,x)=>n+other.reduce((m,y)=>m+cost(x,y,9)+cost(y,x,9),0),0);\n const self=z=>cost(z[0],z[1],6)+cost(z[1],z[0],6);\n const bend=z=>(z[1][0]-z[0][0])*(z[2][1]-z[1][1])-(z[1][1]-z[0][1])*(z[2][0]-z[1][0]);\n const before=cross(raw),own=self(raw),rate=C(dt/16.667,.25,3);\n if(!Number.isFinite(before+own)||before<.1)return;\n const original=v.p.legs.slice();let best=original,value=before,mk=0,ma=0;\n for(let j=0;j<2;j++){\n   const slot=original[j];if(!slot)continue;\n   const p=raw[j],fixed=p[2][1]>=floor-3*sc;\n   for(const k of [.4,.7,1])for(const lift of [1,4]){\n     v.p.legs=original.slice();\n     const target=fixed?p[2]:shift(p[2],a.dir*8*sc*k*weight,-lift*sc*k*weight);\n     leg(v.p,j,loc(v,b,sc,target));\n     v.p.legs[j]={...v.p.legs[j],hint:loc(v,b,sc,shift(p[1],a.dir*12*sc*k*weight,-lift*sc*k*weight))};\n     const z=[pts(v,0),pts(v,1)],n=cross(z),kn=D(z[j][1],p[1])/sc,an=D(z[j][2],p[2])/sc;\n     if(!Number.isFinite(n+kn+an)||n>=value-.02||self(z)>own+.15||kn>9*weight||an>(fixed?.25:9*weight))continue;\n     if(bend(z[j])*bend(p)<0&&Math.abs(bend(p))>4*sc*sc)continue;\n     if([1,2].some(i=>z[j][i][1]>Math.max(floor,p[i][1])+.03*sc||D(z[j][i],prior[j][i])>D(p[i],prior[j][i])+1.8*sc*rate))continue;\n     best=v.p.legs.slice();value=n;mk=kn;ma=an;\n   }\n }\n v.p.legs=best;tallyM236.samples++;tallyM236.before+=before;tallyM236.after+=value;\n if(best!==original){tallyM236.accepted++;tallyM236[v.i?'red':'blue']++;tallyM236.maxKnee=Math.max(tallyM236.maxKnee,mk);tallyM236.maxAnkle=Math.max(tallyM236.maxAnkle,ma);}\n}\nfunction separateM2(q,a,v,b,sc,t){"],["   quietGaze234(fs,b,sc,now,tr,live,end,dt);","   quietGaze234(fs,b,sc,now,tr,live,end,dt);\n   releaseClear236(fs,b,sc,dt);"],["logo.textContent='222 M235'","logo.textContent='222 M236'"],["FIGHT CAMP — Ver.222-M235","FIGHT CAMP — Ver.222-M236"]]
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md');c.write_bytes("# M236 RELEASE CLEAR — 2026-12-25 JST\nPinned main a4fe72193dbb1775b26c42a7704d57282de8aa7b; index 7e441156507ee94c72cf4750bdec28eb1b09c145 matches mounted M235. Candidate 8891013 bytes; SHA256 78295090e1ceb5f9c94e6b13f3e524fa7dae57064d932386cefcb4bbd8a61b6a; Git blob b30b6953e0e3dc28413b74728dee6c24a7fc267b. 86 embedded images unchanged, 168 scripts compile.\nDuring submission release/rise only, withdraw the defeated fighter's free shin with a constrained IK search, preserving the winner's support and limiting planted ankle movement, knee bend, mat penetration and temporal travel. No combat/AI, assets or save schema change.\nChromium mobile set_content, memory localStorage, actual fresh registration and sparring UI, seeded 4x AUTO: 390x844 CONTROL KO/TKO victory 19s (not eligible for new solver); 320x568 ESCAPE submission victory 29s, 35 samples, 10 accepted (red recipient), local cross-leg cost 5247.2700 to 5130.2935 (2.23% reduction relative to solver input, not video quality or whole-body overlap); maximum accepted knee/ankle movement 2.38/3.58 normalized units. Both career core snapshots invariant, no page errors, result dialogs 654/654 and 514/514, replay opened and screenshot inspected. Body overlap remains; blue-side release, old save, native storage, iPhone, official weighing/injury, performance and full replay controls not retested.\nV242 absent from mounted files and Library HTML listing; archive/ver-242 and transfer/ver-242 ref lookups returned 404. Original bytes/SHA unknown, zero parts, no archive/integration. Pinned helper fetched by blob, not executed. Public Pages web access error. Exact reconstruction pinned to tested parent; no force.\n \n".encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8891013
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 78295090e1ceb5f9c94e6b13f3e524fa7dae57064d932386cefcb4bbd8a61b6a
+          test "$(git hash-object index.html)" = b30b6953e0e3dc28413b74728dee6c24a7fc267b
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M236 RELEASE CLEAR'
+          git push origin HEAD:refs/heads/release/m236-release-clear
