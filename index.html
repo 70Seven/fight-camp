@@ -12174,7 +12174,7 @@ director101.stage=function(ctx,img,w,h,cam){
  // outside its original bounds. Reuse the director's edge-fill path instead
  // of leaving a transparent strip. A genuine wide shot must also retain the
  // same projection as the actors; never force its background above 1x.
- if(cam.handoff232)return baseStage.call(this,ctx,img,w,h,cam);
+ if(cam.handoff232||cam.matFrame233)return baseStage.call(this,ctx,img,w,h,cam);
  if(cam.mat127){tallyM127.stageFrames++;return baseStage.call(this,ctx,img,w,h,cam);}
  if(cam.zoom<=1.006)return baseStage.call(this,ctx,img,w,h,cam);
  const z=Math.max(1.006,cam.zoom),x=C(cam.tx+cam.shake,w*(1-z)+.25,-.25),y=C(cam.ty,h*(1-z)+.25,-.25);
@@ -13789,6 +13789,33 @@ function standingCamera195(cam,b,fs,w,h,sc,dt,rm,end,tr){
  return {...cam,zoom:z,tx,ty};
 }
 
+// M233: compose the live mat action above the lower HUD, even when horizontal
+// fit prevents further zoom. Preserve the solved skeleton and all contacts.
+const tallyM233={samples:0,raised:0,before:0,after:0,maxShift:0,maxOverflow:0};
+window.ringsideMatFrameM233={diagnostics:()=>({...tallyM233})};
+function matFrame233(cam,b,fs,w,h,sc,dt,rm,end,tr){
+ if(rm||end||!(dt>0&&dt<=100)||!(sc>0)){scene.matFrame233=null;return cam;}
+ const active=b.range===3&&!tr;
+ const old=scene.matFrame233||{dy:0};
+ if(!active&&Math.abs(old.dy)<.05){scene.matFrame233=null;return cam;}
+ const boxes=fs.map(f=>director101.bounds(f,b,sc));
+ const t=Math.min(...boxes.map(q=>q.t)),bt=Math.max(...boxes.map(q=>q.b));
+ const z=cam.zoom,y=cam.ty,mid=(t+bt)*.5*z+y,margin=Math.max(4,h*.045);
+ // Hard skeleton fit and a capped bottom-edge overscan. Never zoom or move
+ // the physical fighters; fade the correction away during a transition.
+ const lo=Math.max(-h*.11,h*(1-z)-h*.085-y,margin-t*z-y),hi=Math.min(0,h-margin-bt*z-y);
+ if(!Number.isFinite(lo+hi+mid)||lo>hi){scene.matFrame233=null;return cam;}
+ const target=active?C(h*.60-mid,lo,hi):0;
+ const eased=C(L(old.dy,target,1-Math.exp(-dt/(active?250:140))),lo,hi);
+ const dy=active?C(Math.max(eased,target),lo,hi):eased;
+ scene.matFrame233={dy};
+ if(Math.abs(dy)<.05)return cam;
+ if(active){tallyM233.samples++;if(dy<-.5)tallyM233.raised++;tallyM233.before+=Math.abs(mid-h*.60);tallyM233.after+=Math.abs(mid+dy-h*.60);}
+ tallyM233.maxShift=Math.max(tallyM233.maxShift,-dy);
+ tallyM233.maxOverflow=Math.max(tallyM233.maxOverflow,0,-(t*z+y+dy),bt*z+y+dy-h);
+ return {...cam,ty:y+dy,matFrame233:true};
+}
+
 // M232: preserve optical continuity when the live camera changes shot family.
 // Blend only the handoff, not the underlying combat/KO choreography. Fit the
 // solved skeleton each frame; if a safe framing cannot be found, use the director.
@@ -13925,7 +13952,8 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  seamFlow68(now,dt);
  const baseCam=matCamera127(finishCamera96(previous.apply(this,arguments),b,fs,w,h,sc,dt,rm),b,fs,w,h,sc,dt,rm,end,tr);
  const cam=standingCamera195(baseCam,b,fs,w,h,sc,dt,rm,end,tr);
- const shown=shotHandoff232(cam,b,fs,w,h,sc,dt,rm,end,tr);
+ const framed=matFrame233(cam,b,fs,w,h,sc,dt,rm,end,tr);
+ const shown=shotHandoff232(framed,b,fs,w,h,sc,dt,rm,end,tr);
  view.cam=shown;return shown;
 };
 // M24: keep a coherent actor-depth order during continuous upright exchanges.
@@ -14137,8 +14165,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M232';
- document.title='FIGHT CAMP — Ver.222-M232';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M233';
+ document.title='FIGHT CAMP — Ver.222-M233';
 })();
 </script>
 
