@@ -1,0 +1,39 @@
+name: M244 exact reconstruction
+on:
+  push:
+    branches: [verify/m244-guard-load]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested candidate
+        run: |
+          set -euo pipefail
+          git switch --detach 7fb53b84fd2235cc72b064b40611afb6be0bd9a6
+          test "$(git hash-object index.html)" = d2b8e7aaeaf0f1c060f94b0ba31dc09aced17de8
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["function receive7(v,q,t,b,sc){","// M244: a caught hand strike compresses the defender's whole guard briefly.\n// After the contact window only: knees absorb the load, elbows close, and\n// guard returns with zero velocity. Existing contact and foot anchors own impact.\nconst block244={frames:0,blue:0,red:0,maxLoad:0};\nfunction blockLoad244(p,until,force){\n const start=until+.025,end=.94;\n if(![p,until,force].every(Number.isFinite)||end-start<.16||p<=start||p>=end)return 0;\n const u=C((p-start)/(end-start));\n // Early peak, slower release; normalized beta envelope, C1 at endpoints.\n return (3125/108)*u*u*(1-u)*(1-u)*(1-u)*C(force,.25,1);\n}\nwindow.ringsideBlockM244={sample:blockLoad244,diagnostics:()=>({...block244})};\nfunction receive7(v,q,t,b,sc){"],[" const oldN=rot(r,R.neck),headshot=!knee&&!low;"," const oldN=rot(r,R.neck),headshot=!knee&&!low;\n const compression244=blocked&&!q.leggy&&!q.feint&&!avoid&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2\n   ?blockLoad244(p,until,force):0;"],[" sit7(r);\n const n=rot(r,R.neck);\n for(let j=0;j<2;j++){\n   const a=r.arms[j].target;arm(r,j,shift(a,n[0]-oldN[0],n[1]-oldN[1]));"," if(compression244>0){\n   r.dx-=9*compression244;r.dy+=10*compression244;r.angle-=.035*compression244;\n   r.headTurn+=.028*compression244;r.turnM1-=7*compression244;\n   block244.frames++;block244[v.i?'red':'blue']++;block244.maxLoad=Math.max(block244.maxLoad,compression244);\n }\n sit7(r);\n const n=rot(r,R.neck);\n for(let j=0;j<2;j++){\n   const a=r.arms[j].target;arm(r,j,shift(a,n[0]-oldN[0],n[1]-oldN[1]));"],["   if(blocked&&!low)arm(r,j,shift(n,j?91:32,knee?(j?166:132):(j?-17:-28)),brace);","   if(blocked&&!low){\n     arm(r,j,shift(n,j?91:32,knee?(j?166:132):(j?-17:-28)),brace);\n     if(compression244>0)arm(r,j,shift(r.arms[j].target,-(j?14:6)*compression244,-(j?8:4)*compression244));\n   }"],["logo.textContent='222 M243'","logo.textContent='222 M244'"],["document.title='FIGHT CAMP — Ver.222-M243'","document.title='FIGHT CAMP — Ver.222-M244'"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          c=Path('CHANGELOG.md')
+          c.write_bytes(json.loads(r'''"# M244 GUARD LOAD — 2026-12-26 JST\nPinned main 7fb53b84fd2235cc72b064b40611afb6be0bd9a6; index d2b8e7aaeaf0f1c060f94b0ba31dc09aced17de8 matches mounted M243. Candidate 8900094 bytes; SHA256 fcfa6f15265163447735c88b35ed5abb14e91637462b18c552a8c0155be8af6b; Git blob 8216ce09e74f62d81dd9b50031009d06156f44bd.\nPost-contact blocked solo hand strike: bounded asymmetric C1 compression envelope couples torso, pelvis, head and glove targets while retaining feet and protected impact. Excludes transitions, simultaneous exchanges, misses, reduced motion and leg attacks. No combat rules, save schema or embedded art changes; 86 image strings identical, 168 scripts compile.\nChromium mobile set_content, memory localStorage, new careers and actual sparring menu, natural seeded 4x AUTO: 390x844 OPEN KO victory 26s, 2 blue compression samples; 320x568 counter drill KO victory 21s, no new samples. Both core career snapshots invariant, zero page errors, results 654/654 and 527/527 px. Scalar 1001 samples per viewport finite, zero outside protected window, peak <=1. Separate 390x844 stopped-clock controlled RNG fixture: legal player straight against active opponent guard, 14 red samples; enemy punch against player guard, 14 blue samples, max compression .719, zero page errors; not a full bout. No measured full-motion comparison, global overlap improvement, native storage, old save import, iPhone, official weigh-in/injury, replay or performance retest.\nSeparate V242 absent from mounts and title search (only V222); branch search empty. Original byte count/SHA unknown, zero transfer parts, archive/integration not done. Pinned helper retrieved, not executed or independently SHA256 checked. CHANGELOG/README checked, HANDOVER absent. Public Pages direct access failed. Exact reconstruction with hash gates on pinned parent; no force.\n\n"''').encode('utf-8')+c.read_bytes())
+          PY
+          test "$(wc -c < index.html)" = 8900094
+          test "$(sha256sum index.html | cut -d' ' -f1)" = fcfa6f15265163447735c88b35ed5abb14e91637462b18c552a8c0155be8af6b
+          test "$(git hash-object index.html)" = 8216ce09e74f62d81dd9b50031009d06156f44bd
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M244 GUARD LOAD'
+          git push origin HEAD:refs/heads/release/m244-guard-load
