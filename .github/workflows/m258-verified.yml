@@ -1,0 +1,41 @@
+name: M258 exact candidate reconstruction
+on:
+  push:
+    branches: ['build/m258-support-drive']
+    paths: ['.github/workflows/m258-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 83550fbc44a70723e70ea75cbfea4c81f619c656
+          fetch-depth: 0
+      - name: Verify and reconstruct
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 4777ecccc6b8b3cdead5cab54d0adf5d8bd421a3
+          echo '0877af5e7abede4437224b6bc996c6611529b9e4d4ea371eab6faccf4b4d78ef  index.html' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in [["function strike7(a,v,q,t,b,sc){","// M258: drive a successful standing punch from the support base, not the arm alone.\n// Preserve both ankle targets; reject candidates that introduce new leg reach deficit.\nconst drive258={eligible:0,applied:0,before:0,after:0,maxLean:0,maxHip:0,blue:0,red:0};\nfunction contactDrive258(a,q,t,b,target){\n if(view.rm||view.tr||view.end||view.duel21||b.range!==1||q.avoid||q.blocked||q.feint||q.leggy||!q.hit)return;\n const w=gate(t.p,t.t-.15,t.t-.045,t.until+.025,t.until+.16);\n if(!(w>0))return;\n const r=a.p,j=q.hand,l=localBones[0][j],max=l.l+l.r-.4;\n const before=Math.max(0,D(sh(r,j),target)-max);\n drive258.eligible++;if(before<.15)return;\n const support=p=>r.legs.map((slot,k)=>{const bone=localBones[1][k],o=rot(p,R.th[k]);return Math.max(0,D(o,slot.target)-bone.l-bone.r);});\n const base=support(r), shoulders=[sh(r,0),sh(r,1)];\n let best=null, score=before;\n // A small forward hinge and hip advance. Select the least movement that\n // buys useful reach; never change a foot target or the world contact mark.\n const amount=C(before/18,.15,1)*w;\n for(const lean of [.018,.036,.055])for(const hip of [0,5,10]){\n   const p={...r,angle:r.angle+lean*amount,dx:r.dx+hip*amount};\n   if(support(p).some((v,k)=>v>base[k]+.15))continue;\n   const deficit=Math.max(0,D(sh(p,j),target)-max),cost=deficit+lean*amount*5+hip*amount*.035;\n   if(cost<score-.015){score=cost;best={p,deficit};}\n }\n if(!best)return;\n const {p,deficit}=best,da=p.angle-r.angle,dx=p.dx-r.dx;\n r.angle=p.angle;r.dx=p.dx;r.headTurn=(r.headTurn||0)-da*.72;\n for(let k=0;k<2;k++){const o=sh(r,k),z=r.arms[k].target;arm(r,k,shift(z,o[0]-shoulders[k][0],o[1]-shoulders[k][1]));}\n drive258.applied++;drive258.before+=before;drive258.after+=deficit;\n drive258.maxLean=Math.max(drive258.maxLean,Math.abs(da));drive258.maxHip=Math.max(drive258.maxHip,Math.abs(dx));drive258[a.i?'red':'blue']++;\n}\nwindow.ringsideDriveM258={diagnostics:()=>({...drive258})};\nfunction strike7(a,v,q,t,b,sc){"],["   contactReach257(a,q,t,b,sc,target);","   contactReach257(a,q,t,b,sc,target);\n   contactDrive258(a,q,t,b,target);"],["logo.textContent='222 M257'","logo.textContent='222 M258'"],["FIGHT CAMP — Ver.222-M257","FIGHT CAMP — Ver.222-M258"]]:
+           assert s.count(a)==1
+           s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          q=Path('CHANGELOG.md')
+          q.write_text("# M258 SUPPORT DRIVE — 2026-12-26 JST\nPinned main 83550fbc44a70723e70ea75cbfea4c81f619c656; mounted M257 matches remote blob 4777ecccc6b8b3cdead5cab54d0adf5d8bd421a3. Candidate 8921891 bytes; SHA256 944fee5dec3ba0f5e26b53683e02b7a72c24e5b95dc6206ef9613ad9121d4659; Git blob 73877edc16a1ec9717ff6a819d01e83a150cc7b1.\nAdd bounded torso hinge and hip drive during successful solo standing hand strikes after M257. Preserve ankle targets and world contact mark; reject candidates increasing either leg reach deficit by >.15. Shift both guard targets with shoulders, counter-rotate head; no intentional simulation or save changes. All embedded image strings identical, 168 scripts compile.\nChromium mobile memory localStorage: same-seed 390x844 M257/M258 OPEN both 35s KO/TKO wins, HP74/ST72, hits7/12. Fresh 320x568 M258 ESCAPE 23s KO/TKO, mission1/1. M257 registered state loaded in M258 390x844 OPEN 22s KO/TKO. All 4 completed, zero page errors, core career fields invariant, result dialogs no overflow. New drive applied in 22 blue frames; summed reach deficit 503.0814 -> 421.7885 (~16.16% lower after M257), not rendered glove-contact error. Red activation, whole motion video, live overflow samples, iPhone, persistent storage, official weigh-in/injury untested. Attempt at routed HTTPS blocked by browser policy; memory storage used.\nSeparate Ver.242 original absent in mounted files and searched Library entries; archive/transfer branch search empty. Bytes/SHA unknown, 0 parts; no archive/integration. Pinned helper retrieved but not executed. README, CHANGELOG, M257 verification read.\n\n"+q.read_text())
+          PY
+          test "$(wc -c < index.html)" = 8921891
+          echo '944fee5dec3ba0f5e26b53683e02b7a72c24e5b95dc6206ef9613ad9121d4659  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 73877edc16a1ec9717ff6a819d01e83a150cc7b1
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M258 SUPPORT DRIVE'
+          git push origin HEAD:refs/heads/verify/m258-support-drive
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
