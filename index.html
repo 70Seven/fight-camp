@@ -9255,12 +9255,18 @@ function contactDrive258(a,q,t,b,target){
      limit=Math.min(limit,z[0]-o[0]+Math.sqrt(Math.max(0,radius*radius-dy*dy)));
    }
    for(const hip of [0,5,10]){
-     const dx=C(hip*amount,0,Math.max(0,limit)),p={...tilted,dx:r.dx+dx};
+     // M261: smooth the transition into the planted-leg reach limit.
+     // A quadratic cap is C1 at both edges, never exceeds the feasible
+     // upper bound, and shrinks its blend band as the available room vanishes.
+     const room=Math.max(0,limit),want=hip*amount,band=Math.min(room*.5,1.8*amount);
+     const dx=band>1e-8&&want>room-band&&want<room+band
+       ?want-(want-room+band)**2/(4*band):Math.min(want,room);
+     const p={...tilted,dx:r.dx+dx};
      const excess=Math.max(...support(p).map((v,k)=>v-base[k]));
      const safe=1-S(C((excess-.105)/.035));
      const deficit=Math.max(0,D(sh(p,j),target)-max);
      const benefit=Math.max(0,before-deficit-da*5-dx*.035);
-     const vote=safe*benefit*benefit*benefit;
+     const vote=safe*benefit*benefit;
      weight+=vote;leanSum+=da*vote;hipSum+=dx*vote;
    }
  }
@@ -14677,8 +14683,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M260';
- document.title='FIGHT CAMP — Ver.222-M260';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M261';
+ document.title='FIGHT CAMP — Ver.222-M261';
 })();
 </script>
 
