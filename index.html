@@ -9903,33 +9903,48 @@ function mixedShotExit203(fs,b,sc,now,live,current,prev,priorKeys,dt){
  comboHandoff40(fs[q.i],q.pose,.78*(1-u),b,sc,tallyM203);
  return q.i;
 }
-// M252: free-standing glove clearance. The two live solved lead gloves
-// share a soft separation target; never move feet, bodies or contact frames.
-const clearance252={samples:0,adjusted:0,before:0,after:0,maxShift:0};
-function gloveShift252(gap,dy,unit){
- if(!Number.isFinite(gap+dy+unit)||unit<=0)return 0;
- const radius=6.8*unit,vertical=Math.abs(dy);
- if(vertical>=radius)return 0;
- const desired=Math.sqrt(radius*radius-vertical*vertical);
- return C((desired-gap)*.5,0,4.5*unit);
+// M254: both gloves are checked against both opposing gloves in a free stance.
+// World-space clearance uses the actual rig scales, never moves feet or torso,
+// and rolls back a proposal if it makes any opposing pair closer than before.
+const clearance254={samples:0,adjusted:0,rejected:0,before:0,after:0,maxShift:0,pairs:[0,0,0,0]};
+function gloveNeeds254(points,radius){
+ const out=[[0,0],[0,0]];
+ for(let j=0;j<2;j++)for(let k=0;k<2;k++){
+   const a=points[0][j],z=points[1][k],dy=Math.abs(z[1]-a[1]);
+   if(dy>=radius)continue;
+   const gap=z[0]-a[0],need=Math.max(0,Math.sqrt(radius*radius-dy*dy)-gap)*.5;
+   out[0][j]=Math.max(out[0][j],need);out[1][k]=Math.max(out[1][k],need);
+ }
+ return out;
 }
-window.gloveClearanceM252={shift:gloveShift252,diagnostics:()=>({...clearance252})};
+window.gloveClearanceM254={needs:gloveNeeds254,diagnostics:()=>({...clearance254,pairs:clearance254.pairs.slice()})};
 function freeGloves252(fs,b,sc,now,live,dt){
  if(view.rm||view.tr||view.end||scene.reframe7||!scene.inStand7||b.range>=2||!(dt>0&&dt<=100)||
     live.some(Boolean)||(scene.current7||[]).some(q=>q&&now<q.act.t+q.act.d)||scene.link7?.some(Boolean)){
-   scene.glove252=0;return;
+   scene.gloves254=null;return;
  }
- const [a,z]=fs,first=limb(a,1,b,sc).tipWorld,last=limb(z,1,b,sc).tipWorld;
- const gap=last[0]-first[0],dy=last[1]-first[1];
- const target=gloveShift252(gap,dy,sc);
- const amount=scene.glove252=L(scene.glove252||0,target,1-Math.exp(-dt/72));
- clearance252.samples++;
- if(amount<.015)return;
- const before=D(first,last),saved=fs.map(f=>f.p.arms[1]);
- for(const f of fs){const at=f.p.arms[1].target,[sx]=body(f,b,sc);arm(f.p,1,shift(at,-amount/sx,0));}
- const after=D(limb(a,1,b,sc).tipWorld,limb(z,1,b,sc).tipWorld);
- if(!Number.isFinite(after)||after<before-.001){fs.forEach((f,i)=>f.p.arms[1]=saved[i]);return;}
- clearance252.adjusted++;clearance252.before+=before;clearance252.after+=after;clearance252.maxShift=Math.max(clearance252.maxShift,amount/sc);
+ const points=()=>fs.map(f=>[0,1].map(j=>limb(f,j,b,sc).tipWorld));
+ const before=points(),scales=fs.map(f=>body(f,b,sc)[0]);
+ const radius=35*(scales[0]+scales[1]);
+ const target=gloveNeeds254(before,radius),prior=scene.gloves254||[[0,0],[0,0]];
+ const saved=fs.map(f=>f.p.arms.slice());
+ const next=fs.map((f,i)=>[0,1].map(j=>{
+   const at=f.p.arms[j].target,neck=rot(f.p,R.neck),sx=scales[i];
+   const cap=Math.max(0,Math.min(30,at[0]-neck[0]-10));
+   return Math.min(cap,L(prior[i][j],Math.min(cap,target[i][j]/sx),1-Math.exp(-dt/60)));
+ }));
+ scene.gloves254=next;clearance254.samples++;
+ if(!next.flat().some(x=>x>.08))return;
+ fs.forEach((f,i)=>next[i].forEach((x,j)=>arm(f.p,j,shift(saved[i][j].target,-x,0))));
+ const after=points();let valid=true,oldMin=Infinity,newMin=Infinity;
+ for(let j=0;j<2;j++)for(let k=0;k<2;k++){
+   const a=D(before[0][j],before[1][k]),z=D(after[0][j],after[1][k]);
+   if(!Number.isFinite(z)||z+0.001<Math.min(a,radius))valid=false;
+   oldMin=Math.min(oldMin,a);newMin=Math.min(newMin,z);
+ }
+ if(!valid){fs.forEach((f,i)=>f.p.arms=saved[i]);scene.gloves254=null;clearance254.rejected++;return;}
+ clearance254.adjusted++;clearance254.before+=oldMin;clearance254.after+=newMin;
+ next.flat().forEach((x,i)=>{if(x>.08)clearance254.pairs[i]++;clearance254.maxShift=Math.max(clearance254.maxShift,x);});
 }
 function standing7(fs,b,sc,now,live,dt,target){
  const priorKeys=scene.lastKey.slice();
@@ -14531,8 +14546,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M253';
- document.title='FIGHT CAMP — Ver.222-M253';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M254';
+ document.title='FIGHT CAMP — Ver.222-M254';
 })();
 </script>
 
