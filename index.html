@@ -14152,6 +14152,10 @@ function sweepHead215(fs,b,sc,now,tr,live,end,dt){
    if(Math.abs(best)>.001){tallyM215.accepted++;tallyM215[i?'red':'blue']++;tallyM215.maxTurn=Math.max(tallyM215.maxTurn,Math.abs(best));}
  }
 }
+// M274: coordinated receiving guard during a sweep. Evaluate the whole
+// forearm segments, preserving support wrists and the authored grip.
+const tallyM274={samples:0,accepted:0,paired:0,exactBefore:0,exactAfter:0,anchorMax:0};
+window.ringsideSweepGuardM274={diagnostics:()=>({...tallyM274})};
 function sweepGuard213(fs,b,sc,now,tr,live,end,dt){
  if(end||view.rm||view.pair||!scene.last||!(sc>0)||!(dt>0&&dt<=100)||b.range!==3)return;
  if(!tr||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||tr.toPos!==b.pos||!(tr.d>0)||live.some(m=>realReversalAttack56(m,tr)))return;
@@ -14163,9 +14167,14 @@ function sweepGuard213(fs,b,sc,now,tr,live,end,dt){
  const dist=(p,z)=>Math.min(seg(p,z[0],z[1]),seg(p,z[1],z[2]));
  const penalty=(a,c,r)=>[a[1],P(a[1],a[2],.5),a[2]].reduce((n,p)=>n+Math.max(0,r-dist(p,c))**2,0);
  const pair=(a,c,r)=>penalty(a,c,r)+penalty(c,a,r);
- const score=z=>pair(z[0],z[1],7)+.72*z.reduce((n,a)=>n+other.reduce((m,c)=>m+pair(a,c,6.5),0),0)+.6*z.reduce((n,a)=>n+Math.max(0,8-dist(oppFace,a))**2,0);
- const before=score(own);if(!Number.isFinite(before)||before<.1)return;
- let best=null,value=before;
+ const exactPair=(a,c,r)=>{
+   const gap=(p,q,x,y)=>Math.max(0,r-segmentGap271(p,q,x,y)/sc)**2;
+   return gap(a[1],a[2],c[1],c[2])+.5*(gap(a[1],a[2],c[0],c[1])+gap(c[1],c[2],a[0],a[1]));
+ };
+ const exact=z=>exactPair(z[0],z[1],7)+.72*z.reduce((n,a)=>n+other.reduce((m,c)=>m+exactPair(a,c,6.5),0),0);
+ const score=z=>pair(z[0],z[1],7)+.72*z.reduce((n,a)=>n+other.reduce((m,c)=>m+pair(a,c,6.5),0),0)+.6*z.reduce((n,a)=>n+Math.max(0,8-dist(oppFace,a))**2,0)+.65*exact(z);
+ const before=score(own),baseExact=exact(own);if(!Number.isFinite(before+baseExact)||before<.1)return;
+ let best=[],value=before,shownExact=baseExact;const choices=[[],[]];
  for(const j of [0,1]){
    const raw=own[j],old=v.p.arms[j];if(!old)continue;
    // A wrist on the mat or within reach of the partner's shoulder is a
@@ -14181,12 +14190,26 @@ function sweepGuard213(fs,b,sc,now,tr,live,end,dt){
      if(!Number.isFinite(wr+el)||wr>(anchored?.12:5*w)||el>6*w||bend(z)*bend(raw)<0&&Math.abs(bend(raw))>4*sc*sc)continue;
      if(D(z[2],face)>guard+2.5*sc*w||D(z[2],face)<Math.min(guard,5*sc)-.02*sc)continue;
      if([1,2].some(k=>z[k][1]>Math.max(floor,raw[k][1])+.02*sc||D(z[k],prior[k])>D(raw[k],prior[k])+1.1*sc*w))continue;
-     const q=own.slice();q[j]=z;const n=score(q);if(Number.isFinite(n)&&n<value-.025){value=n;best={j,slot:v.p.arms[j],wr,el};}
+     const q=own.slice();q[j]=z;const n=score(q),e=exact(q);
+     if(!Number.isFinite(n+e))continue;
+     const c={j,slot:v.p.arms[j],wr,el,anchored,points:z,rank:n+.12*(wr+el)};
+     choices[j].push(c);
+     if(e<=baseExact+1e-7&&n<value-.025){value=n;shownExact=e;best=[c];}
    }
    v.p.arms[j]=old;
  }
+ // At most nine two-arm proposals; never sacrifice either contact anchor
+ // or increase the exact overlap relative to the authored raw pose.
+ const shortlist=choices.map(list=>list.sort((a,b)=>a.rank-b.rank).slice(0,3));
+ for(const a of shortlist[0])for(const c of shortlist[1]){
+   const q=[a.points,c.points],n=score(q),e=exact(q);
+   if(!Number.isFinite(n+e)||e>baseExact+1e-7||n>=value-.05-.08*(a.wr+a.el+c.wr+c.el))continue;
+   value=n;shownExact=e;best=[a,c];
+ }
+ tallyM274.samples++;tallyM274.exactBefore+=baseExact;tallyM274.exactAfter+=shownExact;
  tallyM213.samples++;tallyM213.before+=before;tallyM213.after+=value;
- if(best){v.p.arms[best.j]=best.slot;tallyM213.accepted++;tallyM213[v.i?'red':'blue']++;tallyM213.maxWrist=Math.max(tallyM213.maxWrist,best.wr);tallyM213.maxElbow=Math.max(tallyM213.maxElbow,best.el);}
+ if(best.length){tallyM274.accepted++;if(best.length===2)tallyM274.paired++;tallyM213.accepted++;tallyM213[v.i?'red':'blue']++;}
+ for(const c of best){v.p.arms[c.j]=c.slot;tallyM213.maxWrist=Math.max(tallyM213.maxWrist,c.wr);tallyM213.maxElbow=Math.max(tallyM213.maxElbow,c.el);if(c.anchored)tallyM274.anchorMax=Math.max(tallyM274.anchorMax,c.wr);}
 }
  // M216: land the reversal as one coupled pose rather than independently
  // dragging both athletes into the new mount. Reject a blend if it breaks
@@ -14983,8 +15006,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M273';
- document.title='FIGHT CAMP — Ver.222-M273';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M274';
+ document.title='FIGHT CAMP — Ver.222-M274';
 })();
 </script>
 
