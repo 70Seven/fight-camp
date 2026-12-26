@@ -1,0 +1,61 @@
+name: M268 verified candidate reconstruction
+on:
+  push:
+    branches: ['build/m268-receiver-fold']
+    paths: ['.github/workflows/m268-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f87f4ce36ac7778b22ce6661dee8d40d02ab3491
+          fetch-depth: 0
+      - name: Reconstruct exact tested candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 63a88b37d5d17bf2b9746f43b3269924ba0a1244
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          p=Path('index.html'); old=p.read_bytes(); s=old.decode()
+          needle='function takedown(fs,b,tr,sc,now){'
+          insert='''// M268: the airborne receiver folds the free leg away from the shooter.
+          // Use a staggered arc only after each support-foot release; the old landing
+          // and shared grip solvers still own the final contact.
+          const fold268={frames:0,blue:0,red:0,maxShift:0};
+          function receiverFold268(u,j){
+           const w=j===1?gate(u,.32,.49,.60,.83):gate(u,.44,.61,.70,.88);
+           return [-(j===1?24:10)*w,-(j===1?12:6)*w];
+          }
+          window.ringsideFoldM268={sample:receiverFold268,diagnostics:()=>({...fold268})};
+          '''
+          oldline='   leg(v.p,j,shift(p,(j?35:-17)*li,-(j?94:61)*li));'
+          newline='''   const [fx268,fy268]=receiverFold268(u,j);
+             leg(v.p,j,shift(p,(j?35:-17)*li+fx268,-(j?94:61)*li+fy268));
+             if(fx268!==0){fold268.frames++;fold268[tr.actor56===0?'blue':'red']++;fold268.maxShift=Math.max(fold268.maxShift,Math.hypot(fx268,fy268));}'''
+          for a,b in [(needle,insert+needle),(oldline,newline),("logo.textContent='222 M267'","logo.textContent='222 M268'"),("document.title='FIGHT CAMP — Ver.222-M267'","document.title='FIGHT CAMP — Ver.222-M268'")]:
+           assert s.count(a)==1
+           s=s.replace(a,b)
+          data=s.encode()
+          assert len(data)==8935526
+          assert hashlib.sha256(data).hexdigest()=='d6a192ea6384bbcd76531d81329344ee0407e81e9e8696a281f1a17240fd5b2b'
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(old)==images(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes('''# M268 RECEIVER FOLD — 2026-12-27 JST
+          Pinned M267 main f87f4ce36ac7778b22ce6661dee8d40d02ab3491; mounted index blob 63a88b37d5d17bf2b9746f43b3269924ba0a1244 matched remote. Candidate 8935526 bytes, SHA256 d6a192ea6384bbcd76531d81329344ee0407e81e9e8696a281f1a17240fd5b2b, Git blob 8f68c90eb63cc055a1296129d3191a2511ffe8bb. 86 image strings unchanged, 168 scripts compile.
+          Staggered receiver ankle fold away from the shooter after support release; no offset at entry/landing boundaries. Existing grip, support, landing, simulation and save format retained. 20002 authored profile samples, zero violations. Real Chromium mobile/touch 390x844 with memory storage, seed 44, registration and takedown sparring, targeted legal attack then 4x AUTO; both M267 and M268 completed 45s decision victory, mission 1/1, zero dialog/root overflow, 15 core career fields unchanged, no page errors. New fold active in 84 blue-side leg samples, max offset 26.83 local rig units. Not a measured collision improvement. Initial candidate attempt timed out; retry completed. 320x568, enemy shot, learned double-leg, old-save reload, persistent storage, official weigh-in/injury, iPhone and matched motion video unverified.
+          V242 absent from mounts and Library HTML listing; archive and transfer refs not found. Bytes/SHA unknown, zero parts; not integrated.
+          
+          '''.encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 8f68c90eb63cc055a1296129d3191a2511ffe8bb
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M268 RECEIVER FOLD: stagger airborne receiving legs'
+          git push origin HEAD:refs/heads/verified/m268-receiver-fold
