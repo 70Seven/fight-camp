@@ -10707,6 +10707,15 @@ attack=function(i){
  return out;
 };
 window.ringsideShotM267={load:shotLoad267,step:shotStep267,diagnostics:()=>({...shot267})};
+// M268: the airborne receiver folds the free leg away from the shooter.
+// Use a staggered arc only after each support-foot release; the old landing
+// and shared grip solvers still own the final contact.
+const fold268={frames:0,blue:0,red:0,maxShift:0};
+function receiverFold268(u,j){
+ const w=j===1?gate(u,.32,.49,.60,.83):gate(u,.44,.61,.70,.88);
+ return [-(j===1?24:10)*w,-(j===1?12:6)*w];
+}
+window.ringsideFoldM268={sample:receiverFold268,diagnostics:()=>({...fold268})};
 function takedown(fs,b,tr,sc,now){
  const u=C((now-tr.t)/tr.d),a=fs[tr.actor56],v=fs[1-tr.actor56];if(!a||!v)return;
  const lock=gate(u,.185,.375,.565,.742),push=gate(u,.28,.56,.59,.794);
@@ -10748,7 +10757,9 @@ function takedown(fs,b,tr,sc,now){
  for(let j=0;j<2;j++){
    const p=pose114.slot(v.p,'legs',j).target;
    const li=j?gate(u,.32,.53,.60,.83):gate(u,.44,.64,.70,.88);
-   leg(v.p,j,shift(p,(j?35:-17)*li,-(j?94:61)*li));
+   const [fx268,fy268]=receiverFold268(u,j);
+   leg(v.p,j,shift(p,(j?35:-17)*li+fx268,-(j?94:61)*li+fy268));
+   if(fx268!==0){fold268.frames++;fold268[tr.actor56===0?'blue':'red']++;fold268.maxShift=Math.max(fold268.maxShift,Math.hypot(fx268,fy268));}
  }
  const frame=contact56(a,R.neck,sc,b);
  reach(v,0,shift(frame,-a.dir*8*sc,5*sc),b,sc,gate(u,.21,.37,.52,.71));
@@ -14877,8 +14888,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M267';
- document.title='FIGHT CAMP — Ver.222-M267';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M268';
+ document.title='FIGHT CAMP — Ver.222-M268';
 })();
 </script>
 
