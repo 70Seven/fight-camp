@@ -1,0 +1,40 @@
+name: M259 exact candidate reconstruction
+on:
+  push:
+    branches: ['build/m259-smooth-drive']
+    paths: ['.github/workflows/m259-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 312cefbaaade5fca6cbcdc444135478749330321
+          fetch-depth: 0
+      - name: Verify and reconstruct
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 73877edc16a1ec9717ff6a819d01e83a150cc7b1
+          echo '944fee5dec3ba0f5e26b53683e02b7a72c24e5b95dc6206ef9613ad9121d4659  index.html' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in [[" let best=null, score=before;\n // A small forward hinge and hip advance. Select the least movement that\n // buys useful reach; never change a foot target or the world contact mark.\n const amount=C(before/18,.15,1)*w;\n for(const lean of [.018,.036,.055])for(const hip of [0,5,10]){\n   const p={...r,angle:r.angle+lean*amount,dx:r.dx+hip*amount};\n   if(support(p).some((v,k)=>v>base[k]+.15))continue;\n   const deficit=Math.max(0,D(sh(p,j),target)-max),cost=deficit+lean*amount*5+hip*amount*.035;\n   if(cost<score-.015){score=cost;best={p,deficit};}\n }\n if(!best)return;\n const {p,deficit}=best,da=p.angle-r.angle,dx=p.dx-r.dx;"," // M259: blend useful, support-safe drives instead of switching abruptly\n // between discrete hinge/hip candidates. Weight fades near the support\n // boundary and at zero benefit; recheck the blended pose before applying.\n const amount=C(before/18,0,1)*w;\n let weight=0,leanSum=0,hipSum=0;\n for(const lean of [.018,.036,.055])for(const hip of [0,5,10]){\n   const da=lean*amount,dx=hip*amount,p={...r,angle:r.angle+da,dx:r.dx+dx};\n   const excess=Math.max(...support(p).map((v,k)=>v-base[k]));\n   const safe=1-S(C((excess-.02)/.13));\n   const deficit=Math.max(0,D(sh(p,j),target)-max);\n   const benefit=Math.max(0,before-deficit-da*5-dx*.035);\n   const vote=safe*benefit*benefit;\n   weight+=vote;leanSum+=da*vote;hipSum+=dx*vote;\n }\n if(!(weight>1e-9))return;\n // Fade through tiny benefits instead of snapping from neutral to a drive.\n const divisor=weight+.10;\n let da=leanSum/divisor,dx=hipSum/divisor,p,deficit;\n for(let i=0;i<5;i++){\n   p={...r,angle:r.angle+da,dx:r.dx+dx};\n   deficit=Math.max(0,D(sh(p,j),target)-max);\n   if(support(p).every((v,k)=>v<=base[k]+.15)&&deficit<before-.001)break;\n   da*=.5;dx*=.5;p=null;\n }\n if(!p)return;"],["logo.textContent='222 M258'","logo.textContent='222 M259'"],["FIGHT CAMP — Ver.222-M258","FIGHT CAMP — Ver.222-M259"]]:
+           assert s.count(a)==1
+           s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          q=Path('CHANGELOG.md')
+          q.write_text("# M259 SMOOTH DRIVE — 2026-12-26 JST\nPinned main 312cefbaaade5fca6cbcdc444135478749330321; M258 remote blob 73877edc16a1ec9717ff6a819d01e83a150cc7b1. Candidate 8922409 bytes, SHA256 b79f825f80a61d40b0a6491f5358f284a376ca557c8e63fbeaaaf10894dd0c57, Git blob aa715abd3273f67ddc8e8409c9359b648c8c3b7b.\nBlend useful support-safe hip and torso drive candidates instead of selecting a discrete winner, fade at zero benefit, revalidate. Preserve ankles and target; all 86 embedded images unchanged, 168 scripts compile. No intentional rules or save changes.\nControlled geometry sweep 61824 samples per version: all reach/support/ankle assertions pass. Max adjacent correction delta (angle scaled by 230 plus horizontal displacement, internal units) 8.2473 to 1.1108, sum 3784.4511 to 1962.3712. Aggregate reach deficit reduction 366478.5395 to 284748.0026 (22.3% less correction); tradeoff, not actual video metrics.\nChromium mobile in-memory storage: fresh 390x844 OPEN live frames then remaining ticks advanced by harness, 21s KO/TKO win HP82 ST76 hits6/7; new drive applied once, deficit 29.8413 to 24.9769. Fresh 320x568 ESCAPE controlled ticks, 26s submission win, mission1/1. Both zero page errors, selected career fields invariant, result overflow zero. M259 real-time attempt reached live screen then timed out; no real-time completion claim. Old-save import, native storage, iPhone, official weigh-in/injury, red activation, video comparison unverified.\nSeparate V242 absent from mounts; conversation/Library title search returned only V222; ver-242 branches search empty. Original bytes/SHA unknown, zero parts, archive/integration incomplete. Pinned helper retrieved, not executed. README and CHANGELOG reviewed, AGENTS/HANDOVER/ROADMAP absent. Pages URL inaccessible via web.\n\n"+q.read_text())
+          PY
+          test "$(wc -c < index.html)" = 8922409
+          echo 'b79f825f80a61d40b0a6491f5358f284a376ca557c8e63fbeaaaf10894dd0c57  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = aa715abd3273f67ddc8e8409c9359b648c8c3b7b
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M259 SMOOTH DRIVE'
+          git push origin HEAD:refs/heads/verify/m259-smooth-drive
+          git rev-parse HEAD
