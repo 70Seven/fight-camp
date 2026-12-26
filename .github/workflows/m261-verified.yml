@@ -1,0 +1,42 @@
+name: M261 verified candidate reconstruction
+on:
+  push:
+    branches: ['build/m261-soft-support']
+    paths: ['.github/workflows/m261-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8d8c095393153b92cef0384f8728335a6fa6f875
+          fetch-depth: 0
+      - name: Verify and reconstruct
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 0675211dcc1e3d5a7788c161141189186f29678d
+          echo '2c443e1b4c4c905b3737e68b6c6e094d1d75090a25b2b703f649f19bef6ccfc8  index.html' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode()
+          old="     const dx=C(hip*amount,0,Math.max(0,limit)),p={...tilted,dx:r.dx+dx};"
+          new="     // M261: smooth the transition into the planted-leg reach limit.\n     // A quadratic cap is C1 at both edges, never exceeds the feasible\n     // upper bound, and shrinks its blend band as the available room vanishes.\n     const room=Math.max(0,limit),want=hip*amount,band=Math.min(room*.5,1.8*amount);\n     const dx=band>1e-8&&want>room-band&&want<room+band\n       ?want-(want-room+band)**2/(4*band):Math.min(want,room);\n     const p={...tilted,dx:r.dx+dx};"
+          assert s.count(old)==1 and s.count("M260'")==2
+          assert s.count("safe*benefit*benefit*benefit")==1
+          s=s.replace(old,new).replace("safe*benefit*benefit*benefit","safe*benefit*benefit").replace("M260'","M261'")
+          p.write_bytes(s.encode())
+          q=Path('CHANGELOG.md')
+          q.write_text("# M261 SOFT SUPPORT — 2026-12-26 JST\nPinned main 8d8c095393153b92cef0384f8728335a6fa6f875; remote index Git blob 0675211dcc1e3d5a7788c161141189186f29678d matches mounted M260. Candidate 8923062 bytes, SHA256 bb88fe2b440ef1ddce98d6cabb27682e6d7051d30c7f631ca5c72b50c0e2ef0b, Git blob fd21dcbe1b9fee2007257c9ea071da2e14dc4810.\nQuadratic soft cap at support boundary, quadratic rather than cubic candidate votes. Preserves foot targets, final reach/support guards, combat and save rules. 86 embedded images identical; 168 scripts compile.\nControlled sweep 255150 samples/version: reach/support/ankle assertions all pass. Largest adjacent correction delta 3.03835 to 3.00219 (-1.19%); largest second difference 3.91613 to 3.59974 (-8.08%); aggregate adjacent change 31637.01 to 29334.59 (-7.28%); aggregate second difference 8870.22 to 8355.15 (-5.81%). Aggregate reach deficit reduction 596853.80 to 556712.29 (-6.73%), nonzero corrections 142749 to 145638. Synthetic geometry, not video or actual glove-contact error; tradeoff.\nLocal Chromium mobile actual UI, seeded RNG and memory-localStorage; in-game 4x automatic fights completed without forced ticks: 390x844 OPEN 23s KO/TKO win HP96 ST70 hits7/8; 320x568 ESCAPE 31s submission win HP89 ST38 hits6/9, mission1/1. Zero page errors, selected career fields invariant and result overflow zero. Four blue drive frames, reach deficit 91.28 to 82.64; no red activation. File navigation blocked. Old save, native storage, official weigh-in/injury, iPhone and full video/technique comparisons not verified at this stage.\nV242 original absent from mounts; conversation/Library title search only V222; matching branches empty. Bytes and SHA unknown; 0 parts, no archive or integration. Transfer helper fetched (Git blob matched), not executed. README/CHANGELOG reviewed. Public Pages URL inaccessible through web. Direct large blob creation failed with HTTP/2 body read error.\n \n"+q.read_text())
+          PY
+          test "$(wc -c < index.html)" = 8923062
+          echo 'bb88fe2b440ef1ddce98d6cabb27682e6d7051d30c7f631ca5c72b50c0e2ef0b  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = fd21dcbe1b9fee2007257c9ea071da2e14dc4810
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M261 SOFT SUPPORT'
+          git push origin HEAD:refs/heads/verify/m261-soft-support
+          git rev-parse HEAD
