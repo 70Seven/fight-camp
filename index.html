@@ -9229,6 +9229,36 @@ function contactReach257(a,q,t,b,sc,target){
  reach257.maxTurn=Math.max(reach257.maxTurn,Math.abs(next-turn));reach257[a.i?'red':'blue']++;
 }
 window.ringsideReachM257={diagnostics:()=>({...reach257})};
+// M258: drive a successful standing punch from the support base, not the arm alone.
+// Preserve both ankle targets; reject candidates that introduce new leg reach deficit.
+const drive258={eligible:0,applied:0,before:0,after:0,maxLean:0,maxHip:0,blue:0,red:0};
+function contactDrive258(a,q,t,b,target){
+ if(view.rm||view.tr||view.end||view.duel21||b.range!==1||q.avoid||q.blocked||q.feint||q.leggy||!q.hit)return;
+ const w=gate(t.p,t.t-.15,t.t-.045,t.until+.025,t.until+.16);
+ if(!(w>0))return;
+ const r=a.p,j=q.hand,l=localBones[0][j],max=l.l+l.r-.4;
+ const before=Math.max(0,D(sh(r,j),target)-max);
+ drive258.eligible++;if(before<.15)return;
+ const support=p=>r.legs.map((slot,k)=>{const bone=localBones[1][k],o=rot(p,R.th[k]);return Math.max(0,D(o,slot.target)-bone.l-bone.r);});
+ const base=support(r), shoulders=[sh(r,0),sh(r,1)];
+ let best=null, score=before;
+ // A small forward hinge and hip advance. Select the least movement that
+ // buys useful reach; never change a foot target or the world contact mark.
+ const amount=C(before/18,.15,1)*w;
+ for(const lean of [.018,.036,.055])for(const hip of [0,5,10]){
+   const p={...r,angle:r.angle+lean*amount,dx:r.dx+hip*amount};
+   if(support(p).some((v,k)=>v>base[k]+.15))continue;
+   const deficit=Math.max(0,D(sh(p,j),target)-max),cost=deficit+lean*amount*5+hip*amount*.035;
+   if(cost<score-.015){score=cost;best={p,deficit};}
+ }
+ if(!best)return;
+ const {p,deficit}=best,da=p.angle-r.angle,dx=p.dx-r.dx;
+ r.angle=p.angle;r.dx=p.dx;r.headTurn=(r.headTurn||0)-da*.72;
+ for(let k=0;k<2;k++){const o=sh(r,k),z=r.arms[k].target;arm(r,k,shift(z,o[0]-shoulders[k][0],o[1]-shoulders[k][1]));}
+ drive258.applied++;drive258.before+=before;drive258.after+=deficit;
+ drive258.maxLean=Math.max(drive258.maxLean,Math.abs(da));drive258.maxHip=Math.max(drive258.maxHip,Math.abs(dx));drive258[a.i?'red':'blue']++;
+}
+window.ringsideDriveM258={diagnostics:()=>({...drive258})};
 function strike7(a,v,q,t,b,sc){
  if(q.feint)return;
  const r=a.p,{high,knee,leggy,hand}=q,{extension:ext,hip,p}=t;
@@ -9239,6 +9269,7 @@ function strike7(a,v,q,t,b,sc){
  }
  if(!leggy){
    contactReach257(a,q,t,b,sc,target);
+   contactDrive258(a,q,t,b,target);
    const o=sh(r,hand),jab=q.k==='jab',rest243=r.arms[hand].target.slice();
    // M175: after the protected impact, retract through a compact guard lane
    // in the current shoulder frame. The glove follows the returning torso
@@ -14625,8 +14656,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M257';
- document.title='FIGHT CAMP — Ver.222-M257';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M258';
+ document.title='FIGHT CAMP — Ver.222-M258';
 })();
 </script>
 
