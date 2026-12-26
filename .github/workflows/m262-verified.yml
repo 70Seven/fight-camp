@@ -1,0 +1,74 @@
+name: M262 verified candidate reconstruction
+on:
+  push:
+    branches: ['build/m262-cover-return']
+    paths: ['.github/workflows/m262-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2a08e89842d58d4eb3fff23ba0a96cf8a5d3d981
+          fetch-depth: 0
+      - name: Verify and reconstruct
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = fd21dcbe1b9fee2007257c9ea071da2e14dc4810
+          python3 - index.html <<'PY'
+          from pathlib import Path
+          import hashlib,sys
+          p=Path(sys.argv[1]); data=p.read_bytes()
+          assert hashlib.sha256(data).hexdigest()=='bb88fe2b440ef1ddce98d6cabb27682e6d7051d30c7f631ca5c72b50c0e2ef0b'
+          s=data.decode('utf-8')
+          def replace(a,b):
+           global s
+           assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b,1)
+          replace('function strike7(a,v,q,t,b,sc){', '''// M262: keep the non-striking glove with the moving jaw, then release it
+          // into the stance after the hit. Never alter the attacking glove or feet.
+          const cover262={frames:0,blue:0,red:0,before:0,after:0,maxMove:0};
+          function followCover262(a,v,q,t,b,sc,opBeat){
+           if(view.rm||view.tr||view.end||b.range!==1||q.leggy||q.feint||!['jab','punch','counter'].includes(q.k))return;
+           const r=a.p,j=1-q.hand,slot=r.arms[j],bone=localBones[0][j],o=sh(r,j),n=rot(r,R.neck);
+           const start=Math.max(.02,t.t-.23),peak=t.t-.045,end=Math.min(.96,t.until+.22);
+           if(peak<=start||end<=t.until||t.p<=start||t.p>=end)return;
+           // In a two-sided exchange wait for both contact windows to pass.
+           const w=gate(t.p,start,peak,t.until+.018,end)*(opBeat?step(opBeat.p,opBeat.until+.035,opBeat.until+.13)*step(t.p,t.until+.035,t.until+.13):1);
+           // Offset the rear glove from the jaw so it does not obscure the face.
+           const aim=shift(n,j?62:30,j?-21:-28),raw=slot.target;
+           const before=D(raw,aim),amount=w*(q.k==='jab'?.62:.85);
+           if(before<.01||amount<=0)return;
+           const z=P(raw,aim,amount*Math.min(1,36/Math.max(36,before)));
+           const solve=target=>rig41.solve(o,target,bone.l,bone.r,slot.hint)[1];
+           const other=r.arms[q.hand],otherBone=localBones[0][q.hand],tip=rig41.solve(sh(r,q.hand),other.target,otherBone.l,otherBone.r,other.hint)[1];
+           const oldTip=solve(raw),newTip=solve(z),after=D(newTip,aim),oldError=D(oldTip,aim);
+           // Preserve separation from the returning punch and never move an already
+           // reachable cover glove out of its anatomical reach envelope.
+           if(!Number.isFinite(after)||after>=oldError-.01||D(newTip,tip)<Math.min(42,D(oldTip,tip))-.01||D(o,z)>Math.max(D(o,raw),bone.l+bone.r-.4)+.01)return;
+           const beforeWorld=world(a,b,sc,oldTip),afterWorld=world(a,b,sc,newTip);
+           if([0,1].some(k=>{const tip=limb(v,k,b,sc).tipWorld;return D(afterWorld,tip)<Math.min(5*sc,D(beforeWorld,tip))-.01;}))return;
+           arm(r,j,z);cover262.frames++;cover262[a.i?'red':'blue']++;
+           cover262.before+=oldError;cover262.after+=after;cover262.maxMove=Math.max(cover262.maxMove,D(oldTip,newTip));
+          }
+          window.ringsideCoverM262={diagnostics:()=>({...cover262})};
+          function strike7(a,v,q,t,b,sc){''')
+          replace(' for(const q of current)if(q)strike7(fs[q.i],fs[1-q.i],q,beats[q.i],b,sc);',' for(const q of current)if(q)strike7(fs[q.i],fs[1-q.i],q,beats[q.i],b,sc);\n for(const q of current)if(q)followCover262(fs[q.i],fs[1-q.i],q,beats[q.i],b,sc,beats[1-q.i]);')
+          replace("logo.textContent='222 M261'","logo.textContent='222 M262'")
+          replace("document.title='FIGHT CAMP — Ver.222-M261'","document.title='FIGHT CAMP — Ver.222-M262'")
+          p.write_bytes(s.encode('utf-8'))
+          print(len(s.encode()),hashlib.sha256(s.encode()).hexdigest())
+          
+          q=Path('CHANGELOG.md')
+          q.write_text("# M262 COVER RETURN — 2026-12-26 JST\nPinned main 2a08e89842d58d4eb3fff23ba0a96cf8a5d3d981; mounted M261 equals remote blob fd21dcbe1b9fee2007257c9ea071da2e14dc4810. Candidate 8925272 bytes, SHA256 5c68b479e9f2d60b132bce1fd01e81da8d2ece152e488ff504ab628d6e270305, Git blob 02cfbd71ff8118d79c70bc72b9248c5941d141a4. All 86 embedded image strings unchanged; 168 script blocks compile.\nPost-strike non-attacking glove follows moving jaw with reach and same/opposing-glove clearance guards. Two-sided exchanges only after both contact windows. No intentional changes to rules, progression, save schema, assets or foot targets.\nChromium mobile memory localStorage, seeded RNG, actual UI at 2x AUTO without forced ticks: M261/M262 390x844 OPEN both KO/TKO win 17s HP98 ST68 hits5/6; M262 320x568 ESCAPE 24s submission win HP79 ST64 hits5/7, mission1/1. All 3 finished; zero page errors, result overflow 0, 13 selected core state fields unchanged. M262 21 accepted cover frames (9 blue, 12 red), summed glove-to-authored-cover-target error 297.47 to 239.58 local rig units (-19.46%), max glove displacement 6.05. This is a local pose diagnostic, not video or measured hit accuracy. No activation in escape bout. Earlier experimental candidates not published. Native storage, old-save load this run, iPhone, official weigh-in/injury, all techniques and full motion video comparison unverified.\nV242 original not found in mounts or Library/conversation title search (only V222); matching archive/transfer branches empty. Bytes/SHA unknown, 0 parts, no archive or integration. Pinned helper retrieved, not executed. README and CHANGELOG reviewed. Pages direct URL not accessible through web.\n\n"+q.read_text())
+          PY
+          test "$(wc -c < index.html)" = 8925272
+          echo '5c68b479e9f2d60b132bce1fd01e81da8d2ece152e488ff504ab628d6e270305  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 02cfbd71ff8118d79c70bc72b9248c5941d141a4
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M262 COVER RETURN'
+          git push origin HEAD:refs/heads/verify/m262-cover-return
+          git rev-parse HEAD
