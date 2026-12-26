@@ -1,0 +1,43 @@
+name: M274 exact tested reconstruction
+on:
+  push:
+    branches: ['build/m274-sweep-guard']
+    paths: ['.github/workflows/m274-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 21fe725cc558bb0a55c8d365f86d9c7e7922e527
+          fetch-depth: 0
+      - name: Reconstruct exact candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = d6ec69931a70becce5030eb04f2544b9e7785312
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re,json
+          p=Path('index.html'); raw=p.read_bytes(); s=raw.decode()
+          assert hashlib.sha256(raw).hexdigest()=='ee1e056278258261420ba0efd9ff65e9698e8cc96d807e18747e2c2abef71f67'
+          pairs=json.loads("[[\"function sweepGuard213(fs,b,sc,now,tr,live,end,dt){\",\"// M274: coordinated receiving guard during a sweep. Evaluate the whole\\n// forearm segments, preserving support wrists and the authored grip.\\nconst tallyM274={samples:0,accepted:0,paired:0,exactBefore:0,exactAfter:0,anchorMax:0};\\nwindow.ringsideSweepGuardM274={diagnostics:()=>({...tallyM274})};\\nfunction sweepGuard213(fs,b,sc,now,tr,live,end,dt){\"],[\" const score=z=>pair(z[0],z[1],7)+.72*z.reduce((n,a)=>n+other.reduce((m,c)=>m+pair(a,c,6.5),0),0)+.6*z.reduce((n,a)=>n+Math.max(0,8-dist(oppFace,a))**2,0);\\n const before=score(own);if(!Number.isFinite(before)||before<.1)return;\\n let best=null,value=before;\",\" const exactPair=(a,c,r)=>{\\n   const gap=(p,q,x,y)=>Math.max(0,r-segmentGap271(p,q,x,y)/sc)**2;\\n   return gap(a[1],a[2],c[1],c[2])+.5*(gap(a[1],a[2],c[0],c[1])+gap(c[1],c[2],a[0],a[1]));\\n };\\n const exact=z=>exactPair(z[0],z[1],7)+.72*z.reduce((n,a)=>n+other.reduce((m,c)=>m+exactPair(a,c,6.5),0),0);\\n const score=z=>pair(z[0],z[1],7)+.72*z.reduce((n,a)=>n+other.reduce((m,c)=>m+pair(a,c,6.5),0),0)+.6*z.reduce((n,a)=>n+Math.max(0,8-dist(oppFace,a))**2,0)+.65*exact(z);\\n const before=score(own),baseExact=exact(own);if(!Number.isFinite(before+baseExact)||before<.1)return;\\n let best=[],value=before,shownExact=baseExact;const choices=[[],[]];\"],[\"     const q=own.slice();q[j]=z;const n=score(q);if(Number.isFinite(n)&&n<value-.025){value=n;best={j,slot:v.p.arms[j],wr,el};}\",\"     const q=own.slice();q[j]=z;const n=score(q),e=exact(q);\\n     if(!Number.isFinite(n+e))continue;\\n     const c={j,slot:v.p.arms[j],wr,el,anchored,points:z,rank:n+.12*(wr+el)};\\n     choices[j].push(c);\\n     if(e<=baseExact+1e-7&&n<value-.025){value=n;shownExact=e;best=[c];}\"],[\" tallyM213.samples++;tallyM213.before+=before;tallyM213.after+=value;\\n if(best){v.p.arms[best.j]=best.slot;tallyM213.accepted++;tallyM213[v.i?'red':'blue']++;tallyM213.maxWrist=Math.max(tallyM213.maxWrist,best.wr);tallyM213.maxElbow=Math.max(tallyM213.maxElbow,best.el);}\",\" // At most nine two-arm proposals; never sacrifice either contact anchor\\n // or increase the exact overlap relative to the authored raw pose.\\n const shortlist=choices.map(list=>list.sort((a,b)=>a.rank-b.rank).slice(0,3));\\n for(const a of shortlist[0])for(const c of shortlist[1]){\\n   const q=[a.points,c.points],n=score(q),e=exact(q);\\n   if(!Number.isFinite(n+e)||e>baseExact+1e-7||n>=value-.05-.08*(a.wr+a.el+c.wr+c.el))continue;\\n   value=n;shownExact=e;best=[a,c];\\n }\\n tallyM274.samples++;tallyM274.exactBefore+=baseExact;tallyM274.exactAfter+=shownExact;\\n tallyM213.samples++;tallyM213.before+=before;tallyM213.after+=value;\\n if(best.length){tallyM274.accepted++;if(best.length===2)tallyM274.paired++;tallyM213.accepted++;tallyM213[v.i?'red':'blue']++;}\\n for(const c of best){v.p.arms[c.j]=c.slot;tallyM213.maxWrist=Math.max(tallyM213.maxWrist,c.wr);tallyM213.maxElbow=Math.max(tallyM213.maxElbow,c.el);if(c.anchored)tallyM274.anchorMax=Math.max(tallyM274.anchorMax,c.wr);}\"],[\"logo.textContent='222 M273'\",\"logo.textContent='222 M274'\"],[\"document.title='FIGHT CAMP — Ver.222-M273'\",\"document.title='FIGHT CAMP — Ver.222-M274'\"]]")
+          for a,b in pairs:
+           assert s.count(a)==1,(a[:100],s.count(a))
+           s=s.replace(a,b,1)
+          data=s.encode()
+          assert len(data)==8945149
+          assert hashlib.sha256(data).hexdigest()=='c3ccb6a9a7cc1d014cd36252fa13b38039c4f92da9fd0fcdd123ef84a3ae9bd3'
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(raw)==images(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M274 SWEEP GUARD — 2026-12-27 JST\nPinned M273 main 21fe725cc558bb0a55c8d365f86d9c7e7922e527, index blob d6ec69931a70becce5030eb04f2544b9e7785312 matches mounted source. Candidate 8945149 bytes SHA256 c3ccb6a9a7cc1d014cd36252fa13b38039c4f92da9fd0fcdd123ef84a3ae9bd3 Git blob 647630f670a8bcc7be47eea343eb41152d4dd14a; 86 images unchanged, 168 scripts compile.\nReceiving guard now scores exact forearm segments against both own and opponent arms; up to nine paired proposals preserve existing wrist, elbow, floor, bend, face guard and continuity limits. No combat or save changes. Actual Chromium mobile/touch M273 390x844 and M274 390x844 and 320x568; registration, escape sparring, legal ground16 and native 4x AUTO. All 32s submission victory HP90/0 ST58 hits7/8 mission1/1, exact career and in-memory saved string unchanged, zero page errors and result overflow. M274 9/12 samples, 5/8 accepted, 2/4 paired; exact penalty 381.57 to 369.80 and 527.15 to 475.36 within candidate frames, no reported anchored wrist displacement. Not a synchronized visual comparison. Native URL navigation blocked; set_content and memory storage used. Old save reload, enemy sweep, native persistence, iPhone, official weigh-in/injury and full-motion video unverified.\nV242 absent from mounted files and Library/conversation title search (only V222); archive and transfer refs 404. Bytes/SHA unknown, zero parts; no archive/integration. Pinned fc_delta.py fetched with expected Git blob, not executed.\n\n".encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 647630f670a8bcc7be47eea343eb41152d4dd14a
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M274 SWEEP GUARD: coordinated receiving arms'
+          git push origin HEAD:refs/heads/verified/m274-sweep-guard
