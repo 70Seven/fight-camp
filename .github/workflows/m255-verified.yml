@@ -22,12 +22,65 @@ jobs:
           from pathlib import Path
           p=Path('index.html')
           s=p.read_text()
-          js="// M255: resolve distal forearm crossings in free guard, using actual solved joints.\n// A candidate is accepted only if it improves at least one arm pair without\n// sacrificing any other arm pair or the M254 glove clearance. No body/feet edits.\nconst forearm255Stats={frames:0,near:0,adjusted:0,before:0,after:0,maxShift:0,rejected:0};\nfunction segment255(a,b,c,d){\n const cross=(u,v,w)=>(v[0]-u[0])*(w[1]-u[1])-(v[1]-u[1])*(w[0]-u[0]);\n const point=(p,u,v)=>{const dx=v[0]-u[0],dy=v[1]-u[1],den=dx*dx+dy*dy;\n   const t=den?C(((p[0]-u[0])*dx+(p[1]-u[1])*dy)/den):0;return D(p,[u[0]+t*dx,u[1]+t*dy]);};\n const x=cross(a,b,c),y=cross(a,b,d),z=cross(c,d,a),w=cross(c,d,b);\n if(x*y<0&&z*w<0)return 0;\n return Math.min(point(a,c,d),point(b,c,d),point(c,a,b),point(d,a,b));\n}\nfunction forearm255(fs,b,sc,now,live,dt){\n if(view.rm||view.tr||view.end||scene.reframe7||!scene.inStand7||b.range>=2||!(dt>0&&dt<=100)||\n    live.some(Boolean)||(scene.current7||[]).some(q=>q&&now<q.act.t+q.act.d)||scene.link7?.some(Boolean)){\n   scene.arm255=null;return;\n }\n const scales=fs.map(f=>body(f,b,sc)[0]),gloveRadius=35*(scales[0]+scales[1]),radius=23*(scales[0]+scales[1]);\n const saved=fs.map(f=>f.p.arms.slice());\n const points=()=>fs.map(f=>[0,1].map(j=>{const l=limb(f,j,b,sc);return [P(l.midWorld,l.tipWorld,.28),l.tipWorld];}));\n const metric=()=>{const p=points(),arms=[],gloves=[];for(let j=0;j<2;j++)for(let k=0;k<2;k++){\n   arms.push(segment255(...p[0][j],...p[1][k]));gloves.push(D(p[0][j][1],p[1][k][1]));}return {arms,gloves};};\n const base=metric(),near=base.arms.some(x=>x<radius);forearm255Stats.frames++;\n if(!near&&!scene.arm255?.some(v=>Math.hypot(...v)>.10)){scene.arm255=null;return;}\n if(near)forearm255Stats.near++;\n const safe=m=>m.arms.every((x,i)=>Number.isFinite(x)&&x+.001>=Math.min(base.arms[i],radius))&&\n   m.gloves.every((x,i)=>Number.isFinite(x)&&x+.001>=Math.min(base.gloves[i],gloveRadius));\n const score=m=>m.arms.reduce((v,x)=>v+Math.min(radius,x),0);\n const restore=()=>fs.forEach((f,i)=>f.p.arms=saved[i].slice());\n const apply=delta=>{restore();delta.forEach((v,k)=>{if(v[0]||v[1])arm(fs[k>>1].p,k%2,shift(saved[k>>1][k%2].target,...v));});};\n const zero=()=>Array.from({length:4},()=>[0,0]);let target=zero(),best=score(base);\n if(near){\n   // Try only the arms of a close pair. A small vertical stagger is less\n   // conspicuous than moving the fighter or pulling the entire arm backward.\n   const candidates=new Set();base.arms.forEach((x,k)=>{if(x<radius){candidates.add(k>>1);candidates.add(2+k%2);}});\n   for(const k of candidates)for(const v of [[-8,-12],[-8,12],[-16,0],[-14,-20],[-14,20]]){\n     const trial=zero();trial[k]=v;apply(trial);const m=metric(),s=score(m)-.003*Math.hypot(...v)*radius;\n     if(s>best+.03&&safe(m)){best=s;target=trial;}\n   }\n }\n const prior=scene.arm255||zero(),rate=1-Math.exp(-dt/75),next=target.map((v,k)=>P(prior[k],v,rate));\n apply(next);const result=metric();\n if(!safe(result)){restore();scene.arm255=null;forearm255Stats.rejected++;return;}\n scene.arm255=next;\n if(next.some(v=>Math.hypot(...v)>.10)){forearm255Stats.adjusted++;forearm255Stats.before+=Math.min(...base.arms);forearm255Stats.after+=Math.min(...result.arms);forearm255Stats.maxShift=Math.max(forearm255Stats.maxShift,...next.map(v=>Math.hypot(...v)));}\n}\nwindow.forearmM255={distance:segment255,diagnostics:()=>({...forearm255Stats})};\n"
+          js="""// M255: resolve distal forearm crossings in free guard, using actual solved joints.
+          // A candidate is accepted only if it improves at least one arm pair without
+          // sacrificing any other arm pair or the M254 glove clearance. No body/feet edits.
+          const forearm255Stats={frames:0,near:0,adjusted:0,before:0,after:0,maxShift:0,rejected:0};
+          function segment255(a,b,c,d){
+           const cross=(u,v,w)=>(v[0]-u[0])*(w[1]-u[1])-(v[1]-u[1])*(w[0]-u[0]);
+           const point=(p,u,v)=>{const dx=v[0]-u[0],dy=v[1]-u[1],den=dx*dx+dy*dy;
+             const t=den?C(((p[0]-u[0])*dx+(p[1]-u[1])*dy)/den):0;return D(p,[u[0]+t*dx,u[1]+t*dy]);};
+           const x=cross(a,b,c),y=cross(a,b,d),z=cross(c,d,a),w=cross(c,d,b);
+           if(x*y<0&&z*w<0)return 0;
+           return Math.min(point(a,c,d),point(b,c,d),point(c,a,b),point(d,a,b));
+          }
+          function forearm255(fs,b,sc,now,live,dt){
+           if(view.rm||view.tr||view.end||scene.reframe7||!scene.inStand7||b.range>=2||!(dt>0&&dt<=100)||
+              live.some(Boolean)||(scene.current7||[]).some(q=>q&&now<q.act.t+q.act.d)||scene.link7?.some(Boolean)){
+             scene.arm255=null;return;
+           }
+           const scales=fs.map(f=>body(f,b,sc)[0]),gloveRadius=35*(scales[0]+scales[1]),radius=23*(scales[0]+scales[1]);
+           const saved=fs.map(f=>f.p.arms.slice());
+           const points=()=>fs.map(f=>[0,1].map(j=>{const l=limb(f,j,b,sc);return [P(l.midWorld,l.tipWorld,.28),l.tipWorld];}));
+           const metric=()=>{const p=points(),arms=[],gloves=[];for(let j=0;j<2;j++)for(let k=0;k<2;k++){
+             arms.push(segment255(...p[0][j],...p[1][k]));gloves.push(D(p[0][j][1],p[1][k][1]));}return {arms,gloves};};
+           const base=metric(),near=base.arms.some(x=>x<radius);forearm255Stats.frames++;
+           if(!near&&!scene.arm255?.some(v=>Math.hypot(...v)>.10)){scene.arm255=null;return;}
+           if(near)forearm255Stats.near++;
+           const safe=m=>m.arms.every((x,i)=>Number.isFinite(x)&&x+.001>=Math.min(base.arms[i],radius))&&
+             m.gloves.every((x,i)=>Number.isFinite(x)&&x+.001>=Math.min(base.gloves[i],gloveRadius));
+           const score=m=>m.arms.reduce((v,x)=>v+Math.min(radius,x),0);
+           const restore=()=>fs.forEach((f,i)=>f.p.arms=saved[i].slice());
+           const apply=delta=>{restore();delta.forEach((v,k)=>{if(v[0]||v[1])arm(fs[k>>1].p,k%2,shift(saved[k>>1][k%2].target,...v));});};
+           const zero=()=>Array.from({length:4},()=>[0,0]);let target=zero(),best=score(base);
+           if(near){
+             // Try only the arms of a close pair. A small vertical stagger is less
+             // conspicuous than moving the fighter or pulling the entire arm backward.
+             const candidates=new Set();base.arms.forEach((x,k)=>{if(x<radius){candidates.add(k>>1);candidates.add(2+k%2);}});
+             for(const k of candidates)for(const v of [[-8,-12],[-8,12],[-16,0],[-14,-20],[-14,20]]){
+               const trial=zero();trial[k]=v;apply(trial);const m=metric(),s=score(m)-.003*Math.hypot(...v)*radius;
+               if(s>best+.03&&safe(m)){best=s;target=trial;}
+             }
+           }
+           const prior=scene.arm255||zero(),rate=1-Math.exp(-dt/75),next=target.map((v,k)=>P(prior[k],v,rate));
+           apply(next);const result=metric();
+           if(!safe(result)){restore();scene.arm255=null;forearm255Stats.rejected++;return;}
+           scene.arm255=next;
+           if(next.some(v=>Math.hypot(...v)>.10)){forearm255Stats.adjusted++;forearm255Stats.before+=Math.min(...base.arms);forearm255Stats.after+=Math.min(...result.arms);forearm255Stats.maxShift=Math.max(forearm255Stats.maxShift,...next.map(v=>Math.hypot(...v)));}
+          }
+          window.forearmM255={distance:segment255,diagnostics:()=>({...forearm255Stats})};
+          """
           a='function standing7(fs,b,sc,now,live,dt,target){'
           assert s.count(a)==1
           s=s.replace(a,js+a).replace(' freeGloves252(fs,b,sc,now,live,dt);',' freeGloves252(fs,b,sc,now,live,dt);\n forearm255(fs,b,sc,now,live,dt);').replace('222 M254','222 M255').replace('Ver.222-M254','Ver.222-M255').replace('scene.inStand7=false;scene.base7=null;','scene.inStand7=false;scene.arm255=null;scene.base7=null;')
           p.write_text(s)
-          log="# M255 FOREARM CLEARANCE — 2026-12-26 JST\nPinned main 2361149d2c3b6d3d72588f2947725b3497d8b3bc; mounted M254 matches remote blob 546c6ba1654c0c4ca664d7834cc1e694d9c0d4b8. Candidate 8918202 bytes; SHA256 00166ebc4a8076caf6b8f98a3eecdb1f3863086e47a7fb4e3c48d765a1b61689; Git blob 8d80f27101f4a78ba3a7ba84b5f231542e975348.\nNeutral-only distal forearm segment clearance after M254. Five bounded wrist offsets per involved arm, 75ms easing, reject if any pair falls below original or safety radius; reset on transitions and ground. No combat, progression, save or image changes; all 86 image strings identical, 168 scripts compile.\nChromium mobile seeded memory localStorage: 390x844 M254 registered save imported (3238 chars), OPEN 4x AUTO KO/TKO win 29s; fresh 320x568 ESCAPE 4x AUTO submission win 31s, goal 1/1. Zero page errors, sampled vertical overflow zero, core career fields invariant. 73 eligible neutral frames in OPEN, none within threshold; no actual activation in those bouts. Separate test-only browser fixture (350 deliberately repositioned copied real rig poses, 70ms) accepted 179, 154 strictly improved minimum arm distance; average accepted minimum 6.10 to 7.62 canvas units; all non-arm pose fields unchanged. This is a controlled geometric test, not a natural bout or evidence of perceptual improvement. Four segment geometry checks passed. iPhone, native storage, official weigh-in/injury, performance, full-motion A/B not verified.\nSeparate V242 absent in mounts, conversation/Library title search found V222 only, matching branches empty. Original size/SHA unknown; 0 parts; archive/integration incomplete. Pinned transfer helper retrieved but not run. README and CHANGELOG read; Pages direct URL inaccessible via web. Hash-gated reconstruction from pinned main, non-force main update only.\n\n"
+          log="""# M255 FOREARM CLEARANCE — 2026-12-26 JST
+          Pinned main 2361149d2c3b6d3d72588f2947725b3497d8b3bc; mounted M254 matches remote blob 546c6ba1654c0c4ca664d7834cc1e694d9c0d4b8. Candidate 8918202 bytes; SHA256 00166ebc4a8076caf6b8f98a3eecdb1f3863086e47a7fb4e3c48d765a1b61689; Git blob 8d80f27101f4a78ba3a7ba84b5f231542e975348.
+          Neutral-only distal forearm segment clearance after M254. Five bounded wrist offsets per involved arm, 75ms easing, reject if any pair falls below original or safety radius; reset on transitions and ground. No combat, progression, save or image changes; all 86 image strings identical, 168 scripts compile.
+          Chromium mobile seeded memory localStorage: 390x844 M254 registered save imported (3238 chars), OPEN 4x AUTO KO/TKO win 29s; fresh 320x568 ESCAPE 4x AUTO submission win 31s, goal 1/1. Zero page errors, sampled vertical overflow zero, core career fields invariant. 73 eligible neutral frames in OPEN, none within threshold; no actual activation in those bouts. Separate test-only browser fixture (350 deliberately repositioned copied real rig poses, 70ms) accepted 179, 154 strictly improved minimum arm distance; average accepted minimum 6.10 to 7.62 canvas units; all non-arm pose fields unchanged. This is a controlled geometric test, not a natural bout or evidence of perceptual improvement. Four segment geometry checks passed. iPhone, native storage, official weigh-in/injury, performance, full-motion A/B not verified.
+          Separate V242 absent in mounts, conversation/Library title search found V222 only, matching branches empty. Original size/SHA unknown; 0 parts; archive/integration incomplete. Pinned transfer helper retrieved but not run. README and CHANGELOG read; Pages direct URL inaccessible via web. Hash-gated reconstruction from pinned main, non-force main update only.
+          
+          """
           q=Path('CHANGELOG.md')
           q.write_text(log+q.read_text())
           PY
