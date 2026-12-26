@@ -9289,6 +9289,20 @@ window.ringsideDriveM258={diagnostics:()=>({...drive258})};
 // M262: keep the non-striking glove with the moving jaw, then release it
 // into the stance after the hit. Never alter the attacking glove or feet.
 const cover262={frames:0,blue:0,red:0,before:0,after:0,maxMove:0};
+// M263: first entry of a movement segment into an exclusion circle.
+// Starting on the boundary and moving away is permitted. If moving inward,
+// the correction fades to zero continuously instead of jumping across it.
+const cover263={frames:0,partial:0,minFraction:1};
+function coverCorridor263({a,b,c,r}){
+ const dx=b[0]-a[0],dy=b[1]-a[1],x=a[0]-c[0],y=a[1]-c[1];
+ const A=dx*dx+dy*dy,B=x*dx+y*dy,E=Math.max(0,x*x+y*y-r*r);
+ if(A<1e-10||B>=0||r<=0)return 1;
+ const disc=B*B-A*E;if(disc<=0)return 1;
+ // Stable root for the first crossing, including an initial tangency.
+ const t=E/(-B+Math.sqrt(disc));
+ return C(t);
+}
+window.ringsideCoverM263={sample:coverCorridor263,diagnostics:()=>({...cover263})};
 function followCover262(a,v,q,t,b,sc,opBeat){
  if(view.rm||view.tr||view.end||b.range!==1||q.leggy||q.feint||!['jab','punch','counter'].includes(q.k))return;
  const r=a.p,j=1-q.hand,slot=r.arms[j],bone=localBones[0][j],o=sh(r,j),n=rot(r,R.neck);
@@ -9303,14 +9317,31 @@ function followCover262(a,v,q,t,b,sc,opBeat){
  const z=P(raw,aim,amount*Math.min(1,36/Math.max(36,before)));
  const solve=target=>rig41.solve(o,target,bone.l,bone.r,slot.hint)[1];
  const other=r.arms[q.hand],otherBone=localBones[0][q.hand],tip=rig41.solve(sh(r,q.hand),other.target,otherBone.l,otherBone.r,other.hint)[1];
- const oldTip=solve(raw),newTip=solve(z),after=D(newTip,aim),oldError=D(oldTip,aim);
- // Preserve separation from the returning punch and never move an already
- // reachable cover glove out of its anatomical reach envelope.
- if(!Number.isFinite(after)||after>=oldError-.01||D(newTip,tip)<Math.min(42,D(oldTip,tip))-.01||D(o,z)>Math.max(D(o,raw),bone.l+bone.r-.4)+.01)return;
- const beforeWorld=world(a,b,sc,oldTip),afterWorld=world(a,b,sc,newTip);
- if([0,1].some(k=>{const tip=limb(v,k,b,sc).tipWorld;return D(afterWorld,tip)<Math.min(5*sc,D(beforeWorld,tip))-.01;}))return;
- arm(r,j,z);cover262.frames++;cover262[a.i?'red':'blue']++;
- cover262.before+=oldError;cover262.after+=after;cover262.maxMove=Math.max(cover262.maxMove,D(oldTip,newTip));
+ const oldTip=solve(raw),fullTip=solve(z),oldError=D(oldTip,aim);
+ const beforeWorld=world(a,b,sc,oldTip),fullWorld=world(a,b,sc,fullTip);
+ const obstacles=[{a:oldTip,b:fullTip,c:tip,r:Math.min(42,D(oldTip,tip))},
+   ...[0,1].map(k=>{const c=limb(v,k,b,sc).tipWorld;return {a:beforeWorld,b:fullWorld,c,r:Math.min(5*sc,D(beforeWorld,c))};})];
+ // M263: shorten the cover movement along its safe corridor instead of
+ // snapping from the entire correction to zero at a clearance boundary.
+ let limit=1;
+ for(const obstacle of obstacles)limit=Math.min(limit,coverCorridor263(obstacle));
+ const reach=Math.max(D(o,raw),bone.l+bone.r-.4)+.005;
+ const allowed=target=>{
+   const next=solve(target),p=world(a,b,sc,next),error=D(next,aim);
+   if(!Number.isFinite(error)||error>=oldError-.01||D(o,target)>reach)return null;
+   if(obstacles.some((x,i)=>D(i?p:next,x.c)<x.r-.005))return null;
+   return {next,error};
+ };
+ // The solved limb path is not perfectly linear at its reach limit;
+ // revalidate it and retreat further if required. Keep the attack untouched.
+ let amount263=limit*(.88+.12*limit),candidate,result;
+ for(let i=0;i<5&&amount263>.001;i++,amount263*=.5){
+   candidate=P(raw,z,amount263);result=allowed(candidate);if(result)break;
+ }
+ if(!result)return;
+ arm(r,j,candidate);cover262.frames++;cover262[a.i?'red':'blue']++;
+ cover262.before+=oldError;cover262.after+=result.error;cover262.maxMove=Math.max(cover262.maxMove,D(oldTip,result.next));
+ cover263.frames++;if(amount263<.999)cover263.partial++;cover263.minFraction=Math.min(cover263.minFraction,amount263);
 }
 window.ringsideCoverM262={diagnostics:()=>({...cover262})};
 function strike7(a,v,q,t,b,sc){
@@ -14711,8 +14742,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M262';
- document.title='FIGHT CAMP — Ver.222-M262';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M263';
+ document.title='FIGHT CAMP — Ver.222-M263';
 })();
 </script>
 
