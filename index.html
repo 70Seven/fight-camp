@@ -10679,6 +10679,34 @@ function sampleDrive108(keys,i,u){
 window.ringsideMotionM108={diagnostics:()=>({...tallyM108})};
 const tallyM165={entryFrames:0,player:0,enemy:0,depthHeld:0};
 window.ringsideMotionM165={diagnostics:()=>({...tallyM165})};
+// M267: preserve the shared grip/landing solvers while differentiating the
+// approach of a successful basic tackle and a learned double-leg. The tag
+// belongs to the actual resolved transition, never to a guessed AI intent.
+const shot267={basic:0,double:0,blue:0,red:0,maxDrop:0,maxStep:0};
+const shotProfiles267=[
+ [[0,0,0,0],[.12,.025,0,12],[.24,.07,5,23],[.38,.025,8,15],[.53,0,2,3],[.68,0,0,0],[1,0,0,0]],
+ [[0,0,0,0],[.12,.075,2,24],[.24,.14,10,43],[.38,.075,17,30],[.53,.015,5,8],[.68,0,0,0],[1,0,0,0]]
+];
+function shotLoad267(u,double){
+ const keys=shotProfiles267[double?1:0],p=C(u);let i=1;
+ while(i<keys.length-1&&p>keys[i][0])i++;
+ return sampleDrive108(keys,i,p);
+}
+function shotStep267(u,double){
+ // Lead foot swings ahead and lifts before the drive; the rear-foot anchor
+ // and the receiver's feet remain owned by the existing shared solver.
+ return [ (double?25:12)*gate(u,.08,.26,.36,.64),
+         -(double?26:14)*gate(u,.065,.18,.24,.40) ];
+}
+const shotAttack267=attack;
+attack=function(i){
+ const b=bout,prev=scene42.transition;
+ const valid=i===10&&validMove16(b,moves[i]);
+ const out=shotAttack267.apply(this,arguments),tr=scene42.transition;
+ if(valid&&bout===b&&tr&&tr!==prev&&tr.kind56==='takedown'&&!tr.kind51&&tr.actor56===0&&tr.to===3&&b.range===3&&b.pos===1)tr.double267=true;
+ return out;
+};
+window.ringsideShotM267={load:shotLoad267,step:shotStep267,diagnostics:()=>({...shot267})};
 function takedown(fs,b,tr,sc,now){
  const u=C((now-tr.t)/tr.d),a=fs[tr.actor56],v=fs[1-tr.actor56];if(!a||!v)return;
  const lock=gate(u,.185,.375,.565,.742),push=gate(u,.28,.56,.59,.794);
@@ -10703,11 +10731,16 @@ function takedown(fs,b,tr,sc,now){
  const [at,ax,ay,vt,vx,vy]=sampleDrive108(keys105,k105,u);
  tallyM108.samples++;tallyM165.entryFrames++;tallyM165[tr.actor56===0?"player":"enemy"]++;
  a.p.angle+=at;a.p.dx+=ax;a.p.dy+=ay;a.p.headTurn-=.085*lock;
+ const dbl=tr.double267===true,[lean267,drive267,drop267]=shotLoad267(u,dbl);
+ a.p.angle+=lean267;a.p.dx+=drive267;a.p.dy+=drop267;
+ if(drop267>.001){shot267[dbl?'double':'basic']++;shot267[tr.actor56===0?'blue':'red']++;shot267.maxDrop=Math.max(shot267.maxDrop,drop267);}
  v.p.angle+=vt;v.p.dx+=vx;v.p.dy-=vy;
  // The lead ankle travels while the rear leg remains the early support.
  // The receiver loses the far foot first, then the near foot in the fall.
  const lead105=gate(u,.07,.30,.48,.76),leadSlot=pose114.slot(a.p,'legs',1).target;
- leg(a.p,1,shift(leadSlot,37*lead105,-27*gate(u,.07,.19,.24,.37)));
+ const [stepX267,stepY267]=shotStep267(u,dbl);
+ leg(a.p,1,shift(leadSlot,37*lead105+stepX267,-27*gate(u,.07,.19,.24,.37)+stepY267));
+ shot267.maxStep=Math.max(shot267.maxStep,Math.hypot(stepX267,stepY267));
  const travel=(-3.4*gate(u,0,.21,.24,.42)+10*gate(u,.32,.625,.652,1))*a.dir*sc;
  a.x+=travel-a.dir*sc*5.8*lock;v.x+=travel;
  // M113: the shared entry grip is solved after both support feet are placed.
@@ -14844,8 +14877,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M266';
- document.title='FIGHT CAMP — Ver.222-M266';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M267';
+ document.title='FIGHT CAMP — Ver.222-M267';
 })();
 </script>
 
