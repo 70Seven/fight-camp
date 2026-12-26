@@ -1,0 +1,84 @@
+name: M267 verified candidate reconstruction
+on:
+  push:
+    branches: ['build/m267-shot-load']
+    paths: ['.github/workflows/m267-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 861d38b65962394c3b7f8a50fd32c34cbd1f8e7d
+          fetch-depth: 0
+      - name: Reconstruct and verify exact candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 3e12db83c1956cc4385c7f86a5cb585d10dedac5
+          python3 - <<'PY'
+          from pathlib import Path
+          import re,hashlib
+          p=Path('index.html');s=p.read_bytes().decode()
+          old='function takedown(fs,b,tr,sc,now){'
+          helper='''// M267: preserve the shared grip/landing solvers while differentiating the
+          // approach of a successful basic tackle and a learned double-leg. The tag
+          // belongs to the actual resolved transition, never to a guessed AI intent.
+          const shot267={basic:0,double:0,blue:0,red:0,maxDrop:0,maxStep:0};
+          const shotProfiles267=[
+           [[0,0,0,0],[.12,.025,0,12],[.24,.07,5,23],[.38,.025,8,15],[.53,0,2,3],[.68,0,0,0],[1,0,0,0]],
+           [[0,0,0,0],[.12,.075,2,24],[.24,.14,10,43],[.38,.075,17,30],[.53,.015,5,8],[.68,0,0,0],[1,0,0,0]]
+          ];
+          function shotLoad267(u,double){
+           const keys=shotProfiles267[double?1:0],p=C(u);let i=1;
+           while(i<keys.length-1&&p>keys[i][0])i++;
+           return sampleDrive108(keys,i,p);
+          }
+          function shotStep267(u,double){
+           // Lead foot swings ahead and lifts before the drive; the rear-foot anchor
+           // and the receiver's feet remain owned by the existing shared solver.
+           return [ (double?25:12)*gate(u,.08,.26,.36,.64),
+                   -(double?26:14)*gate(u,.065,.18,.24,.40) ];
+          }
+          const shotAttack267=attack;
+          attack=function(i){
+           const b=bout,prev=scene42.transition;
+           const valid=i===10&&validMove16(b,moves[i]);
+           const out=shotAttack267.apply(this,arguments),tr=scene42.transition;
+           if(valid&&bout===b&&tr&&tr!==prev&&tr.kind56==='takedown'&&!tr.kind51&&tr.actor56===0&&tr.to===3&&b.range===3&&b.pos===1)tr.double267=true;
+           return out;
+          };
+          window.ringsideShotM267={load:shotLoad267,step:shotStep267,diagnostics:()=>({...shot267})};
+          '''
+          a=' a.p.angle+=at;a.p.dx+=ax;a.p.dy+=ay;a.p.headTurn-=.085*lock;'
+          b=' leg(a.p,1,shift(leadSlot,37*lead105,-27*gate(u,.07,.19,.24,.37)));'
+          for x in [old,a,b]: assert s.count(x)==1
+          s=s.replace(old,helper+old).replace(a,a+'''
+           const dbl=tr.double267===true,[lean267,drive267,drop267]=shotLoad267(u,dbl);
+           a.p.angle+=lean267;a.p.dx+=drive267;a.p.dy+=drop267;
+           if(drop267>.001){shot267[dbl?'double':'basic']++;shot267[tr.actor56===0?'blue':'red']++;shot267.maxDrop=Math.max(shot267.maxDrop,drop267);}''').replace(b,''' const [stepX267,stepY267]=shotStep267(u,dbl);
+           leg(a.p,1,shift(leadSlot,37*lead105+stepX267,-27*gate(u,.07,.19,.24,.37)+stepY267));
+           shot267.maxStep=Math.max(shot267.maxStep,Math.hypot(stepX267,stepY267));''')
+          s=s.replace("logo.textContent='222 M266'","logo.textContent='222 M267'").replace('Ver.222-M266','Ver.222-M267')
+          data=s.encode()
+          assert len(data)==8934848
+          assert hashlib.sha256(data).hexdigest()=='1819e2d44d090477b908bf448ee14272cf31727e6112d44635631dc20fb3d705'
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(p.read_bytes())==images(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes('''# M267 SHOT LOAD — 2026-12-27 JST
+          Pinned M266 main 861d38b65962394c3b7f8a50fd32c34cbd1f8e7d, index blob 3e12db83c1956cc4385c7f86a5cb585d10dedac5 matches mounted file. Candidate 8934848 bytes, SHA256 1819e2d44d090477b908bf448ee14272cf31727e6112d44635631dc20fb3d705, Git blob 63a88b37d5d17bf2b9746f43b3269924ba0a1244. 86 embedded images unchanged, 168 scripts compile.
+          Distinct successful tackle and player double-leg approach: shape-preserving torso load, forward lead-foot arc, actual resolved move tag. Existing shared grip, support and landing solvers retained; offset vanishes by phase .68. 20002 synthetic samples of both authored profiles: finite, within bounds, no residual at or beyond .68. 6792 phase samples show a deeper double-leg. Not a full collision or rendered contact proof.
+          Real Chromium mobile/touch via memory localStorage, seeded RNG 44, actual registration and sparring drill, targeted legal attack via API at 1x then game-native 4x AUTO without forced ticks. M266/M267 basic tackle 390x844 both 45s decision victory, HP77/11 ST14 hits9/14, mission1/1. M267 320x568 double-leg (tech unlocked in test fixture) 30s KO/TKO victory, HP80/0 ST3 hits8/11 mission1/1. New motion activated in 85 basic and 71 double-leg frames across candidate bouts; existing landing diagnostic recorded 5 and 3 player contacts respectively. All three completed, no page errors, zero dialog/root overflow, 14 core career fields unchanged. M266 registered save (3235 characters) loaded into fresh M267, full runtime state JSON equal; memory storage only. Red shot, native persistent storage, iPhone, official weigh-in/injury and synchronized video comparison unverified. Screenshots inspected; residual visual body overlap remains possible.
+          V242 original not present in mounts or Library/conversation title search (only V222); matching branch search empty. Original bytes/SHA unknown, zero parts, no archive/integration. Pinned fc_delta.py Git blob matches, not executed. README/CHANGELOG reviewed; AGENTS/HANDOVER/ROADMAP absent. Direct Pages web lookup inaccessible.
+          
+          '''.encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 63a88b37d5d17bf2b9746f43b3269924ba0a1244
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M267 SHOT LOAD: distinguish tackle and double-leg entry'
+          git push origin HEAD:refs/heads/verified/m267-shot-load
