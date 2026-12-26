@@ -14531,8 +14531,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M252';
- document.title='FIGHT CAMP — Ver.222-M252';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M253';
+ document.title='FIGHT CAMP — Ver.222-M253';
 })();
 </script>
 
@@ -14580,6 +14580,30 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 .tvFeed .tvAction{padding:9px 12px;min-width:0;display:grid;gap:3px;box-shadow:inset 3px 0 var(--end)}
 .tvFeed .tvAction.side1{box-shadow:inset -3px 0 var(--end)}
 .tvFeed .tvAction>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* M253: readable fight receipts and a dedicated objective line. No simulation changes. */
+.tvFeed .tvAction .tvReceipt253{display:flex;align-items:center;gap:4px;min-width:0;line-height:1.25}
+.tvFeed .side1 .tvReceipt253{flex-direction:row-reverse}
+.tvReceipt253 em{flex:none;font-size:9px;font-style:normal;font-weight:850;letter-spacing:.02em;padding:1px 4px;border:1px solid #ffffff30;border-radius:3px;color:#d3deea;background:#ffffff0b}
+.tvReceipt253 em[hidden]{display:none}
+.tvReceipt253 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tvAction[data-event=hit] .tvReceipt253 em{color:var(--corner);border-color:var(--corner)}
+.tvAction[data-event=guarded] .tvReceipt253 em{color:#e8d7a7;border-color:#a08c60}
+.tvAction[data-event=position] .tvReceipt253 em{color:#b7e7c4;border-color:#629376}
+.tvAction[data-event=avoid] .tvReceipt253 em{color:#a8dfec;border-color:#537d89}
+.tvAction[data-event=miss] .tvReceipt253 em{color:#c5cbd6}
+.tvAction[data-old253=true] .tvReceipt253{opacity:.68}
+#modal #dialog .fight16.tv170>.tvMission253{order:4;display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:4px 10px 5px;background:#111f2b;border-bottom:1px solid #ffffff16;color:#c9d8e5;font-size:11px;line-height:1.2}
+#modal #dialog .fight16.tv170>.tvMission253[hidden]{display:none!important}
+.tvMission253 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e4eaf0;font-size:11px}.tvMission253 strong{color:#f0d59b;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tvMission253[data-clear=true] strong{color:#a8e2b5}
+.tvMission253 .tvMissionBar253{grid-column:1/-1;height:3px;background:#ffffff1b;border-radius:2px;overflow:hidden}
+.tvMissionBar253 i{display:block;height:100%;background:#e9ca89;transform-origin:left;transition:transform .2s ease-out}
+.tvMission253[data-clear=true] i{background:#83dba3}
+#modal #dialog .tv170[data-mission253=true] .arena.animated35{height:clamp(172px,min(110vw,calc(100dvh - 305px)),480px)!important}
+@media(max-height:620px){#modal #dialog .tv170[data-mission253=true] .arena.animated35{height:min(96vw,calc(100dvh - 267px))!important}.tvReceipt253 em{font-size:8px;padding:1px 2px}}
+@media(max-height:480px) and (orientation:landscape){#modal #dialog .fight16.tv170>.tvMission253{display:none!important}#modal #dialog .tv170[data-mission253=true] .arena.animated35{height:calc(100dvh - 154px)!important}}
+@media(prefers-reduced-motion:reduce){.tvMissionBar253 i{transition:none}}
+
 .tvFeed .tvAction b{font-size:clamp(14px,3.7vw,19px);color:#f3f6fc;font-weight:850}
 .tvFeed .tvAction span{font-size:11px;color:#bfcddb;font-weight:650}
 .tvFeed .tvAction[data-event="hit"] span,.tvFeed .tvAction[data-event="position"] span{color:var(--corner)}
@@ -14749,9 +14773,12 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const feed=element('div','tvFeed',root);
    const actions=[0,1].map(i=>{
      const row=element('div','tvAction side'+i,feed);
-     const move=element('b','',row),detail=element('span','',row);
-     return {row,move,detail,seq:-1};
+     const move=element('b','',row),receipt=element('div','tvReceipt253',row),badge=element('em','',receipt),detail=element('span','',receipt);
+     badge.hidden=true;
+     return {row,move,detail,badge,seq:-1};
    });
+   const mission=element('div','tvMission253',root),missionName=element('b','',mission),missionCount=element('strong','',mission);
+   const missionBar=element('i','',element('div','tvMissionBar253',mission));mission.hidden=true;
    const stats=element('div','tvStats',root);
    const statsRows=['与ダメージ','位置獲得','上の維持'].map(label=>{
      const item=element('div','tvStat',stats),a=element('b','',item,0);
@@ -14759,7 +14786,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    });
    const log=element('button','tvLog',tools,'攻防録');log.type='button';
    log.onclick=()=>{if(b===bout&&!b.cine39&&!b.intermission)journal166.open(b,-1);};
-   hud={b,root,arena,status,channel,situation,clock,sides:[left,right],actions,statsRows};
+   hud={b,root,arena,status,channel,situation,clock,sides:[left,right],actions,statsRows,mission,missionName,missionCount,missionBar};
    $('dialog').scrollTop=0;paint();
  }
  function paint(now=performance.now()){
@@ -14770,7 +14797,15 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const state=e?'final':paused?'pause':'live';
    if(g.root.dataset.tvState!==state)g.root.dataset.tvState=state;
    write(g.status,e?'FINAL':paused?'PAUSED':'LIVE');
-   write(g.channel,mission.startsWith('RIVAL')?'模擬戦':mission.startsWith('SPARRING')?'スパーリング':mission||((s.v14?.cup?.active?'GRAND PRIX':'FIGHT CAMP')+'  /  '+tactics16[b.t].n));
+   // Use the existing authoritative practice receipt; reserve the strip for
+   // match context. The goal remains readable even on narrow phones.
+   const objective=mission.match(/^(.*?)\s+(\d+)\/(\d+)(?:\s*✓)?$/),hasGoal=!!objective&&Number(objective[3])>0;
+   g.mission.hidden=!hasGoal;g.root.dataset.mission253=String(hasGoal);
+   if(hasGoal){const goal=Number(objective[3]),count=Math.min(goal,Number(objective[2])),clear=count>=goal;
+     write(g.missionName,'課題：'+objective[1]);write(g.missionCount,count+' / '+goal+(clear?' CLEAR':''));
+     g.mission.dataset.clear=String(clear);g.missionBar.style.transform='scaleX('+count/goal+')';
+   }
+   write(g.channel,hasGoal?'スパーリング':mission.startsWith('RIVAL')?'模擬戦':mission.startsWith('SPARRING')?'スパーリング':mission||((s.v14?.cup?.active?'GRAND PRIX':'FIGHT CAMP')+'  /  '+tactics16[b.t].n));
    const situation=['遠距離','打撃の間合い','接近戦',b.pos===1?'青が上をキープ':b.pos===-1?'赤が上をキープ':'グラウンド'][b.range];
    write(g.situation,e?e.m:situation);
    const sec=Math.max(0,Math.ceil(b.time));write(g.clock,Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
@@ -14789,13 +14824,17 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
      if(side.s!==st){side.st.style.transform='scaleX('+st/100+')';side.s=st;}
      write(side.value,'HP '+hp+'  •  ST '+st);
      const a=g.actions[i],v=events[i];
+     a.row.dataset.old253=String(!e&&v?.r===b.r&&b.turn-v.t>4);
      if(e){
-       a.row.dataset.event='final';write(a.move,e.r===0?'引き分け':e.r===(i?-1:1)?'勝利':'敗北');write(a.detail,e.m+'  /  '+b.r+'R');
+       a.badge.hidden=true;a.row.dataset.event='final';write(a.move,e.r===0?'引き分け':e.r===(i?-1:1)?'勝利':'敗北');write(a.detail,e.m+'  /  '+b.r+'R');
      }else if(v?.r===b.r&&v.seq!==a.seq){
        write(a.move,v.name);write(a.detail,v.detail);
        a.row.dataset.event=v.type;a.seq=v.seq;
+       const badge={hit:'命中',guarded:'防御',position:'位置',avoid:'回避系',miss:'不発'}[v.type]||'';
+       write(a.badge,badge);a.badge.hidden=!badge;
        if(v.hp>=8&&!matchMedia('(prefers-reduced-motion: reduce)').matches)a.row.animate?.([{opacity:.5},{opacity:1}],{duration:340});
-     }else if(a.seq<0){
+     }else if(v?.r!==b.r||a.seq<0){
+       a.seq=-1;a.badge.hidden=true;a.row.dataset.event='neutral';
        write(a.move,i?styles16[b.o.style]?.n||'レッドコーナー':tactics16[b.t].n);write(a.detail,i?'RED CORNER':'BLUE CORNER');
      }
    }
