@@ -9071,6 +9071,21 @@ function prepareBody7(a,q,t,b,sc,receiver){
    const sweep=gate(p,.143,t.t+.012,t.until+.037,.894);
    arm(r,0,shift(n,38+10*sweep,-3-19*sweep),engage);
    arm(r,1,shift(n,126+44*sweep,10+(high?59:92)*sweep),engage);
+   // M266: counterbalance the chamber with an individual arm swing. Keep
+   // the near glove protecting the jaw; never replace the kick's leg solve.
+   if(!knee&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2){
+     const style=a.i?b.o?.style:b.t;
+     const end=Math.min(.90,t.until+.13),start=t.t-.035,hold=t.until+.015;
+     const w=start>.14&&end>hold&&hold>=start?gate(p,.14,start,hold,end):0;
+     const offsets=kickBalance266(style,high,w);
+     for(let j=0;j<2;j++){
+       const slot=r.arms[j],o=sh(r,j),bone=localBones[0][j];
+       const desired=shift(slot.target,...offsets[j]);
+       const next=balanceReach266(o,slot.target,desired,bone.l+bone.r);
+       const delta=D(next,slot.target);
+       if(delta>.001){arm(r,j,next);balance266.frames++;balance266[a.i?'red':'blue']++;balance266.maxOffset=Math.max(balance266.maxOffset,delta);}
+     }
+   }
    if(!knee&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2){
      const start=Math.max(t.until+.045,t.t+.12),end=.97;
      if(end-start>.20){
@@ -9393,6 +9408,19 @@ function followCover262(a,v,q,t,b,sc,opBeat){
  cover263.frames++;if(amount263<.999)cover263.partial++;cover263.minFraction=Math.min(cover263.minFraction,amount263);
 }
 window.ringsideCoverM262={diagnostics:()=>({...cover262})};
+// M266: style-specific arm counterbalance during isolated kicks.
+const balance266={frames:0,blue:0,red:0,maxOffset:0};
+function kickBalance266(style,high,w){
+ const profiles=[[-9,-10,-34,-24],[-13,-9,-46,-42],[-8,-5,-34,-34],[-4,-12,8,13]];
+ const v=profiles[style]||profiles[3],k=C(w)*(high?.78:1);
+ return [[v[0]*k,v[1]*k],[v[2]*k,v[3]*k]];
+}
+function balanceReach266(o,from,to,length){
+ const d=D(o,to),limit=Math.max(D(o,from),length*.94);
+ if(d<=limit)return to;
+ return P(o,to,limit/Math.max(d,1e-6));
+}
+window.ringsideKickBalanceM266={sample:kickBalance266,reach:balanceReach266,diagnostics:()=>({...balance266})};
 // M265: style-specific pre-contact kick chamber. A high knee and compact
 // shin distinguish the kickboxer from the shorter grappler windup. The
 // existing pivot foot, target, contact phase and recovery own every other frame.
@@ -14816,8 +14844,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M265';
- document.title='FIGHT CAMP — Ver.222-M265';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M266';
+ document.title='FIGHT CAMP — Ver.222-M266';
 })();
 </script>
 
