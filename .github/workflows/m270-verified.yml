@@ -1,0 +1,79 @@
+name: M270 verified candidate reconstruction
+on:
+  push:
+    branches: ['build/m270-contact-shadow']
+    paths: ['.github/workflows/m270-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14089b4e0e440e6375d5ede3987e04a7b0a72943
+          fetch-depth: 0
+      - name: Reconstruct exact tested candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 433210d3fc284e4e9a1d9cdb1a4cbde43ccd40b3
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          p=Path('index.html'); before=p.read_bytes(); s=before.decode()
+          assert hashlib.sha256(before).hexdigest()=='cf44395ae8a7e6d2ae5ed7018d3b24c4891b8baf48628d5f70b7ab73b4db2f67'
+          start=s.index(' function project(p,base,sc){const lift=')
+          end=s.index('   for(let j=0;j<2;j++){const leg=contact85.limb',start)
+          new=''' // M270: the canvas floor is a perspective plane, not a single horizontal
+           // line. A grounded torso casts a connected patch immediately beneath its
+           // painted body; elevated opponents retain the original soft cast shadow.
+           // The mask is composited once, behind the fighters. No skeleton or rules change.
+           const shadow270={frames:0,patches:0,maxLift:0,maxShift:0};
+           function project270(p,base,sc,weight){
+             const lift=Math.max(0,(base-p[1])/sc),near=1-S(lift/22);
+             const old=base-L(Math.min(9,lift*.12),Math.min(8,lift*.72),near)*sc;
+             const local=Math.max(base-32*sc,Math.min(base+2*sc,p[1]+4*sc));
+             const blend=weight*(1-S(Math.max(0,lift-22)/38));
+             return {x:p[0]+Math.min(5,lift*.065)*sc*(1-near)*(1-blend),y:L(old,local,blend),lift:L(lift,Math.max(0,(local-p[1])/sc),blend),blend,shift:Math.abs(L(old,local,blend)-old)/sc};
+           }
+           function footprint(fs,b,sc,base){const result=[];for(const f of fs){const hip=contact56(f,R.hip,sc,b),neck=contact56(f,R.neck,sc,b),head=contact85.head(f,b,sc);
+             const flat=1-S(Math.abs(hip[1]-neck[1])/Math.max(1,30*sc));
+             const low=1-S(Math.max(0,(base-hip[1])/sc-16)/38);
+             // A horizontal lower athlete gets the strongest local contact patch.
+             // The shape-based envelope also works during descent, rolls and escapes.
+             const weight=flat*low;
+             if(weight>.02)shadow270.frames++;
+             const add=(p,r,alpha,torso=false)=>{if(p.every(Number.isFinite)){const q=project270(p,base,sc,weight*(torso?1:.55));result.push({...q,r,alpha});if(q.shift>.05){shadow270.patches++;shadow270.maxShift=Math.max(shadow270.maxShift,q.shift);shadow270.maxLift=Math.max(shadow270.maxLift,q.lift);}}};
+             add(hip,16,.70,true);add(P(hip,neck,.5),17,.65,true);add(neck,14,.55,true);add(head,10,.55,true);
+             // Bridge gaps along the torso with small stamps rather than darkening the
+             // entire floor. The additional contribution vanishes as the body rises.
+             if(weight>.02)for(const u of [.25,.75])add(P(hip,neck,u),13,.34*weight,true);
+          '''
+          s=s[:start]+new+s[end:]
+          for a,b in [
+           ("window.matPresence198={shadows,banner,label,footprint,diagnostics:()=>({...stats})};","window.matPresence198={shadows,banner,label,footprint,diagnostics:()=>({...stats})};\n window.ringsideShadowM270={sample:project270,diagnostics:()=>({...shadow270})};"),
+           ("   element('div','tvName',info,i?b.o.name:s.name);","   const name=element('div','tvName',info,i?b.o.name:s.name);name.title=name.textContent;name.setAttribute('aria-label',name.textContent);"),
+           ("logo.textContent='222 M269'","logo.textContent='222 M270'"),
+           ("document.title='FIGHT CAMP — Ver.222-M269'","document.title='FIGHT CAMP — Ver.222-M270'")]:
+           assert s.count(a)==1
+           s=s.replace(a,b)
+          data=s.encode()
+          assert len(data)==8938110
+          assert hashlib.sha256(data).hexdigest()=='fd9598e58436f8676a1d635eeb70ac30fb6f2ee59f1e88be4e8c310ac5779329'
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(before)==images(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes(('''# M270 CONTACT SHADOW — 2026-12-27 JST
+          Pinned M269 main 14089b4e0e440e6375d5ede3987e04a7b0a72943, index blob 433210d3fc284e4e9a1d9cdb1a4cbde43ccd40b3. Candidate 8938110 bytes SHA256 fd9598e58436f8676a1d635eeb70ac30fb6f2ee59f1e88be4e8c310ac5779329 Git blob 6a8de750db36ce861a92f3d4eb0343cddff863a2. 86 image strings unchanged; 168 scripts compile.
+          Grounded torso shadow follows rendered joints with shape and lift envelope, two intermediate contact stamps, original soft cast for upright bodies. Existing cached shadow mask, combat logic, poses and save schema retained. Full ring name tooltip and aria label added. Real Chromium mobile/touch 390x844 and 320x568, seeded RNG 44, memory localStorage, new registration, actual takedown drill, legal attack(5) and 4x AUTO. Both 45s decision victory, HP77/17 ST14 hits9/14, mission1/1, full career JSON and stored career unchanged, no page errors or root/dialog overflow. Shadow correction 7706/8464 patch samples; max shift 15.74/15.71 rig units. Still images reviewed, no synchronized video or full collision proof. Native storage, iPhone, old save reload, official weigh-in/injury, other move coverage unverified. File navigation blocked; set_content used.
+          V242 original absent from mounts and Library/conversation title search (only V222); matching archive/transfer branches not found. Bytes/SHA unknown, zero parts, unintegrated.
+          
+          ''').encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 6a8de750db36ce861a92f3d4eb0343cddff863a2
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M270 CONTACT SHADOW: projected grounded torso contact'
+          git push origin HEAD:refs/heads/verified/m270-contact-shadow
