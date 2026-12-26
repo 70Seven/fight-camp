@@ -9241,18 +9241,31 @@ function contactDrive258(a,q,t,b,target){
  drive258.eligible++;if(before<.15)return;
  const support=p=>r.legs.map((slot,k)=>{const bone=localBones[1][k],o=rot(p,R.th[k]);return Math.max(0,D(o,slot.target)-bone.l-bone.r);});
  const base=support(r), shoulders=[sh(r,0),sh(r,1)];
- let best=null, score=before;
- // A small forward hinge and hip advance. Select the least movement that
- // buys useful reach; never change a foot target or the world contact mark.
- const amount=C(before/18,.15,1)*w;
+ // M259: blend useful, support-safe drives instead of switching abruptly
+ // between discrete hinge/hip candidates. Weight fades near the support
+ // boundary and at zero benefit; recheck the blended pose before applying.
+ const amount=C(before/18,0,1)*w;
+ let weight=0,leanSum=0,hipSum=0;
  for(const lean of [.018,.036,.055])for(const hip of [0,5,10]){
-   const p={...r,angle:r.angle+lean*amount,dx:r.dx+hip*amount};
-   if(support(p).some((v,k)=>v>base[k]+.15))continue;
-   const deficit=Math.max(0,D(sh(p,j),target)-max),cost=deficit+lean*amount*5+hip*amount*.035;
-   if(cost<score-.015){score=cost;best={p,deficit};}
+   const da=lean*amount,dx=hip*amount,p={...r,angle:r.angle+da,dx:r.dx+dx};
+   const excess=Math.max(...support(p).map((v,k)=>v-base[k]));
+   const safe=1-S(C((excess-.02)/.13));
+   const deficit=Math.max(0,D(sh(p,j),target)-max);
+   const benefit=Math.max(0,before-deficit-da*5-dx*.035);
+   const vote=safe*benefit*benefit;
+   weight+=vote;leanSum+=da*vote;hipSum+=dx*vote;
  }
- if(!best)return;
- const {p,deficit}=best,da=p.angle-r.angle,dx=p.dx-r.dx;
+ if(!(weight>1e-9))return;
+ // Fade through tiny benefits instead of snapping from neutral to a drive.
+ const divisor=weight+.10;
+ let da=leanSum/divisor,dx=hipSum/divisor,p,deficit;
+ for(let i=0;i<5;i++){
+   p={...r,angle:r.angle+da,dx:r.dx+dx};
+   deficit=Math.max(0,D(sh(p,j),target)-max);
+   if(support(p).every((v,k)=>v<=base[k]+.15)&&deficit<before-.001)break;
+   da*=.5;dx*=.5;p=null;
+ }
+ if(!p)return;
  r.angle=p.angle;r.dx=p.dx;r.headTurn=(r.headTurn||0)-da*.72;
  for(let k=0;k<2;k++){const o=sh(r,k),z=r.arms[k].target;arm(r,k,shift(z,o[0]-shoulders[k][0],o[1]-shoulders[k][1]));}
  drive258.applied++;drive258.before+=before;drive258.after+=deficit;
@@ -14656,8 +14669,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M258';
- document.title='FIGHT CAMP — Ver.222-M258';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M259';
+ document.title='FIGHT CAMP — Ver.222-M259';
 })();
 </script>
 
