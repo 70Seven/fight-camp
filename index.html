@@ -9393,6 +9393,27 @@ function followCover262(a,v,q,t,b,sc,opBeat){
  cover263.frames++;if(amount263<.999)cover263.partial++;cover263.minFraction=Math.min(cover263.minFraction,amount263);
 }
 window.ringsideCoverM262={diagnostics:()=>({...cover262})};
+// M265: style-specific pre-contact kick chamber. A high knee and compact
+// shin distinguish the kickboxer from the shorter grappler windup. The
+// existing pivot foot, target, contact phase and recovery own every other frame.
+const chamber265={frames:0,blue:0,red:0,low:0,high:0,maxOffset:0};
+const kickChamber265Profiles=[[.25,.46],[.085,.19],[.13,.27],[.32,.34]];
+function kickChamber265(o,upper,bend,l,r,from,p,impact,lift,style,high){
+ const raw=polar(polar(o,l,upper),r,upper+bend);
+ const start=.12,peak=impact-.17,end=impact-.055;
+ if(![...o,...from,upper,bend,l,r,p,impact,lift].every(Number.isFinite)||peak-start<.035||p<=start||p>=end)return raw;
+ const profile=kickChamber265Profiles[style]||kickChamber265Profiles[3];
+ const air=S((from[1]-raw[1]-22)/90),w=gate(p,start,peak,peak,end)*C(lift)*air;
+ if(w<=0)return raw;
+ const a=upper-profile[0]*w*(high?1:.78),b=C(bend+profile[1]*w,.111,2.49);
+ const next=polar(polar(o,l,a),r,a+b);
+ // Never lower the authored airborne ankle or push it farther forward.
+ // Smoothly attenuate departures instead of snapping to another pose.
+ const down=Math.max(0,next[1]-raw[1]),ahead=Math.max(0,next[0]-raw[0]);
+ const weight=1/(1+(down/8)**2+(ahead/12)**2);
+ return P(raw,next,weight);
+}
+window.ringsideKickChamberM265={sample:kickChamber265,diagnostics:()=>({...chamber265})};
 function strike7(a,v,q,t,b,sc){
  if(q.feint)return;
  const r=a.p,{high,knee,leggy,hand}=q,{extension:ext,hip,p}=t;
@@ -9440,6 +9461,10 @@ function strike7(a,v,q,t,b,sc){
     bottom=L(L(b0,(high?1.36:knee?1.95:1.62)+fold*.31,lift),beta,ext);
    const bend=C(bottom-upper,.111,2.49);
    let foot=polar(polar(o,l.l,upper),l.r,upper+bend);
+   if(!knee&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2&&!q.feint){
+     const next=kickChamber265(o,upper,bend,l.l,l.r,from,p,t.t,lift,a.i?b.o?.style:b.t,high),delta=D(foot,next);
+     if(delta>.001){chamber265.frames++;chamber265[a.i?'red':'blue']++;chamber265[high?'high':'low']++;chamber265.maxOffset=Math.max(chamber265.maxOffset,delta);foot=next;}
+   }
    if(high){
      // M38: derive the recovery from the frozen world-space contact mark,
      // not the first sampled post-impact local ankle. A moving root used to
@@ -14791,8 +14816,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M264';
- document.title='FIGHT CAMP — Ver.222-M264';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M265';
+ document.title='FIGHT CAMP — Ver.222-M265';
 })();
 </script>
 
