@@ -1,0 +1,44 @@
+name: M266 verified candidate reconstruction
+on:
+  push:
+    branches: ['build/m266-kick-balance']
+    paths: ['.github/workflows/m266-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 21c00b515d127e7f6899609f12b5ea32bd4d0e67
+          fetch-depth: 0
+      - name: Verify and reconstruct
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = a675ffd468b385af43fe923c6c61aa6ed5b4f6f3
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          p=Path('index.html')
+          s=p.read_bytes().decode()
+          old="   arm(r,0,shift(n,38+10*sweep,-3-19*sweep),engage);\n   arm(r,1,shift(n,126+44*sweep,10+(high?59:92)*sweep),engage);"
+          extra="\n   // M266: counterbalance the chamber with an individual arm swing. Keep\n   // the near glove protecting the jaw; never replace the kick's leg solve.\n   if(!knee&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2){\n     const style=a.i?b.o?.style:b.t;\n     const end=Math.min(.90,t.until+.13),start=t.t-.035,hold=t.until+.015;\n     const w=start>.14&&end>hold&&hold>=start?gate(p,.14,start,hold,end):0;\n     const offsets=kickBalance266(style,high,w);\n     for(let j=0;j<2;j++){\n       const slot=r.arms[j],o=sh(r,j),bone=localBones[0][j];\n       const desired=shift(slot.target,...offsets[j]);\n       const next=balanceReach266(o,slot.target,desired,bone.l+bone.r);\n       const delta=D(next,slot.target);\n       if(delta>.001){arm(r,j,next);balance266.frames++;balance266[a.i?'red':'blue']++;balance266.maxOffset=Math.max(balance266.maxOffset,delta);}\n     }\n   }"
+          helper="// M266: style-specific arm counterbalance during isolated kicks.\nconst balance266={frames:0,blue:0,red:0,maxOffset:0};\nfunction kickBalance266(style,high,w){\n const profiles=[[-9,-10,-34,-24],[-13,-9,-46,-42],[-8,-5,-34,-34],[-4,-12,8,13]];\n const v=profiles[style]||profiles[3],k=C(w)*(high?.78:1);\n return [[v[0]*k,v[1]*k],[v[2]*k,v[3]*k]];\n}\nfunction balanceReach266(o,from,to,length){\n const d=D(o,to),limit=Math.max(D(o,from),length*.94);\n if(d<=limit)return to;\n return P(o,to,limit/Math.max(d,1e-6));\n}\nwindow.ringsideKickBalanceM266={sample:kickBalance266,reach:balanceReach266,diagnostics:()=>({...balance266})};\n"
+          marker='// M265: style-specific pre-contact kick chamber.'
+          assert s.count(old)==s.count(marker)==1
+          s=s.replace(old,old+extra).replace(marker,helper+marker).replace("logo.textContent='222 M265'","logo.textContent='222 M266'").replace('Ver.222-M265','Ver.222-M266')
+          data=s.encode()
+          assert len(data)==8933018
+          assert hashlib.sha256(data).hexdigest()=='d04242a42dd7bca3579f61c1188d99444249ab3dd0fa5daa329c6aba25abeb22'
+          assert re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',p.read_bytes())==re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M266 KICK BALANCE — 2026-12-27 JST\nPinned main 21c00b515d127e7f6899609f12b5ea32bd4d0e67, index blob a675ffd468b385af43fe923c6c61aa6ed5b4f6f3 matched mounted M265. Candidate 8933018 bytes, SHA256 d04242a42dd7bca3579f61c1188d99444249ab3dd0fa5daa329c6aba25abeb22, Git blob 3e12db83c1956cc4385c7f86a5cb585d10dedac5. 86 image strings unchanged; 168 scripts compile.\nStyle-specific near-glove and opposite-arm counterbalance during isolated round kicks; bounded shoulder reach; phase validation; retains kicking leg, pivot, impact timing and existing recovery. 80000 synthetic browser arm endpoint samples, no nonfinite, reach excess, movement increase or zero-offset drift; profiles distinct. Not a full pose/video proof.\nFinal candidate real Chromium mobile/touch 320x568 and 390x844, memory localStorage, seeded RNG 44, real new registration and sparring setup. Targeted kick via existing distance/attack APIs with AUTO temporarily disabled, then native 4x AUTO with far-range command. Both completed KO/TKO wins at 26s, HP100 ST53 hits7/12. 160 blue glove adjustment samples per bout (counts per arm, not unique frames), max 15.2643 rig units. No page errors, 13 core fields unchanged, zero dialog/root overflow. M265 registered save loaded in fresh M266, 17 fields matched. No forced clock ticks. Red/high kicks, official weigh-in/injury, actual persistent browser storage, native iPhone, matched video comparison and full motion coverage unverified.\nV242 original missing from mounted files and Library/conversation search (only V222); matching branch search empty. Bytes/SHA unknown, zero transfer parts, no archive/integration. Pinned fc_delta.py retrieved, Git blob matched, not executed. Pages URL inaccessible from web.\n\n".encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 3e12db83c1956cc4385c7f86a5cb585d10dedac5
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M266 KICK BALANCE: style-specific kick arm counterbalance'
+          git push origin HEAD:refs/heads/verified/m266-kick-balance
