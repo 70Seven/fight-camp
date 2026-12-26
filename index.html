@@ -8520,7 +8520,9 @@ window.ringsideStepM242={diagnostics:()=>({...gait242}),ease:ease242,arc:arc242}
 function travel7(fs,b,sc,now,live,target){
  const [s0]=body(fs[0],b,sc),[s1]=body(fs[1],b,sc),mid=(target[0]+target[1])*.5;
  const reachScale=Math.min(s0,s1)*.67+(s0+s1)*.165;
- const dist=Math.min([.53,.36,.30][b.range]*view.w,[506,389,360][b.range]*reachScale);
+ // M256: distinguish the free striking lane from the clinch. Preserve
+ // the existing reach-scaled world anchors, planted-foot travel and contact IK.
+ const dist=Math.min([.53,.39,.30][b.range]*view.w,[506,424,360][b.range]*reachScale);
  const wanted=[mid-dist*.5,mid+dist*.5],clock=live.find(a=>a?.k==='step');
  if(!scene.base7){
    scene.base7=wanted.map((x,i)=>({x,feet:[0,1].map(j=>x+fs[i].dir*(restFoot7(j,b.range,b,i)[0]-256)*(i?s1:s0))}));
@@ -14594,8 +14596,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M255';
- document.title='FIGHT CAMP — Ver.222-M255';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M256';
+ document.title='FIGHT CAMP — Ver.222-M256';
 })();
 </script>
 
