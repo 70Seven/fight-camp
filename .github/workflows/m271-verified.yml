@@ -1,0 +1,78 @@
+name: M271 verified candidate reconstruction
+on:
+  push:
+    branches: ['build/m271-leg-clearance']
+    paths: ['.github/workflows/m271-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1df92b57f8e3328008866d6c3065a64dd2b5a635
+          fetch-depth: 0
+      - name: Reconstruct exact tested candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 6a8de750db36ce861a92f3d4eb0343cddff863a2
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          p=Path('index.html'); before=p.read_bytes(); s=before.decode()
+          assert hashlib.sha256(before).hexdigest()=='fd9598e58436f8676a1d635eeb70ac30fb6f2ee59f1e88be4e8c310ac5779329'
+          def rep(a,b):
+           global s
+           assert s.count(a)==1,a
+           s=s.replace(a,b)
+          old=' const penalty=(p,q)=>[p[1],P(p[1],p[2],.5),p[2]].reduce((n,x)=>n+Math.max(0,7-Math.min(dist(x,q[0],q[1]),dist(x,q[1],q[2])))**2,0);'
+          rep(old,''' // M271: score the entire shin against both opposing leg segments. The old
+           // three-point metric can miss crossings between sampled points. Count
+           // crossing severity continuously using closest segment distance; do not
+           // penalize adjacent bones at their shared hip or force apart intended grips.
+          '''+old+'''
+           const segmentGap=(a,z,c,d)=>segmentGap271(a,z,c,d)/sc;
+           const continuous=(p,q)=>Math.max(0,7-segmentGap(p[1],p[2],q[0],q[1]))**2+Math.max(0,7-segmentGap(p[1],p[2],q[1],q[2]))**2;''')
+          rep(' const score=z=>z.reduce((n,p)=>n+fixed.reduce((m,q)=>m+penalty(p,q)+penalty(q,p),0),0)+.5*(penalty(z[0],z[1])+penalty(z[1],z[0]));',' const score=z=>z.reduce((n,p)=>n+fixed.reduce((m,q)=>m+penalty(p,q)+penalty(q,p)+.65*(continuous(p,q)+continuous(q,p)),0),0)+.5*(penalty(z[0],z[1])+penalty(z[1],z[0])+.65*(continuous(z[0],z[1])+continuous(z[1],z[0])));')
+          rep('function landingLeg206(fs,b,sc,now,tr,end,dt){','''// M271: minimum distance of two closed 2D segments, including crossing,
+          // touching, parallel, and zero-length segments. Screen-space geometry only.
+          function segmentGap271(a,b,c,d){
+           const sub=(x,y)=>[x[0]-y[0],x[1]-y[1]],cross=(x,y)=>x[0]*y[1]-x[1]*y[0];
+           const u=sub(b,a),v=sub(d,c),w=sub(c,a),den=cross(u,v);
+           if(Math.abs(den)>1e-10){const t=cross(w,v)/den,k=cross(w,u)/den;if(t>=0&&t<=1&&k>=0&&k<=1)return 0;}
+           const point=(p,x,y)=>{const r=sub(y,x),n=sub(p,x),len=r[0]*r[0]+r[1]*r[1],t=len>0?C((n[0]*r[0]+n[1]*r[1])/len):0;return Math.hypot(n[0]-t*r[0],n[1]-t*r[1]);};
+           return Math.min(point(a,c,d),point(b,c,d),point(c,a,b),point(d,a,b));
+          }
+          const tallyM271={samples:0,accepted:0,before:0,after:0,segmentBefore:0,segmentAfter:0,plantedMax:0};
+          window.ringsideLegM271={gap:segmentGap271,diagnostics:()=>({...tallyM271})};
+          function landingLeg206(fs,b,sc,now,tr,end,dt){''')
+          rep(' const old=v.p.legs.slice();let best=old,value=before,mk=0,ma=0;',''' const segmentScore=z=>z.reduce((n,p)=>n+fixed.reduce((m,q)=>m+continuous(p,q)+continuous(q,p),0),0)+.5*(continuous(z[0],z[1])+continuous(z[1],z[0]));
+           const baseSegment=segmentScore(raw);let bestSegment=baseSegment,planted=0;
+           const old=v.p.legs.slice();let best=old,value=before,mk=0,ma=0;''')
+          rep('   best=v.p.legs.slice();value=s;mk=kn;ma=an;','''   const cs=segmentScore(z);if(!Number.isFinite(cs)||cs>baseSegment+1e-7)continue;
+             best=v.p.legs.slice();value=s;mk=kn;ma=an;bestSegment=cs;planted=grounded?an:0;''')
+          needle=' v.p.legs=best;tallyM206.samples++;tallyM206.before+=before;tallyM206.after+=value;'
+          rep(needle,needle+'\n tallyM271.samples++;tallyM271.before+=before;tallyM271.after+=value;tallyM271.segmentBefore+=baseSegment;tallyM271.segmentAfter+=bestSegment;if(best!==old){tallyM271.accepted++;tallyM271.plantedMax=Math.max(tallyM271.plantedMax,planted);}')
+          rep("logo.textContent='222 M270'","logo.textContent='222 M271'")
+          rep('Ver.222-M270','Ver.222-M271')
+          data=s.encode()
+          assert len(data)==8940092
+          assert hashlib.sha256(data).hexdigest()=='3d02910bf1ad33276ee5516c298d8cae1f9567a2dbe150a21ec6fb0a122e9902'
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(before)==images(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes(('''# M271 LEG CLEARANCE — 2026-12-27 JST
+          Pinned M270 main 1df92b57f8e3328008866d6c3065a64dd2b5a635, index blob 6a8de750db36ce861a92f3d4eb0343cddff863a2. Candidate 8940092 bytes SHA256 3d02910bf1ad33276ee5516c298d8cae1f9567a2dbe150a21ec6fb0a122e9902 Git blob 28a943cef1859c688648c13139803b4c6fdaab92. 86 embedded images unchanged, 168 scripts compile.
+          Late takedown landing leg correction scores exact 2D segment minimum distance in addition to sampled points, rejects candidates with worse continuous penalty, retains existing ankle, knee, continuity and floor limits. No combat or save changes. Five analytical edge cases and 20,000 random finite symmetry checks passed. Actual Chromium 390x844 mobile/touch registration and takedown sparring, seeded RNG44, memory localStorage, legal attack(5), native 4x AUTO: 45s decision victory, HP77/11 ST14 hits9/14 mission1/1, 42 landing samples / 36 accepted, continuous penalty 5952.71 to 5826.79 within candidate frames, zero reported planted ankle displacement, career runtime JSON and stored career unchanged, zero page errors and result overflow. Not a matched M270 comparison or full body collision test. Baseline trial timed out, smaller screen, iPhone, old-save reload, persistent storage, official weigh-in/injury unverified.
+          V242 original absent from mounted files, Library/conversation search returned V222 only, matching branch search empty. Bytes/SHA unknown, zero parts, archive and integration incomplete.
+          
+          ''').encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 28a943cef1859c688648c13139803b4c6fdaab92
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M271 LEG CLEARANCE: continuous landing leg geometry'
+          git push origin HEAD:refs/heads/verified/m271-leg-clearance
