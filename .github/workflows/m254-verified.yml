@@ -1,0 +1,94 @@
+name: M254 exact candidate reconstruction
+on:
+  push:
+    branches: ['build/m254-guard-clearance']
+    paths: ['.github/workflows/m254-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bc79e37ace6aa2f23b3c8e7f21763572ab7817b1
+          fetch-depth: 0
+      - name: Verify and reconstruct
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 954d65f7b3eae573bca4ad3232fd02d42e1d329e
+          echo '2fc85bc37c6c226ae201bdab8484273845e01e7d8612bde37414b068d95d7370  index.html' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text()
+          a=s.index('// M252: free-standing glove clearance.')
+          b=s.index('function standing7(',a)
+          js="""// M254: both gloves are checked against both opposing gloves in a free stance.
+          // World-space clearance uses the actual rig scales, never moves feet or torso,
+          // and rolls back a proposal if it makes any opposing pair closer than before.
+          const clearance254={samples:0,adjusted:0,rejected:0,before:0,after:0,maxShift:0,pairs:[0,0,0,0]};
+          function gloveNeeds254(points,radius){
+           const out=[[0,0],[0,0]];
+           for(let j=0;j<2;j++)for(let k=0;k<2;k++){
+             const a=points[0][j],z=points[1][k],dy=Math.abs(z[1]-a[1]);
+             if(dy>=radius)continue;
+             const gap=z[0]-a[0],need=Math.max(0,Math.sqrt(radius*radius-dy*dy)-gap)*.5;
+             out[0][j]=Math.max(out[0][j],need);out[1][k]=Math.max(out[1][k],need);
+           }
+           return out;
+          }
+          window.gloveClearanceM254={needs:gloveNeeds254,diagnostics:()=>({...clearance254,pairs:clearance254.pairs.slice()})};
+          function freeGloves252(fs,b,sc,now,live,dt){
+           if(view.rm||view.tr||view.end||scene.reframe7||!scene.inStand7||b.range>=2||!(dt>0&&dt<=100)||
+              live.some(Boolean)||(scene.current7||[]).some(q=>q&&now<q.act.t+q.act.d)||scene.link7?.some(Boolean)){
+             scene.gloves254=null;return;
+           }
+           const points=()=>fs.map(f=>[0,1].map(j=>limb(f,j,b,sc).tipWorld));
+           const before=points(),scales=fs.map(f=>body(f,b,sc)[0]);
+           const radius=35*(scales[0]+scales[1]);
+           const target=gloveNeeds254(before,radius),prior=scene.gloves254||[[0,0],[0,0]];
+           const saved=fs.map(f=>f.p.arms.slice());
+           const next=fs.map((f,i)=>[0,1].map(j=>{
+             const at=f.p.arms[j].target,neck=rot(f.p,R.neck),sx=scales[i];
+             const cap=Math.max(0,Math.min(30,at[0]-neck[0]-10));
+             return Math.min(cap,L(prior[i][j],Math.min(cap,target[i][j]/sx),1-Math.exp(-dt/60)));
+           }));
+           scene.gloves254=next;clearance254.samples++;
+           if(!next.flat().some(x=>x>.08))return;
+           fs.forEach((f,i)=>next[i].forEach((x,j)=>arm(f.p,j,shift(saved[i][j].target,-x,0))));
+           const after=points();let valid=true,oldMin=Infinity,newMin=Infinity;
+           for(let j=0;j<2;j++)for(let k=0;k<2;k++){
+             const a=D(before[0][j],before[1][k]),z=D(after[0][j],after[1][k]);
+             if(!Number.isFinite(z)||z+0.001<Math.min(a,radius))valid=false;
+             oldMin=Math.min(oldMin,a);newMin=Math.min(newMin,z);
+           }
+           if(!valid){fs.forEach((f,i)=>f.p.arms=saved[i]);scene.gloves254=null;clearance254.rejected++;return;}
+           clearance254.adjusted++;clearance254.before+=oldMin;clearance254.after+=newMin;
+           next.flat().forEach((x,i)=>{if(x>.08)clearance254.pairs[i]++;clearance254.maxShift=Math.max(clearance254.maxShift,x);});
+          }
+          """
+          s=s[:a]+js+s[b:]
+          s=s.replace('222 M253','222 M254').replace('Ver.222-M253','Ver.222-M254')
+          p.write_text(s)
+          PY
+          test "$(wc -c < index.html)" = 8914780
+          echo 'fa23cb6ad4d8f8dbce41cd621c690e0dc2aa1bae04ba4788846099decb2382e7  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 546c6ba1654c0c4ca664d7834cc1e694d9c0d4b8
+          cat > /tmp/m254.log <<'LOG254'
+          # M254 GUARD CLEARANCE — 2026-12-26 JST
+          Pinned main bc79e37ace6aa2f23b3c8e7f21763572ab7817b1; mounted M253 index matches remote blob 954d65f7b3eae573bca4ad3232fd02d42e1d329e. Candidate 8914780 bytes; SHA256 fa23cb6ad4d8f8dbce41cd621c690e0dc2aa1bae04ba4788846099decb2382e7; Git blob 546c6ba1654c0c4ca664d7834cc1e694d9c0d4b8.
+          Neutral-only four cross-corner glove pairs; separation radius follows actual rig scale, 60ms easing, bounded per-hand retraction, rollback if any pair falls below its prior distance or target clearance, whichever is smaller. Protected contact, clinch, ground, transitions, feet and torso unchanged. All 86 image strings identical; 168 scripts compile.
+          Chromium mobile seeded memory localStorage: 390x844 M253 registered save imported (3239 chars), OPEN 4x AUTO KO/TKO win 18s, 52 eligible frames and zero adjustments. Fresh 320x568 ESCAPE 4x AUTO submission win 36s, mission 1/1; 25/26 eligible frames adjusted both lead gloves, summed minimum distance 216.2995 to 309.3155 canvas units, no rejected frames. This is same-frame solver measurement, not a perceptual or whole-body collision metric. Both bouts core career unchanged, zero page errors and sampled vertical overflow. Rear-hand live correction, native storage, iPhone, official weighing/injury, reduced motion, synchronized A/B video and performance not verified.
+          Original separate V242 absent from mounts; conversation/Library title search only V222; no matching branches. Bytes/SHA unknown, 0 parts, archive/integration incomplete. Pinned helper fetched, not executed. README and CHANGELOG reviewed, HANDOVER/AGENTS/ROADMAP absent. Pages direct web access failed. Reconstruct exact tested candidate on pinned parent and non-force main update only.
+          LOG254
+          printf '\n' >> /tmp/m254.log
+          cat /tmp/m254.log CHANGELOG.md > /tmp/combined.md
+          mv /tmp/combined.md CHANGELOG.md
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M254 GUARD CLEARANCE'
+          git push origin HEAD:refs/heads/verify/m254-guard-clearance
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
