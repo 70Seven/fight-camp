@@ -47,7 +47,7 @@ jobs:
           +.tvMission253 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e4eaf0;font-size:11px}.tvMission253 strong{color:#f0d59b;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
           +.tvMission253[data-clear=true] strong{color:#a8e2b5}
           +.tvMission253 .tvMissionBar253{grid-column:1/-1;height:3px;background:#ffffff1b;border-radius:2px;overflow:hidden}
-          +.tvMission253 .tvMissionBar253 i{display:block;height:100%;background:#e9ca89;transform-origin:left;transition:transform .2s ease-out}
+          +.tvMissionBar253 i{display:block;height:100%;background:#e9ca89;transform-origin:left;transition:transform .2s ease-out}
           +.tvMission253[data-clear=true] i{background:#83dba3}
           +#modal #dialog .tv170[data-mission253=true] .arena.animated35{height:clamp(172px,min(110vw,calc(100dvh - 305px)),480px)!important}
           +@media(max-height:620px){#modal #dialog .tv170[data-mission253=true] .arena.animated35{height:min(96vw,calc(100dvh - 267px))!important}.tvReceipt253 em{font-size:8px;padding:1px 2px}}
