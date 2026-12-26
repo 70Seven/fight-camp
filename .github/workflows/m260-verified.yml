@@ -1,0 +1,43 @@
+name: M260 exact candidate reconstruction
+on:
+  push:
+    branches: ['build/m260-support-projection']
+    paths: ['.github/workflows/m260-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2b6d4b850919422800591854b5ebd9bee9b7b92a
+          fetch-depth: 0
+      - name: Verify and reconstruct
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = aa715abd3273f67ddc8e8409c9359b648c8c3b7b
+          echo 'b79f825f80a61d40b0a6491f5358f284a376ca557c8e63fbeaaaf10894dd0c57  index.html' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode()
+          a=s.index(' // M259: blend useful')
+          b=s.index(' if(!p)return;',a)
+          s=s[:a]+" // M260: project the forward hip drive onto the two planted-leg reach\n // circles before scoring it. A candidate near the support boundary can\n // contribute its feasible portion instead of losing its entire vote.\n const amount=C(before/18,0,1)*w;\n let weight=0,leanSum=0,hipSum=0;\n for(const lean of [0,.018,.036,.055]){\n   const da=lean*amount,tilted={...r,angle:r.angle+da};\n   let limit=10*amount;\n   for(let k=0;k<2;k++){\n     const o=rot(tilted,R.th[k]),z=r.legs[k].target,bone=localBones[1][k];\n     const radius=bone.l+bone.r+base[k]+.11,dy=o[1]-z[1];\n     limit=Math.min(limit,z[0]-o[0]+Math.sqrt(Math.max(0,radius*radius-dy*dy)));\n   }\n   for(const hip of [0,5,10]){\n     const dx=C(hip*amount,0,Math.max(0,limit)),p={...tilted,dx:r.dx+dx};\n     const excess=Math.max(...support(p).map((v,k)=>v-base[k]));\n     const safe=1-S(C((excess-.105)/.035));\n     const deficit=Math.max(0,D(sh(p,j),target)-max);\n     const benefit=Math.max(0,before-deficit-da*5-dx*.035);\n     const vote=safe*benefit*benefit*benefit;\n     weight+=vote;leanSum+=da*vote;hipSum+=dx*vote;\n   }\n }\n if(!(weight>1e-9))return;\n const divisor=weight+.05;\n let da=leanSum/divisor,dx=hipSum/divisor,p,deficit;\n for(let i=0;i<5;i++){\n   p={...r,angle:r.angle+da,dx:r.dx+dx};\n   deficit=Math.max(0,D(sh(p,j),target)-max);\n   if(support(p).every((v,k)=>v<=base[k]+.15)&&deficit<before-.001)break;\n   da*=.5;dx*=.5;p=null;\n }\n"+s[b:]
+          for a,b in [("logo.textContent='222 M259'","logo.textContent='222 M260'"),("FIGHT CAMP — Ver.222-M259","FIGHT CAMP — Ver.222-M260")]:
+           assert s.count(a)==1
+           s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          q=Path('CHANGELOG.md')
+          q.write_text("# M260 SUPPORT PROJECTION — 2026-12-26 JST\nPinned main 2b6d4b850919422800591854b5ebd9bee9b7b92a; mounted base matches remote index Git blob aa715abd3273f67ddc8e8409c9359b648c8c3b7b. Candidate 8922681 bytes, SHA256 2c443e1b4c4c905b3737e68b6c6e094d1d75090a25b2b703f649f19bef6ccfc8, Git blob 0675211dcc1e3d5a7788c161141189186f29678d.\nProject each forward hip candidate onto both planted-leg reach limits; keep weighted blending and final support/reach verification. No intentional change to combat or save rules. Embedded images identical; all 168 scripts compile.\nChromium mobile with memory-localStorage and seeded RNG, actual UI, uninterrupted automatic fights at in-game 4x speed: 390x844 OPEN 20s KO/TKO win, HP94 ST69 hits5/7; 320x568 ESCAPE 23s KO/TKO win, HP100 ST45 hits5/7 and mission1/1. Zero page errors, selected core career fields unchanged, result dialog overflow zero. M260 applied 6 and 11 blue frames, respective summed deficits 110.22 to 89.40 and 292.23 to 254.96 (internal reach metrics, not actual visual contact error or A/B comparison). Normal filesystem navigation blocked; browser set_content with in-memory storage. Old-save migration, native storage, iPhone, official weigh-in/injury, red activation, visual A/B and full technique coverage not verified.\nSeparate V242 absent from mounted files and title search; matching branches empty. Original bytes/SHA unknown, 0 parts, archive and integration incomplete. Pinned helper retrieved, not executed. README and CHANGELOG reviewed; AGENTS/HANDOVER/ROADMAP absent. Pages URL inaccessible via web; direct large blob transfer returned connection error.\n \n"+q.read_text())
+          PY
+          test "$(wc -c < index.html)" = 8922681
+          echo '2c443e1b4c4c905b3737e68b6c6e094d1d75090a25b2b703f649f19bef6ccfc8  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 0675211dcc1e3d5a7788c161141189186f29678d
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M260 SUPPORT PROJECTION'
+          git push origin HEAD:refs/heads/verify/m260-support-projection
+          git rev-parse HEAD
