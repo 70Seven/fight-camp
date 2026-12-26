@@ -1,0 +1,115 @@
+name: M264 verified candidate reconstruction
+on:
+  push:
+    branches: ['build/m264-defense-rhythm']
+    paths: ['.github/workflows/m264-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cfb8b5f090e0a4fc1e1393b329879cbf453d7e54
+          fetch-depth: 0
+      - name: Verify and reconstruct
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = bf0e0cd757dba8d9c31ae99fd01a06e3daa74e95
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          data=p.read_bytes()
+          assert hashlib.sha256(data).hexdigest()=='4e18e60d8a59b042d841d46b49d4005092e680c56f67f679d300cec58ed86b19'
+          s=data.decode('utf-8')
+          old='function receive7(v,q,t,b,sc){'
+          new='''// M264: distinct full-body evasions, driven by the existing non-contact reaction branch.
+          // Do not change the feet, strike mark, game RNG or success calculation.
+          const evade264Stats={frames:0,blue:0,red:0,duck:0,roll:0,pull:0,maxDrop:0,maxRetreat:0,blockFrames:0,blockBlue:0,blockRed:0,maxBlockDrop:0};
+          function evadePose264(kind,style,phase,contact,until){
+           // Knee-led dip for a jab, compact roll for grapplers, pull for strikers.
+           const mode=kind==='jab'||style===1?'duck':style===2?'roll':'pull';
+           const a=Math.max(.035,contact-.22),peak=Math.max(a+.035,contact-.016),hold=Math.min(.84,Math.max(peak,until+.025)),end=Math.min(.985,Math.max(hold+.05,until+.27));
+           const w=gate(phase,a,peak,hold,end);
+           if(mode==='duck')return {mode,w,dx:-10*w,dy:48*w,angle:.075*w,head:-.065*w,turn:-8*w};
+           if(mode==='roll')return {mode,w,dx:-17*w,dy:32*w,angle:.043*w,head:-.085*w,turn:-18*w};
+           return {mode,w,dx:-25*w,dy:4*w,angle:-.072*w,head:.034*w,turn:-5*w};
+          }
+          window.ringsideEvadeM264={sample:evadePose264,diagnostics:()=>({...evade264Stats})};
+          function receive7(v,q,t,b,sc){'''
+          assert s.count(old)==1;s=s.replace(old,new)
+          old='''   r.dy+=(high?57:headshot?22:9)*avoidWeight;r.headTurn+=.098*avoidWeight;
+             // M147'''
+          new='''   r.dy+=(high?57:headshot?22:9)*avoidWeight;r.headTurn+=.098*avoidWeight;
+             if(!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2&&!q.leggy&&!q.miss&&
+                ['jab','punch','counter'].includes(k)){
+               const e=evadePose264(k,v.i?b.o.style:b.t,p,at,until);
+               if(e.w>0){
+                 // Preserve the original retreat; add a clearly differentiated dip,
+                 // roll or pull. Reduce the forward tilt if it would bring the head
+                 // closer to the attacker than the original evasive silhouette.
+                 const prior=rot(r,R.neck),dx=r.dx,dy=r.dy;
+                 r.dx+=e.dx;r.dy+=e.dy;r.angle+=e.angle;
+                 const next=rot(r,R.neck);
+                 if(next[0]>prior[0])r.dx-=next[0]-prior[0];
+                 r.headTurn+=e.head;r.turnM1+=e.turn;
+                 evade264Stats.frames++;evade264Stats[v.i?'red':'blue']++;evade264Stats[e.mode]++;
+                 evade264Stats.maxDrop=Math.max(evade264Stats.maxDrop,r.dy-dy);
+                 evade264Stats.maxRetreat=Math.max(evade264Stats.maxRetreat,dx-r.dx);
+               }
+             }
+             // M147'''
+          assert s.count(old)==1;s=s.replace(old,new)
+          old=""" sit7(r);
+           const n=rot(r,R.neck);
+           for(let j=0;j<2;j++){
+             const a=r.arms[j].target;arm(r,j,shift(a,n[0]-oldN[0],n[1]-oldN[1]));"""
+          new=""" // M264: absorb a blocked hand strike and recover in a style-specific
+           // shell. Only after the protected contact interval; ankles are untouched.
+           const start264=until+.035,peak264=start264+.115,end264=.985;
+           const block264=blocked&&!low&&!q.leggy&&!q.feint&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2&&peak264<.83
+             ?gate(p,start264,peak264,Math.max(peak264,.79),end264)*C(force,.48,1):0;
+           const mode264=v.i?b.o.style:b.t;
+           if(block264>0){
+             const dip=(mode264===1?27:mode264===2?19:12)*block264;
+             r.dy+=dip;r.dx-=9*block264;r.angle+=(mode264===1?.04:-.025)*block264;
+             r.headTurn-=.035*block264;
+             evade264Stats.blockFrames++;evade264Stats[v.i?'blockRed':'blockBlue']++;
+             evade264Stats.maxBlockDrop=Math.max(evade264Stats.maxBlockDrop,dip);
+           }
+           sit7(r);
+           const n=rot(r,R.neck);
+           for(let j=0;j<2;j++){
+             const a=r.arms[j].target;arm(r,j,shift(a,n[0]-oldN[0],n[1]-oldN[1]));"""
+          assert s.count(old)==1;s=s.replace(old,new)
+          old="""     if(compression244>0)arm(r,j,shift(r.arms[j].target,-(j?14:6)*compression244,-(j?8:4)*compression244));"""
+          new=old+"""
+               if(block264>0){
+                 // Keep the rear glove at the cheek; the lead glove recovers along
+                 // a compact high shell or an open grappler's frame, not in lockstep.
+                 const lead=mode264===2?105:mode264===1?69:86;
+                 arm(r,j,shift(n,j?lead:23,j?(mode264===2?8:-20):-25),block264*(j?.68:.85));
+               }"""
+          assert s.count(old)==1;s=s.replace(old,new)
+          s=s.replace("logo.textContent='222 M263'","logo.textContent='222 M264'").replace('Ver.222-M263','Ver.222-M264')
+          p.write_bytes(s.encode('utf-8'))
+          assert len(p.read_bytes())==8929822
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='85648e6ba693e06f4133bbf3ae677c85d4ab7ebbcb14c8580e6dfdc392cfbd25'
+          q=Path('CHANGELOG.md')
+          q.write_text("""# M264 DEFENSE RHYTHM — 2026-12-26 JST
+          Pinned main cfb8b5f090e0a4fc1e1393b329879cbf453d7e54; mounted M263 verified blob bf0e0cd757dba8d9c31ae99fd01a06e3daa74e95. Candidate 8929822 bytes, SHA256 85648e6ba693e06f4133bbf3ae677c85d4ab7ebbcb14c8580e6dfdc392cfbd25, Git blob 6a2429d65a8fffc08e9898cd07506acea77276a4. 86 embedded images unchanged; 168 scripts compile.
+          Differentiated noncontact hand-strike reactions (duck, roll, pull) and style-specific post-block knee/guard recovery. Foot targets and existing result logic unchanged. Controlled browser fixture: 4848 samples per version, both sides, three hand strikes, four style indices, block/noncontact and 101 phases. All finite, identical ankle targets, no increase in leg reach deficit; no forward neck movement relative to baseline (floating-point tolerance). 2472 samples changed body position. Synthetic authored poses, not full render or video evidence.
+          Final candidate Chromium mobile actual UI, seeded RNG, memory-localStorage, in-game 4x AUTO without forced ticks: 390x844 M263/M264 defense drill both 23s KO/TKO victory HP67 ST68 hits7/8 mission3/3. M264 post-block motion active 10 blue frames, max added dip 5.76 rig units. 320x568 M264 escape drill 19s submission victory HP100 ST24 hits6/7 mission1/1. Zero page errors, zero result overflow, 10 selected core fields unchanged in both candidate bouts. M263 registered save loaded into separate M264 browser, 17 selected fields matched. New noncontact variants did not activate in live trials; red block branch not observed. Native storage, official weigh-in/injury, iPhone, full video and all move coverage untested.
+          V242 original not present in mounts or Library/conversation search (only V222); branch search empty. Exact bytes and SHA unknown, 0 parts, no archive or integration. Pinned helper fetched, not executed; README/CHANGELOG reviewed. Pages URL not accessible through web.
+           
+          """+q.read_text())
+          PY
+          test "$(git hash-object index.html)" = 6a2429d65a8fffc08e9898cd07506acea77276a4
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M264 DEFENSE RHYTHM'
+          git push origin HEAD:refs/heads/verify/m264-defense-rhythm
+          git rev-parse HEAD
