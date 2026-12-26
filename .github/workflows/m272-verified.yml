@@ -1,0 +1,77 @@
+name: M272 verified candidate reconstruction
+on:
+  push:
+    branches: ['build/m272-paired-landing']
+    paths: ['.github/workflows/m272-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c91a004ad5d555a729617e5e07c9030255d4615c
+          fetch-depth: 0
+      - name: Reconstruct exact tested candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 28a943cef1859c688648c13139803b4c6fdaab92
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          p=Path('index.html'); before=p.read_bytes(); s=before.decode()
+          assert hashlib.sha256(before).hexdigest()=='3d02910bf1ad33276ee5516c298d8cae1f9567a2dbe150a21ec6fb0a122e9902'
+          def rep(a,b):
+           global s
+           assert s.count(a)==1,a
+           s=s.replace(a,b)
+          rep('function landingLeg206(fs,b,sc,now,tr,end,dt){','''// M272: coordinate both receiver legs in one bounded landing solve. Each
+          // limb is validated against the previous rendered pose and support floor
+          // before considering paired candidates. No changes to hips or contact clock.
+          const tallyM272={samples:0,paired:0,accepted:0,before:0,after:0,single:0,maxKnee:0,maxAnkle:0,plantedMax:0};
+          window.ringsideLandingM272={diagnostics:()=>({...tallyM272})};
+          function landingLeg206(fs,b,sc,now,tr,end,dt){''')
+          rep(' const old=v.p.legs.slice();let best=old,value=before,mk=0,ma=0;\n // Only one leg changes at a time, and a planted foot may not be lifted.',''' const old=v.p.legs.slice();let best=old,value=before,mk=0,ma=0;
+           const variants=raw.map((p,j)=>[{slot:old[j],points:p,knee:0,ankle:0,planted:0,rank:before}]);
+           // Build individually feasible candidates, even when a single-leg move
+           // alone has no benefit: two knees can clear the same corridor together.''')
+          rep('   if(!Number.isFinite(s+kn+an)||s>=value-.02||kn>6*w||an>(grounded?.15:6.8*w))continue;','   if(!Number.isFinite(s+kn+an)||kn>6*w||an>(grounded?.15:6.8*w))continue;')
+          rep('   const cs=segmentScore(z);if(!Number.isFinite(cs)||cs>baseSegment+1e-7)continue;\n   best=v.p.legs.slice();value=s;mk=kn;ma=an;bestSegment=cs;planted=grounded?an:0;','''   const cs=segmentScore(z);if(!Number.isFinite(cs))continue;
+             variants[j].push({slot:v.p.legs[j],points:z[j],knee:kn,ankle:an,planted:grounded?an:0,rank:s});
+             if(cs>baseSegment+1e-7||s>=value-.02)continue;
+             best=v.p.legs.slice();value=s;mk=kn;ma=an;bestSegment=cs;planted=grounded?an:0;''')
+          rep(' v.p.legs=best;tallyM206.samples++;tallyM206.before+=before;tallyM206.after+=value;',''' // Keep the previous single-leg result as a guaranteed fallback. A small
+           // motion-weighted margin discourages switching to a paired pose for noise.
+           const single=value;let paired=false;
+           const shortlist=variants.map(list=>list.slice(1).sort((a,b)=>(a.rank+.18*(a.knee+a.ankle))-(b.rank+.18*(b.knee+b.ankle))).slice(0,3));
+           for(const x of shortlist[0])for(const y of shortlist[1]){
+             const z=[x.points,y.points],s=score(z),cs=segmentScore(z);
+             if(!Number.isFinite(s+cs)||cs>baseSegment+1e-7||s>=value-.05-.08*(x.knee+y.knee+x.ankle+y.ankle))continue;
+             best=[x.slot,y.slot];value=s;bestSegment=cs;mk=Math.max(x.knee,y.knee);ma=Math.max(x.ankle,y.ankle);planted=Math.max(x.planted,y.planted);paired=true;
+           }
+           tallyM272.samples++;tallyM272.before+=before;tallyM272.single+=single;tallyM272.after+=value;
+           if(best!==old){tallyM272.accepted++;if(paired)tallyM272.paired++;tallyM272.maxKnee=Math.max(tallyM272.maxKnee,mk);tallyM272.maxAnkle=Math.max(tallyM272.maxAnkle,ma);tallyM272.plantedMax=Math.max(tallyM272.plantedMax,planted);}
+           v.p.legs=best;tallyM206.samples++;tallyM206.before+=before;tallyM206.after+=value;''')
+          rep("logo.textContent='222 M271'","logo.textContent='222 M272'")
+          rep('Ver.222-M271','Ver.222-M272')
+          data=s.encode()
+          assert len(data)==8941807
+          assert hashlib.sha256(data).hexdigest()=='ec1f1c632466227cd16448e14f113c48bbc444118721c9e13dbe82f2b4858601'
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(before)==images(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes(('''# M272 PAIRED LANDING — 2026-12-27 JST
+          Pinned M271 main c91a004ad5d555a729617e5e07c9030255d4615c; mounted index matches remote blob 28a943cef1859c688648c13139803b4c6fdaab92. Candidate 8941807 bytes SHA256 ec1f1c632466227cd16448e14f113c48bbc444118721c9e13dbe82f2b4858601 Git blob 86ccaccd7ab4d4c119dec4be2b7b681efd9a8aae; 86 images unchanged, 168 scripts compile.
+          Paired receiver-leg landing solve: retain prior single-leg candidate, examine up to 9 combinations of individually feasible poses; accept only a strictly improved combined penalty with non-worsening exact segment penalty relative to raw and a movement-dependent margin. Existing floor, per-leg travel and knee/ankle bounds, grips, combat and save schema unchanged. Real Chromium 390x844 M271 baseline and M272, and M272 320x568, seeded RNG44, memory localStorage, registration, real takedown drill, legal attack(5) then native 4x AUTO: all 26s submission victory, HP84/0 ST14 hits7/10, mission1/1, exact career runtime JSON and stored career unchanged, no page errors or result/root overflow. M272 sampled 10/15 landing frames, paired 1/3; combined penalty 1527.08 to 1522.96 and 2361.54 to 2350.71 vs same-frame single candidate, not synchronized cross-version visuals. No measured planted ankle displacement in accepted samples. Residual body overlap in screenshot. Native URL navigation blocked; set_content used. Old save reload, native persistence, iPhone, enemy shot, official weigh-in/injury and full-motion video unverified.
+          V242 missing from mounts and Library/conversation title search (only V222); matching branch search empty. Bytes/SHA unknown, zero parts, no archive/integration. Pinned helper fetched, not executed. Pages URL inaccessible via web.
+          
+          ''').encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 86ccaccd7ab4d4c119dec4be2b7b681efd9a8aae
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M272 PAIRED LANDING: coordinated receiver-leg solve'
+          git push origin HEAD:refs/heads/verified/m272-paired-landing
