@@ -9201,6 +9201,34 @@ function returnHand243(z,rest,o,p,until,jab){
  return [L(z[0],rest[0],settle)-dip*.65,L(z[1],rest[1],settle)+dip];
 }
 window.ringsideReturnM243={diagnostics:()=>({...return243}),sample:returnHand243};
+// M257: compensate the widened M256 striking lane at successful hand contact.
+// Use the actual solved shoulder, not the nominal apex. A small chest turn
+// adds reach without moving the pelvis, planted ankles, or frozen hit mark.
+const reach257={eligible:0,applied:0,before:0,after:0,maxTurn:0,blue:0,red:0};
+function contactReach257(a,q,t,b,sc,target){
+ if(view.rm||view.tr||view.end||view.duel21||b.range!==1||q.avoid||q.blocked||q.feint||q.leggy||!q.hit)return;
+ const w=gate(t.p,t.t-.145,t.t-.045,t.until+.025,t.until+.145);
+ if(!(w>0))return;
+ const r=a.p,j=q.hand,k=1-j,l=localBones[0][j],turn=r.turnM1||0;
+ const o=sh(r,j),cover=sh(r,k),length=l.l+l.r-.4;
+ const before=Math.max(0,D(o,target)-length);
+ reach257.eligible++;
+ if(before<.05)return;
+ const dir=j?-1:1;
+ const probe={...r,turnM1:turn+dir},gain=D(o,target)-D(sh(probe,j),target);
+ if(!(gain>.05))return;
+ const delta=dir*Math.min(14,Math.max(0,(before+.20)/gain))*w;
+ // Never exceed the authored range of shoulder twist, or accept a worse reach.
+ const next=turn+C(delta,Math.min(0,-38-turn),Math.max(0,83-turn));
+ const after=Math.max(0,D(sh({...r,turnM1:next},j),target)-length);
+ if(!(after<before-.01))return;
+ r.turnM1=next;
+ const newCover=sh(r,k),oldGuard=r.arms[k].target;
+ arm(r,k,shift(oldGuard,newCover[0]-cover[0],newCover[1]-cover[1]));
+ reach257.applied++;reach257.before+=before;reach257.after+=after;
+ reach257.maxTurn=Math.max(reach257.maxTurn,Math.abs(next-turn));reach257[a.i?'red':'blue']++;
+}
+window.ringsideReachM257={diagnostics:()=>({...reach257})};
 function strike7(a,v,q,t,b,sc){
  if(q.feint)return;
  const r=a.p,{high,knee,leggy,hand}=q,{extension:ext,hip,p}=t;
@@ -9210,6 +9238,7 @@ function strike7(a,v,q,t,b,sc){
    target[0]=Math.min(target[0],edge-28);
  }
  if(!leggy){
+   contactReach257(a,q,t,b,sc,target);
    const o=sh(r,hand),jab=q.k==='jab',rest243=r.arms[hand].target.slice();
    // M175: after the protected impact, retract through a compact guard lane
    // in the current shoulder frame. The glove follows the returning torso
@@ -14596,8 +14625,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M256';
- document.title='FIGHT CAMP — Ver.222-M256';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M257';
+ document.title='FIGHT CAMP — Ver.222-M257';
 })();
 </script>
 
