@@ -9946,6 +9946,53 @@ function freeGloves252(fs,b,sc,now,live,dt){
  clearance254.adjusted++;clearance254.before+=oldMin;clearance254.after+=newMin;
  next.flat().forEach((x,i)=>{if(x>.08)clearance254.pairs[i]++;clearance254.maxShift=Math.max(clearance254.maxShift,x);});
 }
+// M255: resolve distal forearm crossings in free guard, using actual solved joints.
+// A candidate is accepted only if it improves at least one arm pair without
+// sacrificing any other arm pair or the M254 glove clearance. No body/feet edits.
+const forearm255Stats={frames:0,near:0,adjusted:0,before:0,after:0,maxShift:0,rejected:0};
+function segment255(a,b,c,d){
+ const cross=(u,v,w)=>(v[0]-u[0])*(w[1]-u[1])-(v[1]-u[1])*(w[0]-u[0]);
+ const point=(p,u,v)=>{const dx=v[0]-u[0],dy=v[1]-u[1],den=dx*dx+dy*dy;
+   const t=den?C(((p[0]-u[0])*dx+(p[1]-u[1])*dy)/den):0;return D(p,[u[0]+t*dx,u[1]+t*dy]);};
+ const x=cross(a,b,c),y=cross(a,b,d),z=cross(c,d,a),w=cross(c,d,b);
+ if(x*y<0&&z*w<0)return 0;
+ return Math.min(point(a,c,d),point(b,c,d),point(c,a,b),point(d,a,b));
+}
+function forearm255(fs,b,sc,now,live,dt){
+ if(view.rm||view.tr||view.end||scene.reframe7||!scene.inStand7||b.range>=2||!(dt>0&&dt<=100)||
+    live.some(Boolean)||(scene.current7||[]).some(q=>q&&now<q.act.t+q.act.d)||scene.link7?.some(Boolean)){
+   scene.arm255=null;return;
+ }
+ const scales=fs.map(f=>body(f,b,sc)[0]),gloveRadius=35*(scales[0]+scales[1]),radius=23*(scales[0]+scales[1]);
+ const saved=fs.map(f=>f.p.arms.slice());
+ const points=()=>fs.map(f=>[0,1].map(j=>{const l=limb(f,j,b,sc);return [P(l.midWorld,l.tipWorld,.28),l.tipWorld];}));
+ const metric=()=>{const p=points(),arms=[],gloves=[];for(let j=0;j<2;j++)for(let k=0;k<2;k++){
+   arms.push(segment255(...p[0][j],...p[1][k]));gloves.push(D(p[0][j][1],p[1][k][1]));}return {arms,gloves};};
+ const base=metric(),near=base.arms.some(x=>x<radius);forearm255Stats.frames++;
+ if(!near&&!scene.arm255?.some(v=>Math.hypot(...v)>.10)){scene.arm255=null;return;}
+ if(near)forearm255Stats.near++;
+ const safe=m=>m.arms.every((x,i)=>Number.isFinite(x)&&x+.001>=Math.min(base.arms[i],radius))&&
+   m.gloves.every((x,i)=>Number.isFinite(x)&&x+.001>=Math.min(base.gloves[i],gloveRadius));
+ const score=m=>m.arms.reduce((v,x)=>v+Math.min(radius,x),0);
+ const restore=()=>fs.forEach((f,i)=>f.p.arms=saved[i].slice());
+ const apply=delta=>{restore();delta.forEach((v,k)=>{if(v[0]||v[1])arm(fs[k>>1].p,k%2,shift(saved[k>>1][k%2].target,...v));});};
+ const zero=()=>Array.from({length:4},()=>[0,0]);let target=zero(),best=score(base);
+ if(near){
+   // Try only the arms of a close pair. A small vertical stagger is less
+   // conspicuous than moving the fighter or pulling the entire arm backward.
+   const candidates=new Set();base.arms.forEach((x,k)=>{if(x<radius){candidates.add(k>>1);candidates.add(2+k%2);}});
+   for(const k of candidates)for(const v of [[-8,-12],[-8,12],[-16,0],[-14,-20],[-14,20]]){
+     const trial=zero();trial[k]=v;apply(trial);const m=metric(),s=score(m)-.003*Math.hypot(...v)*radius;
+     if(s>best+.03&&safe(m)){best=s;target=trial;}
+   }
+ }
+ const prior=scene.arm255||zero(),rate=1-Math.exp(-dt/75),next=target.map((v,k)=>P(prior[k],v,rate));
+ apply(next);const result=metric();
+ if(!safe(result)){restore();scene.arm255=null;forearm255Stats.rejected++;return;}
+ scene.arm255=next;
+ if(next.some(v=>Math.hypot(...v)>.10)){forearm255Stats.adjusted++;forearm255Stats.before+=Math.min(...base.arms);forearm255Stats.after+=Math.min(...result.arms);forearm255Stats.maxShift=Math.max(forearm255Stats.maxShift,...next.map(v=>Math.hypot(...v)));}
+}
+window.forearmM255={distance:segment255,diagnostics:()=>({...forearm255Stats})};
 function standing7(fs,b,sc,now,live,dt,target){
  const priorKeys=scene.lastKey.slice();
  motion7.frames++;
@@ -9956,6 +10003,7 @@ function standing7(fs,b,sc,now,live,dt,target){
  travel7(fs,b,sc,now,live,target);
  for(const f of fs)base7(f,b,now,live,dt);
  freeGloves252(fs,b,sc,now,live,dt);
+ forearm255(fs,b,sc,now,live,dt);
  const prev=scene.current7||[null,null];
  // A scheduled recoil can replace the attack in scene35. Finish the already
  // launched strike on the visual clock instead of cutting away a raised leg.
@@ -14254,7 +14302,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    }else{
      if(scene.inStand7&&tr&&scene.last)scene.bridge7={at:tr.t,pose:scene.last,d:Math.min(162,.24*tr.d)};
      scene.rise48=tr?.kind87==='rise'&&tr.from===3&&tr.to!==3&&!end?tr:null;
-     scene.inStand7=false;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;scene.shot42=null;scene.shotExit202=null;scene.mixedExit203=null;scene.riseReply49=null;scene.sprawl144=null;
+     scene.inStand7=false;scene.arm255=null;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;scene.shot42=null;scene.shotExit202=null;scene.mixedExit203=null;scene.riseReply49=null;scene.sprawl144=null;
      choreograph(fs,live,b,sc,now,tr,end);
      pairedMat(fs,b,sc,now,tr,live,end);
      const paired9=pairTransferM9(fs,b,sc,now,tr,live,end,dt);
@@ -14546,8 +14594,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M254';
- document.title='FIGHT CAMP — Ver.222-M254';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M255';
+ document.title='FIGHT CAMP — Ver.222-M255';
 })();
 </script>
 
