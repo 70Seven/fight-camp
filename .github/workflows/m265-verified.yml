@@ -1,0 +1,44 @@
+name: M265 verified candidate reconstruction
+on:
+  push:
+    branches: ['build/m265-kick-chamber']
+    paths: ['.github/workflows/m265-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6a868dc5859bde69b834d880d54872942524a915
+          fetch-depth: 0
+      - name: Verify and reconstruct
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 6a2429d65a8fffc08e9898cd07506acea77276a4
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          p=Path('index.html')
+          s=p.read_bytes().decode()
+          marker="function strike7(a,v,q,t,b,sc){"
+          insert="// M265: style-specific pre-contact kick chamber. A high knee and compact\n// shin distinguish the kickboxer from the shorter grappler windup. The\n// existing pivot foot, target, contact phase and recovery own every other frame.\nconst chamber265={frames:0,blue:0,red:0,low:0,high:0,maxOffset:0};\nconst kickChamber265Profiles=[[.25,.46],[.085,.19],[.13,.27],[.32,.34]];\nfunction kickChamber265(o,upper,bend,l,r,from,p,impact,lift,style,high){\n const raw=polar(polar(o,l,upper),r,upper+bend);\n const start=.12,peak=impact-.17,end=impact-.055;\n if(![...o,...from,upper,bend,l,r,p,impact,lift].every(Number.isFinite)||peak-start<.035||p<=start||p>=end)return raw;\n const profile=kickChamber265Profiles[style]||kickChamber265Profiles[3];\n const air=S((from[1]-raw[1]-22)/90),w=gate(p,start,peak,peak,end)*C(lift)*air;\n if(w<=0)return raw;\n const a=upper-profile[0]*w*(high?1:.78),b=C(bend+profile[1]*w,.111,2.49);\n const next=polar(polar(o,l,a),r,a+b);\n // Never lower the authored airborne ankle or push it farther forward.\n // Smoothly attenuate departures instead of snapping to another pose.\n const down=Math.max(0,next[1]-raw[1]),ahead=Math.max(0,next[0]-raw[0]);\n const weight=1/(1+(down/8)**2+(ahead/12)**2);\n return P(raw,next,weight);\n}\nwindow.ringsideKickChamberM265={sample:kickChamber265,diagnostics:()=>({...chamber265})};\n"
+          old="   let foot=polar(polar(o,l.l,upper),l.r,upper+bend);"
+          extra="\n   if(!knee&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2&&!q.feint){\n     const next=kickChamber265(o,upper,bend,l.l,l.r,from,p,t.t,lift,a.i?b.o?.style:b.t,high),delta=D(foot,next);\n     if(delta>.001){chamber265.frames++;chamber265[a.i?'red':'blue']++;chamber265[high?'high':'low']++;chamber265.maxOffset=Math.max(chamber265.maxOffset,delta);foot=next;}\n   }"
+          assert s.count(marker)==s.count(old)==1
+          s=s.replace(marker,insert+marker).replace(old,old+extra).replace("logo.textContent='222 M264'","logo.textContent='222 M265'").replace('Ver.222-M264','Ver.222-M265')
+          data=s.encode()
+          assert len(data)==8931523
+          assert hashlib.sha256(data).hexdigest()=='6412cfd4fe8fced0de944be8576bb5067d6fbf1b2ec68f61e0ada0d113f843e8'
+          assert re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',p.read_bytes())==re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M265 KICK CHAMBER — 2026-12-26 JST\nPinned M264 main 6a868dc5859bde69b834d880d54872942524a915, index Git blob 6a2429d65a8fffc08e9898cd07506acea77276a4 matched mounted file. Candidate 8931523 bytes, SHA256 6412cfd4fe8fced0de944be8576bb5067d6fbf1b2ec68f61e0ada0d113f843e8, Git blob a675ffd468b385af43fe923c6c61aa6ed5b4f6f3. 86 embedded images unchanged; 168 scripts compile.\nFour style-specific airborne kick chambers before contact. The existing pivot, attack timing, contact and recovery remain intact; the attenuation limits but does not strictly prohibit downward/forward deviations. Controlled actual Chromium sampler 64640 cases, 20640 changes, 0 nonfinite values, 0 changes outside window, max offset 58.94 local units. 5160 sample sets distinguish profiles 0 and 1.\nChromium mobile/touch 390x844, seeded RNG, memory storage, real registration and sparring, in-game 4x AUTO: M264/M265 same seed free bout both 28s KO/TKO victory HP90 ST67 hits7/10, no page errors, 13 selected core career fields invariant, zero result overflow. New chamber not observed in that bout. M265 targeted far-range AUTO via existing rangeCommand93 API: 34s KO/TKO victory HP89 ST61 hits8/15, no page errors, 13 fields invariant, zero result overflow. New chamber active 40 blue low-kick frames, max offset 40.44 rig units. No forced ticks. 320x568 escape trial timed out; no completed result. Red/high kick live, full video, native persistent save/reload, weigh-in/injury, iPhone unverified.\nV242 original missing from mounts and Library/conversation search (only V222); ver-242 branch search empty; bytes/SHA unknown, 0 parts, no archive/integration. Helper fc_delta.py retrieved at pinned commit, matching Git blob; not executed. Public Pages URL inaccessible via web. \n\n".encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = a675ffd468b385af43fe923c6c61aa6ed5b4f6f3
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M265 KICK CHAMBER: differentiated airborne kick preparation'
+          git push origin HEAD:refs/heads/verified/m265-kick-chamber
