@@ -1,0 +1,44 @@
+name: M252 exact verified candidate reconstruction
+on:
+  push:
+    branches: ['build/m252-glove-clearance']
+    paths: ['.github/workflows/m252-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dd7dcdc593a9043d0aa5f5bbbc578fde09ffe7ff
+          fetch-depth: 0
+      - name: Reconstruct verified bytes
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          p=Path('index.html')
+          b=p.read_bytes()
+          assert len(b)==8908376
+          assert hashlib.sha256(b).hexdigest()=='69cee273eb82de1fb33675362b1dda590a802d7766896aa62e224850ca7badac'
+          s=b.decode('utf-8')
+          changes=[["function standing7(fs,b,sc,now,live,dt,target){","// M252: free-standing glove clearance. The two live solved lead gloves\n// share a soft separation target; never move feet, bodies or contact frames.\nconst clearance252={samples:0,adjusted:0,before:0,after:0,maxShift:0};\nfunction gloveShift252(gap,dy,unit){\n if(!Number.isFinite(gap+dy+unit)||unit<=0)return 0;\n const radius=6.8*unit,vertical=Math.abs(dy);\n if(vertical>=radius)return 0;\n const desired=Math.sqrt(radius*radius-vertical*vertical);\n return C((desired-gap)*.5,0,4.5*unit);\n}\nwindow.gloveClearanceM252={shift:gloveShift252,diagnostics:()=>({...clearance252})};\nfunction freeGloves252(fs,b,sc,now,live,dt){\n if(view.rm||view.tr||view.end||scene.reframe7||!scene.inStand7||b.range>=2||!(dt>0&&dt<=100)||\n    live.some(Boolean)||(scene.current7||[]).some(q=>q&&now<q.act.t+q.act.d)||scene.link7?.some(Boolean)){\n   scene.glove252=0;return;\n }\n const [a,z]=fs,first=limb(a,1,b,sc).tipWorld,last=limb(z,1,b,sc).tipWorld;\n const gap=last[0]-first[0],dy=last[1]-first[1];\n const target=gloveShift252(gap,dy,sc);\n const amount=scene.glove252=L(scene.glove252||0,target,1-Math.exp(-dt/72));\n clearance252.samples++;\n if(amount<.015)return;\n const before=D(first,last),saved=fs.map(f=>f.p.arms[1]);\n for(const f of fs){const at=f.p.arms[1].target,[sx]=body(f,b,sc);arm(f.p,1,shift(at,-amount/sx,0));}\n const after=D(limb(a,1,b,sc).tipWorld,limb(z,1,b,sc).tipWorld);\n if(!Number.isFinite(after)||after<before-.001){fs.forEach((f,i)=>f.p.arms[1]=saved[i]);return;}\n clearance252.adjusted++;clearance252.before+=before;clearance252.after+=after;clearance252.maxShift=Math.max(clearance252.maxShift,amount/sc);\n}\nfunction standing7(fs,b,sc,now,live,dt,target){"],["for(const f of fs)base7(f,b,now,live,dt);","for(const f of fs)base7(f,b,now,live,dt);\n freeGloves252(fs,b,sc,now,live,dt);"],["logo.textContent='222 M251'","logo.textContent='222 M252'"],["document.title='FIGHT CAMP — Ver.222-M251'","document.title='FIGHT CAMP — Ver.222-M252'"]]
+          for i,(old,new) in enumerate(changes):
+              assert s.count(old)==1,i
+              s=s.replace(old,new)
+          b=s.encode('utf-8')
+          assert len(b)==8910025
+          assert hashlib.sha256(b).hexdigest()=='cb2e157a78f2471492409f6ea225dcc334c111a1e96d6e458e62f5262da2cadf'
+          p.write_bytes(b)
+          log=Path('CHANGELOG.md')
+          log.write_bytes("# M252 GLOVE CLEARANCE — 2026-12-26 JST\nPinned main dd7dcdc593a9043d0aa5f5bbbc578fde09ffe7ff, mounted M251 index matched remote Git blob b5c93906a043f6a05f74717dda0d3374575b4844. Candidate 8910025 bytes; SHA256 cb2e157a78f2471492409f6ea225dcc334c111a1e96d6e458e62f5262da2cadf; Git blob 5d20009128bf3f62996061fd5f6e944ca26223a4.\nStanding neutral-only separation of solved lead gloves, 72ms smoothing, bounded local retraction and rollback if distance worsens. Skip active or retained action, handoff, range reframe, ground, clinch, reduced motion and finish; feet/body unchanged. 86 embedded images unchanged; 168 scripts compile.\nChromium mobile seeded memory storage: M251 registered save imported at 390x844 OPEN 4x AUTO KO/TKO win 21s; fresh 320x568 top-control drill submission win 36s, mission 8/8. Both completed with no page errors, core career invariant, result dialogs 654/654 and 514/514. Harness process timed out during teardown after both results recorded. Natural fights: 66 eligible samples, zero adjustments. Separate test-only fixture used copied live actor poses and artificially narrowed glove distance: normalized tip distance 1.50 to 4.57, feet/body identical, reduced motion bypass passed; zero page errors. No natural activation, full-motion A/B, iPhone, native storage, official weigh-in/injury verified. No claim of general collision resolution.\nSeparate original V242 absent from mounted files; Library/conversation title search only V222, matching archive/transfer branches empty; original bytes/SHA unknown, zero parts, archive/integration incomplete. Pinned transfer helper retrieved, not executed. Main README/CHANGELOG reviewed. Pages direct web access failed. Reconstruct exact tested candidate on pinned parent and non-force main update only.\n\n".encode('utf-8')+log.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 5d20009128bf3f62996061fd5f6e944ca26223a4
+          git config user.name "FIGHT CAMP development"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "222-M252 GLOVE CLEARANCE"
+          git push origin HEAD:refs/heads/verify/m252-glove-clearance
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
