@@ -1,0 +1,46 @@
+name: M257 exact candidate reconstruction
+on:
+  push:
+    branches: ['build/m257-contact-reach']
+    paths: ['.github/workflows/m257-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9c38e96e29938000c1e83f4f43e24cdb3c2a120d
+          fetch-depth: 0
+      - name: Verify and reconstruct
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 11020f447ba02c14bb3f24d7051ca9ff65045cff
+          echo 'ff7f4de73685da8b82f160e7323dd2cb7743d75356db4e46048504f2849ce627  index.html' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode()
+          def rep(a,b):
+           global s
+           assert s.count(a)==1
+           s=s.replace(a,b,1)
+          rep('function strike7(a,v,q,t,b,sc){',"// M257: compensate the widened M256 striking lane at successful hand contact.\n// Use the actual solved shoulder, not the nominal apex. A small chest turn\n// adds reach without moving the pelvis, planted ankles, or frozen hit mark.\nconst reach257={eligible:0,applied:0,before:0,after:0,maxTurn:0,blue:0,red:0};\nfunction contactReach257(a,q,t,b,sc,target){\n if(view.rm||view.tr||view.end||view.duel21||b.range!==1||q.avoid||q.blocked||q.feint||q.leggy||!q.hit)return;\n const w=gate(t.p,t.t-.145,t.t-.045,t.until+.025,t.until+.145);\n if(!(w>0))return;\n const r=a.p,j=q.hand,k=1-j,l=localBones[0][j],turn=r.turnM1||0;\n const o=sh(r,j),cover=sh(r,k),length=l.l+l.r-.4;\n const before=Math.max(0,D(o,target)-length);\n reach257.eligible++;\n if(before<.05)return;\n const dir=j?-1:1;\n const probe={...r,turnM1:turn+dir},gain=D(o,target)-D(sh(probe,j),target);\n if(!(gain>.05))return;\n const delta=dir*Math.min(14,Math.max(0,(before+.20)/gain))*w;\n // Never exceed the authored range of shoulder twist, or accept a worse reach.\n const next=turn+C(delta,Math.min(0,-38-turn),Math.max(0,83-turn));\n const after=Math.max(0,D(sh({...r,turnM1:next},j),target)-length);\n if(!(after<before-.01))return;\n r.turnM1=next;\n const newCover=sh(r,k),oldGuard=r.arms[k].target;\n arm(r,k,shift(oldGuard,newCover[0]-cover[0],newCover[1]-cover[1]));\n reach257.applied++;reach257.before+=before;reach257.after+=after;\n reach257.maxTurn=Math.max(reach257.maxTurn,Math.abs(next-turn));reach257[a.i?'red':'blue']++;\n}\nwindow.ringsideReachM257={diagnostics:()=>({...reach257})};\n"+'function strike7(a,v,q,t,b,sc){')
+          rep("   const o=sh(r,hand),jab=q.k==='jab',rest243=r.arms[hand].target.slice();","   contactReach257(a,q,t,b,sc,target);\n   const o=sh(r,hand),jab=q.k==='jab',rest243=r.arms[hand].target.slice();")
+          rep("logo.textContent='222 M256'","logo.textContent='222 M257'")
+          rep("document.title='FIGHT CAMP — Ver.222-M256'","document.title='FIGHT CAMP — Ver.222-M257'")
+          p.write_bytes(s.encode())
+          q=Path('CHANGELOG.md')
+          q.write_text("# M257 CONTACT REACH — 2026-12-26 JST\nPinned main 9c38e96e29938000c1e83f4f43e24cdb3c2a120d; mounted M256 matches remote index blob 11020f447ba02c14bb3f24d7051ca9ff65045cff. Candidate 8919939 bytes; SHA256 0877af5e7abede4437224b6bc996c6611529b9e4d4ea371eab6faccf4b4d78ef; Git blob 4777ecccc6b8b3cdead5cab54d0adf5d8bd421a3.\nCompensate M256 wide midrange on successful solo hand strikes using a bounded phase-gated shoulder turn against actual reach deficit. Follow cover shoulder with guard target; no hip, ankle target, timing, rules, save schema or asset changes. 86 embedded image strings identical; 168 scripts compile.\nChromium mobile memory localStorage, 390x844 same seeded M256/M257 OPEN at 4x AUTO: both 35s KO/TKO wins, identical HP/ST/hits (74/72, 7/12). Fresh M257 320x568 ESCAPE: 27s submission win, mission 1/1. All three completed with zero page errors and sampled dialog overflow, selected core career fields invariant. M257 solver activated 4 and 16 frames, combined local shoulder-to-hit-mark reach deficit 376.2068 to 319.2422 (15.14%); not rendered glove-contact error or full motion A/B. Blue only. Initial localhost navigation blocked by browser policy; memory storage instead. First combined harness timed out during third bout, separate retry passed. Native storage, old-save import this run, iPhone, official weigh-in/injury and all techniques unverified.\nSeparate original V242 absent from mounted files, Library/conversation title search only V222; matching archive/transfer branches empty. Bytes/SHA unknown; zero parts; archive/integration incomplete. Pinned transfer helper retrieved, not executed. README and CHANGELOG reviewed.\n\n"+q.read_text())
+          PY
+          test "$(wc -c < index.html)" = 8919939
+          echo '0877af5e7abede4437224b6bc996c6611529b9e4d4ea371eab6faccf4b4d78ef  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 4777ecccc6b8b3cdead5cab54d0adf5d8bd421a3
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M257 CONTACT REACH'
+          git push origin HEAD:refs/heads/verify/m257-contact-reach
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
