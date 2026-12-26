@@ -12460,6 +12460,11 @@ function segmentGap271(a,b,c,d){
 }
 const tallyM271={samples:0,accepted:0,before:0,after:0,segmentBefore:0,segmentAfter:0,plantedMax:0};
 window.ringsideLegM271={gap:segmentGap271,diagnostics:()=>({...tallyM271})};
+// M272: coordinate both receiver legs in one bounded landing solve. Each
+// limb is validated against the previous rendered pose and support floor
+// before considering paired candidates. No changes to hips or contact clock.
+const tallyM272={samples:0,paired:0,accepted:0,before:0,after:0,single:0,maxKnee:0,maxAnkle:0,plantedMax:0};
+window.ringsideLandingM272={diagnostics:()=>({...tallyM272})};
 function landingLeg206(fs,b,sc,now,tr,end,dt){
  if(end||view.rm||tr?.kind56!=='takedown'||tr.kind51||tr.to!==3||!scene.last||!(sc>0)||!(dt>0&&dt<=100))return;
  const u=C((now-tr.t)/tr.d),w=gate(u,.74,.81,.91,.985);
@@ -12483,7 +12488,9 @@ function landingLeg206(fs,b,sc,now,tr,end,dt){
  const segmentScore=z=>z.reduce((n,p)=>n+fixed.reduce((m,q)=>m+continuous(p,q)+continuous(q,p),0),0)+.5*(continuous(z[0],z[1])+continuous(z[1],z[0]));
  const baseSegment=segmentScore(raw);let bestSegment=baseSegment,planted=0;
  const old=v.p.legs.slice();let best=old,value=before,mk=0,ma=0;
- // Only one leg changes at a time, and a planted foot may not be lifted.
+ const variants=raw.map((p,j)=>[{slot:old[j],points:p,knee:0,ankle:0,planted:0,rank:before}]);
+ // Build individually feasible candidates, even when a single-leg move
+ // alone has no benefit: two knees can clear the same corridor together.
  for(const j of [0,1])for(const dir of [-1,1])for(const k of [.45,.8,1]){
    v.p.legs=old.slice();const p=raw[j],slot=old[j];if(!slot)continue;
    const grounded=p[2][1]>=floor-3*sc;
@@ -12491,12 +12498,25 @@ function landingLeg206(fs,b,sc,now,tr,end,dt){
    leg(v.p,j,loc(v,b,sc,goal));
    v.p.legs[j]={...v.p.legs[j],hint:loc(v,b,sc,shift(p[1],dir*10*sc*w*k,-3*sc*w*k))};
    const z=[pts(v,0),pts(v,1)],s=score(z),kn=D(z[j][1],p[1])/sc,an=D(z[j][2],p[2])/sc;
-   if(!Number.isFinite(s+kn+an)||s>=value-.02||kn>6*w||an>(grounded?.15:6.8*w))continue;
+   if(!Number.isFinite(s+kn+an)||kn>6*w||an>(grounded?.15:6.8*w))continue;
    if(bend(z[j])*bend(p)<0&&Math.abs(bend(p))>4*sc*sc)continue;
    if([1,2].some(i=>z[j][i][1]>Math.max(floor,p[i][1])+.02*sc||travel(z,j,i)>travel(raw,j,i)+.5*sc*w))continue;
-   const cs=segmentScore(z);if(!Number.isFinite(cs)||cs>baseSegment+1e-7)continue;
+   const cs=segmentScore(z);if(!Number.isFinite(cs))continue;
+   variants[j].push({slot:v.p.legs[j],points:z[j],knee:kn,ankle:an,planted:grounded?an:0,rank:s});
+   if(cs>baseSegment+1e-7||s>=value-.02)continue;
    best=v.p.legs.slice();value=s;mk=kn;ma=an;bestSegment=cs;planted=grounded?an:0;
  }
+ // Keep the previous single-leg result as a guaranteed fallback. A small
+ // motion-weighted margin discourages switching to a paired pose for noise.
+ const single=value;let paired=false;
+ const shortlist=variants.map(list=>list.slice(1).sort((a,b)=>(a.rank+.18*(a.knee+a.ankle))-(b.rank+.18*(b.knee+b.ankle))).slice(0,3));
+ for(const x of shortlist[0])for(const y of shortlist[1]){
+   const z=[x.points,y.points],s=score(z),cs=segmentScore(z);
+   if(!Number.isFinite(s+cs)||cs>baseSegment+1e-7||s>=value-.05-.08*(x.knee+y.knee+x.ankle+y.ankle))continue;
+   best=[x.slot,y.slot];value=s;bestSegment=cs;mk=Math.max(x.knee,y.knee);ma=Math.max(x.ankle,y.ankle);planted=Math.max(x.planted,y.planted);paired=true;
+ }
+ tallyM272.samples++;tallyM272.before+=before;tallyM272.single+=single;tallyM272.after+=value;
+ if(best!==old){tallyM272.accepted++;if(paired)tallyM272.paired++;tallyM272.maxKnee=Math.max(tallyM272.maxKnee,mk);tallyM272.maxAnkle=Math.max(tallyM272.maxAnkle,ma);tallyM272.plantedMax=Math.max(tallyM272.plantedMax,planted);}
  v.p.legs=best;tallyM206.samples++;tallyM206.before+=before;tallyM206.after+=value;
  tallyM271.samples++;tallyM271.before+=before;tallyM271.after+=value;tallyM271.segmentBefore+=baseSegment;tallyM271.segmentAfter+=bestSegment;if(best!==old){tallyM271.accepted++;tallyM271.plantedMax=Math.max(tallyM271.plantedMax,planted);}
  if(best!==old){tallyM206.accepted++;tallyM206[tr.actor56===0?'player':'enemy']++;tallyM206.maxKnee=Math.max(tallyM206.maxKnee,mk);tallyM206.maxAnkle=Math.max(tallyM206.maxAnkle,ma);}
@@ -14940,8 +14960,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M271';
- document.title='FIGHT CAMP — Ver.222-M271';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M272';
+ document.title='FIGHT CAMP — Ver.222-M272';
 })();
 </script>
 
