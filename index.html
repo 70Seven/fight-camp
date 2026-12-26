@@ -7445,10 +7445,30 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
  }
  // M156: keep near-mat contact cores attached to the painted joints. Farther
  // joints retain a displaced soft cast shadow; the transition has no hard cut.
- function project(p,base,sc){const lift=Math.max(0,(base-p[1])/sc),near=1-S(lift/22);return {x:p[0]+Math.min(5,lift*.065)*sc*(1-near),y:base-L(Math.min(9,lift*.12),Math.min(8,lift*.72),near)*sc,lift};}
+ // M270: the canvas floor is a perspective plane, not a single horizontal
+ // line. A grounded torso casts a connected patch immediately beneath its
+ // painted body; elevated opponents retain the original soft cast shadow.
+ // The mask is composited once, behind the fighters. No skeleton or rules change.
+ const shadow270={frames:0,patches:0,maxLift:0,maxShift:0};
+ function project270(p,base,sc,weight){
+   const lift=Math.max(0,(base-p[1])/sc),near=1-S(lift/22);
+   const old=base-L(Math.min(9,lift*.12),Math.min(8,lift*.72),near)*sc;
+   const local=Math.max(base-32*sc,Math.min(base+2*sc,p[1]+4*sc));
+   const blend=weight*(1-S(Math.max(0,lift-22)/38));
+   return {x:p[0]+Math.min(5,lift*.065)*sc*(1-near)*(1-blend),y:L(old,local,blend),lift:L(lift,Math.max(0,(local-p[1])/sc),blend),shift:Math.abs(L(old,local,blend)-old)/sc};
+ }
  function footprint(fs,b,sc,base){const result=[];for(const f of fs){const hip=contact56(f,R.hip,sc,b),neck=contact56(f,R.neck,sc,b),head=contact85.head(f,b,sc);
-   const add=(p,r,alpha)=>{if(p.every(Number.isFinite)){const q=project(p,base,sc);result.push({...q,r,alpha});}};
-   add(hip,16,.70);add(P(hip,neck,.5),17,.65);add(neck,14,.55);add(head,10,.55);
+   const flat=1-S(Math.abs(hip[1]-neck[1])/Math.max(1,30*sc));
+   const low=1-S(Math.max(0,(base-hip[1])/sc-16)/38);
+   // A horizontal lower athlete gets the strongest local contact patch.
+   // The shape-based envelope also works during descent, rolls and escapes.
+   const weight=flat*low;
+   if(weight>.02)shadow270.frames++;
+   const add=(p,r,alpha,torso=false)=>{if(p.every(Number.isFinite)){const q=project270(p,base,sc,weight*(torso?1:.55));result.push({...q,r,alpha});if(q.shift>.05){shadow270.patches++;shadow270.maxShift=Math.max(shadow270.maxShift,q.shift);shadow270.maxLift=Math.max(shadow270.maxLift,q.lift);}}};
+   add(hip,16,.70,true);add(P(hip,neck,.5),17,.65,true);add(neck,14,.55,true);add(head,10,.55,true);
+   // Bridge gaps along the torso with small stamps rather than darkening the
+   // entire floor. The additional contribution vanishes as the body rises.
+   if(weight>.02)for(const u of [.25,.75])add(P(hip,neck,u),13,.34*weight,true);
    for(let j=0;j<2;j++){const leg=contact85.limb(f,true,j,b,sc),arm=contact85.limb(f,false,j,b,sc),thigh=contact56(f,R.th[j],sc,b),shoulder=contact56(f,R.sh[j],sc,b);
     add(P(thigh,leg.midWorld,.5),10,.42);add(leg.midWorld,8,.55);add(P(leg.midWorld,leg.tipWorld,.5),7,.38);add(leg.tipWorld,7,.60);
     // A hand or elbow near the mat creates a small contact patch; raised guards do not.
@@ -7485,6 +7505,7 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
    if(position)stats.positionBanners++;else stats.roundBanners++;if(compact)stats.compact++;
  }
  window.matPresence198={shadows,banner,label,footprint,diagnostics:()=>({...stats})};
+ window.ringsideShadowM270={sample:project270,diagnostics:()=>({...shadow270})};
  const logo=document.querySelector('.logo small');if(logo)logo.textContent='198';
 })();
 </script>
@@ -14898,8 +14919,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M269';
- document.title='FIGHT CAMP — Ver.222-M269';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M270';
+ document.title='FIGHT CAMP — Ver.222-M270';
 })();
 </script>
 
@@ -15119,7 +15140,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const side=element('div','tvAthlete side'+i,parent),src=i?identityM169.face(b.o):identityM169.ownFace();
    if(src){const face=element('img','tvFace',side);face.alt='';face.src=src;}
    const info=element('div','tvBio',side);
-   element('div','tvName',info,i?b.o.name:s.name);
+   const name=element('div','tvName',info,i?b.o.name:s.name);name.title=name.textContent;name.setAttribute('aria-label',name.textContent);
    const fill=type=>element('i','',element('div','tvTrack '+type,info));
    const hpTrack=element('div','tvTrack hp170',info),trail=element('i','hpTrail248',hpTrack),hp=element('i','hpLive248',hpTrack),st=fill('st170'),value=element('div','tvValue',info);
    return {hp,trail,st,value};
