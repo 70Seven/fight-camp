@@ -1,0 +1,44 @@
+name: M251 exact verified candidate reconstruction
+on:
+  push:
+    branches: ['build/m251-stance-width']
+    paths: ['.github/workflows/m251-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 20643689c897624e7a9bb40593f7b8c64244bbc3
+          fetch-depth: 0
+      - name: Reconstruct verified bytes
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          p=Path('index.html')
+          b=p.read_bytes()
+          assert len(b)==8907876
+          assert hashlib.sha256(b).hexdigest()=='0fabd314ec7858fb4b91653fb31cbdd5ea2caf392ad96715e80680fa410849a2'
+          s=b.decode('utf-8')
+          changes=[["const restFoot7=(j,r)=>[j?(r===2?285:r===1?305:341):123,j?695:701];","// M251: individual rear-foot stance widths. Preserve the M250 lead-foot\n// clearance; keep clinch and reduced-motion anchors exactly as before.\nconst stanceRear251={own:[18,-24,-10,0],rival:[18,-24,-10,12,-28,10,16,-16]};\nfunction rear251(b,i,r,rm=false){\n if(r>=2||rm||!b)return 123;\n const k=i?identity81.id(b.o):b.t,delta=(i?stanceRear251.rival:stanceRear251.own)[k];\n return 123+(Number.isFinite(delta)?delta:0);\n}\nconst restFoot7=(j,r,b,i)=>[j?(r===2?285:r===1?305:341):rear251(b,i,r,view.rm),j?695:701];\nwindow.stanceWidthM251={rear:rear251};"],["restFoot7(j,b.range)[0]-256)*(i?s1:s0)","restFoot7(j,b.range,b,i)[0]-256)*(i?s1:s0)"],["restFoot7(j,scene.range7)[0]","restFoot7(j,scene.range7,b,i)[0]"],["const anchored=restFoot7(j,b.range);","const anchored=restFoot7(j,b.range,b,a.i);"],["logo.textContent='222 M250'","logo.textContent='222 M251'"],["document.title='FIGHT CAMP — Ver.222-M250'","document.title='FIGHT CAMP — Ver.222-M251'"]]
+          for i,(old,new) in enumerate(changes):
+              assert s.count(old)==(2 if i==2 else 1),i
+              s=s.replace(old,new)
+          b=s.encode('utf-8')
+          assert len(b)==8908376
+          assert hashlib.sha256(b).hexdigest()=='69cee273eb82de1fb33675362b1dda590a802d7766896aa62e224850ca7badac'
+          p.write_bytes(b)
+          log=Path('CHANGELOG.md')
+          log.write_bytes("# M251 STANCE WIDTH — 2026-12-26 JST\nPinned main 20643689c897624e7a9bb40593f7b8c64244bbc3; mounted M250 matches remote index blob b36895e5f44d70e67c45fac9d90b65f3cb3a6df8. Candidate 8908376 bytes, SHA256 69cee273eb82de1fb33675362b1dda590a802d7766896aa62e224850ca7badac, Git blob b5c93906a043f6a05f74717dda0d3374575b4844.\nRear-foot stance anchors differ by 4 own tactics and 8 rival identities in long/mid range (95–141 rig units); M250 lead anchor, clinch and reduced-motion anchors preserved. Shared foot-track initialization, stride, destination and victory step use the same anchor. No combat or save logic changes; 86 image strings identical; 168 scripts compile.\nChromium mobile seeded, memory localStorage: imported M250 registered save, 390x844 OPEN KO/TKO victory 26s; fresh 320x568 top control drill submission victory 25s (8/8 mission). Both core career fields invariant, no page errors or live dialog overflow. All 12 anchor values and clinch/reduced-motion fallback checked in browser; third wrestler bout harness timed out before completion. No full-motion A/B, all identities in live combat, iPhone, native storage, official weighing/injury tested.\nV242 original not mounted, library title search only V222, archive/transfer branch searches empty. Original bytes/hash unknown; 0 parts, integration incomplete. Pinned transfer helper fetched but not executed. Main README and changelog reviewed. Pages direct URL inaccessible via web. Direct large blob transfer failed HTTP/2; reconstruct exact tested bytes on pinned parent.\n\n".encode('utf-8')+log.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = b5c93906a043f6a05f74717dda0d3374575b4844
+          git config user.name "FIGHT CAMP development"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "222-M251 STANCE WIDTH"
+          git push origin HEAD:refs/heads/verify/m251-stance-width
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
