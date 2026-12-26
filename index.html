@@ -9903,6 +9903,34 @@ function mixedShotExit203(fs,b,sc,now,live,current,prev,priorKeys,dt){
  comboHandoff40(fs[q.i],q.pose,.78*(1-u),b,sc,tallyM203);
  return q.i;
 }
+// M252: free-standing glove clearance. The two live solved lead gloves
+// share a soft separation target; never move feet, bodies or contact frames.
+const clearance252={samples:0,adjusted:0,before:0,after:0,maxShift:0};
+function gloveShift252(gap,dy,unit){
+ if(!Number.isFinite(gap+dy+unit)||unit<=0)return 0;
+ const radius=6.8*unit,vertical=Math.abs(dy);
+ if(vertical>=radius)return 0;
+ const desired=Math.sqrt(radius*radius-vertical*vertical);
+ return C((desired-gap)*.5,0,4.5*unit);
+}
+window.gloveClearanceM252={shift:gloveShift252,diagnostics:()=>({...clearance252})};
+function freeGloves252(fs,b,sc,now,live,dt){
+ if(view.rm||view.tr||view.end||scene.reframe7||!scene.inStand7||b.range>=2||!(dt>0&&dt<=100)||
+    live.some(Boolean)||(scene.current7||[]).some(q=>q&&now<q.act.t+q.act.d)||scene.link7?.some(Boolean)){
+   scene.glove252=0;return;
+ }
+ const [a,z]=fs,first=limb(a,1,b,sc).tipWorld,last=limb(z,1,b,sc).tipWorld;
+ const gap=last[0]-first[0],dy=last[1]-first[1];
+ const target=gloveShift252(gap,dy,sc);
+ const amount=scene.glove252=L(scene.glove252||0,target,1-Math.exp(-dt/72));
+ clearance252.samples++;
+ if(amount<.015)return;
+ const before=D(first,last),saved=fs.map(f=>f.p.arms[1]);
+ for(const f of fs){const at=f.p.arms[1].target,[sx]=body(f,b,sc);arm(f.p,1,shift(at,-amount/sx,0));}
+ const after=D(limb(a,1,b,sc).tipWorld,limb(z,1,b,sc).tipWorld);
+ if(!Number.isFinite(after)||after<before-.001){fs.forEach((f,i)=>f.p.arms[1]=saved[i]);return;}
+ clearance252.adjusted++;clearance252.before+=before;clearance252.after+=after;clearance252.maxShift=Math.max(clearance252.maxShift,amount/sc);
+}
 function standing7(fs,b,sc,now,live,dt,target){
  const priorKeys=scene.lastKey.slice();
  motion7.frames++;
@@ -9912,6 +9940,7 @@ function standing7(fs,b,sc,now,live,dt,target){
  }
  travel7(fs,b,sc,now,live,target);
  for(const f of fs)base7(f,b,now,live,dt);
+ freeGloves252(fs,b,sc,now,live,dt);
  const prev=scene.current7||[null,null];
  // A scheduled recoil can replace the attack in scene35. Finish the already
  // launched strike on the visual clock instead of cutting away a raised leg.
@@ -14502,8 +14531,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M251';
- document.title='FIGHT CAMP — Ver.222-M251';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M252';
+ document.title='FIGHT CAMP — Ver.222-M252';
 })();
 </script>
 
