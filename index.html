@@ -9286,6 +9286,33 @@ function contactDrive258(a,q,t,b,target){
  drive258.maxLean=Math.max(drive258.maxLean,Math.abs(da));drive258.maxHip=Math.max(drive258.maxHip,Math.abs(dx));drive258[a.i?'red':'blue']++;
 }
 window.ringsideDriveM258={diagnostics:()=>({...drive258})};
+// M262: keep the non-striking glove with the moving jaw, then release it
+// into the stance after the hit. Never alter the attacking glove or feet.
+const cover262={frames:0,blue:0,red:0,before:0,after:0,maxMove:0};
+function followCover262(a,v,q,t,b,sc,opBeat){
+ if(view.rm||view.tr||view.end||b.range!==1||q.leggy||q.feint||!['jab','punch','counter'].includes(q.k))return;
+ const r=a.p,j=1-q.hand,slot=r.arms[j],bone=localBones[0][j],o=sh(r,j),n=rot(r,R.neck);
+ const start=Math.max(.02,t.t-.23),peak=t.t-.045,end=Math.min(.96,t.until+.22);
+ if(peak<=start||end<=t.until||t.p<=start||t.p>=end)return;
+ // In a two-sided exchange wait for both contact windows to pass.
+ const w=gate(t.p,start,peak,t.until+.018,end)*(opBeat?step(opBeat.p,opBeat.until+.035,opBeat.until+.13)*step(t.p,t.until+.035,t.until+.13):1);
+ // Offset the rear glove from the jaw so it does not obscure the face.
+ const aim=shift(n,j?62:30,j?-21:-28),raw=slot.target;
+ const before=D(raw,aim),amount=w*(q.k==='jab'?.62:.85);
+ if(before<.01||amount<=0)return;
+ const z=P(raw,aim,amount*Math.min(1,36/Math.max(36,before)));
+ const solve=target=>rig41.solve(o,target,bone.l,bone.r,slot.hint)[1];
+ const other=r.arms[q.hand],otherBone=localBones[0][q.hand],tip=rig41.solve(sh(r,q.hand),other.target,otherBone.l,otherBone.r,other.hint)[1];
+ const oldTip=solve(raw),newTip=solve(z),after=D(newTip,aim),oldError=D(oldTip,aim);
+ // Preserve separation from the returning punch and never move an already
+ // reachable cover glove out of its anatomical reach envelope.
+ if(!Number.isFinite(after)||after>=oldError-.01||D(newTip,tip)<Math.min(42,D(oldTip,tip))-.01||D(o,z)>Math.max(D(o,raw),bone.l+bone.r-.4)+.01)return;
+ const beforeWorld=world(a,b,sc,oldTip),afterWorld=world(a,b,sc,newTip);
+ if([0,1].some(k=>{const tip=limb(v,k,b,sc).tipWorld;return D(afterWorld,tip)<Math.min(5*sc,D(beforeWorld,tip))-.01;}))return;
+ arm(r,j,z);cover262.frames++;cover262[a.i?'red':'blue']++;
+ cover262.before+=oldError;cover262.after+=after;cover262.maxMove=Math.max(cover262.maxMove,D(oldTip,newTip));
+}
+window.ringsideCoverM262={diagnostics:()=>({...cover262})};
 function strike7(a,v,q,t,b,sc){
  if(q.feint)return;
  const r=a.p,{high,knee,leggy,hand}=q,{extension:ext,hip,p}=t;
@@ -10152,6 +10179,7 @@ function standing7(fs,b,sc,now,live,dt,target){
  for(const q of current)if(q)plan7(fs[q.i],fs[1-q.i],q,beats[q.i],b,sc);
  for(const f of fs)applyPlan7(f,current[f.i]);
  for(const q of current)if(q)strike7(fs[q.i],fs[1-q.i],q,beats[q.i],b,sc);
+ for(const q of current)if(q)followCover262(fs[q.i],fs[1-q.i],q,beats[q.i],b,sc,beats[1-q.i]);
  // Use a short transition only when the previous motion really was interrupted.
  // Applying two independent blends to every new move makes the first frames stall.
  scene.link7??=[null,null];
@@ -14683,8 +14711,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M261';
- document.title='FIGHT CAMP — Ver.222-M261';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M262';
+ document.title='FIGHT CAMP — Ver.222-M262';
 })();
 </script>
 
