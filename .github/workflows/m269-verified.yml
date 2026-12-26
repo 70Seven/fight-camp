@@ -1,0 +1,82 @@
+name: M269 verified candidate reconstruction
+on:
+  push:
+    branches: ['build/m269-descent']
+    paths: ['.github/workflows/m269-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b61b91070d55422bdc27b9acc2732acc58adfdc6
+          fetch-depth: 0
+      - name: Reconstruct exact tested candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 8f68c90eb63cc055a1296129d3191a2511ffe8bb
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          p=Path('index.html');old=p.read_bytes();s=old.decode()
+          start=s.index('function matFrame233(');end=s.index('// M232: preserve optical continuity')
+          new='''// M269: follow the descent into a centered mat shot with one continuous
+          // optical correction, rather than waiting for the transition token to vanish.
+          // Preserve horizontal framing, zoom, contacts and the existing handoff director.
+          const tallyM269={descent:0,settled:0,raised:0,before:0,after:0,maxShift:0,maxOverflow:0};
+          window.ringsideDescentM269={diagnostics:()=>({...tallyM269})};
+          function matFrame233(cam,b,fs,w,h,sc,dt,rm,end,tr){
+           if(rm||end||!(dt>0&&dt<=100)||!(sc>0)){scene.matFrame233=null;return cam;}
+           const shot=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3;
+           const phase=shot?C((view.now-tr.t)/Math.max(1,tr.d)):0;
+           const settled=b.range===3&&!tr,descent=shot&&phase>.40;
+           const weight=settled?1:descent?step(phase,.40,.84):0;
+           const active=settled||descent,old=scene.matFrame233||{dy:0};
+           if(!active&&Math.abs(old.dy)<.05){scene.matFrame233=null;return cam;}
+           const boxes=fs.map(f=>director101.bounds(f,b,sc));
+           const t=Math.min(...boxes.map(q=>q.t)),bt=Math.max(...boxes.map(q=>q.b));
+           const z=cam.zoom,y=cam.ty,mid=(t+bt)*.5*z+y,margin=Math.max(4,h*.045);
+           // At most 12% stage overscan; the stage renderer extends the mat edge.
+           // A new correction must never crop the solved body or pan downward.
+           const lo=Math.max(-h*.16,h*(1-z)-h*.12-y,margin-t*z-y),hi=Math.min(0,h-margin-bt*z-y);
+           if(!Number.isFinite(lo+hi+mid)||lo>hi){scene.matFrame233=null;return cam;}
+           const target=C(Math.min(0,h*.57-mid)*weight,lo,hi);
+           const dy=C(L(old.dy,target,1-Math.exp(-dt/(active?145:125))),lo,hi);
+           scene.matFrame233={dy};
+           if(Math.abs(dy)<.05)return cam;
+           if(active){tallyM233.samples++;if(dy<-.5)tallyM233.raised++;tallyM233.before+=Math.abs(mid-h*.60);tallyM233.after+=Math.abs(mid+dy-h*.60);
+             tallyM269[descent?'descent':'settled']++;if(dy<-.5)tallyM269.raised++;
+             tallyM269.before+=Math.abs(mid-h*.57);tallyM269.after+=Math.abs(mid+dy-h*.57);}
+           const overflow=Math.max(0,-(t*z+y+dy),bt*z+y+dy-h);
+           tallyM233.maxShift=Math.max(tallyM233.maxShift,-dy);tallyM233.maxOverflow=Math.max(tallyM233.maxOverflow,overflow);
+           tallyM269.maxShift=Math.max(tallyM269.maxShift,-dy);tallyM269.maxOverflow=Math.max(tallyM269.maxOverflow,overflow);
+           return {...cam,ty:y+dy,matFrame233:true};
+          }
+          
+          '''
+          s=s[:start]+new+s[end:]
+          for a,b in [("logo.textContent='222 M268'","logo.textContent='222 M269'"),("document.title='FIGHT CAMP — Ver.222-M268'","document.title='FIGHT CAMP — Ver.222-M269'"),("if(bottom<h)ctx.drawImage(img,0,sh-1,sw,1,x,bottom,ww,h-bottom);","if(bottom<h){const extra=h-bottom,band=Math.max(1,Math.min(sh*.03,extra/Math.max(.001,z)*sh/h));ctx.save();ctx.translate(x,bottom+extra);ctx.scale(1,-1);ctx.drawImage(img,0,sh-band,sw,band,0,0,ww,extra);ctx.restore();}")]:
+           assert s.count(a)==1
+           s=s.replace(a,b)
+          data=s.encode()
+          assert len(data)==8936539
+          assert hashlib.sha256(data).hexdigest()=='cf44395ae8a7e6d2ae5ed7018d3b24c4891b8baf48628d5f70b7ab73b4db2f67'
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(old)==images(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes(('''# M269 DESCENT CAMERA — 2026-12-27 JST
+          Pinned M268 main b61b91070d55422bdc27b9acc2732acc58adfdc6, index blob 8f68c90eb63cc055a1296129d3191a2511ffe8bb. Candidate 8936539 bytes SHA256 cf44395ae8a7e6d2ae5ed7018d3b24c4891b8baf48628d5f70b7ab73b4db2f67 Git blob 433210d3fc284e4e9a1d9cdb1a4cbde43ccd40b3. 86 embedded images unchanged, 168 scripts compile.
+          Continuous optical composition during takedown descent and stable mount; existing mat camera and handoff retained. Replaced stretched one-pixel bottom edge with reflected mat texture band. Presentation only. Chromium mobile/touch 390x844 and 320x568, seeded RNG 44, memory localStorage, registration and real takedown sparring, legal attack(5) then game-native 4x AUTO. M268 390 and M269 both sizes completed 45s decision victory, HP77/17 ST14 hits9/14, mission1/1, full runtime career JSON unchanged, no page errors, no dialog/root overflow. Candidate camera correction active 239 and 168 descent/settled samples, max vertical shift 49.14 and 31.86 canvas units, zero measured vertical overflow at correction stage; not a final camera clipping guarantee or synchronized motion comparison. Visual screenshot checked; residual body overlap. Old save reload, native storage, iPhone, official weigh-in/injury not verified.
+          V242 original absent from mounted files and Library/conversation title search; archive and transfer refs return 404. Bytes/SHA unknown, zero parts, unintegrated.
+          
+          ''').encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 433210d3fc284e4e9a1d9cdb1a4cbde43ccd40b3
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M269 DESCENT CAMERA: continuous mat framing and texture overscan'
+          git push origin HEAD:refs/heads/verified/m269-descent
