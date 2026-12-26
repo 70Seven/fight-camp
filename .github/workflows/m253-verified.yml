@@ -1,0 +1,125 @@
+name: M253 exact candidate reconstruction
+on:
+  push:
+    branches: ['build/m253-fight-receipts']
+    paths: ['.github/workflows/m253-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: acc878dcdd6baef0b390ef5cabeed3f332685aa1
+          fetch-depth: 0
+      - name: Verify and reconstruct
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 5d20009128bf3f62996061fd5f6e944ca26223a4
+          echo 'cb2e157a78f2471492409f6ea225dcc334c111a1e96d6e458e62f5262da2cadf  index.html' | sha256sum -c -
+          cat > /tmp/m253.patch <<'PATCH253'
+          --- a/index.html
+          +++ b/index.html
+          @@ -14533,4 +14533,4 @@
+            window.identityM169={face,ownFace};
+          - const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M252';
+          - document.title='FIGHT CAMP — Ver.222-M252';
+          + const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M253';
+          + document.title='FIGHT CAMP — Ver.222-M253';
+           })();
+          @@ -14582,2 +14582,26 @@
+           .tvFeed .tvAction>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+          +/* M253: readable fight receipts and a dedicated objective line. No simulation changes. */
+          +.tvFeed .tvAction .tvReceipt253{display:flex;align-items:center;gap:4px;min-width:0;line-height:1.25}
+          +.tvFeed .side1 .tvReceipt253{flex-direction:row-reverse}
+          +.tvReceipt253 em{flex:none;font-size:9px;font-style:normal;font-weight:850;letter-spacing:.02em;padding:1px 4px;border:1px solid #ffffff30;border-radius:3px;color:#d3deea;background:#ffffff0b}
+          +.tvReceipt253 em[hidden]{display:none}
+          +.tvReceipt253 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+          +.tvAction[data-event=hit] .tvReceipt253 em{color:var(--corner);border-color:var(--corner)}
+          +.tvAction[data-event=guarded] .tvReceipt253 em{color:#e8d7a7;border-color:#a08c60}
+          +.tvAction[data-event=position] .tvReceipt253 em{color:#b7e7c4;border-color:#629376}
+          +.tvAction[data-event=avoid] .tvReceipt253 em{color:#a8dfec;border-color:#537d89}
+          +.tvAction[data-event=miss] .tvReceipt253 em{color:#c5cbd6}
+          +.tvAction[data-old253=true] .tvReceipt253{opacity:.68}
+          +#modal #dialog .fight16.tv170>.tvMission253{order:4;display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:4px 10px 5px;background:#111f2b;border-bottom:1px solid #ffffff16;color:#c9d8e5;font-size:11px;line-height:1.2}
+          +#modal #dialog .fight16.tv170>.tvMission253[hidden]{display:none!important}
+          +.tvMission253 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e4eaf0;font-size:11px}.tvMission253 strong{color:#f0d59b;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+          +.tvMission253[data-clear=true] strong{color:#a8e2b5}
+          +.tvMission253 .tvMissionBar253{grid-column:1/-1;height:3px;background:#ffffff1b;border-radius:2px;overflow:hidden}
+          +.tvMission253 .tvMissionBar253 i{display:block;height:100%;background:#e9ca89;transform-origin:left;transition:transform .2s ease-out}
+          +.tvMission253[data-clear=true] i{background:#83dba3}
+          +#modal #dialog .tv170[data-mission253=true] .arena.animated35{height:clamp(172px,min(110vw,calc(100dvh - 305px)),480px)!important}
+          +@media(max-height:620px){#modal #dialog .tv170[data-mission253=true] .arena.animated35{height:min(96vw,calc(100dvh - 267px))!important}.tvReceipt253 em{font-size:8px;padding:1px 2px}}
+          +@media(max-height:480px) and (orientation:landscape){#modal #dialog .fight16.tv170>.tvMission253{display:none!important}#modal #dialog .tv170[data-mission253=true] .arena.animated35{height:calc(100dvh - 154px)!important}}
+          +@media(prefers-reduced-motion:reduce){.tvMissionBar253 i{transition:none}}
+          +
+           .tvFeed .tvAction b{font-size:clamp(14px,3.7vw,19px);color:#f3f6fc;font-weight:850}
+          @@ -14751,5 +14775,8 @@
+                const row=element('div','tvAction side'+i,feed);
+          -     const move=element('b','',row),detail=element('span','',row);
+          -     return {row,move,detail,seq:-1};
+          +     const move=element('b','',row),receipt=element('div','tvReceipt253',row),badge=element('em','',receipt),detail=element('span','',receipt);
+          +     badge.hidden=true;
+          +     return {row,move,detail,badge,seq:-1};
+              });
+          +   const mission=element('div','tvMission253',root),missionName=element('b','',mission),missionCount=element('strong','',mission);
+          +   const missionBar=element('i','',element('div','tvMissionBar253',mission));mission.hidden=true;
+              const stats=element('div','tvStats',root);
+          @@ -14761,3 +14788,3 @@
+              log.onclick=()=>{if(b===bout&&!b.cine39&&!b.intermission)journal166.open(b,-1);};
+          -   hud={b,root,arena,status,channel,situation,clock,sides:[left,right],actions,statsRows};
+          +   hud={b,root,arena,status,channel,situation,clock,sides:[left,right],actions,statsRows,mission,missionName,missionCount,missionBar};
+              $('dialog').scrollTop=0;paint();
+          @@ -14772,3 +14799,11 @@
+              write(g.status,e?'FINAL':paused?'PAUSED':'LIVE');
+          -   write(g.channel,mission.startsWith('RIVAL')?'模擬戦':mission.startsWith('SPARRING')?'スパーリング':mission||((s.v14?.cup?.active?'GRAND PRIX':'FIGHT CAMP')+'  /  '+tactics16[b.t].n));
+          +   // Use the existing authoritative practice receipt; reserve the strip for
+          +   // match context. The goal remains readable even on narrow phones.
+          +   const objective=mission.match(/^(.*?)\s+(\d+)\/(\d+)(?:\s*✓)?$/),hasGoal=!!objective&&Number(objective[3])>0;
+          +   g.mission.hidden=!hasGoal;g.root.dataset.mission253=String(hasGoal);
+          +   if(hasGoal){const goal=Number(objective[3]),count=Math.min(goal,Number(objective[2])),clear=count>=goal;
+          +     write(g.missionName,'課題：'+objective[1]);write(g.missionCount,count+' / '+goal+(clear?' CLEAR':''));
+          +     g.mission.dataset.clear=String(clear);g.missionBar.style.transform='scaleX('+count/goal+')';
+          +   }
+          +   write(g.channel,hasGoal?'スパーリング':mission.startsWith('RIVAL')?'模擬戦':mission.startsWith('SPARRING')?'スパーリング':mission||((s.v14?.cup?.active?'GRAND PRIX':'FIGHT CAMP')+'  /  '+tactics16[b.t].n));
+              const situation=['遠距離','打撃の間合い','接近戦',b.pos===1?'青が上をキープ':b.pos===-1?'赤が上をキープ':'グラウンド'][b.range];
+          @@ -14791,4 +14826,5 @@
+                const a=g.actions[i],v=events[i];
+          +     a.row.dataset.old253=String(!e&&v?.r===b.r&&b.turn-v.t>4);
+                if(e){
+          -       a.row.dataset.event='final';write(a.move,e.r===0?'引き分け':e.r===(i?-1:1)?'勝利':'敗北');write(a.detail,e.m+'  /  '+b.r+'R');
+          +       a.badge.hidden=true;a.row.dataset.event='final';write(a.move,e.r===0?'引き分け':e.r===(i?-1:1)?'勝利':'敗北');write(a.detail,e.m+'  /  '+b.r+'R');
+                }else if(v?.r===b.r&&v.seq!==a.seq){
+          @@ -14796,4 +14832,7 @@
+                  a.row.dataset.event=v.type;a.seq=v.seq;
+          +       const badge={hit:'命中',guarded:'防御',position:'位置',avoid:'回避系',miss:'不発'}[v.type]||'';
+          +       write(a.badge,badge);a.badge.hidden=!badge;
+                  if(v.hp>=8&&!matchMedia('(prefers-reduced-motion: reduce)').matches)a.row.animate?.([{opacity:.5},{opacity:1}],{duration:340});
+          -     }else if(a.seq<0){
+          +     }else if(v?.r!==b.r||a.seq<0){
+          +       a.seq=-1;a.badge.hidden=true;a.row.dataset.event='neutral';
+                  write(a.move,i?styles16[b.o.style]?.n||'レッドコーナー':tactics16[b.t].n);write(a.detail,i?'RED CORNER':'BLUE CORNER');
+          PATCH253
+          git apply --check /tmp/m253.patch
+          git apply /tmp/m253.patch
+          test "$(wc -c < index.html)" = 8913948
+          echo '2fc85bc37c6c226ae201bdab8484273845e01e7d8612bde37414b068d95d7370  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 954d65f7b3eae573bca4ad3232fd02d42e1d329e
+          cat > /tmp/m253.log <<'LOG253'
+          # M253 FIGHT RECEIPTS — 2026-12-26 JST
+          Pinned main acc878dcdd6baef0b390ef5cabeed3f332685aa1; mounted M252 index matches remote Git blob 5d20009128bf3f62996061fd5f6e944ca26223a4. Candidate 8913948 bytes; SHA256 2fc85bc37c6c226ae201bdab8484273845e01e7d8612bde37414b068d95d7370; Git blob 954d65f7b3eae573bca4ad3232fd02d42e1d329e.
+          Broadcast-only: action outcome labels from actual exchange receipts, old receipts dimmed, stale round receipts cleared, dedicated sparring goal row and progress bar, adaptive arena height only when goal exists. Existing simulation, choreography, save logic and all 86 embedded image strings unchanged. 168 scripts compile.
+          Chromium mobile seeded memory localStorage: 390x844 M252 registered save imported (3238 chars), OPEN 4x AUTO KO/TKO victory 18s. Fresh 320x568 CONTROL vs grappler 4x AUTO submission victory 37s; goal progressed 1/8 through 8/8 CLEAR, visible in screenshot. All five outcome labels observed across both bouts; zero page errors, core career fields unchanged; zero sampled live dialog overflow; results 643/643 and 506/506. Real gameplay, not just syntax. Native storage navigation blocked by browser policy, official weighing/injury, iPhone, landscape, multi-round receipt reset and reduced-motion display not tested. No claim of improved fighter animation; prioritized match legibility this run.
+          Separate original V242 absent locally and Library/conversation title search found only V222; no matching archive/transfer branch. Bytes and SHA unknown, zero parts, integration incomplete. Pinned transfer script retrieved, not run without original. Main README and CHANGELOG checked; HANDOVER/AGENTS/ROADMAP absent. Public Pages lookup inaccessible. Reconstruct and verify exact candidate on pinned parent before non-force main update.
+          LOG253
+          printf '\n' >> /tmp/m253.log
+          cat /tmp/m253.log CHANGELOG.md > /tmp/combined.md
+          mv /tmp/combined.md CHANGELOG.md
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m '222-M253 FIGHT RECEIPTS'
+          git push origin HEAD:refs/heads/verify/m253-fight-receipts
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
