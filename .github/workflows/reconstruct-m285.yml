@@ -1,0 +1,152 @@
+name: Reconstruct verified M285
+on:
+  push:
+    branches: [build/m285-forearm-combo]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: be9aee571c3a7125107f820911a177ab0a70f419
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 450e52706f2f46c359dbb9a2f9e8858abe22d33d
+          cp index.html /tmp/m284-original.html
+          cat > /tmp/m285.patch <<'PATCH'
+          --- a/index.html
+          +++ b/index.html
+          @@ -9473,6 +9473,9 @@
+           // through a compact elbow-side lane, then settles into the moving guard.
+           // Keep contact, feet, torso, opponent and game rules unchanged.
+           const recovery282={frames:0,applied:0,blue:0,red:0,profiles:[0,0,0,0],maxOffset:0};
+          +// M285: preserve the entire distal forearm corridor, not just glove tips.
+          +const recovery285={frames:0,clipped:0,accepted:0,maxLoss:0};
+          +window.ringsideRecoveryM285={diagnostics:()=>({...recovery285})};
+           function returnLane282(style,jab,u){
+            const profiles=[[26,-12],[12,18],[19,12],[18,-3]];
+            const k=profiles[style]||profiles[3],x=C(u);
+          @@ -9489,7 +9492,13 @@
+            const solve=z=>rig41.solve(o,z,bone.l,bone.r,slot.hint);
+            const old=solve(target),other=limb(a,1-j,b,sc),face=head(a,b,sc);
+            const worldTip=z=>world(a,b,sc,z),base=worldTip(old[1]),baseMid=worldTip(old[0]);
+          - const obstacles=[other.tipWorld,face,...[0,1].map(k=>limb(v,k,b,sc).tipWorld)];
+          + const opposing=[0,1].map(k=>limb(v,k,b,sc));
+          + const obstacles=[other.tipWorld,face,...opposing.map(l=>l.tipWorld)];
+          + const distal=(mid,tip)=>[P(mid,tip,.28),tip];
+          + const armSegments=[other,...opposing].map(l=>distal(l.midWorld,l.tipWorld));
+          + const baseSegment=distal(baseMid,base);
+          + const armLimits=armSegments.map(seg=>Math.min(4*sc,segment255(...baseSegment,...seg)));
+          + recovery285.frames++;
+            const radii=[7,8,6,6].map((n,i)=>Math.min(n*sc,D(base,obstacles[i])));
+            recovery282.frames++;
+            // M283: solve the connected safe return corridor, not three discrete lanes.
+          @@ -9499,13 +9508,16 @@
+            const safe=k=>{
+              const z=shift(target,off[0]*k,off[1]*k),next=solve(z),tip=worldTip(next[1]),mid=worldTip(next[0]);
+              if(![...tip,...mid].every(Number.isFinite)||cross(old)*cross(next)<0||D(tip,base)>4.5*sc||D(mid,baseMid)>4.5*sc||D(tip,opponentHead)<headLimit-.02*sc||obstacles.some((p,i)=>D(tip,p)<radii[i]-.02*sc))return null;
+          -   return {z,tip};
+          +   const gaps=armSegments.map(seg=>segment255(...distal(mid,tip),...seg));
+          +   if(gaps.some((d,i)=>!Number.isFinite(d)||d<armLimits[i]-.02*sc)){recovery285.clipped++;return null;}
+          +   return {z,tip,gaps};
+            };
+            let lo=0,hi=1,limited=false;
+            for(let i=1;i<=4;i++){const k=i/4;if(!safe(k)){hi=k;limited=true;break;}lo=k;}
+            if(limited){for(let i=0;i<5;i++){const k=(lo+hi)/2;if(safe(k))lo=k;else hi=k;}lo*=.94;}
+            const chosen=lo>0?safe(lo):null;
+            if(chosen&&D(chosen.tip,base)>=.01*sc){
+          +   recovery285.accepted++;recovery285.maxLoss=Math.max(recovery285.maxLoss,...chosen.gaps.map((d,i)=>Math.max(0,armLimits[i]-d)/sc));
+              recovery282.applied++;recovery282[a.i?'red':'blue']++;recovery282.profiles[style in recovery282.profiles?style:3]++;
+              recovery282.maxOffset=Math.max(recovery282.maxOffset,D(chosen.tip,base)/sc);return chosen.z;
+            }
+          @@ -15239,8 +15251,8 @@
+              return out;
+            };
+            window.identityM169={face,ownFace};
+          - const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M284';
+          - document.title='FIGHT CAMP — Ver.222-M284';
+          + const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M285';
+          + document.title='FIGHT CAMP — Ver.222-M285';
+           })();
+           </script>
+           
+          @@ -15316,6 +15328,7 @@
+            .tvFeed .tvAction .tvMove283{display:flex;align-items:center;gap:5px;min-width:0}
+            .tvMove283 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+            .tvMove283 .tvChain283{flex:none;font:900 10px/1.2 Arial,sans-serif;color:var(--corner);border:1px solid currentColor;border-radius:3px;padding:2px 4px;letter-spacing:.02em}
+          + .tvMove283 .tvChain283[data-varied="true"]{background:color-mix(in srgb,var(--corner) 16%,#131d2b);box-shadow:0 0 6px color-mix(in srgb,var(--corner) 25%,transparent)}
+            .tvMove283 .tvChain283[hidden]{display:none}
+            .tvFeed .side1 .tvMove283{flex-direction:row-reverse}
+            @media(max-width:350px){.tvMove283 .tvChain283{font-size:9px;padding:1px 3px}}
+          @@ -15466,21 +15479,22 @@
+             // Consecutive standing damage receipts within four game seconds. Own misses,
+             // position changes, a received hit, a new round or stale receipts end the run.
+             function chain283(rows,round,turn){
+          -    const chains=[{count:0,last:-Infinity,names:[]},{count:0,last:-Infinity,names:[]}];
+          -    const reset=i=>{chains[i]={count:0,last:-Infinity,names:[]};};
+          +    const chains=[{count:0,last:-Infinity,names:[],damage:0},{count:0,last:-Infinity,names:[],damage:0}];
+          +    const reset=i=>{chains[i]={count:0,last:-Infinity,names:[],damage:0};};
+               for(const v of rows){
+                 if(v.r!==round||v.follow)continue;
+                 const i=v.w;if(i!==0&&i!==1)continue;
+                 if(v.fromRange!==v.toRange||v.fromPos!==v.toPos){reset(0);reset(1);continue;}
+                 if(v.hpRaw>0)reset(1-i);
+                 if(v.type==='hit'&&v.hpRaw>0&&v.fromRange<3){
+          -        const old=chains[i],keep=v.t>=old.last&&v.t-old.last<=4;chains[i]={count:(keep?old.count:0)+1,last:v.t,names:[...new Set([...(keep?old.names:[]),v.name])].slice(0,8)};
+          +        const old=chains[i],keep=v.t>=old.last&&v.t-old.last<=4;chains[i]={count:(keep?old.count:0)+1,last:v.t,names:[...new Set([...(keep?old.names:[]),v.name])].slice(0,8),damage:(keep?old.damage:0)+v.hpRaw};
+                 }else reset(i);
+               }
+          -    return chains.map(x=>turn>=x.last&&turn-x.last<=4?{count:x.count,varied:x.names.length>1}:{count:0,varied:false});
+          +    return chains.map(x=>turn>=x.last&&turn-x.last<=4?{count:x.count,varied:x.names.length>1,damage:Math.round(x.damage*10)/10,names:x.names.slice(),last:x.last}:{count:0,varied:false,damage:0,names:[],last:-1});
+             }
+             window.ringsideChainM283={sample:(...args)=>chain283(...args).map(x=>x.count)};
+          -  window.ringsideChainM284={sample:chain283};
+          +  window.ringsideChainM284={sample:(...args)=>chain283(...args).map(({count,varied})=>({count,varied}))};
+          +  window.ringsideChainM285={sample:chain283};
+             function corner(parent,i,b){
+              const side=element('div','tvAthlete side'+i,parent),src=i?identityM169.face(b.o):identityM169.ownFace();
+              if(src){const face=element('img','tvFace',side);face.alt='';face.src=src;}
+          @@ -15558,9 +15572,18 @@
+                }
+                if(side.s!==st){side.st.style.transform='scaleX('+st/100+')';side.s=st;}
+                write(side.value,'HP '+hp+'  •  ST '+st);
+          -      const a=g.actions[i],v=events[i],{count,varied}=chains[i];
+          +      const a=g.actions[i],v=events[i],{count,varied,damage,names,last}=chains[i];
+                 a.chain.hidden=!!e||count<2;
+          -      if(!a.chain.hidden){write(a.chain,count+(varied?' COMBO':' HIT'));a.chain.setAttribute('aria-label',count+'回連続命中'+(varied?'（異なる技）':''));}
+          +      if(!a.chain.hidden){
+          +        write(a.chain,count+(varied?' COMBO':' HIT'));
+          +        const label=count+'回連続命中 / 合計ダメージ '+damage+' / '+names.join('・');
+          +        a.chain.setAttribute('aria-label',label);a.chain.title=label;
+          +        a.chain.dataset.varied=String(varied);
+          +        const signature=b.r+':'+last+':'+count;
+          +        if(a.chain.dataset.beat!==signature){a.chain.dataset.beat=signature;
+          +          if(!matchMedia('(prefers-reduced-motion: reduce)').matches)a.chain.animate?.([{transform:'scale(.92)',opacity:.5},{transform:'scale(1.08)',opacity:1,offset:.4},{transform:'scale(1)',opacity:1}],{duration:280,easing:'ease-out'});
+          +        }
+          +      }else{delete a.chain.dataset.beat;a.chain.title='';}
+                 a.row.dataset.old253=String(!e&&v?.r===b.r&&b.turn-v.t>4);
+                if(e){
+                  a.badge.hidden=true;a.row.dataset.event='final';write(a.move,e.r===0?'引き分け':e.r===(i?-1:1)?'勝利':'敗北');write(a.detail,e.m+'  /  '+b.r+'R');
+          PATCH
+          git apply /tmp/m285.patch
+          python3 - <<'PY'
+          import hashlib,re
+          from pathlib import Path
+          b=Path('index.html').read_bytes()
+          assert len(b)==8965082 and hashlib.sha256(b).hexdigest()=='f88e8199e4a4bab58ae38a33e18d26f2fe3872988d0773e2ac42bc701401863d'
+          imgs=lambda x:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',x)
+          assert len(imgs(b))==86 and imgs(b)==imgs(Path('/tmp/m284-original.html').read_bytes())
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M285 FOREARM COMBO — 2026-12-27 JST\nPromoted previously verified M284 commit be9aee571c3a7125107f820911a177ab0a70f419 from isolated branch to main; pinned index blob 450e52706f2f46c359dbb9a2f9e8858abe22d33d. M285 adds distal forearm segment clearances to sampled punch return corridor and highlights varied combo badges once per new chain receipt, including actual accumulated HP damage and names in accessible label/title. Candidate 8965082 bytes, SHA256 f88e8199e4a4bab58ae38a33e18d26f2fe3872988d0773e2ac42bc701401863d, git blob e7cf0532fabca359ab05804bbfe69b0892d972f2. 86 images identical, 168 scripts compile. Chromium touch set_content with memory localStorage, new registration, free sparring seed44, native clock 4x AUTO: M284 390x844 and M285 390x844 and 320x568 all 26s KO/TKO victory HP88/0 ST70 hits7/9; exact career/save unchanged, no page errors or result overflow. M285 forearm corridor accepted 2 and 1 sampled frames respectively, no new rejection in these samples. Additional 320x568 actual mixed combo: test-only AUTO off, RNG .1 during legal jab turn0 and straight turn2, journal 5.5+13.5 HP, visible 2 COMBO, title/aria total19; then native 4x AUTO, 24s KO/TKO victory HP84/0 ST62 hits7/10, 19 accepted sampled frames, no new rejection or measured clearance loss; save/career unchanged, zero page errors and result overflow. No claim of visual collision reduction (constraint did not reject a sample). Native storage navigation blocked, iPhone, old-save reload, official weigh-in/injury, reduced motion, red/other style and comparative video untested. V242 not in mounted files or matching library listings, no matching archive/transfer branch; bytes/SHA unknown, zero parts, not integrated. Pinned transfer helper fetched, not executed.\n\n".encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = e7cf0532fabca359ab05804bbfe69b0892d972f2
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M285 FOREARM COMBO: protect return corridor and animate verified combos'
+          git push origin HEAD:refs/heads/verified/m285-forearm-combo
+          
