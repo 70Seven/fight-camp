@@ -9734,20 +9734,38 @@ function handoffGaps287(f,v,b,sc){
  const h=head(f,b,sc),vh=head(v,b,sc),seg=l=>[P(l.midWorld,l.tipWorld,.28),l.tipWorld];
  return [D(arms[0].tipWorld,arms[1].tipWorld),...arms.flatMap(a=>[D(a.tipWorld,h),D(a.tipWorld,vh),...other.flatMap(o=>[D(a.tipWorld,o.tipWorld),segment255(...seg(a),...seg(o))])])];
 }
+// M288: traverse a connected, sampled handoff corridor rather than jumping
+// between powers of two. The source pose is the live, already solved stance.
+// If a candidate violates the foot/knee/arm budget, stop at that boundary;
+// never skip across it to accept a disconnected pose.
+const handoff288={frames:0,full:0,partial:0,blocked:0,probes:0,rejections:0,requested:0,applied:0,maxFootError:0,maxClearanceLoss:0,blue:0,red:0};
+window.ringsideHandoffM288={diagnostics:()=>({...handoff288})};
+function connectedHandoff288(weight,probe){
+ let lo=0,hi=weight,best=null;
+ for(let j=1;j<=4;j++){
+   const w=weight*j/4,q=probe(w);
+   if(!q){hi=w;break;}
+   lo=w;best=q;
+ }
+ if(lo<weight)for(let j=0;j<5;j++){
+   const w=(lo+hi)/2,q=probe(w);
+   if(q){lo=w;best=q;}else hi=w;
+ }
+ return {weight:lo,best};
+}
 function comboHandoff40(f,prior,weight,b,sc,tally=tallyM40,opponent=null){
  const raw=f.p,anchors=[0,1].map(j=>limb(f,j,b,sc,true));
  if(!(weight>0))return false;
  const guarded=!!opponent&&!view.rm&&!view.tr&&!view.end&&b.range<2&&sc>0;
  const before=guarded?handoffGaps287(f,opponent,b,sc):null;
- if(guarded)handoff287.frames++;
- for(let attempt=0;attempt<(guarded?7:5);attempt++){
-   const w=weight*Math.pow(.5,attempt),p=mixPose(raw,prior.p,w);
+ const limits=guarded?before.map((d,i)=>Math.min(d,(i===0?9:[8,8,6,4,6,4][(i-1)%6])*sc)):null;
+ function probe(w){
+   const p=mixPose(raw,prior.p,w);
    for(const k of ['root','heel7','toeM1','plantM1','farM1'])p[k]=raw[k];
    p.legs=raw.legs.map(x=>({...x,target:[...x.target],hint:[...x.hint]}));
    if(guarded)for(let j=0;j<2;j++){
      const a=pose114.slot(raw,'arms',j),z=pose114.slot(prior.p,'arms',j);
      const oa=sh(raw,j),oz=sh(prior.p,j),o=sh(p,j);
-     // Blend elbow-side glove offsets in the moving shoulder frame.
      const rel=P([a.target[0]-oa[0],a.target[1]-oa[1]],[z.target[0]-oz[0],z.target[1]-oz[1]],w);
      arm(p,j,shift(o,rel[0],rel[1]));
    }
@@ -9756,19 +9774,37 @@ function comboHandoff40(f,prior,weight,b,sc,tally=tallyM40,opponent=null){
    const solved=[0,1].map(j=>limb(f,j,b,sc,true));
    const err=Math.max(...solved.map((x,j)=>D(x.tipWorld,anchors[j].tipWorld)))/sc;
    const knee=Math.max(...solved.map((x,j)=>D(x.midWorld,anchors[j].midWorld)))/sc;
-   if(Number.isFinite(err)&&Number.isFinite(knee)&&err<=.5&&knee<=18){
-     if(guarded){
-       const gaps=handoffGaps287(f,opponent,b,sc),limits=before.map((d,i)=>Math.min(d,(i===0?9:[8,8,6,4,6,4][(i-1)%6])*sc));
-       if(gaps.some((d,i)=>!Number.isFinite(d)||d<limits[i]-.02*sc)){handoff287.clipped++;continue;}
-       handoff287.accepted++;handoff287[f.i?'red':'blue']++;
-       handoff287.maxFootError=Math.max(handoff287.maxFootError,err);
-       handoff287.maxClearanceLoss=Math.max(handoff287.maxClearanceLoss,...gaps.map((d,i)=>Math.max(0,limits[i]-d)/sc));
-     }
-     tally.frames++;if(attempt)tally.reduced++;
-     tally.maxFootError=Math.max(tally.maxFootError,err);return true;
+   if(guarded)handoff288.probes++;
+   if(!Number.isFinite(err)||!Number.isFinite(knee)||err>.5||knee>18){if(guarded)handoff288.rejections++;return null;}
+   let loss=0;
+   if(guarded){
+     const gaps=handoffGaps287(f,opponent,b,sc);
+     if(gaps.some((d,i)=>!Number.isFinite(d)||d<limits[i]-.02*sc)){handoff287.clipped++;handoff288.rejections++;return null;}
+     loss=Math.max(...gaps.map((d,i)=>Math.max(0,limits[i]-d)/sc));
    }
+   return {p,err,loss};
  }
- f.p=raw;tally.rejected++;if(guarded)handoff287.rejected++;return false;
+ let selected=null,w=0;
+ if(guarded){
+   handoff287.frames++;handoff288.frames++;handoff288.requested+=weight;
+   const found=connectedHandoff288(weight,probe);selected=found.best;w=found.weight;
+ }else for(let attempt=0;attempt<5;attempt++){
+   w=weight*Math.pow(.5,attempt);selected=probe(w);if(selected)break;
+ }
+ if(selected){
+   f.p=selected.p;
+   if(guarded){
+     handoff287.accepted++;handoff287[f.i?'red':'blue']++;
+     handoff287.maxFootError=Math.max(handoff287.maxFootError,selected.err);
+     handoff287.maxClearanceLoss=Math.max(handoff287.maxClearanceLoss,selected.loss);
+     handoff288[w===weight?'full':'partial']++;handoff288[f.i?'red':'blue']++;
+     handoff288.applied+=w;handoff288.maxFootError=Math.max(handoff288.maxFootError,selected.err);
+     handoff288.maxClearanceLoss=Math.max(handoff288.maxClearanceLoss,selected.loss);
+   }
+   tally.frames++;if(w<weight)tally.reduced++;
+   tally.maxFootError=Math.max(tally.maxFootError,selected.err);return true;
+ }
+ f.p=raw;tally.rejected++;if(guarded){handoff287.rejected++;handoff288.blocked++;}return false;
 }
 // M42: a failed shot previously entered the generic per-actor pose mixer.
 // It could blend past the shot's contact, especially at 4x, and drag the
@@ -15277,8 +15313,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M287';
- document.title='FIGHT CAMP — Ver.222-M287';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M288';
+ document.title='FIGHT CAMP — Ver.222-M288';
 })();
 </script>
 
