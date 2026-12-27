@@ -9486,13 +9486,22 @@ function recoverPunch282(a,v,q,t,b,sc,target){
  const obstacles=[other.tipWorld,face,...[0,1].map(k=>limb(v,k,b,sc).tipWorld)];
  const radii=[7,8,6,6].map((n,i)=>Math.min(n*sc,D(base,obstacles[i])));
  recovery282.frames++;
- for(const k of [1,.67,.33]){
+ // M283: solve the connected safe return corridor, not three discrete lanes.
+ // Stop at the first unsafe sample, refine its boundary, and soften the limit.
+ const cross=p=>(p[0][0]-o[0])*(p[1][1]-p[0][1])-(p[0][1]-o[1])*(p[1][0]-p[0][0]);
+ const opponentHead=head(v,b,sc),headLimit=Math.min(8*sc,D(base,opponentHead));
+ const safe=k=>{
    const z=shift(target,off[0]*k,off[1]*k),next=solve(z),tip=worldTip(next[1]),mid=worldTip(next[0]);
-   const cross=p=>(p[0][0]-o[0])*(p[1][1]-p[0][1])-(p[0][1]-o[1])*(p[1][0]-p[0][0]);
-   if(![...tip,...mid].every(Number.isFinite)||cross(old)*cross(next)<0||D(tip,base)>4.5*sc||D(mid,baseMid)>4.5*sc||obstacles.some((p,i)=>D(tip,p)<radii[i]-.02*sc))continue;
-   if(D(tip,base)<.01*sc)continue;
+   if(![...tip,...mid].every(Number.isFinite)||cross(old)*cross(next)<0||D(tip,base)>4.5*sc||D(mid,baseMid)>4.5*sc||D(tip,opponentHead)<headLimit-.02*sc||obstacles.some((p,i)=>D(tip,p)<radii[i]-.02*sc))return null;
+   return {z,tip};
+ };
+ let lo=0,hi=1,limited=false;
+ for(let i=1;i<=4;i++){const k=i/4;if(!safe(k)){hi=k;limited=true;break;}lo=k;}
+ if(limited){for(let i=0;i<5;i++){const k=(lo+hi)/2;if(safe(k))lo=k;else hi=k;}lo*=.94;}
+ const chosen=lo>0?safe(lo):null;
+ if(chosen&&D(chosen.tip,base)>=.01*sc){
    recovery282.applied++;recovery282[a.i?'red':'blue']++;recovery282.profiles[style in recovery282.profiles?style:3]++;
-   recovery282.maxOffset=Math.max(recovery282.maxOffset,D(tip,base)/sc);return z;
+   recovery282.maxOffset=Math.max(recovery282.maxOffset,D(chosen.tip,base)/sc);return chosen.z;
  }
  return target;
 }
@@ -15224,8 +15233,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M282';
- document.title='FIGHT CAMP — Ver.222-M282';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M283';
+ document.title='FIGHT CAMP — Ver.222-M283';
 })();
 </script>
 
@@ -15297,7 +15306,14 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 @media(max-height:480px) and (orientation:landscape){#modal #dialog .fight16.tv170>.tvMission253{display:none!important}#modal #dialog .tv170[data-mission253=true] .arena.animated35{height:calc(100dvh - 154px)!important}}
 @media(prefers-reduced-motion:reduce){.tvMissionBar253 i{transition:none}}
 
-.tvFeed .tvAction b{font-size:clamp(14px,3.7vw,19px);color:#f3f6fc;font-weight:850}
+ /* M283: compact consecutive-hit indicator, same row height. */
+ .tvFeed .tvAction .tvMove283{display:flex;align-items:center;gap:5px;min-width:0}
+ .tvMove283 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .tvMove283 .tvChain283{flex:none;font:900 10px/1.2 Arial,sans-serif;color:var(--corner);border:1px solid currentColor;border-radius:3px;padding:2px 4px;letter-spacing:.02em}
+ .tvMove283 .tvChain283[hidden]{display:none}
+ .tvFeed .side1 .tvMove283{flex-direction:row-reverse}
+ @media(max-width:350px){.tvMove283 .tvChain283{font-size:9px;padding:1px 3px}}
+ .tvFeed .tvAction b{font-size:clamp(14px,3.7vw,19px);color:#f3f6fc;font-weight:850}
 .tvFeed .tvAction span{font-size:11px;color:#bfcddb;font-weight:650}
 .tvFeed .tvAction[data-event="hit"] span,.tvFeed .tvAction[data-event="position"] span{color:var(--corner)}
 .tvStats{display:grid;grid-template-columns:1.1fr 1fr 1fr;order:5;gap:0;padding:10px 0;border-block:1px solid #ffffff14}
@@ -15440,8 +15456,25 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
  };
  const element=(tag,cls,parent,body)=>{const e=document.createElement(tag);e.className=cls;if(body!==undefined)e.textContent=String(body);parent.append(e);return e;};
  const write=(el,str)=>{const txt=String(str);if(el.textContent!==txt)el.textContent=txt};
- let hud=null;
- function corner(parent,i,b){
+  let hud=null;
+  // Consecutive standing damage receipts within four game seconds. Own misses,
+  // position changes, a received hit, a new round or stale receipts end the run.
+  function chain283(rows,round,turn){
+    const chains=[{count:0,last:-Infinity},{count:0,last:-Infinity}];
+    const reset=i=>{chains[i]={count:0,last:-Infinity};};
+    for(const v of rows){
+      if(v.r!==round||v.follow)continue;
+      const i=v.w;if(i!==0&&i!==1)continue;
+      if(v.fromRange!==v.toRange||v.fromPos!==v.toPos){reset(0);reset(1);continue;}
+      if(v.hpRaw>0)reset(1-i);
+      if(v.type==='hit'&&v.hpRaw>0&&v.fromRange<3){
+        const old=chains[i];chains[i]={count:(v.t-old.last<=4?old.count:0)+1,last:v.t};
+      }else reset(i);
+    }
+    return chains.map(x=>turn-x.last<=4?x.count:0);
+  }
+  window.ringsideChainM283={sample:chain283};
+  function corner(parent,i,b){
    const side=element('div','tvAthlete side'+i,parent),src=i?identityM169.face(b.o):identityM169.ownFace();
    if(src){const face=element('img','tvFace',side);face.alt='';face.src=src;}
    const info=element('div','tvBio',side);
@@ -15466,9 +15499,11 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const feed=element('div','tvFeed',root);
    const actions=[0,1].map(i=>{
      const row=element('div','tvAction side'+i,feed);
-     const move=element('b','',row),receipt=element('div','tvReceipt253',row),badge=element('em','',receipt),detail=element('span','',receipt);
-     badge.hidden=true;
-     return {row,move,detail,badge,seq:-1};
+      const line=element('div','tvMove283',row),move=element('b','',line),chain=element('span','tvChain283',line);
+      chain.hidden=true;chain.setAttribute('aria-label','連続命中');
+      const receipt=element('div','tvReceipt253',row),badge=element('em','',receipt),detail=element('span','',receipt);
+      badge.hidden=true;
+      return {row,move,detail,badge,chain,seq:-1};
    });
    const mission=element('div','tvMission253',root),missionName=element('b','',mission),missionCount=element('strong','',mission);
    const missionBar=element('i','',element('div','tvMissionBar253',mission));mission.hidden=true;
@@ -15504,8 +15539,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const sec=Math.max(0,Math.ceil(b.time));write(g.clock,Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
    g.dirty=wait||!!(!finish&&!paused&&hit&&now<hit.t&&hit.t-now<900);
    if(g.dirty)return;
-   const events=exchange165.snapshot(b);
-   for(let i=0;i<2;i++){
+    const events=exchange165.snapshot(b),chains=chain283(journal166.history(b),b.r,b.turn);
+    for(let i=0;i<2;i++){
      const side=g.sides[i],hp=Math.ceil(clamp(i?b.oh:b.h)),st=Math.ceil(clamp(i?b.est:b.st));
      if(side.h!==hp){
        const scale='scaleX('+hp/100+')';
@@ -15516,8 +15551,10 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
      }
      if(side.s!==st){side.st.style.transform='scaleX('+st/100+')';side.s=st;}
      write(side.value,'HP '+hp+'  •  ST '+st);
-     const a=g.actions[i],v=events[i];
-     a.row.dataset.old253=String(!e&&v?.r===b.r&&b.turn-v.t>4);
+      const a=g.actions[i],v=events[i],count=chains[i];
+      a.chain.hidden=!!e||count<2;
+      if(!a.chain.hidden){write(a.chain,count+' HIT');a.chain.setAttribute('aria-label',count+'回連続命中');}
+      a.row.dataset.old253=String(!e&&v?.r===b.r&&b.turn-v.t>4);
      if(e){
        a.badge.hidden=true;a.row.dataset.event='final';write(a.move,e.r===0?'引き分け':e.r===(i?-1:1)?'勝利':'敗北');write(a.detail,e.m+'  /  '+b.r+'R');
      }else if(v?.r===b.r&&v.seq!==a.seq){
