@@ -13061,6 +13061,53 @@ function armbarBrace278(a,v,b,sc,t,blocked){
 }
 const tallyM279={frames:0,peak:0};window.ringsideArmbarM279={diagnostics:()=>({...tallyM279})};
 const tallyM280={front:0,back:0,starts:0,settled:0};window.ringsideChokeReleaseM280={diagnostics:()=>({...tallyM280})};
+// M281: close the gap to the neck with a supported torso reach, rather
+// than drawing a disconnected choke. Keep the receiving athlete and the
+// attacker's planted ankles fixed; choose only feasible paired body poses.
+const tallyM281={front:0,back:0,accepted:0,before:0,after:0,maxShift:0,maxTilt:0};
+window.ringsideChokeReachM281={diagnostics:()=>({...tallyM281})};
+function chokeReach281(a,v,b,sc,t,back,top,blocked){
+ const w=gate(t,.16,.37,.52,.653)*(blocked?.65:1);
+ if(view.rm||!(sc>0)||w<.01)return;
+ const d=a.dir,fwd=back?-(top?1:-1):top?1:-1;
+ const n=world(v,b,sc,rot(v.p,R.neck));
+ const goals=[shift(n,(back?(top?11:6)*fwd:-3)*d*sc,(back?10:6)*sc),shift(n,(back?3*fwd:6*fwd)*d*sc,(back?11:4)*sc)];
+ const base=captureActor(a),feet=[0,1].map(j=>limb(a,j,b,sc,true).tipWorld);
+ const footTargets=[0,1].map(j=>world(a,b,sc,a.p.legs[j].target));
+ const floor=view.h*.916;
+ const peer=[head(v,b,sc),world(v,b,sc,rot(v.p,R.neck)),world(v,b,sc,rot(v.p,R.hip))];
+ const clearance=()=>{const h=head(a,b,sc);return peer.map((p,j)=>Math.max(0,[18,13,14][j]-D(h,p)/sc));};
+ const reachError=()=>goals.reduce((sum,g,j)=>{const o=sh(a.p,j),z=loc(a,b,sc,g),l=localBones[0][j];return sum+Math.max(0,D(o,z)-l.l-l.r+8);},0);
+ const baseClear=clearance(),before=reachError();
+ if(!Number.isFinite(before)||before<.5)return;
+ const baseFoot=feet.map(p=>Math.max(0,p[1]-floor));
+ const hip=world(a,b,sc,rot(a.p,R.hip)),head0=head(a,b,sc);
+ const direction=Math.sign(n[0]-hip[0])||d;
+ let best=null,value=before,sum=0,avgMove=0,avgBend=0;
+ const reset=()=>{a.x=base.x;a.y=base.y;a.p=clone(base.p);};
+ const propose=(move,bend)=>{
+   reset();a.x+=direction*sc*move*w;a.p.angle+=direction*d*bend*w;
+   // Same two world-space foot targets, then re-solve the knees.
+   for(let j=0;j<2;j++)leg(a.p,j,loc(a,b,sc,footTargets[j]));
+   const f=[0,1].map(j=>limb(a,j,b,sc,true).tipWorld);
+   const error=reachError(),clear=clearance(),h=head(a,b,sc);
+   const cost=error+move*w*.22+bend*w*5;
+   if(!Number.isFinite(cost)||clear.some((x,j)=>x>baseClear[j]+.05)||h[1]>Math.max(head0[1],floor-10*sc)+.05*sc||f.some((p,j)=>D(p,feet[j])>4*sc||p[1]>floor+baseFoot[j]+.05*sc))return null;
+   return {cost,error};
+ };
+ for(const move of [0,4,8,12])for(const bend of [0,.09,.18,.27]){
+   if(!move&&!bend)continue;const q=propose(move,bend);if(!q)continue;
+   const vote=Math.max(0,before-q.cost)**2;sum+=vote;avgMove+=vote*move;avgBend+=vote*bend;
+ }
+ // Interpolate the successful candidates, then revalidate the continuous
+ // pose. A small fallback scale keeps the adjustment inside the support base.
+ if(sum>1e-6){for(const k of [1,.75,.5,.25]){
+   const q=propose(avgMove/sum*k,avgBend/sum*k);
+   if(q&&q.cost<before-.05&&q.error<before-.05){value=q.error;best=captureActor(a);break;}
+ }}
+ reset();tallyM281[back?'back':'front']++;tallyM281.before+=before;tallyM281.after+=value;
+ if(best){a.x=best.x;a.y=best.y;a.p=best.p;tallyM281.accepted++;tallyM281.maxShift=Math.max(tallyM281.maxShift,Math.abs(a.x-base.x)/sc);tallyM281.maxTilt=Math.max(tallyM281.maxTilt,Math.abs(a.p.angle-base.p.angle));}
+}
 function pairedMat(fs,b,sc,now,tr,live,end){
  if(tr||b.range!==3)return;
  const e=b.cine39,stop=end&&e?.m==='一本'&&!!e.r;
@@ -13208,9 +13255,10 @@ function pairedMat(fs,b,sc,now,tr,live,end){
    const cue=gate(ct,q.contactPhase-.012,q.contactPhase+.018,q.contactPhase+.032,q.contactPhase+.072);
    v.p.dy+=6*cue;v.p.headTurn+=.026*cue;
  }
+ if(back&&top)a.p.turnM1=78*lock;
+ if(hit&&!stop&&!bar)chokeReach281(a,v,b,sc,t,back,top,blocked);
  const n=world(v,b,sc,rot(v.p,R.neck)),an=world(a,b,sc,rot(a.p,R.neck));
  const offset=(xy,x,y)=>shift(xy,x*d*sc,y*sc);
- if(back&&top)a.p.turnM1=78*lock;
  const defend=hit?lock:lock*.62;
 
  if(bar){
@@ -15141,8 +15189,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M280';
- document.title='FIGHT CAMP — Ver.222-M280';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M281';
+ document.title='FIGHT CAMP — Ver.222-M281';
 })();
 </script>
 
