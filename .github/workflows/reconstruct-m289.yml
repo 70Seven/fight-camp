@@ -1,0 +1,36 @@
+name: Reconstruct verified M289
+on:
+  push:
+    branches: [build/m289-elbow-plane]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6970c0e5725b032f1f0494a06fc6b854263a88da
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 01a945aa5c36ddb335d96af7fb45f8cbf7718ca3
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_text()
+          for a,b in json.loads(r'''[["const rel=P([a.target[0]-oa[0],a.target[1]-oa[1]],[z.target[0]-oz[0],z.target[1]-oz[1]],w);\n     arm(p,j,shift(o,rel[0],rel[1]));","// M289: keep both the glove target and the elbow bend plane attached\n     // to the moving shoulder. Absolute elbow hints can flip the arm when\n     // the torso moves through the old hint during a combination.\n     const relative=(k)=>P([a[k][0]-oa[0],a[k][1]-oa[1]],[z[k][0]-oz[0],z[k][1]-oz[1]],w);\n     const rel=relative('target'),hint=relative('hint');\n     p.arms[j]={target:shift(o,rel[0],rel[1]),hint:shift(o,hint[0],hint[1])};"],["if(comboHandoff40(f,{p:m.from},.48*(1-u),b,sc,tallyM41))tallyM23.frames++;","// M289: use the same opponent clearance corridor after overlapping punches.\n   if(comboHandoff40(f,{p:m.from},.48*(1-u),b,sc,tallyM41,fs[1-i]))tallyM23.frames++;"],["logo.textContent='222 M288';","logo.textContent='222 M289';"],["document.title='FIGHT CAMP — Ver.222-M288';","document.title='FIGHT CAMP — Ver.222-M289';"]]'''):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_text(s)
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='f59364a261789400d9715d80b4019a6a43f2d8c5a16d554bd14e6976691271f7'
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(json.loads(r'''"# M289 ELBOW PLANE — 2026-12-27 JST\nPinned M288 main 6970c0e5725b032f1f0494a06fc6b854263a88da, index blob 01a945aa5c36ddb335d96af7fb45f8cbf7718ca3 matched mounted file. Shoulder-relative interpolation for elbow hint as well as glove target, and standing overlap recovery uses opponent clearance corridor. 8969759 bytes, SHA256 f59364a261789400d9715d80b4019a6a43f2d8c5a16d554bd14e6976691271f7, git blob 2d366a2ca9b923aa988aa52845b52734bc3138f2. 86 image payloads unchanged, 168 scripts compile. Chromium touch new kickboxer, memory localStorage, seed44, native 4x AUTO free sparring: M288 390x844 and M289 390x844/320x568 all 24s KO/TKO HP90/0 ST80 hits6/8, saved career unchanged, no errors or result overflow. M289 6 guarded frames all accepted (3 full/3 partial), 33 probes, 12 rejected, zero sampled ankle error, max clearance loss .01972. Red side only; specific overlapping-punch recovery not independently triggered. No comparative visual proof, iPhone, native storage (navigation blocked), old save reload, weigh-in/injury untested. V242 original absent from mounts and title search; no matching archive/transfer branch, bytes/hash unknown, zero parts, no integration.\n\n"''')+c.read_text())
+          PY
+          test "$(git hash-object index.html)" = 2d366a2ca9b923aa988aa52845b52734bc3138f2
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "M289 shoulder-relative elbow plane"
+          git push origin HEAD:refs/heads/verified/m289-elbow-plane
