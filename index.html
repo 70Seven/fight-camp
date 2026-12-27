@@ -9725,24 +9725,50 @@ function anchorHandoff35(f,anchors,b,sc){
 // lower-body trajectory and solve both feet against its actual IK anchors.
 // Reduce the blend if the new hip cannot support those anchors naturally.
 const tallyM40={started:0,frames:0,reduced:0,rejected:0,maxFootError:0};
-function comboHandoff40(f,prior,weight,b,sc,tally=tallyM40){
+// M287: shoulder-relative hand-strike handoff, with a clearance budget.
+// Keep the existing ankle lock and leave the authored impact window alone.
+const handoff287={frames:0,accepted:0,clipped:0,rejected:0,blue:0,red:0,maxFootError:0,maxClearanceLoss:0};
+window.ringsideHandoffM287={diagnostics:()=>({...handoff287})};
+function handoffGaps287(f,v,b,sc){
+ const arms=[0,1].map(j=>limb(f,j,b,sc)),other=[0,1].map(j=>limb(v,j,b,sc));
+ const h=head(f,b,sc),vh=head(v,b,sc),seg=l=>[P(l.midWorld,l.tipWorld,.28),l.tipWorld];
+ return [D(arms[0].tipWorld,arms[1].tipWorld),...arms.flatMap(a=>[D(a.tipWorld,h),D(a.tipWorld,vh),...other.flatMap(o=>[D(a.tipWorld,o.tipWorld),segment255(...seg(a),...seg(o))])])];
+}
+function comboHandoff40(f,prior,weight,b,sc,tally=tallyM40,opponent=null){
  const raw=f.p,anchors=[0,1].map(j=>limb(f,j,b,sc,true));
  if(!(weight>0))return false;
- for(let attempt=0;attempt<5;attempt++){
+ const guarded=!!opponent&&!view.rm&&!view.tr&&!view.end&&b.range<2&&sc>0;
+ const before=guarded?handoffGaps287(f,opponent,b,sc):null;
+ if(guarded)handoff287.frames++;
+ for(let attempt=0;attempt<(guarded?7:5);attempt++){
    const w=weight*Math.pow(.5,attempt),p=mixPose(raw,prior.p,w);
    for(const k of ['root','heel7','toeM1','plantM1','farM1'])p[k]=raw[k];
    p.legs=raw.legs.map(x=>({...x,target:[...x.target],hint:[...x.hint]}));
+   if(guarded)for(let j=0;j<2;j++){
+     const a=pose114.slot(raw,'arms',j),z=pose114.slot(prior.p,'arms',j);
+     const oa=sh(raw,j),oz=sh(prior.p,j),o=sh(p,j);
+     // Blend elbow-side glove offsets in the moving shoulder frame.
+     const rel=P([a.target[0]-oa[0],a.target[1]-oa[1]],[z.target[0]-oz[0],z.target[1]-oz[1]],w);
+     arm(p,j,shift(o,rel[0],rel[1]));
+   }
    f.p=p;
    for(let j=0;j<2;j++)leg(p,j,loc(f,b,sc,anchors[j].tipWorld));
    const solved=[0,1].map(j=>limb(f,j,b,sc,true));
    const err=Math.max(...solved.map((x,j)=>D(x.tipWorld,anchors[j].tipWorld)))/sc;
    const knee=Math.max(...solved.map((x,j)=>D(x.midWorld,anchors[j].midWorld)))/sc;
    if(Number.isFinite(err)&&Number.isFinite(knee)&&err<=.5&&knee<=18){
+     if(guarded){
+       const gaps=handoffGaps287(f,opponent,b,sc),limits=before.map((d,i)=>Math.min(d,(i===0?9:[8,8,6,4,6,4][(i-1)%6])*sc));
+       if(gaps.some((d,i)=>!Number.isFinite(d)||d<limits[i]-.02*sc)){handoff287.clipped++;continue;}
+       handoff287.accepted++;handoff287[f.i?'red':'blue']++;
+       handoff287.maxFootError=Math.max(handoff287.maxFootError,err);
+       handoff287.maxClearanceLoss=Math.max(handoff287.maxClearanceLoss,...gaps.map((d,i)=>Math.max(0,limits[i]-d)/sc));
+     }
      tally.frames++;if(attempt)tally.reduced++;
      tally.maxFootError=Math.max(tally.maxFootError,err);return true;
    }
  }
- f.p=raw;tally.rejected++;return false;
+ f.p=raw;tally.rejected++;if(guarded)handoff287.rejected++;return false;
 }
 // M42: a failed shot previously entered the generic per-actor pose mixer.
 // It could blend past the shot's contact, especially at 4x, and drag the
@@ -10497,11 +10523,11 @@ function standing7(fs,b,sc,now,live,dt,target){
          else if(link.exchangeExit188)comboHandoff40(f,link.pose,.72*(1-u),b,sc,tallyM188);
          else if(link.kickExit187)kickExit187(f,link.pose,.88*(1-u));
          else if(link.kickEntry183)kickGuard183(f,link.pose,.85*(1-u));
-         else if(link.entry182)comboHandoff40(f,link.pose,.72*(1-u),b,sc,tallyM182);
+         else if(link.entry182)comboHandoff40(f,link.pose,.72*(1-u),b,sc,tallyM182,fs[1-i]);
          else if(link.guardFlow)comboHandoff40(f,link.pose,1-u,b,sc,tallyM181);
-         else if(link.lateCombo201)comboHandoff40(f,link.pose,.82*(1-u),b,sc,tallyM201);
+         else if(link.lateCombo201)comboHandoff40(f,link.pose,.82*(1-u),b,sc,tallyM201,fs[1-i]);
          else if(link.slipReply199)comboHandoff40(f,link.pose,.85*(1-u),b,sc,tallyM199);
-         else if(link.upper40&&b.range<2&&!view.tr&&!view.end)comboHandoff40(f,link.pose,1-u,b,sc);
+         else if(link.upper40&&b.range<2&&!view.tr&&!view.end)comboHandoff40(f,link.pose,1-u,b,sc,tallyM40,!other&&q&&!q.leggy?fs[1-i]:null);
          else blendActor(f,link.pose,1-u);
          if(anchors){tallyM35.frames++;anchorHandoff35(f,anchors,b,sc);}
        }else scene.link7[i]=null;
@@ -15251,8 +15277,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M286';
- document.title='FIGHT CAMP — Ver.222-M286';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M287';
+ document.title='FIGHT CAMP — Ver.222-M287';
 })();
 </script>
 
