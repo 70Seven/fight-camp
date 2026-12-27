@@ -8711,7 +8711,7 @@ const genericProfiles295=[
  {angle:.056,dy:17,dx:7,arms:[[13,24],[2,29]],tempo:2.8,pulse:2},
  {angle:.015,dy:6,dx:2,arms:[[20,8],[26,4]],tempo:3.5,pulse:4}
 ];
-const genericStats295={frames:[0,0,0],protected:0,maxWeight:0,maxArmOffset:0};
+const genericStats295={frames:[0,0,0],protected:0,maxWeight:0,maxArmOffset:0,finalGuardFrames:0,maxFinalOffset:0};
 window.genericStanceM295={diagnostics:()=>({...genericStats295,frames:[...genericStats295.frames]})};
 function genericAccent295(f,b,live,dt,tired,hold,time,identity){
  if(f.i!==1||(identity&&!String(b.o?.key||'').startsWith('practice122:')))return null;
@@ -8770,10 +8770,6 @@ function base7(f,b,now,live,dt){
  const n=rot(p,R.neck);
  arm(p,0,shift(n,29+4*pulse+shell*6,4+5*sway+23*tired-31*shell));
  arm(p,1,shift(n,114+7*rolling+35*probe-23*shell,17-16*probe-5*deep+28*tired-29*shell));
- if(generic295)for(let j=0;j<2;j++){
-   const a=pose114.slot(p,'arms',j),v=generic295.arms[j];
-   arm(p,j,shift(a.target,v[0],v[1]));
- }
  if(own191){
    for(let j=0;j<2;j++){const a=p.arms[j],v=own191.arms[j];p.arms[j]={target:shift(a.target,v[0],v[1]),hint:a.hint};tallyM191.maxArmOffset=Math.max(tallyM191.maxArmOffset,Math.hypot(...v));}
    tallyM191.frames++;tallyM191.byTactic[stanceTargets191[b.t]?b.t:3]++;
@@ -8796,6 +8792,16 @@ function base7(f,b,now,live,dt){
        tallyM194.maxOffset=Math.max(tallyM194.maxOffset,Math.hypot(hx,hy));
      }
    }
+ }
+ // M296: apply practice style AFTER the authored identity blend. Otherwise
+ // that blend attenuates the guard and the silhouette becomes misleading.
+ // Use a bounded correction, retaining the existing elbow hint and downstream IK.
+ if(generic295)for(let j=0;j<2;j++){
+   const a=pose114.slot(p,'arms',j),v=generic295.arms[j];
+   const gain=.76,dx=v[0]*gain,dy=v[1]*gain;
+   arm(p,j,shift(a.target,dx,dy));
+   genericStats295.finalGuardFrames++;
+   genericStats295.maxFinalOffset=Math.max(genericStats295.maxFinalOffset,Math.hypot(dx,dy));
  }
 }
 // The receiver braces before a block. A hit moves the head first and the torso
@@ -15406,8 +15412,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M295';
- document.title='FIGHT CAMP — Ver.222-M295';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M296';
+ document.title='FIGHT CAMP — Ver.222-M296';
 })();
 </script>
 
