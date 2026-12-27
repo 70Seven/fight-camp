@@ -14126,31 +14126,46 @@ window.ringsideSweepGuardM213={diagnostics:()=>({...tallyM213})};
 // Rotate around the real neck joint; no change to grip, limbs, roots or rules.
 const tallyM215={samples:0,accepted:0,before:0,after:0,maxTurn:0,blue:0,red:0};
 window.ringsideSweepHeadM215={diagnostics:()=>({...tallyM215})};
+const tallyM275={frames:0,accepted:0,paired:0,before:0,after:0};
+window.ringsideSweepHeadM275={diagnostics:()=>({...tallyM275})};
 function sweepHead215(fs,b,sc,now,tr,live,end,dt){
  if(end||view.rm||view.pair||!(sc>0&&dt>0&&dt<=100)||b.range!==3||!tr||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||tr.toPos!==b.pos||!(tr.d>0)||live.some(m=>realReversalAttack56(m,tr))){scene.head215=null;return;}
  const u=C((now-tr.t)/tr.d),w=gate(u,.13,.32,.72,.95);
  if(w<.005){scene.head215=null;return;}
  let q=scene.head215;if(!q||q.tr!==tr||now<q.at||now-q.at>100)q=scene.head215={tr,at:now,offset:[0,0]};q.at=now;
  const floor=view.h*.916, maxStep=.035*C(dt/16.667,.25,3),base=fs.map(f=>f.p.headTurn||0);
- const chest=f=>{const hip=world(f,b,sc,rot(f.p,R.hip)),neck=world(f,b,sc,rot(f.p,R.neck));return [neck,P(neck,hip,.35),P(neck,hip,.70)];};
+ // M275: evaluate both neck rotations together against the same raw frame.
+ // Chest clearance is continuous along the upper torso, not three isolated points.
+ const chest=f=>{const hip=world(f,b,sc,rot(f.p,R.hip)),neck=world(f,b,sc,rot(f.p,R.neck));return [neck,P(neck,hip,.70)];};
  const ch=fs.map(chest),raw=fs.map(f=>head(f,b,sc));
- const score=(p,i,other)=>{let z=Math.max(0,(p[1]-floor)/sc+9)**2*2;for(let j=0;j<3;j++)z+=Math.max(0,[18,21,18][j]-D(p,ch[1-i][j])/sc)**2;z+=Math.max(0,22-D(p,other)/sc)**2;return z;};
- // Both heads use the other athlete's final position for the second solve.
- for(const i of [b.pos===1?1:0,b.pos===1?0:1]){
-   const f=fs[i],other=head(fs[1-i],b,sc),prior=q.offset[i],start=score(raw[i],i,other);
-   if(!Number.isFinite(start))continue;
-   let best=0,cost=start,rank=start;
-   for(const target of [-.24,-.16,-.08,0,.08,.16,.24,prior]){
-     const v=C(C(target*w,prior-maxStep,prior+maxStep),-.24*w,.24*w);
-     f.p.headTurn=base[i]+v;const p=head(f,b,sc),next=score(p,i,other);
-     // Do not introduce additional floor penetration or excessive rotation.
-     if(!Number.isFinite(next)||p[1]>Math.max(floor-9*sc,raw[i][1])+.05*sc||next>start+1e-7)continue;
-     const r=next+.18*(v-prior)**2+.05*v*v;
-     if(r<rank-1e-7){rank=r;cost=next;best=v;}
+ const segment=(p,a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],d=x*x+y*y,t=d>1e-9?C(((p[0]-a[0])*x+(p[1]-a[1])*y)/d):0;return D(p,[a[0]+x*t,a[1]+y*t])/sc;};
+ const body=(p,i)=>2*Math.max(0,(p[1]-floor)/sc+9)**2+Math.max(0,21-segment(p,...ch[1-i]))**2;
+ const heads=(p,r)=>Math.max(0,22-D(p,r)/sc)**2;
+ const baseline=raw.map(body),pair0=heads(...raw),prior=q.offset.slice();
+ const candidates=fs.map((f,i)=>{
+   const rows=[{v:0,p:raw[i],cost:baseline[i]}];
+   for(const target of [-.24,-.16,-.08,.08,.16,.24,prior[i]]){
+     const v=C(C(target*w,prior[i]-maxStep,prior[i]+maxStep),-.24*w,.24*w);
+     if(rows.some(r=>Math.abs(r.v-v)<1e-6))continue;
+     f.p.headTurn=base[i]+v;const p=head(f,b,sc),cost=body(p,i);
+     if(Number.isFinite(cost)&&cost<=baseline[i]+1e-7&&p[1]<=Math.max(floor-9*sc,raw[i][1])+.05*sc)rows.push({v,p,cost});
    }
-   f.p.headTurn=base[i]+best;q.offset[i]=best;tallyM215.samples++;tallyM215.before+=start;tallyM215.after+=cost;
-   if(Math.abs(best)>.001){tallyM215.accepted++;tallyM215[i?'red':'blue']++;tallyM215.maxTurn=Math.max(tallyM215.maxTurn,Math.abs(best));}
+   f.p.headTurn=base[i];return rows;
+ });
+ const start=baseline[0]+baseline[1]+2*pair0;
+ let best=[candidates[0][0],candidates[1][0]],cost=start,rank=start+.18*(prior[0]**2+prior[1]**2);
+ for(const a of candidates[0])for(const c of candidates[1]){
+   const pair=heads(a.p,c.p),next=a.cost+c.cost+2*pair;
+   if(!Number.isFinite(next)||pair>pair0+1e-7||next>start+1e-7)continue;
+   const r=next+.18*((a.v-prior[0])**2+(c.v-prior[1])**2)+.05*(a.v*a.v+c.v*c.v);
+   if(r<rank-1e-7){best=[a,c];cost=next;rank=r;}
  }
+ for(let i=0;i<2;i++){const v=best[i].v;fs[i].p.headTurn=base[i]+v;q.offset[i]=v;tallyM215.samples++;
+   if(Math.abs(v)>.001){tallyM215.accepted++;tallyM215[i?'red':'blue']++;tallyM215.maxTurn=Math.max(tallyM215.maxTurn,Math.abs(v));}}
+ tallyM215.before+=start;tallyM215.after+=cost;
+ tallyM275.frames++;tallyM275.before+=start;tallyM275.after+=cost;
+ if(best.some(r=>Math.abs(r.v)>.001))tallyM275.accepted++;
+ if(best.every(r=>Math.abs(r.v)>.001))tallyM275.paired++;
 }
 // M274: coordinated receiving guard during a sweep. Evaluate the whole
 // forearm segments, preserving support wrists and the authored grip.
@@ -15006,8 +15021,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M274';
- document.title='FIGHT CAMP — Ver.222-M274';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M275';
+ document.title='FIGHT CAMP — Ver.222-M275';
 })();
 </script>
 
