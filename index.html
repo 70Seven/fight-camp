@@ -13006,6 +13006,36 @@ function finishPhaseM4(ct,contact){
  const grip=Math.max(contact,.185);
  return ct<=grip?.19*ct/grip:.19+(.424-.19)*(ct-grip)/(.424-grip);
 }
+// M277: live choke defense choreography. During the contested hold the
+// receiver first braces on the attacking forearm, then brings the free glove
+// up to the same forearm before yielding back to the authored release.
+// Do not reuse this beat for a tap, a failed lock, or the armbar.
+const tallyM277={frames:0,accepted:0,brace:0,regrip:0,rejectSep:0,rejectMove:0,before:0,after:0,byKind:{back:0,choke:0}};
+window.ringsideChokeM277={diagnostics:()=>({...tallyM277,byKind:{...tallyM277.byKind}})};
+function chokeDefense277(a,v,b,sc,t,kind,blocked){
+ const brace=gate(t,.24,.39,.56,.66),regrip=gate(t,.37,.51,.59,.66);
+ if(view.rm||!(sc>0)||brace<.01)return;
+ const src=limb(a,0,b,sc),other=limb(a,1,b,sc),floor=view.h*.916;
+ // Distinct grip surfaces prevent both receiving gloves stacking at one point.
+ const targets=[shift(P(src.midWorld,src.tipWorld,.62),-v.dir*2*sc,4*sc),shift(P(other.midWorld,other.tipWorld,.45),v.dir*2*sc,5*sc)];
+ const raw=[0,1].map(j=>limb(v,j,b,sc)),old=v.p.arms.slice(),weights=[brace,regrip];
+ const score=ls=>ls.reduce((n,l,j)=>n+weights[j]*D(l.tipWorld,targets[j])/sc,0);
+ const start=score(raw),separation=D(raw[0].tipWorld,raw[1].tipWorld)/sc;
+ if(!Number.isFinite(start+separation))return;
+ let best=old,value=start;
+ for(const k of [1,.65,.35,.15]){
+  v.p.arms=old.slice();
+  for(let j=0;j<2;j++){
+   const d=D(raw[j].tipWorld,targets[j])/sc;
+   if(d>.1)reach(v,j,P(raw[j].tipWorld,targets[j],Math.min(1,(blocked?12:9)*weights[j]*k/d)),b,sc,1);
+  }
+  const ls=[0,1].map(j=>limb(v,j,b,sc)),n=score(ls),sep=D(ls[0].tipWorld,ls[1].tipWorld)/sc;
+  if(!Number.isFinite(n+sep)||sep<Math.min(7,separation)-.05){tallyM277.rejectSep++;continue;}if(ls.some((l,j)=>l.tipWorld[1]>Math.max(floor,raw[j].tipWorld[1])+.05*sc||D(l.midWorld,raw[j].midWorld)>16*sc*weights[j]+2*sc)){tallyM277.rejectMove++;continue;}
+  if(n<value-.05){value=n;best=v.p.arms.slice();}
+ }
+ v.p.arms=best;tallyM277.frames++;tallyM277.byKind[kind]++;tallyM277.before+=start;tallyM277.after+=value;
+ if(best!==old){tallyM277.accepted++;if(brace>.5)tallyM277.brace++;if(regrip>.5)tallyM277.regrip++;}
+}
 function pairedMat(fs,b,sc,now,tr,live,end){
  if(tr||b.range!==3)return;
  const e=b.cine39,stop=end&&e?.m==='一本'&&!!e.r;
@@ -13157,6 +13187,7 @@ function pairedMat(fs,b,sc,now,tr,live,end){
     const glove=limb(a,0,b,sc);
     reach(v,0,offset(P(glove.midWorld,glove.tipWorld,.78),-1,3),b,sc,lock);
     reach(v,1,back?top?offset(glove.tipWorld,1,4):offset(glove.midWorld,-3,6):offset(an,3,8),b,sc,lock*(back||blocked?1:.76));
+    if(hit&&!stop)chokeDefense277(a,v,b,sc,t,kind,blocked);
  }
  if(!hit){
    if(bar){
@@ -15064,8 +15095,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M276';
- document.title='FIGHT CAMP — Ver.222-M276';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M277';
+ document.title='FIGHT CAMP — Ver.222-M277';
 })();
 </script>
 
