@@ -1,0 +1,39 @@
+name: Reconstruct verified M286
+on:
+  push:
+    branches: [build/m286-combo-total]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5ac4833d780c242ee47cd5798e9a70ede7f95991
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = e7cf0532fabca359ab05804bbfe69b0892d972f2
+          python3 - <<'PY'
+          import pathlib,json,re,hashlib
+          p=pathlib.Path('index.html')
+          original=p.read_text()
+          s=original
+          edits=json.loads(r'''[["logo.textContent='222 M285';","logo.textContent='222 M286';"],["document.title='FIGHT CAMP — Ver.222-M285';","document.title='FIGHT CAMP — Ver.222-M286';"],[".tvMove283 .tvChain283[hidden]{display:none}",".tvMove283 .tvChain283[hidden]{display:none}\n .tvFeed .tvAction .tvComboTotal286{font-variant-numeric:tabular-nums;font-weight:850;color:var(--corner);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n .tvFeed .tvAction .tvComboTotal286[hidden],.tvFeed .tvAction .tvReceipt253[data-combo286=true]>.tvSingle286{display:none}\n .tvFeed .tvAction .tvReceipt253[data-combo286=true] em{background:color-mix(in srgb,var(--corner) 20%,transparent)}"],["const receipt=element('div','tvReceipt253',row),badge=element('em','',receipt),detail=element('span','',receipt);\n      badge.hidden=true;\n      return {row,move,detail,badge,chain,seq:-1};","const receipt=element('div','tvReceipt253',row),badge=element('em','',receipt),detail=element('span','tvSingle286',receipt),total=element('span','tvComboTotal286',receipt);\n      badge.hidden=true;total.hidden=true;\n      return {row,move,detail,badge,chain,receipt,total,seq:-1};"],["const chains=[{count:0,last:-Infinity,names:[],damage:0},{count:0,last:-Infinity,names:[],damage:0}];\n    const reset=i=>{chains[i]={count:0,last:-Infinity,names:[],damage:0};};","const empty=()=>({count:0,last:-Infinity,names:[],sequence:[],damage:0});\n    const chains=[empty(),empty()];\n    const reset=i=>{chains[i]=empty();};"],["names:[...new Set([...(keep?old.names:[]),v.name])].slice(0,8),damage:","names:[...new Set([...(keep?old.names:[]),v.name])].slice(0,8),sequence:[...(keep?old.sequence:[]),v.name].slice(-4),damage:"],["names:x.names.slice(),last:x.last}:{count:0,varied:false,damage:0,names:[],last:-1}","names:x.names.slice(),sequence:x.sequence.slice(),last:x.last}:{count:0,varied:false,damage:0,names:[],sequence:[],last:-1}"],["{count,varied,damage,names,last}=chains[i];","{count,varied,damage,sequence,last}=chains[i];"],["const label=count+'回連続命中 / 合計ダメージ '+damage+' / '+names.join('・');","const label=count+'回連続命中 / 合計ダメージ '+damage+' / '+(count>sequence.length?'… → ':'')+sequence.join(' → ');"],["}else{delete a.chain.dataset.beat;a.chain.title='';}","}else{delete a.chain.dataset.beat;a.chain.title='';a.chain.removeAttribute('aria-label');}\n      a.total.hidden=a.chain.hidden;\n      a.receipt.dataset.combo286=String(!a.chain.hidden);\n      if(!a.chain.hidden){write(a.total,'合計 −'+damage+' HP');a.total.title=a.chain.title;}else{write(a.total,'');a.total.title='';}"],["write(a.move,v.name);write(a.detail,v.detail);","write(a.move,v.name);write(a.detail,v.detail);a.move.title=v.name+' / '+v.detail;"]]''')
+          for a,b in edits:
+              assert s.count(a)==1, a
+              s=s.replace(a,b)
+          assert re.findall(r'data:image/[^\s"\']+',original)==re.findall(r'data:image/[^\s"\']+',s)
+          p.write_text(s)
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='9f816f461f093765584d7a678fa4b00c2e386ccca3b9a2928e73fa42f94bdcc9'
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text("# M286 COMBO TOTAL — 2026-12-27 JST\nPinned main 5ac4833d780c242ee47cd5798e9a70ede7f95991, index e7cf0532fabca359ab05804bbfe69b0892d972f2 matches local. M286 exposes cumulative actual HP damage in the existing compact action receipt during a chain, preserves single-hit detail in the move title and exchange journal, records last four ordered technique names including repetitions for accessibility. No intended pose/combat/save changes; 86 images unchanged, 168 inline scripts compile. Candidate 8965997 bytes SHA256 9f816f461f093765584d7a678fa4b00c2e386ccca3b9a2928e73fa42f94bdcc9 git blob 87f824e1de0802c4160174ed4a0c65b3180b4e59. Chromium touch memory localStorage, new registration and free sparring seed44, native clock at 4x AUTO: M285 and M286 390x844 both 26s KO/TKO win HP88/0 ST70 hits7/9, career and memory save unchanged, no page errors or result overflow. M286 320x568 targeted real jab/straight (test-only AUTO disabled and RNG .1 for legal attacks at turns 0/2): actual 5.5+13.5 HP, screenshot shows 2 COMBO and visible total 19 HP. Continue native 4x AUTO: 24s KO/TKO win HP84/0 ST62 hits7/10, unchanged career/save, no page errors or result overflow. No motion improvement claim; native persistence, old save reload, iPhone, weigh-in, injury, other styles and opponent combo behavior unverified. V242 not present in mounts/title search, archive/transfer refs returned no commits; original bytes/SHA unknown, zero parts, not integrated.\n\n"+c.read_text())
+          PY
+          test "$(git hash-object index.html)" = 87f824e1de0802c4160174ed4a0c65b3180b4e59
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "M286 expose actual combo damage and ordered chain"
+          git push origin HEAD:refs/heads/verified/m286-combo-total
