@@ -14167,6 +14167,48 @@ function sweepHead215(fs,b,sc,now,tr,live,end,dt){
  if(best.some(r=>Math.abs(r.v)>.001))tallyM275.accepted++;
  if(best.every(r=>Math.abs(r.v)>.001))tallyM275.paired++;
 }
+ // M276: treat the clean sweep as one continuous two-body motion, after the
+ // existing independent clearance passes. Limit abrupt joint travel without
+ // altering the authored roll, physical contacts, or the simulation clock.
+ const tallyM276={frames:0,attempts:0,accepted:0,contactRejected:0,clearanceRejected:0,rawTravel:0,shownTravel:0,peakRaw:0,peakShown:0,maxAnchor:0};
+ window.ringsideSweepFlowM276={diagnostics:()=>({...tallyM276})};
+ function sweepFlow276(fs,b,sc,now,tr,live,end,dt){
+  if(end||view.rm||view.pair||!tr||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||b.range!==3||b.pos!==tr.toPos||!(tr.d>0&&sc>0&&dt>0&&dt<=100)||live.some(m=>realReversalAttack56(m,tr))||!scene.last||!fs.every(f=>scene.last[f.i]?.dir===f.dir))return;
+  const phase=C((now-tr.t)/tr.d),weight=gate(phase,.06,.19,.76,.98);
+  if(weight<.01)return;
+  const raw=fs.map(captureActor),base=bridgeSample58(fs,b,sc),prev=bridgeSample58(scene.last,b,sc),floor=view.h*.916;
+  const travel=z=>Math.max(...z.rows.flatMap((r,i)=>r.points.map((p,j)=>D(p,prev.rows[i].points[j])/sc)));
+  const distance=travel(base);if(!Number.isFinite(distance+base.clearance))return;
+  const rate=C(dt/16.667,.35,3)*Math.sqrt(b.speed34||1),limit=5.5*rate;
+  tallyM276.frames++;tallyM276.rawTravel+=distance;tallyM276.peakRaw=Math.max(tallyM276.peakRaw,distance);
+  let best=null,value=distance,anchor=0;
+  const restore=()=>{for(const f of fs){const a=raw[f.i];f.x=a.x;f.y=a.y;f.p=clone(a.p);}};
+  if(distance>limit){
+   const cap=Math.min(.48,1-limit/distance)*weight;
+   for(const factor of [1,.65,.35]){
+    restore();for(const f of fs)blendActor(f,scene.last[f.i],cap*factor);
+    // Preserve planted extremities and follow the opposing shoulder if an
+    // authored grip already exists. Free limbs retain the blended trajectory.
+    for(const f of fs){const i=f.i,r=base.rows[i];for(let j=0;j<2;j++){
+     if(r.feet[j][1]>=floor-5*sc)leg(f.p,j,loc(f,b,sc,r.feet[j]));
+     if(r.hands[j][1]>=floor-5*sc)reach(f,j,r.hands[j],b,sc,1);
+     else if(base.contacts[2*i+j]<9){const k=D(r.hands[j],base.rows[1-i].shoulders[0])<=D(r.hands[j],base.rows[1-i].shoulders[1])?0:1;
+      const old=base.rows[1-i].shoulders[k],target=contact56(fs[1-i],R.sh[k],sc,b);reach(f,j,shift(r.hands[j],target[0]-old[0],target[1]-old[1]),b,sc,1);}
+    }}
+    const z=bridgeSample58(fs,b,sc),n=travel(z);tallyM276.attempts++;
+    if(!Number.isFinite(n+z.clearance)||z.clearance>base.clearance+1e-6||z.rows.some((r,i)=>r.points.some((p,j)=>p[1]>Math.max(floor,base.rows[i].points[j][1])+.05*sc))){tallyM276.clearanceRejected++;continue;}
+    let maxAnchor=0,free=0;
+    for(let i=0;i<2;i++)for(const key of ['feet','hands'])for(let j=0;j<2;j++){
+     const p=base.rows[i][key][j],delta=D(p,z.rows[i][key][j])/sc;
+     if(p[1]>=floor-5*sc)maxAnchor=Math.max(maxAnchor,delta);else free=Math.max(free,delta);
+    }
+    if(maxAnchor>1.5||free>7||z.contacts.some((x,j)=>base.contacts[j]<9&&x>base.contacts[j]+1.5)){tallyM276.contactRejected++;continue;}
+    if(n<value-.05){value=n;best=fs.map(captureActor);anchor=maxAnchor;}
+   }
+   restore();if(best){for(const f of fs){const a=best[f.i];f.x=a.x;f.y=a.y;f.p=a.p;}tallyM276.accepted++;tallyM276.maxAnchor=Math.max(tallyM276.maxAnchor,anchor);}
+  }
+  tallyM276.shownTravel+=value;tallyM276.peakShown=Math.max(tallyM276.peakShown,value);
+ }
 // M274: coordinated receiving guard during a sweep. Evaluate the whole
 // forearm segments, preserving support wrists and the authored grip.
 const tallyM274={samples:0,accepted:0,paired:0,exactBefore:0,exactAfter:0,anchorMax:0};
@@ -14802,6 +14844,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    cheekClear179(fs,b,sc,dt);
    guardContact180(fs,b,sc,dt);
    for(const {q,t} of view.struck)sampleStrikeM5(fs[q.i],q,t,b,sc);
+   sweepFlow276(fs,b,sc,now,tr,live,end,dt);
    scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;
    stats.frames++;
  }
@@ -15021,8 +15064,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M275';
- document.title='FIGHT CAMP — Ver.222-M275';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M276';
+ document.title='FIGHT CAMP — Ver.222-M276';
 })();
 </script>
 
