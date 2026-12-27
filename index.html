@@ -9742,10 +9742,22 @@ window.ringsideHandoffM287={diagnostics:()=>({...handoff287})};
 // M293: distal forearm-to-head clearance during standing handoffs.
 const headClear293={probes:0,rejected:0,near:0,maxLoss:0};
 window.ringsideHeadM293={diagnostics:()=>({...headClear293})};
-function handoffGaps287(f,v,b,sc){
- const arms=[0,1].map(j=>limb(f,j,b,sc)),other=[0,1].map(j=>limb(v,j,b,sc));
- const h=head(f,b,sc),vh=head(v,b,sc),seg=l=>[P(l.midWorld,l.tipWorld,.28),l.tipWorld];
- return [D(arms[0].tipWorld,arms[1].tipWorld),...arms.flatMap(a=>[D(a.tipWorld,h),D(a.tipWorld,vh),...other.flatMap(o=>[D(a.tipWorld,o.tipWorld),segment255(...seg(a),...seg(o))])]),...arms.flatMap(a=>[segment255(...seg(a),h,h),segment255(...seg(a),vh,vh)]),...other.map(a=>segment255(...seg(a),h,h))];
+// M294: cache the fixed opponent rig only for one synchronous handoff.
+// The next actor or next frame takes a fresh snapshot; no cross-frame cache.
+const handoffPerf294={snapshots:0,metrics:0,avoidedIK:0};
+window.ringsidePerfM294={diagnostics:()=>({...handoffPerf294})};
+function headSegment294([a,b],p){
+ return Math.min(D(a,p),D(b,p),pointSegment294(p,a,b));
+}
+function handoffOpponent294(v,b,sc){
+ handoffPerf294.snapshots++;
+ return {arms:[0,1].map(j=>limb(v,j,b,sc)),head:head(v,b,sc)};
+}
+function handoffGaps287(f,b,sc,fixed){
+ handoffPerf294.metrics++;
+ const arms=[0,1].map(j=>limb(f,j,b,sc)),other=fixed.arms;
+ const h=head(f,b,sc),vh=fixed.head,seg=l=>[P(l.midWorld,l.tipWorld,.28),l.tipWorld];
+ return [D(arms[0].tipWorld,arms[1].tipWorld),...arms.flatMap(a=>[D(a.tipWorld,h),D(a.tipWorld,vh),...other.flatMap(o=>[D(a.tipWorld,o.tipWorld),segment255(...seg(a),...seg(o))])]),...arms.flatMap(a=>[headSegment294(seg(a),h),headSegment294(seg(a),vh)]),...other.map(a=>headSegment294(seg(a),h))];
 }
 // M288: traverse a connected, sampled handoff corridor rather than jumping
 // between powers of two. The source pose is the live, already solved stance.
@@ -9786,7 +9798,8 @@ function comboHandoff40(f,prior,weight,b,sc,tally=tallyM40,opponent=null){
  const raw=f.p,anchors=[0,1].map(j=>limb(f,j,b,sc,true));
  if(!(weight>0))return false;
  const guarded=!!opponent&&!view.rm&&!view.tr&&!view.end&&b.range<2&&sc>0;
- const before=guarded?handoffGaps287(f,opponent,b,sc):null;
+ const fixed=guarded?handoffOpponent294(opponent,b,sc):null;
+ const before=guarded?handoffGaps287(f,b,sc,fixed):null;
  const limits=guarded?before.map((d,i)=>Math.min(d,(i>=13?8:i===0?9:[8,8,6,4,6,4][(i-1)%6])*sc)):null;
  if(guarded&&before.slice(13).some(d=>d<8*sc))headClear293.near++;
  function probe(w){
@@ -9815,7 +9828,8 @@ function comboHandoff40(f,prior,weight,b,sc,tally=tallyM40,opponent=null){
    if(!Number.isFinite(err)||!Number.isFinite(knee)||err>.5||knee>18){if(guarded)handoff288.rejections++;return null;}
    let loss=0;
    if(guarded){
-     const gaps=handoffGaps287(f,opponent,b,sc);
+     const gaps=handoffGaps287(f,b,sc,fixed);
+     handoffPerf294.avoidedIK+=2;
      headClear293.probes++;
      const blocked=(d,i)=>!Number.isFinite(d)||d<limits[i]-.02*sc;
      if(gaps.slice(13).some((d,i)=>blocked(d,i+13)))headClear293.rejected++;
@@ -10385,13 +10399,16 @@ function freeGloves252(fs,b,sc,now,live,dt){
 // A candidate is accepted only if it improves at least one arm pair without
 // sacrificing any other arm pair or the M254 glove clearance. No body/feet edits.
 const forearm255Stats={frames:0,near:0,adjusted:0,before:0,after:0,maxShift:0,rejected:0};
+function pointSegment294(p,u,v){
+ const dx=v[0]-u[0],dy=v[1]-u[1],den=dx*dx+dy*dy;
+ const t=den?C(((p[0]-u[0])*dx+(p[1]-u[1])*dy)/den):0;
+ return D(p,[u[0]+t*dx,u[1]+t*dy]);
+}
 function segment255(a,b,c,d){
  const cross=(u,v,w)=>(v[0]-u[0])*(w[1]-u[1])-(v[1]-u[1])*(w[0]-u[0]);
- const point=(p,u,v)=>{const dx=v[0]-u[0],dy=v[1]-u[1],den=dx*dx+dy*dy;
-   const t=den?C(((p[0]-u[0])*dx+(p[1]-u[1])*dy)/den):0;return D(p,[u[0]+t*dx,u[1]+t*dy]);};
  const x=cross(a,b,c),y=cross(a,b,d),z=cross(c,d,a),w=cross(c,d,b);
  if(x*y<0&&z*w<0)return 0;
- return Math.min(point(a,c,d),point(b,c,d),point(c,a,b),point(d,a,b));
+ return Math.min(pointSegment294(a,c,d),pointSegment294(b,c,d),pointSegment294(c,a,b),pointSegment294(d,a,b));
 }
 function forearm255(fs,b,sc,now,live,dt){
  if(view.rm||view.tr||view.end||scene.reframe7||!scene.inStand7||b.range>=2||!(dt>0&&dt<=100)||
@@ -15354,8 +15371,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M293';
- document.title='FIGHT CAMP — Ver.222-M293';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M294';
+ document.title='FIGHT CAMP — Ver.222-M294';
 })();
 </script>
 
