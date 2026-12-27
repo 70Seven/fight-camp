@@ -8707,11 +8707,11 @@ function rivalAccent193(b,identity,dt,near,hold,tired,busy,time,stride){
 // Give each style a distinct neutral silhouette, with the existing IK and
 // collision passes still authoritative. Never add offsets to an active exchange.
 const genericProfiles295=[
- {angle:-.032,dy:-5,dx:-4,arms:[[-5,-18],[12,-21]],tempo:4.6,pulse:3},
- {angle:.056,dy:17,dx:7,arms:[[13,24],[2,29]],tempo:2.8,pulse:2},
- {angle:.015,dy:6,dx:2,arms:[[20,8],[26,4]],tempo:3.5,pulse:4}
+ {angle:-.032,dy:-5,dx:-4,arms:[[-5,-18],[12,-21]],elbows:[[12,-12],[-14,-10]],tempo:4.6,pulse:3},
+ {angle:.056,dy:17,dx:7,arms:[[13,24],[2,29]],elbows:[[-12,18],[16,20]],tempo:2.8,pulse:2},
+ {angle:.015,dy:6,dx:2,arms:[[20,8],[26,4]],elbows:[[-17,3],[19,5]],tempo:3.5,pulse:4}
 ];
-const genericStats295={frames:[0,0,0],protected:0,maxWeight:0,maxArmOffset:0,finalGuardFrames:0,maxFinalOffset:0};
+const genericStats295={frames:[0,0,0],protected:0,maxWeight:0,maxArmOffset:0,finalGuardFrames:0,maxFinalOffset:0,elbowSamples:0,maxElbowOffset:0};
 window.genericStanceM295={diagnostics:()=>({...genericStats295,frames:[...genericStats295.frames]})};
 function genericAccent295(f,b,live,dt,tired,hold,time,identity){
  if(f.i!==1||(identity&&!String(b.o?.key||'').startsWith('practice122:')))return null;
@@ -8722,15 +8722,18 @@ function genericAccent295(f,b,live,dt,tired,hold,time,identity){
  const retained=(scene.current7||[]).some(q=>q?.act&&view.now<q.act.t+q.act.d);
  const busy=!!(view.rm||view.tr||view.end||b.range>=2||hold>.12||retained||live.some(Boolean));
  if(busy){state.weight=0;genericStats295.protected++;return null;}
- const goal=(1-.55*tired)*(1-hold)**2*(1-.65*C(f.walk7.stride));
+ // M297: taper the neutral silhouette before the protected guard threshold.
+ // Apply attenuation directly, not through a lagged state, so it cannot spill
+ // into a guard. The action/retained-exchange gate above remains absolute.
+ const guardFade=1-S(hold/.12),goal=(1-.55*tired)*(1-.65*C(f.walk7.stride));
  state.weight=L(state.weight,goal,1-Math.exp(-Math.max(0,Math.min(100,dt))/180));
- const w=state.weight;
+ const w=state.weight*guardFade;
  if(w<.01)return null;
  const pulse=Math.sin(time*profile.tempo+style*.8)*profile.pulse;
  const arms=profile.arms.map(([x,y],j)=>[(x+(j?pulse:0))*w,(y+pulse*(j?.5:1))*w]);
  genericStats295.frames[style]++;genericStats295.maxWeight=Math.max(genericStats295.maxWeight,w);
  for(const a of arms)genericStats295.maxArmOffset=Math.max(genericStats295.maxArmOffset,Math.hypot(...a));
- return {angle:profile.angle*w,dy:(profile.dy+pulse*.7)*w,dx:profile.dx*w,arms};
+ return {angle:profile.angle*w,dy:(profile.dy+pulse*.7)*w,dx:profile.dx*w,arms,elbows:profile.elbows.map(v=>v.map(n=>n*w))};
 }
 function base7(f,b,now,live,dt){
  const i=f.i,p=f.p=neutral(i,now),m=f.walk7,near=b.range===2,
@@ -8799,7 +8802,12 @@ function base7(f,b,now,live,dt){
  if(generic295)for(let j=0;j<2;j++){
    const a=pose114.slot(p,'arms',j),v=generic295.arms[j];
    const gain=.76,dx=v[0]*gain,dy=v[1]*gain;
-   arm(p,j,shift(a.target,dx,dy));
+   // M297: give the upper arm its own style-specific bend plane, rather
+   // than moving only the glove. Retain the existing IK and contact passes.
+   const e=generic295.elbows[j],ex=e[0]*.65,ey=e[1]*.65;
+   p.arms[j]={target:shift(a.target,dx,dy),hint:shift(a.hint,ex,ey)};
+   genericStats295.elbowSamples++;
+   genericStats295.maxElbowOffset=Math.max(genericStats295.maxElbowOffset,Math.hypot(ex,ey));
    genericStats295.finalGuardFrames++;
    genericStats295.maxFinalOffset=Math.max(genericStats295.maxFinalOffset,Math.hypot(dx,dy));
  }
@@ -15412,8 +15420,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M296';
- document.title='FIGHT CAMP — Ver.222-M296';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M297';
+ document.title='FIGHT CAMP — Ver.222-M297';
 })();
 </script>
 
