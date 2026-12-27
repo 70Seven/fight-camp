@@ -1,0 +1,47 @@
+name: M276 exact tested reconstruction
+on:
+  push:
+    branches: ['build/m276-sweep-flow']
+    paths: ['.github/workflows/m276-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 423cf157b950d86957536bd75a2ade8ab30b2222
+          fetch-depth: 0
+      - name: Reconstruct exact candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = e670cc6f2daee732d8c7129e3e2d2fbac53461f7
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re,json
+          p=Path('index.html'); raw=p.read_bytes(); s=raw.decode()
+          assert hashlib.sha256(raw).hexdigest()=='c919229d39f2bbfddd73495c9ac8048a61fe8f8a82e8ce29f6c06325fac77d90'
+          a='// M274: coordinated receiving guard during a sweep.'
+          code=json.loads("\" // M276: treat the clean sweep as one continuous two-body motion, after the\\n // existing independent clearance passes. Limit abrupt joint travel without\\n // altering the authored roll, physical contacts, or the simulation clock.\\n const tallyM276={frames:0,attempts:0,accepted:0,contactRejected:0,clearanceRejected:0,rawTravel:0,shownTravel:0,peakRaw:0,peakShown:0,maxAnchor:0};\\n window.ringsideSweepFlowM276={diagnostics:()=>({...tallyM276})};\\n function sweepFlow276(fs,b,sc,now,tr,live,end,dt){\\n  if(end||view.rm||view.pair||!tr||tr.kind51||tr.from!==3||tr.to!==3||tr.fromPos*tr.toPos!==-1||b.range!==3||b.pos!==tr.toPos||!(tr.d>0&&sc>0&&dt>0&&dt<=100)||live.some(m=>realReversalAttack56(m,tr))||!scene.last||!fs.every(f=>scene.last[f.i]?.dir===f.dir))return;\\n  const phase=C((now-tr.t)/tr.d),weight=gate(phase,.06,.19,.76,.98);\\n  if(weight<.01)return;\\n  const raw=fs.map(captureActor),base=bridgeSample58(fs,b,sc),prev=bridgeSample58(scene.last,b,sc),floor=view.h*.916;\\n  const travel=z=>Math.max(...z.rows.flatMap((r,i)=>r.points.map((p,j)=>D(p,prev.rows[i].points[j])/sc)));\\n  const distance=travel(base);if(!Number.isFinite(distance+base.clearance))return;\\n  const rate=C(dt/16.667,.35,3)*Math.sqrt(b.speed34||1),limit=5.5*rate;\\n  tallyM276.frames++;tallyM276.rawTravel+=distance;tallyM276.peakRaw=Math.max(tallyM276.peakRaw,distance);\\n  let best=null,value=distance,anchor=0;\\n  const restore=()=>{for(const f of fs){const a=raw[f.i];f.x=a.x;f.y=a.y;f.p=clone(a.p);}};\\n  if(distance>limit){\\n   const cap=Math.min(.48,1-limit/distance)*weight;\\n   for(const factor of [1,.65,.35]){\\n    restore();for(const f of fs)blendActor(f,scene.last[f.i],cap*factor);\\n    // Preserve planted extremities and follow the opposing shoulder if an\\n    // authored grip already exists. Free limbs retain the blended trajectory.\\n    for(const f of fs){const i=f.i,r=base.rows[i];for(let j=0;j<2;j++){\\n     if(r.feet[j][1]>=floor-5*sc)leg(f.p,j,loc(f,b,sc,r.feet[j]));\\n     if(r.hands[j][1]>=floor-5*sc)reach(f,j,r.hands[j],b,sc,1);\\n     else if(base.contacts[2*i+j]<9){const k=D(r.hands[j],base.rows[1-i].shoulders[0])<=D(r.hands[j],base.rows[1-i].shoulders[1])?0:1;\\n      const old=base.rows[1-i].shoulders[k],target=contact56(fs[1-i],R.sh[k],sc,b);reach(f,j,shift(r.hands[j],target[0]-old[0],target[1]-old[1]),b,sc,1);}\\n    }}\\n    const z=bridgeSample58(fs,b,sc),n=travel(z);tallyM276.attempts++;\\n    if(!Number.isFinite(n+z.clearance)||z.clearance>base.clearance+1e-6||z.rows.some((r,i)=>r.points.some((p,j)=>p[1]>Math.max(floor,base.rows[i].points[j][1])+.05*sc))){tallyM276.clearanceRejected++;continue;}\\n    let maxAnchor=0,free=0;\\n    for(let i=0;i<2;i++)for(const key of ['feet','hands'])for(let j=0;j<2;j++){\\n     const p=base.rows[i][key][j],delta=D(p,z.rows[i][key][j])/sc;\\n     if(p[1]>=floor-5*sc)maxAnchor=Math.max(maxAnchor,delta);else free=Math.max(free,delta);\\n    }\\n    if(maxAnchor>1.5||free>7||z.contacts.some((x,j)=>base.contacts[j]<9&&x>base.contacts[j]+1.5)){tallyM276.contactRejected++;continue;}\\n    if(n<value-.05){value=n;best=fs.map(captureActor);anchor=maxAnchor;}\\n   }\\n   restore();if(best){for(const f of fs){const a=best[f.i];f.x=a.x;f.y=a.y;f.p=a.p;}tallyM276.accepted++;tallyM276.maxAnchor=Math.max(tallyM276.maxAnchor,anchor);}\\n  }\\n  tallyM276.shownTravel+=value;tallyM276.peakShown=Math.max(tallyM276.peakShown,value);\\n }\\n\"")
+          assert s.count(a)==1
+          s=s.replace(a,code+a)
+          a='   scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;'
+          assert s.count(a)==1
+          s=s.replace(a,'   sweepFlow276(fs,b,sc,now,tr,live,end,dt);\n'+a)
+          s=s.replace("logo.textContent='222 M275'","logo.textContent='222 M276'").replace("document.title='FIGHT CAMP — Ver.222-M275'","document.title='FIGHT CAMP — Ver.222-M276'")
+          data=s.encode()
+          assert len(data)==8949413
+          assert hashlib.sha256(data).hexdigest()=='e016f526f6c8d1e0a0461fc9af26d927eff93f65119f375d9cee7d4a358e6f5f'
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(raw)==images(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes(json.loads("\"# M276 SWEEP FLOW — 2026-12-27 JST\\nPinned M275 main 423cf157b950d86957536bd75a2ade8ab30b2222, index blob e670cc6f2daee732d8c7129e3e2d2fbac53461f7 verified against mounted source. Candidate 8949413 bytes SHA256 e016f526f6c8d1e0a0461fc9af26d927eff93f65119f375d9cee7d4a358e6f5f Git blob 6fd74235b18e807cafc452d560f298230900fee4. Whole-pair sweep temporal pose blend after prior corrections, rejects worse core clearance or floor penetration, protects planted extremities and existing shoulder contacts. No intentional rule or save changes. 168 scripts compile. Chromium mobile/touch, memory localStorage, real escape drill, ground16 and native 4x AUTO: M275 390x844 and M276 390x844 and 320x568 finished 26s submission victory HP92/0 ST51 hits7/7 mission1/1. Saved string unchanged, runtime career same before setup/after result for baseline and 320; first 390 comparison was taken during sparring, not a valid career comparison. No page errors and no result overflow. M276 390: 7 frames, 3 accepted, travel 275.28 to 250.40; 320: 15 frames, 8 accepted, travel 345.94 to 291.30. Same-frame maximum joint travel sums; not a synchronized visual comparison. V242 missing, bytes/SHA unknown, zero parts, no archive/integration. Pinned helper root path found with expected Git blob; not executed. Opponent sweep, actual iPhone, native persistent storage, official weigh-in/injury unverified.\\n\\n\"").encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 6fd74235b18e807cafc452d560f298230900fee4
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M276 SWEEP FLOW: coupled full-body continuity'
+          git push origin HEAD:refs/heads/verified/m276-sweep-flow
