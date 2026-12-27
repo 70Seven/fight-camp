@@ -9692,7 +9692,8 @@ function recoveryBridge23(fs,b,sc,now,dt,prev,current,beats){
  if(b.range<2){
    if(scene.link7?.[i]){scene.recovery23=null;tallyM41.overlap++;return;}
    if(now===m.at)tallyM41.started++;
-   if(comboHandoff40(f,{p:m.from},.48*(1-u),b,sc,tallyM41))tallyM23.frames++;
+   // M289: use the same opponent clearance corridor after overlapping punches.
+   if(comboHandoff40(f,{p:m.from},.48*(1-u),b,sc,tallyM41,fs[1-i]))tallyM23.frames++;
    return;
  }
  const p=mixPose(raw,m.from,.48*(1-u));
@@ -9766,8 +9767,12 @@ function comboHandoff40(f,prior,weight,b,sc,tally=tallyM40,opponent=null){
    if(guarded)for(let j=0;j<2;j++){
      const a=pose114.slot(raw,'arms',j),z=pose114.slot(prior.p,'arms',j);
      const oa=sh(raw,j),oz=sh(prior.p,j),o=sh(p,j);
-     const rel=P([a.target[0]-oa[0],a.target[1]-oa[1]],[z.target[0]-oz[0],z.target[1]-oz[1]],w);
-     arm(p,j,shift(o,rel[0],rel[1]));
+     // M289: keep both the glove target and the elbow bend plane attached
+     // to the moving shoulder. Absolute elbow hints can flip the arm when
+     // the torso moves through the old hint during a combination.
+     const relative=(k)=>P([a[k][0]-oa[0],a[k][1]-oa[1]],[z[k][0]-oz[0],z[k][1]-oz[1]],w);
+     const rel=relative('target'),hint=relative('hint');
+     p.arms[j]={target:shift(o,rel[0],rel[1]),hint:shift(o,hint[0],hint[1])};
    }
    f.p=p;
    for(let j=0;j<2;j++)leg(p,j,loc(f,b,sc,anchors[j].tipWorld));
@@ -15313,8 +15318,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M288';
- document.title='FIGHT CAMP — Ver.222-M288';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M289';
+ document.title='FIGHT CAMP — Ver.222-M289';
 })();
 </script>
 
