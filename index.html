@@ -13060,6 +13060,7 @@ function armbarBrace278(a,v,b,sc,t,blocked){
  if(best!==old){tallyM278.accepted++;tallyM278.maxShift=Math.max(tallyM278.maxShift,travel);}
 }
 const tallyM279={frames:0,peak:0};window.ringsideArmbarM279={diagnostics:()=>({...tallyM279})};
+const tallyM280={front:0,back:0,starts:0,settled:0};window.ringsideChokeReleaseM280={diagnostics:()=>({...tallyM280})};
 function pairedMat(fs,b,sc,now,tr,live,end){
  if(tr||b.range!==3)return;
  const e=b.cine39,stop=end&&e?.m==='一本'&&!!e.r;
@@ -13173,12 +13174,16 @@ function pairedMat(fs,b,sc,now,tr,live,end){
  // M129: the release owns one complete pair pose. Do not unwind the
  // extension back through the entry pose while also blending to mount.
  // Start with the last actually painted pair, including both grip solves.
- if(bar&&!stop&&settled&&(hit||t>=.58)&&q.lastPhase!==undefined&&scene.last){
+ // M280: successful non-finishing chokes also release from the last painted
+ // pair, not from a fresh lock pose. Use the existing bounded handoff solver.
+ const chokeRelease280=!bar&&hit&&!stop&&!view.rm;
+ if((bar||chokeRelease280)&&!stop&&settled&&(hit||t>=.58)&&q.lastPhase!==undefined&&scene.last){
    if(!q.release129){q.release129={pose:scene.last.map(captureActor),from:Math.min(t,hit?.90:.806),load:gate(q.lastPhase,0,.46,hit?.653:.443,hit?.99:.836)};tallyM129.starts++;}
    const r=q.release129,u=step(t,Math.max(hit?.653:.58,r.from),hit?.93:.836);
    for(const f of fs){const start=r.pose[f.i];f.x=start.x;f.y=start.y;f.p=clone(start.p);blendActor(f,settled[f.i],u);}
    view.pair={w:i,kind,load:r.load*(1-u),layer:r.load*(1-u)>.42,pulse:0,hit,stop,t,release129:true};
-   tallyM129.frames++;if(u>=1)tallyM129.settled++;q.lastPhase=t;return;
+   if(chokeRelease280){scene.release31.paired155=true;tallyM280[back?'back':'front']++;if(!q.count280){q.count280=true;tallyM280.starts++;}if(u>=1)tallyM280.settled++;}
+   else{tallyM129.frames++;if(u>=1)tallyM129.settled++;}q.lastPhase=t;return;
  }
  for(const f of fs){
     const leader=f===a;
@@ -15136,8 +15141,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M279';
- document.title='FIGHT CAMP — Ver.222-M279';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M280';
+ document.title='FIGHT CAMP — Ver.222-M280';
 })();
 </script>
 
