@@ -1,0 +1,36 @@
+name: Reconstruct verified M293
+on:
+  push:
+    branches: [build/m293-head-clearance]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4f8da18dfa0c4bdb4dfc756ffb6969b10727f279
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 4edd16ab3c05581bab904dfcef036b0a1b7f81c1
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_text()
+          for a,b in json.loads(r'''[["const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M292';\n document.title='FIGHT CAMP — Ver.222-M292';","const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M293';\n document.title='FIGHT CAMP — Ver.222-M293';"],["function handoffGaps287(f,v,b,sc){","// M293: distal forearm-to-head clearance during standing handoffs.\nconst headClear293={probes:0,rejected:0,near:0,maxLoss:0};\nwindow.ringsideHeadM293={diagnostics:()=>({...headClear293})};\nfunction handoffGaps287(f,v,b,sc){"],["return [D(arms[0].tipWorld,arms[1].tipWorld),...arms.flatMap(a=>[D(a.tipWorld,h),D(a.tipWorld,vh),...other.flatMap(o=>[D(a.tipWorld,o.tipWorld),segment255(...seg(a),...seg(o))])])];","return [D(arms[0].tipWorld,arms[1].tipWorld),...arms.flatMap(a=>[D(a.tipWorld,h),D(a.tipWorld,vh),...other.flatMap(o=>[D(a.tipWorld,o.tipWorld),segment255(...seg(a),...seg(o))])]),...arms.flatMap(a=>[segment255(...seg(a),h,h),segment255(...seg(a),vh,vh)]),...other.map(a=>segment255(...seg(a),h,h))];"],["const limits=guarded?before.map((d,i)=>Math.min(d,(i===0?9:[8,8,6,4,6,4][(i-1)%6])*sc)):null;","const limits=guarded?before.map((d,i)=>Math.min(d,(i>=13?8:i===0?9:[8,8,6,4,6,4][(i-1)%6])*sc)):null;\n if(guarded&&before.slice(13).some(d=>d<8*sc))headClear293.near++;"],["if(gaps.some((d,i)=>!Number.isFinite(d)||d<limits[i]-.02*sc)){handoff287.clipped++;handoff288.rejections++;return null;}","headClear293.probes++;\n     const blocked=(d,i)=>!Number.isFinite(d)||d<limits[i]-.02*sc;\n     if(gaps.slice(13).some((d,i)=>blocked(d,i+13)))headClear293.rejected++;\n     if(gaps.some(blocked)){handoff287.clipped++;handoff288.rejections++;return null;}\n     headClear293.maxLoss=Math.max(headClear293.maxLoss,...gaps.slice(13).map((d,i)=>Math.max(0,limits[i+13]-d)/sc));"]]'''):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_text(s)
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='5be95c60ca50472e5d049bbdccfb5a4311ec1b81a21b7fd4c6605256333632ac'
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(json.loads(r'''"# M293 HEAD CLEARANCE — 2026-12-28 JST\nPinned M292 main 4f8da18dfa0c4bdb4dfc756ffb6969b10727f279 and index blob 4edd16ab3c05581bab904dfcef036b0a1b7f81c1 match mounted base. Add six distal forearm/head clearance checks in existing guarded standing handoff corridor; use current solved pose as lower bound when already near. Preserve hit timing, foot IK, rules and save code. 8973815 bytes SHA256 5be95c60ca50472e5d049bbdccfb5a4311ec1b81a21b7fd4c6605256333632ac Git blob cd1d046e25e5e19347571a46319e9bdba3f7cb7b. Embedded image payloads unchanged, 168 scripts compile. Chromium touch set_content with memory storage, new registration, easy striker free sparring, seed44 and native 4x AUTO: M292 390x844 and M293 390x844/320x568 all 24s KO/TKO victory HP90/0 ST80 hits6/8, zero page errors and result overflow. New head-clearance checks 650/616 probes, 97/93 rejected by new constraints (may overlap existing rejection), max accepted budget loss <.02; both corners exercised. Actual visual improvement not established. Native navigation ERR_BLOCKED_BY_ADMINISTRATOR; persistence, old save reload, iPhone, official weigh-in and injuries untested. V242 not in mount/title search, archive/transfer branch search empty; bytes/hash unknown, zero parts, not integrated.\n\n"''')+c.read_text())
+          PY
+          test "$(git hash-object index.html)" = cd1d046e25e5e19347571a46319e9bdba3f7cb7b
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "M293 head clearance verified"
+          git push origin HEAD:refs/heads/verified/m293-head-clearance
