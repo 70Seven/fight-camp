@@ -1,0 +1,36 @@
+name: Reconstruct verified M295
+on:
+  push:
+    branches: [build/m295-style-guard]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 33810dcb651f9be41fcdd98757adf5f03a5d3a9d
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 9a9ef8fd8baa95f5e822c020396848e682da7109
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_text()
+          for a,b in json.loads(r'''[["function base7(f,b,now,live,dt){","// M295: generic sparring opponents reuse named rivals' stance profiles.\n// Give each style a distinct neutral silhouette, with the existing IK and\n// collision passes still authoritative. Never add offsets to an active exchange.\nconst genericProfiles295=[\n {angle:-.032,dy:-5,dx:-4,arms:[[-5,-18],[12,-21]],tempo:4.6,pulse:3},\n {angle:.056,dy:17,dx:7,arms:[[13,24],[2,29]],tempo:2.8,pulse:2},\n {angle:.015,dy:6,dx:2,arms:[[20,8],[26,4]],tempo:3.5,pulse:4}\n];\nconst genericStats295={frames:[0,0,0],protected:0,maxWeight:0,maxArmOffset:0};\nwindow.genericStanceM295={diagnostics:()=>({...genericStats295,frames:[...genericStats295.frames]})};\nfunction genericAccent295(f,b,live,dt,tired,hold,time,identity){\n if(f.i!==1||(identity&&!String(b.o?.key||'').startsWith('practice122:')))return null;\n const style=b.o?.style,profile=genericProfiles295[style];\n if(!profile)return null;\n const state=scene.generic295??={bout:null,weight:0};\n if(state.bout!==b){state.bout=b;state.weight=0;}\n const retained=(scene.current7||[]).some(q=>q?.act&&view.now<q.act.t+q.act.d);\n const busy=!!(view.rm||view.tr||view.end||b.range>=2||hold>.12||retained||live.some(Boolean));\n if(busy){state.weight=0;genericStats295.protected++;return null;}\n const goal=(1-.55*tired)*(1-hold)**2*(1-.65*C(f.walk7.stride));\n state.weight=L(state.weight,goal,1-Math.exp(-Math.max(0,Math.min(100,dt))/180));\n const w=state.weight;\n if(w<.01)return null;\n const pulse=Math.sin(time*profile.tempo+style*.8)*profile.pulse;\n const arms=profile.arms.map(([x,y],j)=>[(x+(j?pulse:0))*w,(y+pulse*(j?.5:1))*w]);\n genericStats295.frames[style]++;genericStats295.maxWeight=Math.max(genericStats295.maxWeight,w);\n for(const a of arms)genericStats295.maxArmOffset=Math.max(genericStats295.maxArmOffset,Math.hypot(...a));\n return {angle:profile.angle*w,dy:(profile.dy+pulse*.7)*w,dx:profile.dx*w,arms};\n}\nfunction base7(f,b,now,live,dt){"],["const rival193=identity&&!view.rm?rivalAccent193","const rival193=identity&&!view.rm&&!String(b.o?.key||'').startsWith('practice122:')?rivalAccent193"],[" // A lifted foot cannot carry the torso. Lean toward the planted foot"," const generic295=genericAccent295(f,b,live,dt,tired,hold,time,identity);\n if(generic295){p.angle+=generic295.angle;p.headTurn-=generic295.angle*.68;p.dy+=generic295.dy;p.dx+=generic295.dx;}\n // A lifted foot cannot carry the torso. Lean toward the planted foot"],[" if(own191){\n   for(let j=0;j<2;j++){const a=p.arms[j],v=own191.arms[j];"," if(generic295)for(let j=0;j<2;j++){\n   const a=pose114.slot(p,'arms',j),v=generic295.arms[j];\n   arm(p,j,shift(a.target,v[0],v[1]));\n }\n if(own191){\n   for(let j=0;j<2;j++){const a=p.arms[j],v=own191.arms[j];"],["logo.textContent='222 M294'","logo.textContent='222 M295'"],["document.title='FIGHT CAMP — Ver.222-M294'","document.title='FIGHT CAMP — Ver.222-M295'"]]'''):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_text(s)
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='dc7e654f1bbb0804660957d8b0751f0f3eab69b0b481cc5747179a1cc9b61fe1'
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(json.loads(r'''"# M295 STYLE GUARD — 2026-12-28 JST\nPinned main 33810dcb651f9be41fcdd98757adf5f03a5d3a9d and index 9a9ef8fd8baa95f5e822c020396848e682da7109 match mounted M294. Differentiate neutral sparring stance for striker, wrestler and grappler; replace extra named-rival idle accent for practice partners, retain authored base stance, existing foot IK and collision passes. Fade in during neutral distance, disable during active or retained exchange, close range, finish and reduced motion. Named league profiles unchanged. 8976691 bytes SHA256 dc7e654f1bbb0804660957d8b0751f0f3eab69b0b481cc5747179a1cc9b61fe1 Git blob 4ec8d2c4fd5b066b632a7e34104d4c9afcb9ced6. 86 image payloads unchanged, 168 scripts compile. Chromium mobile touch, memory localStorage, registration, seed44 actual 4x AUTO: M294 and M295 striker 390x844 24s KO/TKO HP90 ST80 hits6/8; M295 wrestler 390x844 21s KO/TKO HP100 ST53 hits7/10; grappler 320x568 12s KO/TKO HP100 ST68 hits5/5. All career/save strings unchanged, zero runtime errors and result overflow. New idle accent 132/89/85 frames, protected 418/220/295 frames. First candidate missed practice id; corrected and retested. Still images inspected, no full video comparison, iPhone, native storage, old save reload, weigh-in/injury, official matches or ground transitions independently tested. V242 original missing in mount and library title search; no matching archive/transfer branch; bytes/hash unknown, zero parts, not integrated.\n\n"''')+c.read_text())
+          PY
+          test "$(git hash-object index.html)" = 4ec8d2c4fd5b066b632a7e34104d4c9afcb9ced6
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "M295 style guard verified"
+          git push origin HEAD:refs/heads/verified/m295-style-guard
