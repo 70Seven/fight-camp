@@ -1,0 +1,36 @@
+name: Reconstruct verified M294
+on:
+  push:
+    branches: [build/m294-handoff-performance]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 873ad23048cd463c52b927e60df5040c7c1db24f
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = cd1d046e25e5e19347571a46319e9bdba3f7cb7b
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_text()
+          for a,b in json.loads(r'''[["const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M293';\n document.title='FIGHT CAMP — Ver.222-M293';","const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M294';\n document.title='FIGHT CAMP — Ver.222-M294';"],["function handoffGaps287(f,v,b,sc){\n const arms=[0,1].map(j=>limb(f,j,b,sc)),other=[0,1].map(j=>limb(v,j,b,sc));\n const h=head(f,b,sc),vh=head(v,b,sc),seg=l=>[P(l.midWorld,l.tipWorld,.28),l.tipWorld];","// M294: cache the fixed opponent rig only for one synchronous handoff.\n// The next actor or next frame takes a fresh snapshot; no cross-frame cache.\nconst handoffPerf294={snapshots:0,metrics:0,avoidedIK:0};\nwindow.ringsidePerfM294={diagnostics:()=>({...handoffPerf294})};\nfunction handoffOpponent294(v,b,sc){\n handoffPerf294.snapshots++;\n return {arms:[0,1].map(j=>limb(v,j,b,sc)),head:head(v,b,sc)};\n}\nfunction handoffGaps287(f,b,sc,fixed){\n handoffPerf294.metrics++;\n const arms=[0,1].map(j=>limb(f,j,b,sc)),other=fixed.arms;\n const h=head(f,b,sc),vh=fixed.head,seg=l=>[P(l.midWorld,l.tipWorld,.28),l.tipWorld];"],["const before=guarded?handoffGaps287(f,opponent,b,sc):null;","const fixed=guarded?handoffOpponent294(opponent,b,sc):null;\n const before=guarded?handoffGaps287(f,b,sc,fixed):null;"],["const gaps=handoffGaps287(f,opponent,b,sc);","const gaps=handoffGaps287(f,b,sc,fixed);\n     handoffPerf294.avoidedIK+=2;"],["function segment255(a,b,c,d){\n const cross","function pointSegment294(p,u,v){\n const dx=v[0]-u[0],dy=v[1]-u[1],den=dx*dx+dy*dy;\n const t=den?C(((p[0]-u[0])*dx+(p[1]-u[1])*dy)/den):0;\n return D(p,[u[0]+t*dx,u[1]+t*dy]);\n}\nfunction segment255(a,b,c,d){\n const cross"],[" const point=(p,u,v)=>{const dx=v[0]-u[0],dy=v[1]-u[1],den=dx*dx+dy*dy;\n   const t=den?C(((p[0]-u[0])*dx+(p[1]-u[1])*dy)/den):0;return D(p,[u[0]+t*dx,u[1]+t*dy]);};\n const x=cross(a,b,c),y=cross(a,b,d),z=cross(c,d,a),w=cross(c,d,b);\n if(x*y<0&&z*w<0)return 0;\n return Math.min(point(a,c,d),point(b,c,d),point(c,a,b),point(d,a,b));"," const x=cross(a,b,c),y=cross(a,b,d),z=cross(c,d,a),w=cross(c,d,b);\n if(x*y<0&&z*w<0)return 0;\n return Math.min(pointSegment294(a,c,d),pointSegment294(b,c,d),pointSegment294(c,a,b),pointSegment294(d,a,b));"],["...arms.flatMap(a=>[segment255(...seg(a),h,h),segment255(...seg(a),vh,vh)]),...other.map(a=>segment255(...seg(a),h,h))","...arms.flatMap(a=>[headSegment294(seg(a),h),headSegment294(seg(a),vh)]),...other.map(a=>headSegment294(seg(a),h))"],["function handoffOpponent294(v,b,sc){","function headSegment294([a,b],p){\n return Math.min(D(a,p),D(b,p),pointSegment294(p,a,b));\n}\nfunction handoffOpponent294(v,b,sc){"]]'''):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_text(s)
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='9f833ce24a6692dad420ec21d1903ec5fcfd071d05e663de46b2efdcbc261c7f'
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(json.loads(r'''"# M294 HANDOFF PERFORMANCE — 2026-12-28 JST\nPinned main 873ad23048cd463c52b927e60df5040c7c1db24f and index cd1d046e25e5e19347571a46319e9bdba3f7cb7b match mounted M293. Cache fixed opponent geometry within each synchronous handoff only; reuse point-segment distance for head checks, preserving endpoint minima and existing collision budget. No deliberate rules, save or motion timing changes. 8974458 bytes SHA256 9f833ce24a6692dad420ec21d1903ec5fcfd071d05e663de46b2efdcbc261c7f Git blob 9a9ef8fd8baa95f5e822c020396848e682da7109. 86 image payloads identical, 168 scripts compile. 100000 head-distance fixtures: zero differences. Chromium mobile touch, memory localStorage, new registration, seed44, native 4x AUTO easy striker free sparring: M293 390x844 and M294 390x844/320x568 all 24s KO/TKO win HP90/0 ST80 hits6/8, exact career/save equality, no page errors or result overflow. 1272/1148 avoided opponent arm solves respectively, all 268 sampled handoffs accepted, max sampled foot error zero, clearance budget loss <.02. Actual FPS, comparative video, old save reload, native persistence, iPhone, weigh-in/injury, other styles untested. V242 original absent from mounted files/title search; archive/transfer branch search empty, bytes/hash unknown, zero parts, not integrated.\n\n"''')+c.read_text())
+          PY
+          test "$(git hash-object index.html)" = 9a9ef8fd8baa95f5e822c020396848e682da7109
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "M294 handoff performance verified"
+          git push origin HEAD:refs/heads/verified/m294-handoff-performance
