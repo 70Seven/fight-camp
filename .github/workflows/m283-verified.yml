@@ -1,0 +1,41 @@
+name: M283 verified reconstruction
+on:
+  push:
+    branches: ['build/m283-hit-chain']
+    paths: ['.github/workflows/m283-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 513799f5c71a206edcaaa5cef6455ec2172ea876
+          fetch-depth: 0
+      - name: Reconstruct tested HTML
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = d6e6fd4617883ced1f664757510a31fd3b09e330
+          python3 - <<'PY'
+          import base64,zlib,json,re,hashlib
+          from pathlib import Path
+          p=Path('index.html'); raw=p.read_bytes(); s=raw.decode()
+          for a,b in json.loads(zlib.decompress(base64.b64decode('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'))):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          data=s.encode()
+          assert len(data)==8962262
+          assert hashlib.sha256(data).hexdigest()=='af5b8fd0d076884310402f3b9ca4691e63a7459213bff87d347f7e2925bb417e'
+          imgs=lambda x:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',x)
+          assert len(imgs(data))==86 and imgs(raw)==imgs(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M283 HIT CHAIN — 2026-12-27 JST\nPinned M282 main 513799f5c71a206edcaaa5cef6455ec2172ea876 and matched index blob d6e6fd4617883ced1f664757510a31fd3b09e330. Candidate 8962262 bytes SHA256 af5b8fd0d076884310402f3b9ca4691e63a7459213bff87d347f7e2925bb417e, Git blob 538c3b824df52acb636af2a5fb0a0050e3219f24. Replace discrete post-punch return choices with sampled connected corridor, refined boundary and opponent-head clearance. Add compact consecutive standing hit display derived from real action journal; no simulation changes. 86 images identical, 168 scripts compiled. Chromium mobile/touch memory localStorage, actual new career and free sparring at 4x AUTO, seed44: M282 and M283 390x844 both finished 26s KO/TKO victory, HP93/0 ST70 hits7/9, career/save unchanged, zero errors and live overflow. Both sampled 5/5 recovery frames. Chain logic tested on synthetic receipts (two hits, interruption, expiry, miss); live chain not triggered in that fixture. 320x568 initial battle loaded, full run timed out on first attempt. Native storage, iPhone, other styles, opponent-side return, injury/weigh-in, full collision and video comparison unverified. V242 missing from mount and title search, archive/transfer branch searches empty, original bytes/hash unknown, zero parts; not integrated.\n\n".encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 538c3b824df52acb636af2a5fb0a0050e3219f24
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M283 HIT CHAIN: continuous return corridor and actual hit streaks'
+          git push origin HEAD:refs/heads/verified/m283-hit-chain
