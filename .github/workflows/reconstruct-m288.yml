@@ -1,0 +1,41 @@
+name: Reconstruct verified M288
+on:
+  push:
+    branches: [build/m288-connected-handoff]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f0a79201b99ab88f030c23c1add2987714ec513f
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 069cf97f98095ef6b8f9c0656c66494c9823185d
+          python3 - <<'PY'
+          import pathlib,json,re,hashlib
+          p=pathlib.Path('index.html')
+          original=p.read_text()
+          a=original.index('function comboHandoff40(')
+          b=original.index('// M42: a failed shot',a)
+          new=json.loads(r'''"// M288: traverse a connected, sampled handoff corridor rather than jumping\n// between powers of two. The source pose is the live, already solved stance.\n// If a candidate violates the foot/knee/arm budget, stop at that boundary;\n// never skip across it to accept a disconnected pose.\nconst handoff288={frames:0,full:0,partial:0,blocked:0,probes:0,rejections:0,requested:0,applied:0,maxFootError:0,maxClearanceLoss:0,blue:0,red:0};\nwindow.ringsideHandoffM288={diagnostics:()=>({...handoff288})};\nfunction connectedHandoff288(weight,probe){\n let lo=0,hi=weight,best=null;\n for(let j=1;j<=4;j++){\n   const w=weight*j/4,q=probe(w);\n   if(!q){hi=w;break;}\n   lo=w;best=q;\n }\n if(lo<weight)for(let j=0;j<5;j++){\n   const w=(lo+hi)/2,q=probe(w);\n   if(q){lo=w;best=q;}else hi=w;\n }\n return {weight:lo,best};\n}\nfunction comboHandoff40(f,prior,weight,b,sc,tally=tallyM40,opponent=null){\n const raw=f.p,anchors=[0,1].map(j=>limb(f,j,b,sc,true));\n if(!(weight>0))return false;\n const guarded=!!opponent&&!view.rm&&!view.tr&&!view.end&&b.range<2&&sc>0;\n const before=guarded?handoffGaps287(f,opponent,b,sc):null;\n const limits=guarded?before.map((d,i)=>Math.min(d,(i===0?9:[8,8,6,4,6,4][(i-1)%6])*sc)):null;\n function probe(w){\n   const p=mixPose(raw,prior.p,w);\n   for(const k of ['root','heel7','toeM1','plantM1','farM1'])p[k]=raw[k];\n   p.legs=raw.legs.map(x=>({...x,target:[...x.target],hint:[...x.hint]}));\n   if(guarded)for(let j=0;j<2;j++){\n     const a=pose114.slot(raw,'arms',j),z=pose114.slot(prior.p,'arms',j);\n     const oa=sh(raw,j),oz=sh(prior.p,j),o=sh(p,j);\n     const rel=P([a.target[0]-oa[0],a.target[1]-oa[1]],[z.target[0]-oz[0],z.target[1]-oz[1]],w);\n     arm(p,j,shift(o,rel[0],rel[1]));\n   }\n   f.p=p;\n   for(let j=0;j<2;j++)leg(p,j,loc(f,b,sc,anchors[j].tipWorld));\n   const solved=[0,1].map(j=>limb(f,j,b,sc,true));\n   const err=Math.max(...solved.map((x,j)=>D(x.tipWorld,anchors[j].tipWorld)))/sc;\n   const knee=Math.max(...solved.map((x,j)=>D(x.midWorld,anchors[j].midWorld)))/sc;\n   if(guarded)handoff288.probes++;\n   if(!Number.isFinite(err)||!Number.isFinite(knee)||err>.5||knee>18){if(guarded)handoff288.rejections++;return null;}\n   let loss=0;\n   if(guarded){\n     const gaps=handoffGaps287(f,opponent,b,sc);\n     if(gaps.some((d,i)=>!Number.isFinite(d)||d<limits[i]-.02*sc)){handoff287.clipped++;handoff288.rejections++;return null;}\n     loss=Math.max(...gaps.map((d,i)=>Math.max(0,limits[i]-d)/sc));\n   }\n   return {p,err,loss};\n }\n let selected=null,w=0;\n if(guarded){\n   handoff287.frames++;handoff288.frames++;handoff288.requested+=weight;\n   const found=connectedHandoff288(weight,probe);selected=found.best;w=found.weight;\n }else for(let attempt=0;attempt<5;attempt++){\n   w=weight*Math.pow(.5,attempt);selected=probe(w);if(selected)break;\n }\n if(selected){\n   f.p=selected.p;\n   if(guarded){\n     handoff287.accepted++;handoff287[f.i?'red':'blue']++;\n     handoff287.maxFootError=Math.max(handoff287.maxFootError,selected.err);\n     handoff287.maxClearanceLoss=Math.max(handoff287.maxClearanceLoss,selected.loss);\n     handoff288[w===weight?'full':'partial']++;handoff288[f.i?'red':'blue']++;\n     handoff288.applied+=w;handoff288.maxFootError=Math.max(handoff288.maxFootError,selected.err);\n     handoff288.maxClearanceLoss=Math.max(handoff288.maxClearanceLoss,selected.loss);\n   }\n   tally.frames++;if(w<weight)tally.reduced++;\n   tally.maxFootError=Math.max(tally.maxFootError,selected.err);return true;\n }\n f.p=raw;tally.rejected++;if(guarded){handoff287.rejected++;handoff288.blocked++;}return false;\n}\n"''')
+          s=original[:a]+new+original[b:]
+          for x,y in [("logo.textContent='222 M287';","logo.textContent='222 M288';"),("document.title='FIGHT CAMP — Ver.222-M287';","document.title='FIGHT CAMP — Ver.222-M288';")]:
+              assert s.count(x)==1
+              s=s.replace(x,y)
+          assert re.findall(r'data:image/[^\s"\']+',original)==re.findall(r'data:image/[^\s"\']+',s)
+          p.write_text(s)
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='310df46ad51a324036750471c6a6bd01b5ab685b4e4912b13c0afbf7bd1b9b5a'
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(json.loads(r'''"# M288 CONNECTED HANDOFF — 2026-12-27 JST\nPinned M287 main f0a79201b99ab88f030c23c1add2987714ec513f, index blob 069cf97f98095ef6b8f9c0656c66494c9823185d matches mounted base. Sample the shoulder-relative punch handoff from solved stance in four increasing increments, refine first blocked interval five times, keep last valid pose. Existing foot/knee and glove/head/forearm budgets, impact windows and non-guarded paths retained. Candidate 8969363 bytes SHA256 310df46ad51a324036750471c6a6bd01b5ab685b4e4912b13c0afbf7bd1b9b5a, Git blob 01a945aa5c36ddb335d96af7fb45f8cbf7718ca3. 86 embedded images unchanged, 168 scripts compile. Chromium touch set_content memory storage, new career, free sparring easy striking partner seed44, native 4x AUTO: M287 390x844, M288 390x844 and 320x568 all completed 24s KO/TKO win HP86/0 ST80 hits6/8, career and save strings unchanged, no page errors or result overflow. 12 guarded frames, 10 full/2 partial, 52 probes, 7 rejected probes, max sampled ankle error negligible, clearance budget loss <=.02. Small screen first test timed out, independent rerun completed. Sampling not continuous collision proof; comparative video, native persistence, old save reload, iPhone, weigh-in/injury untested. V242 absent from mounts and title search, no matching archive/transfer branches; bytes/hash unknown, zero parts, not integrated.\n\n"''')+c.read_text())
+          PY
+          test "$(git hash-object index.html)" = 01a945aa5c36ddb335d96af7fb45f8cbf7718ca3
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "M288 connected shoulder handoff corridor"
+          git push origin HEAD:refs/heads/verified/m288-connected-handoff
