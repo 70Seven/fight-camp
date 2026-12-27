@@ -9726,6 +9726,15 @@ function anchorHandoff35(f,anchors,b,sc){
 // lower-body trajectory and solve both feet against its actual IK anchors.
 // Reduce the blend if the new hip cannot support those anchors naturally.
 const tallyM40={started:0,frames:0,reduced:0,rejected:0,maxFootError:0};
+// M292: defensive and post-exchange returns share the standing handoff corridor.
+const defense292={attempts:0,accepted:0,blocked:0,guard:0,slip:0,stagger:0,pair:0,exchange:0};
+window.ringsideDefenseM292={diagnostics:()=>({...defense292})};
+function defenseHandoff292(kind,f,prior,w,b,sc,tally,opponent){
+ if(!(w>0))return false;
+ defense292.attempts++;defense292[kind]++;
+ const ok=comboHandoff40(f,prior,w,b,sc,tally,opponent);
+ defense292[ok?'accepted':'blocked']++;return ok;
+}
 // M287: shoulder-relative hand-strike handoff, with a clearance budget.
 // Keep the existing ankle lock and leave the authored impact window alone.
 const handoff287={frames:0,accepted:0,clipped:0,rejected:0,blue:0,red:0,maxFootError:0,maxClearanceLoss:0};
@@ -10578,15 +10587,15 @@ function standing7(fs,b,sc,now,live,dt,target){
          const anchors=keep?[0,1].map(j=>limb(f,j,b,sc,true).tipWorld):null;
          if(mixed44&&i===mixed44.i)comboHandoff40(f,link.pose,1-u,b,sc,tallyM44);
          else if(link.rise48)riseFeet48(f,link,u,b,sc);
-         else if(link.staggerExit190)comboHandoff40(f,link.pose,.68*(1-u),b,sc,tallyM190);
-         else if(link.pairExit189)comboHandoff40(f,link.pose,.68*(1-u),b,sc,tallyM189);
-         else if(link.exchangeExit188)comboHandoff40(f,link.pose,.72*(1-u),b,sc,tallyM188);
+         else if(link.staggerExit190)defenseHandoff292('stagger',f,link.pose,.68*(1-u),b,sc,tallyM190,fs[1-i]);
+         else if(link.pairExit189)defenseHandoff292('pair',f,link.pose,.68*(1-u),b,sc,tallyM189,fs[1-i]);
+         else if(link.exchangeExit188)defenseHandoff292('exchange',f,link.pose,.72*(1-u),b,sc,tallyM188,fs[1-i]);
          else if(link.kickExit187)kickExit187(f,link.pose,.88*(1-u));
          else if(link.kickEntry183)kickGuard183(f,link.pose,.85*(1-u));
          else if(link.entry182)comboHandoff40(f,link.pose,.72*(1-u),b,sc,tallyM182,fs[1-i]);
-         else if(link.guardFlow)comboHandoff40(f,link.pose,1-u,b,sc,tallyM181);
+         else if(link.guardFlow)defenseHandoff292('guard',f,link.pose,1-u,b,sc,tallyM181,fs[1-i]);
          else if(link.lateCombo201)comboHandoff40(f,link.pose,.82*(1-u),b,sc,tallyM201,fs[1-i]);
-         else if(link.slipReply199)comboHandoff40(f,link.pose,.85*(1-u),b,sc,tallyM199);
+         else if(link.slipReply199)defenseHandoff292('slip',f,link.pose,.85*(1-u),b,sc,tallyM199,fs[1-i]);
          else if(link.upper40&&b.range<2&&!view.tr&&!view.end)comboHandoff40(f,link.pose,1-u,b,sc,tallyM40,!other&&q&&!q.leggy?fs[1-i]:null);
          else blendActor(f,link.pose,1-u);
          if(anchors){tallyM35.frames++;anchorHandoff35(f,anchors,b,sc);}
@@ -15337,8 +15346,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M291';
- document.title='FIGHT CAMP — Ver.222-M291';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M292';
+ document.title='FIGHT CAMP — Ver.222-M292';
 })();
 </script>
 
