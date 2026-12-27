@@ -8703,6 +8703,35 @@ function rivalAccent193(b,identity,dt,near,hold,tired,busy,time,stride){
  const beat=signature?Math.sin(time*signature.tempo+id*.71):0;
  return {...body,w,pulse,signature,beat};
 }
+// M295: generic sparring opponents reuse named rivals' stance profiles.
+// Give each style a distinct neutral silhouette, with the existing IK and
+// collision passes still authoritative. Never add offsets to an active exchange.
+const genericProfiles295=[
+ {angle:-.032,dy:-5,dx:-4,arms:[[-5,-18],[12,-21]],tempo:4.6,pulse:3},
+ {angle:.056,dy:17,dx:7,arms:[[13,24],[2,29]],tempo:2.8,pulse:2},
+ {angle:.015,dy:6,dx:2,arms:[[20,8],[26,4]],tempo:3.5,pulse:4}
+];
+const genericStats295={frames:[0,0,0],protected:0,maxWeight:0,maxArmOffset:0};
+window.genericStanceM295={diagnostics:()=>({...genericStats295,frames:[...genericStats295.frames]})};
+function genericAccent295(f,b,live,dt,tired,hold,time,identity){
+ if(f.i!==1||(identity&&!String(b.o?.key||'').startsWith('practice122:')))return null;
+ const style=b.o?.style,profile=genericProfiles295[style];
+ if(!profile)return null;
+ const state=scene.generic295??={bout:null,weight:0};
+ if(state.bout!==b){state.bout=b;state.weight=0;}
+ const retained=(scene.current7||[]).some(q=>q?.act&&view.now<q.act.t+q.act.d);
+ const busy=!!(view.rm||view.tr||view.end||b.range>=2||hold>.12||retained||live.some(Boolean));
+ if(busy){state.weight=0;genericStats295.protected++;return null;}
+ const goal=(1-.55*tired)*(1-hold)**2*(1-.65*C(f.walk7.stride));
+ state.weight=L(state.weight,goal,1-Math.exp(-Math.max(0,Math.min(100,dt))/180));
+ const w=state.weight;
+ if(w<.01)return null;
+ const pulse=Math.sin(time*profile.tempo+style*.8)*profile.pulse;
+ const arms=profile.arms.map(([x,y],j)=>[(x+(j?pulse:0))*w,(y+pulse*(j?.5:1))*w]);
+ genericStats295.frames[style]++;genericStats295.maxWeight=Math.max(genericStats295.maxWeight,w);
+ for(const a of arms)genericStats295.maxArmOffset=Math.max(genericStats295.maxArmOffset,Math.hypot(...a));
+ return {angle:profile.angle*w,dy:(profile.dy+pulse*.7)*w,dx:profile.dx*w,arms};
+}
 function base7(f,b,now,live,dt){
  const i=f.i,p=f.p=neutral(i,now),m=f.walk7,near=b.range===2,
   identity=i?window.stance82?.profile(b.o):null,tired=C((46-(i?b.est:b.st))/46),style=i?b.o?.style:0,
@@ -8723,8 +8752,10 @@ function base7(f,b,now,live,dt){
  if(identity){p.angle+=accent*identity.angle*.52;p.dy+=accent*(identity.dy-12)*.69;p.dx+=accent*(identity.angle*46+deep*identity.amp);}
  const own191=!i&&!view.rm?stanceAccent191(b,dt,near,hold,tired,!!(live[0]||live[1]),time):null;
  if(own191){p.angle+=own191.angle;p.headTurn-=own191.angle*.68;p.dy+=own191.dy;p.dx+=own191.dx;}
- const rival193=identity&&!view.rm?rivalAccent193(b,identity,dt,near,hold,tired,!!(live[0]||live[1]),time,m.stride):null;
+ const rival193=identity&&!view.rm&&!String(b.o?.key||'').startsWith('practice122:')?rivalAccent193(b,identity,dt,near,hold,tired,!!(live[0]||live[1]),time,m.stride):null;
  if(rival193){p.angle+=rival193.angle;p.headTurn-=rival193.angle*.62;p.dy+=rival193.dy;p.dx+=rival193.dx;}
+ const generic295=genericAccent295(f,b,live,dt,tired,hold,time,identity);
+ if(generic295){p.angle+=generic295.angle;p.headTurn-=generic295.angle*.68;p.dy+=generic295.dy;p.dx+=generic295.dx;}
  // A lifted foot cannot carry the torso. Lean toward the planted foot
  // before solving legs; the normal guard then follows the shifted neck.
  if(m.free&&!near&&!view.rm&&!view.tr&&!view.end&&live.every(a=>!a||a.k==='step')){
@@ -8739,6 +8770,10 @@ function base7(f,b,now,live,dt){
  const n=rot(p,R.neck);
  arm(p,0,shift(n,29+4*pulse+shell*6,4+5*sway+23*tired-31*shell));
  arm(p,1,shift(n,114+7*rolling+35*probe-23*shell,17-16*probe-5*deep+28*tired-29*shell));
+ if(generic295)for(let j=0;j<2;j++){
+   const a=pose114.slot(p,'arms',j),v=generic295.arms[j];
+   arm(p,j,shift(a.target,v[0],v[1]));
+ }
  if(own191){
    for(let j=0;j<2;j++){const a=p.arms[j],v=own191.arms[j];p.arms[j]={target:shift(a.target,v[0],v[1]),hint:a.hint};tallyM191.maxArmOffset=Math.max(tallyM191.maxArmOffset,Math.hypot(...v));}
    tallyM191.frames++;tallyM191.byTactic[stanceTargets191[b.t]?b.t:3]++;
@@ -15371,8 +15406,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M294';
- document.title='FIGHT CAMP — Ver.222-M294';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M295';
+ document.title='FIGHT CAMP — Ver.222-M295';
 })();
 </script>
 
