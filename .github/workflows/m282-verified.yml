@@ -1,0 +1,42 @@
+name: M282 exact tested reconstruction
+on:
+  push:
+    branches: ['build/m282-punch-recovery']
+    paths: ['.github/workflows/m282-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fec3b7c688bdace199c4602d7a0364a177719e69
+          fetch-depth: 0
+      - name: Reconstruct tested candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 3cdf290046133a11ec2686190339191e86a9bc50
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          p=Path('index.html')
+          raw=p.read_bytes();s=raw.decode()
+          for a,b in [["function strike7(a,v,q,t,b,sc){","// M282: authored style-specific punch recovery. The active glove returns\n// through a compact elbow-side lane, then settles into the moving guard.\n// Keep contact, feet, torso, opponent and game rules unchanged.\nconst recovery282={frames:0,applied:0,blue:0,red:0,profiles:[0,0,0,0],maxOffset:0};\nfunction returnLane282(style,jab,u){\n const profiles=[[26,-12],[12,18],[19,12],[18,-3]];\n const k=profiles[style]||profiles[3],x=C(u);\n const early=gate(x,0,.23,.34,.72),late=gate(x,.23,.52,.72,1);\n const scale=jab?.65:1;\n return [-scale*(k[0]*early+6*late),scale*(k[1]*early-8*late)];\n}\nfunction recoverPunch282(a,v,q,t,b,sc,target){\n if(view.rm||view.tr||view.end||view.duel21||b.range!==1||q.feint||q.avoid||q.blocked||!(sc>0)||!['jab','punch','counter'].includes(q.k))return target;\n const start=t.until+.045,end=.97;\n if(end-start<.14||t.p<=start||t.p>=end)return target;\n const j=q.hand,r=a.p,slot=r.arms[j],o=sh(r,j),bone=localBones[0][j];\n const style=a.i?b.o.style:b.t,off=returnLane282(style,q.k==='jab',(t.p-start)/(end-start));\n const solve=z=>rig41.solve(o,z,bone.l,bone.r,slot.hint);\n const old=solve(target),other=limb(a,1-j,b,sc),face=head(a,b,sc);\n const worldTip=z=>world(a,b,sc,z),base=worldTip(old[1]),baseMid=worldTip(old[0]);\n const obstacles=[other.tipWorld,face,...[0,1].map(k=>limb(v,k,b,sc).tipWorld)];\n const radii=[7,8,6,6].map((n,i)=>Math.min(n*sc,D(base,obstacles[i])));\n recovery282.frames++;\n for(const k of [1,.67,.33]){\n   const z=shift(target,off[0]*k,off[1]*k),next=solve(z),tip=worldTip(next[1]),mid=worldTip(next[0]);\n   const cross=p=>(p[0][0]-o[0])*(p[1][1]-p[0][1])-(p[0][1]-o[1])*(p[1][0]-p[0][0]);\n   if(![...tip,...mid].every(Number.isFinite)||cross(old)*cross(next)<0||D(tip,base)>4.5*sc||D(mid,baseMid)>4.5*sc||obstacles.some((p,i)=>D(tip,p)<radii[i]-.02*sc))continue;\n   if(D(tip,base)<.01*sc)continue;\n   recovery282.applied++;recovery282[a.i?'red':'blue']++;recovery282.profiles[style in recovery282.profiles?style:3]++;\n   recovery282.maxOffset=Math.max(recovery282.maxOffset,D(tip,base)/sc);return z;\n }\n return target;\n}\nwindow.ringsidePunchRecoveryM282={sample:returnLane282,diagnostics:()=>({...recovery282,profiles:recovery282.profiles.slice()})};\nfunction strike7(a,v,q,t,b,sc){"],["   arm(r,hand,target243);","   target243=recoverPunch282(a,v,q,t,b,sc,target243);\n   arm(r,hand,target243);"],["logo.textContent='222 M281'","logo.textContent='222 M282'"],["FIGHT CAMP — Ver.222-M281","FIGHT CAMP — Ver.222-M282"]]:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          data=s.encode()
+          assert len(data)==8959907
+          assert hashlib.sha256(data).hexdigest()=='96b62e070e169eebc10bb310edd17220cb5f38576107bba195d2610c8b43e6b7'
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(raw)==images(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M282 PUNCH RECOVERY — 2026-12-27 JST\nPinned main fec3b7c688bdace199c4602d7a0364a177719e69 and exact base blob 3cdf290046133a11ec2686190339191e86a9bc50. Candidate 8959907 bytes SHA256 96b62e070e169eebc10bb310edd17220cb5f38576107bba195d2610c8b43e6b7 Git blob d6e6fd4617883ced1f664757510a31fd3b09e330. Four style-dependent two-phase punch return lanes with bounded actual elbow/glove displacement and sampled glove/head clearance; active impact, dual strikes, guards, misses due to evasion, mat and reduced motion paths unchanged. 86 images identical; 168 inline scripts compiled. Chromium mobile/touch set_content memory localStorage: new kickboxer, actual free sparring, seed44, 4x AUTO. M281 390x844 and M282 390x844 and 320x568 all KO/TKO victory 22s, HP87/0 ST70 hits6/8, no page errors, pre/post career JSON and save strings unchanged. New recovery 6/14 and 3/8 sampled frames respectively, balanced profile blue only. No synchronized video or full collision proof. iPhone, other profiles in live fights, enemy return, persistent storage, old-save reload, weigh-in and injury untested. V242 missing from mounts/title search, matching archive/transfer branches absent; bytes/SHA unknown, zero parts, not integrated. Direct blob upload failed h2; reconstruct exact tested file on isolated branch.\n\n".encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = d6e6fd4617883ced1f664757510a31fd3b09e330
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M282 PUNCH RECOVERY: distinct style-dependent return lanes'
+          git push origin HEAD:refs/heads/verified/m282-punch-recovery
