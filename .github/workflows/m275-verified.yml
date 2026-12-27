@@ -1,0 +1,45 @@
+name: M275 exact tested reconstruction
+on:
+  push:
+    branches: ['build/m275-sweep-head']
+    paths: ['.github/workflows/m275-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e5f30005ab4f365dd97392975a884513b0b2d715
+          fetch-depth: 0
+      - name: Reconstruct exact candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 647630f670a8bcc7be47eea343eb41152d4dd14a
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re,json
+          p=Path('index.html'); raw=p.read_bytes(); s=raw.decode()
+          assert hashlib.sha256(raw).hexdigest()=='c3ccb6a9a7cc1d014cd36252fa13b38039c4f92da9fd0fcdd123ef84a3ae9bd3'
+          a=s.index(' const chest=f=>',s.index('function sweepHead215(')); z=s.index('\n}\n// M274:',a)
+          s=s[:a]+json.loads("\" // M275: evaluate both neck rotations together against the same raw frame.\\n // Chest clearance is continuous along the upper torso, not three isolated points.\\n const chest=f=>{const hip=world(f,b,sc,rot(f.p,R.hip)),neck=world(f,b,sc,rot(f.p,R.neck));return [neck,P(neck,hip,.70)];};\\n const ch=fs.map(chest),raw=fs.map(f=>head(f,b,sc));\\n const segment=(p,a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],d=x*x+y*y,t=d>1e-9?C(((p[0]-a[0])*x+(p[1]-a[1])*y)/d):0;return D(p,[a[0]+x*t,a[1]+y*t])/sc;};\\n const body=(p,i)=>2*Math.max(0,(p[1]-floor)/sc+9)**2+Math.max(0,21-segment(p,...ch[1-i]))**2;\\n const heads=(p,r)=>Math.max(0,22-D(p,r)/sc)**2;\\n const baseline=raw.map(body),pair0=heads(...raw),prior=q.offset.slice();\\n const candidates=fs.map((f,i)=>{\\n   const rows=[{v:0,p:raw[i],cost:baseline[i]}];\\n   for(const target of [-.24,-.16,-.08,.08,.16,.24,prior[i]]){\\n     const v=C(C(target*w,prior[i]-maxStep,prior[i]+maxStep),-.24*w,.24*w);\\n     if(rows.some(r=>Math.abs(r.v-v)<1e-6))continue;\\n     f.p.headTurn=base[i]+v;const p=head(f,b,sc),cost=body(p,i);\\n     if(Number.isFinite(cost)&&cost<=baseline[i]+1e-7&&p[1]<=Math.max(floor-9*sc,raw[i][1])+.05*sc)rows.push({v,p,cost});\\n   }\\n   f.p.headTurn=base[i];return rows;\\n });\\n const start=baseline[0]+baseline[1]+2*pair0;\\n let best=[candidates[0][0],candidates[1][0]],cost=start,rank=start+.18*(prior[0]**2+prior[1]**2);\\n for(const a of candidates[0])for(const c of candidates[1]){\\n   const pair=heads(a.p,c.p),next=a.cost+c.cost+2*pair;\\n   if(!Number.isFinite(next)||pair>pair0+1e-7||next>start+1e-7)continue;\\n   const r=next+.18*((a.v-prior[0])**2+(c.v-prior[1])**2)+.05*(a.v*a.v+c.v*c.v);\\n   if(r<rank-1e-7){best=[a,c];cost=next;rank=r;}\\n }\\n for(let i=0;i<2;i++){const v=best[i].v;fs[i].p.headTurn=base[i]+v;q.offset[i]=v;tallyM215.samples++;\\n   if(Math.abs(v)>.001){tallyM215.accepted++;tallyM215[i?'red':'blue']++;tallyM215.maxTurn=Math.max(tallyM215.maxTurn,Math.abs(v));}}\\n tallyM215.before+=start;tallyM215.after+=cost;\\n tallyM275.frames++;tallyM275.before+=start;tallyM275.after+=cost;\\n if(best.some(r=>Math.abs(r.v)>.001))tallyM275.accepted++;\\n if(best.every(r=>Math.abs(r.v)>.001))tallyM275.paired++;\"")+s[z:]
+          marker='function sweepHead215(fs,b,sc,now,tr,live,end,dt){'
+          for a,b in [(marker,json.loads("\"const tallyM275={frames:0,accepted:0,paired:0,before:0,after:0};\\nwindow.ringsideSweepHeadM275={diagnostics:()=>({...tallyM275})};\\n\"")+marker),('222 M274','222 M275'),('Ver.222-M274','Ver.222-M275')]:
+           assert s.count(a)==1
+           s=s.replace(a,b,1)
+          data=s.encode()
+          assert len(data)==8946025
+          assert hashlib.sha256(data).hexdigest()=='c919229d39f2bbfddd73495c9ac8048a61fe8f8a82e8ce29f6c06325fac77d90'
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(raw)==images(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes(json.loads("\"# M275 SWEEP HEAD — 2026-12-27 JST\\nPinned M274 main e5f30005ab4f365dd97392975a884513b0b2d715, index blob 647630f670a8bcc7be47eea343eb41152d4dd14a matches mounted source. Candidate 8946025 bytes SHA256 c919229d39f2bbfddd73495c9ac8048a61fe8f8a82e8ce29f6c06325fac77d90 Git blob e670cc6f2daee732d8c7129e3e2d2fbac53461f7; embedded images unchanged, 168 scripts compile.\\nJoint two-head sweep clearance against continuous upper torso segments, paired candidates reject any worse per-athlete torso/floor or pair clearance relative to authored pose. No change to combat or save logic. Chromium mobile/touch using set_content, memory localStorage and seed44; M274 390x844 and M275 390x844 and 320x568 new wrestler registration, escape sparring via actual setupReview(2,1,0), ground16 and native 4x AUTO. All three 26s submission victory HP92/0 ST51 hits7/7 mission1/1, exact career and memory save unchanged, zero page errors and dialog overflow. Candidate 22 frames each, 6/7 accepted, 2/5 paired, same-frame score 781.83 to 765.75 and 836.11 to 815.21. Scores not directly comparable to old metric; no synchronized full motion visual proof. Old save reload, native persistence, enemy reversal, iPhone, official injury/weigh-in unverified.\\nV242 absent from mounted files and Library/conversation title search (only V222); matching branch search empty. Bytes/SHA unknown, zero parts, no archive/integration. Pinned helper retrieval by path returned 404, not executed.\\n\\n\"").encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = e670cc6f2daee732d8c7129e3e2d2fbac53461f7
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M275 SWEEP HEAD: coordinated neck clearance'
+          git push origin HEAD:refs/heads/verified/m275-sweep-head
