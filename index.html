@@ -9463,6 +9463,40 @@ function kickChamber265(o,upper,bend,l,r,from,p,impact,lift,style,high){
  return P(raw,next,weight);
 }
 window.ringsideKickChamberM265={sample:kickChamber265,diagnostics:()=>({...chamber265})};
+// M282: authored style-specific punch recovery. The active glove returns
+// through a compact elbow-side lane, then settles into the moving guard.
+// Keep contact, feet, torso, opponent and game rules unchanged.
+const recovery282={frames:0,applied:0,blue:0,red:0,profiles:[0,0,0,0],maxOffset:0};
+function returnLane282(style,jab,u){
+ const profiles=[[26,-12],[12,18],[19,12],[18,-3]];
+ const k=profiles[style]||profiles[3],x=C(u);
+ const early=gate(x,0,.23,.34,.72),late=gate(x,.23,.52,.72,1);
+ const scale=jab?.65:1;
+ return [-scale*(k[0]*early+6*late),scale*(k[1]*early-8*late)];
+}
+function recoverPunch282(a,v,q,t,b,sc,target){
+ if(view.rm||view.tr||view.end||view.duel21||b.range!==1||q.feint||q.avoid||q.blocked||!(sc>0)||!['jab','punch','counter'].includes(q.k))return target;
+ const start=t.until+.045,end=.97;
+ if(end-start<.14||t.p<=start||t.p>=end)return target;
+ const j=q.hand,r=a.p,slot=r.arms[j],o=sh(r,j),bone=localBones[0][j];
+ const style=a.i?b.o.style:b.t,off=returnLane282(style,q.k==='jab',(t.p-start)/(end-start));
+ const solve=z=>rig41.solve(o,z,bone.l,bone.r,slot.hint);
+ const old=solve(target),other=limb(a,1-j,b,sc),face=head(a,b,sc);
+ const worldTip=z=>world(a,b,sc,z),base=worldTip(old[1]),baseMid=worldTip(old[0]);
+ const obstacles=[other.tipWorld,face,...[0,1].map(k=>limb(v,k,b,sc).tipWorld)];
+ const radii=[7,8,6,6].map((n,i)=>Math.min(n*sc,D(base,obstacles[i])));
+ recovery282.frames++;
+ for(const k of [1,.67,.33]){
+   const z=shift(target,off[0]*k,off[1]*k),next=solve(z),tip=worldTip(next[1]),mid=worldTip(next[0]);
+   const cross=p=>(p[0][0]-o[0])*(p[1][1]-p[0][1])-(p[0][1]-o[1])*(p[1][0]-p[0][0]);
+   if(![...tip,...mid].every(Number.isFinite)||cross(old)*cross(next)<0||D(tip,base)>4.5*sc||D(mid,baseMid)>4.5*sc||obstacles.some((p,i)=>D(tip,p)<radii[i]-.02*sc))continue;
+   if(D(tip,base)<.01*sc)continue;
+   recovery282.applied++;recovery282[a.i?'red':'blue']++;recovery282.profiles[style in recovery282.profiles?style:3]++;
+   recovery282.maxOffset=Math.max(recovery282.maxOffset,D(tip,base)/sc);return z;
+ }
+ return target;
+}
+window.ringsidePunchRecoveryM282={sample:returnLane282,diagnostics:()=>({...recovery282,profiles:recovery282.profiles.slice()})};
 function strike7(a,v,q,t,b,sc){
  if(q.feint)return;
  const r=a.p,{high,knee,leggy,hand}=q,{extension:ext,hip,p}=t;
@@ -9494,6 +9528,7 @@ function strike7(a,v,q,t,b,sc){
      if(delta243>.001){return243.frames++;return243[a.i?'red':'blue']++;return243.maxOffset=Math.max(return243.maxOffset,delta243);if(p>=.97) return243.settled++;}
      target243=next243;
    }
+   target243=recoverPunch282(a,v,q,t,b,sc,target243);
    arm(r,hand,target243);
  }else{
    const o=rot(r,R.th[1]),l=localBones[1][1],from=r.legs[1].target,
@@ -15189,8 +15224,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M281';
- document.title='FIGHT CAMP — Ver.222-M281';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M282';
+ document.title='FIGHT CAMP — Ver.222-M282';
 })();
 </script>
 
