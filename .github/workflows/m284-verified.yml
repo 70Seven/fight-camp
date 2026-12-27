@@ -1,0 +1,41 @@
+name: M284 verified reconstruction
+on:
+  push:
+    branches: ['build/m284-guard-combo']
+    paths: ['.github/workflows/m284-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ef1adb73830b44e10bbfdc52905c9b1987cda730
+          fetch-depth: 0
+      - name: Reconstruct tested HTML
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 538c3b824df52acb636af2a5fb0a0050e3219f24
+          python3 - <<'PY'
+          import base64,zlib,json,re,hashlib
+          from pathlib import Path
+          p=Path('index.html'); raw=p.read_bytes(); s=raw.decode()
+          for a,b in json.loads(zlib.decompress(base64.b64decode('eNq1Vs2PGzUU/1esPXRmyMRNJumyTOpE25VK9xAViRWXkIMz40y8O7HTsfMB2UhLT3yckOACEhduSEicEIfyz1BKxan/As/zldlt0kKBHCYe+73f7/ee37NnMDhAgRRKI8qnRE34WNvCPe8den6rAf91r+nXvSPHTeiSqFhqrGkSMd05cNEBun0b9b2jto/0hCEhRV3phF9wEaEolguGEqbniVBIy9QimtMkRFIgihSb0YRqhkaMavyhMFDH6JyO0AVjMwUWgZzOaKABgyaZp2v8dEJ5NNG5mUGNGQ1zvgkssSSHOzNrhoKJBYvlDJapQh+zRCKVvlKNRlJPYD1UHZCPggkVUTrPU24DlCVHUx5DoETO7oHey8tHmC4kD81gFMvggoW9hh8Bma3xzNV4LjSPa7jR3o6blbHXdIHU6ZT41eTbefaduv0IXxBCLEiL1Tvy285buQ5jU+zMdau3/ebWbMeuDV1U7riCSU36VE/wlK5s3PBAoa5jr+W4M0YvSPrWaN8xYnM7Lmz8zmElEs/JSuE/g7RfkWOg83Gr7TjXA/mfdqcS1+sZLi/B5y6pgLwZZxpXRhpASSfeoUfWRkl1DpSsxwmdMuU33FE8Z/CXsBCeUATwLLrEb2ygxpZchHKJE+hLxUN2YiD6KUbIaSSk0jxQvu2Qrr3GGBcUG8c4vyQlSzxNpnbinrsBFSEPIUynU9jgTFmtliVwhyUf23lCu7jRdNYF49azmBlQzHsWhGb5lonTGlYXq4WfPn2riDw13OyQVK0b6HcuFBmAANgGyFtMlfbrp2LMBdcfbdx9C0PTufDLYBKmmCacdNcZ4IAPyT7PzqZaVq8R4Ip0iwfDvUq2Fm8saQthtFXTI+OQlO6dl4DsBfQy2GCDd5e0e2acczi1ZkYDNtcivobpmkOcgEmXFDi3bt1A3cFrvPaRFdFAHQu2RO8zbZvx1qeI1nEX6XjoDLGKecDshnvklBnIbq58g+Asm9kr0jVT9VUZ76oUkOZ+Yx43e834Q6+1yFrR6SxmfooIE3lW9vJ0ySpPyA3WPAs5ubugCYfOX2WB4ZiJSE+6zY1fbnduMaaxYpt/ItWGxMG1oeBgKFSXU4XUXEZ6VOyFbO+KvnLQURJhuG65zKpiQdiCCZ2OU/RKFW5Pwlc4raup2VS9U9JlwuFYpjidzxhqFnpwemY5nXwWQ/sca/iYGc3B1AIgWo/piMVWYf/s2+/+vPr++c/fPPvy199/+dHKrotd0Hamo2ehk4f9ew/hkMq4/gXZFvPFk0+ff/3T009+ePr4iz8+v3rx5DPAt8oLMpaRxJqt9IkUGtJDLM/zzDdbyzJy9y63rcw/lMF8CgtYcx0zYt0/fffBGTo57r+Hfrv6Cn0AH1vgUS8B/769YRj+BZkfkBA='))):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          data=s.encode()
+          assert len(data)==8963235
+          assert hashlib.sha256(data).hexdigest()=='70997aa51fe0c25136dcc9dc626724f99c8641cf482a927ca740909bfbba235b'
+          imgs=lambda x:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',x)
+          assert len(imgs(data))==86 and imgs(raw)==imgs(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M284 GUARD COMBO — 2026-12-27 JST\nPinned main ef1adb73830b44e10bbfdc52905c9b1987cda730, index blob 538c3b824df52acb636af2a5fb0a0050e3219f24 exactly matches mounted M283. Candidate 8963235 bytes SHA256 70997aa51fe0c25136dcc9dc626724f99c8641cf482a927ca740909bfbba235b Git blob 450e52706f2f46c359dbb9a2f9e8858abe22d33d. Separate non-striking glove recovery envelope with jab/straight distinction using existing reach and clearance solver; misses, blocked and dual attacks retain prior cover. Consecutive damage receipts distinguish varied COMBO from repeated HIT. No rules/save changes. 86 image payloads identical, 168 inline scripts compiled. Chromium touch memory storage, new kickboxer, free sparring seed44 and 4x AUTO: M283 390x844, M284 390x844 and 320x568 all completed 26s KO/TKO victory HP93/0 ST70 hits7/9, zero page errors and result overflow, career/save strings identical. New cover accepted two blue jab frames at each size; straight/red/other profiles and video comparison not verified. Synthetic chain fixtures confirmed varied, repeated, interruption and expiry; actual COMBO display not verified. Native file navigation blocked, iPhone, persistent storage, old-save reload, weigh-in and injury untested. V242 absent from mounted files and archive/transfer branch searches; original bytes/SHA unknown, zero parts; not integrated.\n\n".encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 450e52706f2f46c359dbb9a2f9e8858abe22d33d
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M284 GUARD COMBO: independent glove return and varied hit chain'
+          git push origin HEAD:refs/heads/verified/m284-guard-combo
