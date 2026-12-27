@@ -1,0 +1,39 @@
+name: Reconstruct verified M287
+on:
+  push:
+    branches: [build/m287-shoulder-handoff]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 23ecb7b09d2a26629e394ef154167d2dde560aa4
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 87f824e1de0802c4160174ed4a0c65b3180b4e59
+          python3 - <<'PY'
+          import pathlib,json,re,hashlib
+          p=pathlib.Path('index.html')
+          original=p.read_text()
+          s=original
+          edits=json.loads(r'''[["logo.textContent='222 M286';","logo.textContent='222 M287';"],["document.title='FIGHT CAMP — Ver.222-M286';","document.title='FIGHT CAMP — Ver.222-M287';"],["function comboHandoff40(f,prior,weight,b,sc,tally=tallyM40){\n const raw=f.p,anchors=[0,1].map(j=>limb(f,j,b,sc,true));\n if(!(weight>0))return false;\n for(let attempt=0;attempt<5;attempt++){","// M287: shoulder-relative hand-strike handoff, with a clearance budget.\n// Keep the existing ankle lock and leave the authored impact window alone.\nconst handoff287={frames:0,accepted:0,clipped:0,rejected:0,blue:0,red:0,maxFootError:0,maxClearanceLoss:0};\nwindow.ringsideHandoffM287={diagnostics:()=>({...handoff287})};\nfunction handoffGaps287(f,v,b,sc){\n const arms=[0,1].map(j=>limb(f,j,b,sc)),other=[0,1].map(j=>limb(v,j,b,sc));\n const h=head(f,b,sc),vh=head(v,b,sc),seg=l=>[P(l.midWorld,l.tipWorld,.28),l.tipWorld];\n return [D(arms[0].tipWorld,arms[1].tipWorld),...arms.flatMap(a=>[D(a.tipWorld,h),D(a.tipWorld,vh),...other.flatMap(o=>[D(a.tipWorld,o.tipWorld),segment255(...seg(a),...seg(o))])])];\n}\nfunction comboHandoff40(f,prior,weight,b,sc,tally=tallyM40,opponent=null){\n const raw=f.p,anchors=[0,1].map(j=>limb(f,j,b,sc,true));\n if(!(weight>0))return false;\n const guarded=!!opponent&&!view.rm&&!view.tr&&!view.end&&b.range<2&&sc>0;\n const before=guarded?handoffGaps287(f,opponent,b,sc):null;\n if(guarded)handoff287.frames++;\n for(let attempt=0;attempt<(guarded?7:5);attempt++){"],["p.legs=raw.legs.map(x=>({...x,target:[...x.target],hint:[...x.hint]}));\n   f.p=p;\n   for(let j=0;j<2;j++)leg(p,j,loc(f,b,sc,anchors[j].tipWorld));","p.legs=raw.legs.map(x=>({...x,target:[...x.target],hint:[...x.hint]}));\n   if(guarded)for(let j=0;j<2;j++){\n     const a=pose114.slot(raw,'arms',j),z=pose114.slot(prior.p,'arms',j);\n     const oa=sh(raw,j),oz=sh(prior.p,j),o=sh(p,j);\n     // Blend elbow-side glove offsets in the moving shoulder frame.\n     const rel=P([a.target[0]-oa[0],a.target[1]-oa[1]],[z.target[0]-oz[0],z.target[1]-oz[1]],w);\n     arm(p,j,shift(o,rel[0],rel[1]));\n   }\n   f.p=p;\n   for(let j=0;j<2;j++)leg(p,j,loc(f,b,sc,anchors[j].tipWorld));"],["if(Number.isFinite(err)&&Number.isFinite(knee)&&err<=.5&&knee<=18){\n     tally.frames++;if(attempt)tally.reduced++;","if(Number.isFinite(err)&&Number.isFinite(knee)&&err<=.5&&knee<=18){\n     if(guarded){\n       const gaps=handoffGaps287(f,opponent,b,sc),limits=before.map((d,i)=>Math.min(d,(i===0?9:[8,8,6,4,6,4][(i-1)%6])*sc));\n       if(gaps.some((d,i)=>!Number.isFinite(d)||d<limits[i]-.02*sc)){handoff287.clipped++;continue;}\n       handoff287.accepted++;handoff287[f.i?'red':'blue']++;\n       handoff287.maxFootError=Math.max(handoff287.maxFootError,err);\n       handoff287.maxClearanceLoss=Math.max(handoff287.maxClearanceLoss,...gaps.map((d,i)=>Math.max(0,limits[i]-d)/sc));\n     }\n     tally.frames++;if(attempt)tally.reduced++;"],["f.p=raw;tally.rejected++;return false;\n}\n// M42:","f.p=raw;tally.rejected++;if(guarded)handoff287.rejected++;return false;\n}\n// M42:"],["else if(link.entry182)comboHandoff40(f,link.pose,.72*(1-u),b,sc,tallyM182);","else if(link.entry182)comboHandoff40(f,link.pose,.72*(1-u),b,sc,tallyM182,fs[1-i]);"],["else if(link.lateCombo201)comboHandoff40(f,link.pose,.82*(1-u),b,sc,tallyM201);","else if(link.lateCombo201)comboHandoff40(f,link.pose,.82*(1-u),b,sc,tallyM201,fs[1-i]);"],["else if(link.upper40&&b.range<2&&!view.tr&&!view.end)comboHandoff40(f,link.pose,1-u,b,sc);","else if(link.upper40&&b.range<2&&!view.tr&&!view.end)comboHandoff40(f,link.pose,1-u,b,sc,tallyM40,!other&&q&&!q.leggy?fs[1-i]:null);"]]''')
+          for a,b in edits:
+              assert s.count(a)==1, a
+              s=s.replace(a,b)
+          assert re.findall(r'data:image/[^\s"\']+',original)==re.findall(r'data:image/[^\s"\']+',s)
+          p.write_text(s)
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='1c2fb61672a6177ca18516c8371d84d648bf45f78424d266024ec068c3e38101'
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text("# M287 SHOULDER HANDOFF — 2026-12-27 JST\nPinned main 23ecb7b09d2a26629e394ef154167d2dde560aa4, local original index blob 87f824e1de0802c4160174ed4a0c65b3180b4e59 matches remote. Shoulder-relative glove pose handoff for isolated standing punch entry and combo transitions, with existing ankle lock plus candidate clearance checks for both gloves, heads and distal forearms. Preserve impact timing and game rules; candidate 8967862 bytes, SHA256 1c2fb61672a6177ca18516c8371d84d648bf45f78424d266024ec068c3e38101, git blob 069cf97f98095ef6b8f9c0656c66494c9823185d. All 168 inline scripts compile; embedded images unchanged. Chromium touch memory-storage UI new registration and free sparring, seed44, native 4x AUTO: M286 390x844, M287 390x844 and 320x568 all 22s KO/TKO win HP87/0 ST70 hits6/8, career/save unchanged, zero page errors and result overflow. M287 390x844 3/3 guarded frames accepted; 320x568 4/4 accepted, 7 unsafe intermediate candidates clipped. Additional M287 390x844 live manual jab/straight test (RNG .1, opponent hit interrupted chain), native clock then 4x AUTO: 31s KO/TKO victory, 5/5 guarded frames accepted blue1/red4, 8 intermediate candidates clipped; max sampled foot error negligible, clearance budget loss <=.02 normalized units. Actual guarded punch entry exercised, late combo path and visual/video improvement not verified. Native storage navigation blocked, old save reload, iPhone, weigh-in/injury not tested. V242 absent in mount/title search, no matching archive/transfer branches; bytes/hash unknown, zero parts, not integrated.\n\n"+c.read_text())
+          PY
+          test "$(git hash-object index.html)" = 069cf97f98095ef6b8f9c0656c66494c9823185d
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "M287 shoulder-relative punch handoff and clearance budget"
+          git push origin HEAD:refs/heads/verified/m287-shoulder-handoff
