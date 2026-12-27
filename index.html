@@ -13036,6 +13036,29 @@ function chokeDefense277(a,v,b,sc,t,kind,blocked){
  v.p.arms=best;tallyM277.frames++;tallyM277.byKind[kind]++;tallyM277.before+=start;tallyM277.after+=value;
  if(best!==old){tallyM277.accepted++;if(brace>.5)tallyM277.brace++;if(regrip>.5)tallyM277.regrip++;}
 }
+// M278: the free glove actively supports the captured forearm, then
+// follows the attacker's near glove before release. Preserve the captured
+// arm and both attacking grips; no fight rules or finish/tap changes.
+const tallyM278={frames:0,accepted:0,before:0,after:0,maxShift:0};
+window.ringsideArmbarM278={diagnostics:()=>({...tallyM278})};
+function armbarBrace278(a,v,b,sc,t,blocked){
+ const w=gate(t,.24,.40,.57,.65);if(view.rm||!(sc>0)||w<.01)return;
+ const held=limb(v,1,b,sc),grip=limb(a,0,b,sc),raw=limb(v,0,b,sc),old=v.p.arms[0];
+ const floor=view.h*.916,change=step(t,.40,.55),target=shift(P(P(held.midWorld,held.tipWorld,.30),grip.tipWorld,change*.72),v.dir*3*sc,5*sc);
+ const score=l=>D(l.tipWorld,target)/sc;
+ const base=score(raw),gap=D(raw.tipWorld,held.tipWorld)/sc,gloveGap=D(raw.tipWorld,grip.tipWorld)/sc;
+ if(!Number.isFinite(base+gap+gloveGap))return;
+ let best=old,value=base,travel=0;
+ for(const k of [1,.70,.42,.20]){
+  v.p.arms[0]=old;
+  reach(v,0,P(raw.tipWorld,target,Math.min(1,(blocked?14:11)*w*k/Math.max(.1,base))),b,sc,1);
+  const l=limb(v,0,b,sc),n=score(l),d=D(raw.tipWorld,l.tipWorld)/sc;
+  if(!Number.isFinite(n+d)||D(l.tipWorld,held.tipWorld)/sc<Math.min(8,gap)-.05||D(l.tipWorld,grip.tipWorld)/sc<Math.min(6,gloveGap)-.05||l.tipWorld[1]>Math.max(floor,raw.tipWorld[1])+.05*sc||D(l.midWorld,raw.midWorld)>14*sc*w+2*sc||d>14*w+1)continue;
+  if(n<value-.05){best=v.p.arms[0];value=n;travel=d;}
+ }
+ v.p.arms[0]=best;tallyM278.frames++;tallyM278.before+=base;tallyM278.after+=value;
+ if(best!==old){tallyM278.accepted++;tallyM278.maxShift=Math.max(tallyM278.maxShift,travel);}
+}
 function pairedMat(fs,b,sc,now,tr,live,end){
  if(tr||b.range!==3)return;
  const e=b.cine39,stop=end&&e?.m==='一本'&&!!e.r;
@@ -13180,6 +13203,7 @@ function pairedMat(fs,b,sc,now,tr,live,end){
     // M134: the free glove braces beside the held elbow, clear of the lifted near ankle.
     // Keep the escape and tap choreography on their established paths.
     reach(v,0,hit&&!stop?offset(l.midWorld,-4,7):offset(l.midWorld,2,4),b,sc,hold);
+    if(hit&&!stop)armbarBrace278(a,v,b,sc,t,blocked);
  }else{
     const fwd=back?-sgn:top?1:-1;
     reach(a,1,offset(n,back?3*fwd:6*fwd,back?11:4),b,sc,lock);
@@ -15095,8 +15119,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M277';
- document.title='FIGHT CAMP — Ver.222-M277';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M278';
+ document.title='FIGHT CAMP — Ver.222-M278';
 })();
 </script>
 
