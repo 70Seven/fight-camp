@@ -13059,6 +13059,7 @@ function armbarBrace278(a,v,b,sc,t,blocked){
  v.p.arms[0]=best;tallyM278.frames++;tallyM278.before+=base;tallyM278.after+=value;
  if(best!==old){tallyM278.accepted++;tallyM278.maxShift=Math.max(tallyM278.maxShift,travel);}
 }
+const tallyM279={frames:0,peak:0};window.ringsideArmbarM279={diagnostics:()=>({...tallyM279})};
 function pairedMat(fs,b,sc,now,tr,live,end){
  if(tr||b.range!==3)return;
  const e=b.cine39,stop=end&&e?.m==='一本'&&!!e.r;
@@ -13134,6 +13135,14 @@ function pairedMat(fs,b,sc,now,tr,live,end){
    // M132: lift the rear ankle during the loaded live lock, separating the two
    // ankle silhouettes without moving the pelvis, grip, or finishing pose.
    if(hit&&!stop)A0.p.turnM1=32*extend;
+   // M279: staged full-body armbar load before existing grip solve.
+   // Both athletes unload into the existing captured-pair release.
+   const brace279=hit&&!stop&&!view.rm?gate(t,.14,.36,.53,.65):0;
+   if(brace279>0){
+     A0.p.angle-=.19*brace279;
+     A0.p.dy+=14*brace279;
+     A0.p.turnM1+=12*brace279;
+   }
    // M123: uncross the receiver's silhouette during the hold. One leg
    // extends along the mat; the other remains flexed, then both release.
    // M137: lower the receiver's raised knee out of the attacker's chest while
@@ -13141,6 +13150,14 @@ function pairedMat(fs,b,sc,now,tr,live,end){
    // envelope; keep the finish and miss choreography unchanged.
    B0=place(v,5+11*escape+1.5*extend,14+3*escape,-1.245+.42*escape-.104*strain,.20-.12*escape,
      [[L(428,stop?550:590,extend)+55*escape,L(709,stop?730:725,extend)-20*escape],[L(548,stop?472:420,extend)-31*escape,L(688,stop?650:725,extend)-42*escape]]);
+   if(brace279>0){
+     B0.p.angle+=.10*brace279;
+     B0.p.dy-=9*brace279;
+     const near=B0.p.legs[0].target,far=B0.p.legs[1].target;
+     leg(B0.p,0,[near[0]-36*brace279,near[1]-19*brace279]);
+     leg(B0.p,1,[far[0]+16*brace279,far[1]+6*brace279]);
+     tallyM279.frames++;tallyM279.peak=Math.max(tallyM279.peak,brace279);
+   }
  }else if(top){
    A0=place(a,-5-8*escape,25,1.032-.181*escape+.036*strain,.09,[[45,704],[302,705]]);
    B0=place(v,4+4*escape,14,-1.477+.084*escape,.15,[[392,707],[552,680]]);
@@ -15119,8 +15136,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M278';
- document.title='FIGHT CAMP — Ver.222-M278';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M279';
+ document.title='FIGHT CAMP — Ver.222-M279';
 })();
 </script>
 
