@@ -1,0 +1,42 @@
+name: M280 exact tested reconstruction
+on:
+  push:
+    branches: ['build/m280-choke-release']
+    paths: ['.github/workflows/m280-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bce487294acd981bc407f938fca157c239b71071
+          fetch-depth: 0
+      - name: Reconstruct tested candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 3767c0dddd5dbe7842772797b7b01ea69faeddb3
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re,json
+          p=Path('index.html')
+          raw=p.read_bytes();s=raw.decode()
+          for a,b in [["function pairedMat(fs,b,sc,now,tr,live,end){","const tallyM280={front:0,back:0,starts:0,settled:0};window.ringsideChokeReleaseM280={diagnostics:()=>({...tallyM280})};\nfunction pairedMat(fs,b,sc,now,tr,live,end){"],["if(bar&&!stop&&settled&&(hit||t>=.58)&&q.lastPhase!==undefined&&scene.last){","// M280: successful non-finishing chokes also release from the last painted\n // pair, not from a fresh lock pose. Use the existing bounded handoff solver.\n const chokeRelease280=!bar&&hit&&!stop&&!view.rm;\n if((bar||chokeRelease280)&&!stop&&settled&&(hit||t>=.58)&&q.lastPhase!==undefined&&scene.last){"],["tallyM129.frames++;if(u>=1)tallyM129.settled++;q.lastPhase=t;return;","if(chokeRelease280){scene.release31.paired155=true;tallyM280[back?'back':'front']++;if(!q.count280){q.count280=true;tallyM280.starts++;}if(u>=1)tallyM280.settled++;}\n   else{tallyM129.frames++;if(u>=1)tallyM129.settled++;}q.lastPhase=t;return;"],["222 M279","222 M280"],["Ver.222-M279","Ver.222-M280"]]:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          data=s.encode()
+          assert len(data)==8954508
+          assert hashlib.sha256(data).hexdigest()=='20f0d1da14bb30136e3c45ca3a33c5a326e6415b11ee61920b1bf86384eed1d5'
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(raw)==images(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M280 CHOKE RELEASE — 2026-12-27 JST\nPinned M279 main bce487294acd981bc407f938fca157c239b71071; mounted index blob 3767c0dddd5dbe7842772797b7b01ea69faeddb3 matches remote. Candidate 8954508 bytes SHA256 20f0d1da14bb30136e3c45ca3a33c5a326e6415b11ee61920b1bf86384eed1d5 Git blob c7428b1b3a859781ee43434ee5b3a44edec158b2. Successful live front/back choke releases blend from the last painted pair using the existing bounded whole-body handoff solver; finishing, misses, armbar and reduced-motion paths unchanged. 86 embedded images identical, 168 scripts compile. Chromium mobile/touch memory storage (native navigation blocked), new BJJ career, test-only back-choke unlock, control sparring, seeded RNG44 and RNG .10 only for initial legal attack, then native 4x AUTO. M279 and M280 front 390x844: both 11s submission win, HP95/0 ST32 hits4/5 mission8/8; M280 320x568 back: 9s submission win HP95/0 ST45 hits3/4 mission8/8. No page errors, result overflow 0, career and memory save strings unchanged. New front/back release sampled 17/13 and 0/26 frames respectively. No matched video quality or measured collision reduction claim. Native storage, old-save reload, iPhone, opponent-side moves, official weigh-in/injury untested. V242 original absent from mounts and title search; archive/transfer branch search empty, bytes/SHA unknown, 0 parts, no integration. Pinned fc_delta.py blob verified by remote metadata, not executed.\n\n".encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = c7428b1b3a859781ee43434ee5b3a44edec158b2
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M280 CHOKE RELEASE: captured pair transition'
+          git push origin HEAD:refs/heads/verified/m280-choke-release
