@@ -9373,6 +9373,8 @@ function contactDrive258(a,q,t,b,target){
 window.ringsideDriveM258={diagnostics:()=>({...drive258})};
 // M262: keep the non-striking glove with the moving jaw, then release it
 // into the stance after the hit. Never alter the attacking glove or feet.
+const cover284={frames:0,blue:0,red:0,jab:0,straight:0};
+window.ringsideCoverM284={diagnostics:()=>({...cover284})};
 const cover262={frames:0,blue:0,red:0,before:0,after:0,maxMove:0};
 // M263: first entry of a movement segment into an exclusion circle.
 // Starting on the boundary and moving away is permitted. If moving inward,
@@ -9391,12 +9393,16 @@ window.ringsideCoverM263={sample:coverCorridor263,diagnostics:()=>({...cover263}
 function followCover262(a,v,q,t,b,sc,opBeat){
  if(view.rm||view.tr||view.end||b.range!==1||q.leggy||q.feint||!['jab','punch','counter'].includes(q.k))return;
  const r=a.p,j=1-q.hand,slot=r.arms[j],bone=localBones[0][j],o=sh(r,j),n=rot(r,R.neck);
- const start=Math.max(.02,t.t-.23),peak=t.t-.045,end=Math.min(.96,t.until+.22);
+ const start=Math.max(.02,t.t-.23),peak=t.t-.045,end=Math.min(.96,t.until+(opBeat||q.avoid||q.blocked?.22:.34));
  if(peak<=start||end<=t.until||t.p<=start||t.p>=end)return;
  // In a two-sided exchange wait for both contact windows to pass.
  const w=gate(t.p,start,peak,t.until+.018,end)*(opBeat?step(opBeat.p,opBeat.until+.035,opBeat.until+.13)*step(t.p,t.until+.035,t.until+.13):1);
  // Offset the rear glove from the jaw so it does not obscure the face.
- const aim=shift(n,j?62:30,j?-21:-28),raw=slot.target;
+ // M284: the non-striking glove returns to the guard on a separate beat.
+ // A jab keeps a compact rear guard, a straight keeps the lead glove higher.
+ // The late envelope has zero slope at both ends; no change at impact.
+ const tail284=opBeat||q.avoid||q.blocked||end<=t.until+.21?0:gate(t.p,t.until+.04,t.until+.14,t.until+.21,end);
+ const aim=shift(n,(j?62:30)-(q.k==='jab'?8:4)*tail284,(j?-21:-28)-(q.k==='jab'?7:14)*tail284),raw=slot.target;
  const before=D(raw,aim),amount=w*(q.k==='jab'?.62:.85);
  if(before<.01||amount<=0)return;
  const z=P(raw,aim,amount*Math.min(1,36/Math.max(36,before)));
@@ -9424,7 +9430,7 @@ function followCover262(a,v,q,t,b,sc,opBeat){
    candidate=P(raw,z,amount263);result=allowed(candidate);if(result)break;
  }
  if(!result)return;
- arm(r,j,candidate);cover262.frames++;cover262[a.i?'red':'blue']++;
+ arm(r,j,candidate);if(tail284>.01){cover284.frames++;cover284[a.i?'red':'blue']++;cover284[q.k==='jab'?'jab':'straight']++;}cover262.frames++;cover262[a.i?'red':'blue']++;
  cover262.before+=oldError;cover262.after+=result.error;cover262.maxMove=Math.max(cover262.maxMove,D(oldTip,result.next));
  cover263.frames++;if(amount263<.999)cover263.partial++;cover263.minFraction=Math.min(cover263.minFraction,amount263);
 }
@@ -15233,8 +15239,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M283';
- document.title='FIGHT CAMP — Ver.222-M283';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M284';
+ document.title='FIGHT CAMP — Ver.222-M284';
 })();
 </script>
 
@@ -15460,20 +15466,21 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
   // Consecutive standing damage receipts within four game seconds. Own misses,
   // position changes, a received hit, a new round or stale receipts end the run.
   function chain283(rows,round,turn){
-    const chains=[{count:0,last:-Infinity},{count:0,last:-Infinity}];
-    const reset=i=>{chains[i]={count:0,last:-Infinity};};
+    const chains=[{count:0,last:-Infinity,names:[]},{count:0,last:-Infinity,names:[]}];
+    const reset=i=>{chains[i]={count:0,last:-Infinity,names:[]};};
     for(const v of rows){
       if(v.r!==round||v.follow)continue;
       const i=v.w;if(i!==0&&i!==1)continue;
       if(v.fromRange!==v.toRange||v.fromPos!==v.toPos){reset(0);reset(1);continue;}
       if(v.hpRaw>0)reset(1-i);
       if(v.type==='hit'&&v.hpRaw>0&&v.fromRange<3){
-        const old=chains[i];chains[i]={count:(v.t-old.last<=4?old.count:0)+1,last:v.t};
+        const old=chains[i],keep=v.t>=old.last&&v.t-old.last<=4;chains[i]={count:(keep?old.count:0)+1,last:v.t,names:[...new Set([...(keep?old.names:[]),v.name])].slice(0,8)};
       }else reset(i);
     }
-    return chains.map(x=>turn-x.last<=4?x.count:0);
+    return chains.map(x=>turn>=x.last&&turn-x.last<=4?{count:x.count,varied:x.names.length>1}:{count:0,varied:false});
   }
-  window.ringsideChainM283={sample:chain283};
+  window.ringsideChainM283={sample:(...args)=>chain283(...args).map(x=>x.count)};
+  window.ringsideChainM284={sample:chain283};
   function corner(parent,i,b){
    const side=element('div','tvAthlete side'+i,parent),src=i?identityM169.face(b.o):identityM169.ownFace();
    if(src){const face=element('img','tvFace',side);face.alt='';face.src=src;}
@@ -15551,9 +15558,9 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
      }
      if(side.s!==st){side.st.style.transform='scaleX('+st/100+')';side.s=st;}
      write(side.value,'HP '+hp+'  •  ST '+st);
-      const a=g.actions[i],v=events[i],count=chains[i];
+      const a=g.actions[i],v=events[i],{count,varied}=chains[i];
       a.chain.hidden=!!e||count<2;
-      if(!a.chain.hidden){write(a.chain,count+' HIT');a.chain.setAttribute('aria-label',count+'回連続命中');}
+      if(!a.chain.hidden){write(a.chain,count+(varied?' COMBO':' HIT'));a.chain.setAttribute('aria-label',count+'回連続命中'+(varied?'（異なる技）':''));}
       a.row.dataset.old253=String(!e&&v?.r===b.r&&b.turn-v.t>4);
      if(e){
        a.badge.hidden=true;a.row.dataset.event='final';write(a.move,e.r===0?'引き分け':e.r===(i?-1:1)?'勝利':'敗北');write(a.detail,e.m+'  /  '+b.r+'R');
