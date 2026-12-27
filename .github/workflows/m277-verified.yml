@@ -1,0 +1,93 @@
+name: M277 exact tested reconstruction
+on:
+  push:
+    branches: ['build/m277-choke-defense']
+    paths: ['.github/workflows/m277-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c6b5d11d83b3a23edd387e358593d3dd3b703d02
+          fetch-depth: 0
+      - name: Reconstruct exact candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 6fd74235b18e807cafc452d560f298230900fee4
+          cp index.html /tmp/m277-base.html
+          cat > /tmp/m277.patch <<'PATCH'
+          --- a/index.html
+          +++ b/index.html
+          @@ -13007,4 +13007,34 @@
+            return ct<=grip?.19*ct/grip:.19+(.424-.19)*(ct-grip)/(.424-grip);
+           }
+          +// M277: live choke defense choreography. During the contested hold the
+          +// receiver first braces on the attacking forearm, then brings the free glove
+          +// up to the same forearm before yielding back to the authored release.
+          +// Do not reuse this beat for a tap, a failed lock, or the armbar.
+          +const tallyM277={frames:0,accepted:0,brace:0,regrip:0,rejectSep:0,rejectMove:0,before:0,after:0,byKind:{back:0,choke:0}};
+          +window.ringsideChokeM277={diagnostics:()=>({...tallyM277,byKind:{...tallyM277.byKind}})};
+          +function chokeDefense277(a,v,b,sc,t,kind,blocked){
+          + const brace=gate(t,.24,.39,.56,.66),regrip=gate(t,.37,.51,.59,.66);
+          + if(view.rm||!(sc>0)||brace<.01)return;
+          + const src=limb(a,0,b,sc),other=limb(a,1,b,sc),floor=view.h*.916;
+          + // Distinct grip surfaces prevent both receiving gloves stacking at one point.
+          + const targets=[shift(P(src.midWorld,src.tipWorld,.62),-v.dir*2*sc,4*sc),shift(P(other.midWorld,other.tipWorld,.45),v.dir*2*sc,5*sc)];
+          + const raw=[0,1].map(j=>limb(v,j,b,sc)),old=v.p.arms.slice(),weights=[brace,regrip];
+          + const score=ls=>ls.reduce((n,l,j)=>n+weights[j]*D(l.tipWorld,targets[j])/sc,0);
+          + const start=score(raw),separation=D(raw[0].tipWorld,raw[1].tipWorld)/sc;
+          + if(!Number.isFinite(start+separation))return;
+          + let best=old,value=start;
+          + for(const k of [1,.65,.35,.15]){
+          +  v.p.arms=old.slice();
+          +  for(let j=0;j<2;j++){
+          +   const d=D(raw[j].tipWorld,targets[j])/sc;
+          +   if(d>.1)reach(v,j,P(raw[j].tipWorld,targets[j],Math.min(1,(blocked?12:9)*weights[j]*k/d)),b,sc,1);
+          +  }
+          +  const ls=[0,1].map(j=>limb(v,j,b,sc)),n=score(ls),sep=D(ls[0].tipWorld,ls[1].tipWorld)/sc;
+          +  if(!Number.isFinite(n+sep)||sep<Math.min(7,separation)-.05){tallyM277.rejectSep++;continue;}if(ls.some((l,j)=>l.tipWorld[1]>Math.max(floor,raw[j].tipWorld[1])+.05*sc||D(l.midWorld,raw[j].midWorld)>16*sc*weights[j]+2*sc)){tallyM277.rejectMove++;continue;}
+          +  if(n<value-.05){value=n;best=v.p.arms.slice();}
+          + }
+          + v.p.arms=best;tallyM277.frames++;tallyM277.byKind[kind]++;tallyM277.before+=start;tallyM277.after+=value;
+          + if(best!==old){tallyM277.accepted++;if(brace>.5)tallyM277.brace++;if(regrip>.5)tallyM277.regrip++;}
+          +}
+           function pairedMat(fs,b,sc,now,tr,live,end){
+            if(tr||b.range!==3)return;
+          @@ -13158,4 +13188,5 @@
+               reach(v,0,offset(P(glove.midWorld,glove.tipWorld,.78),-1,3),b,sc,lock);
+               reach(v,1,back?top?offset(glove.tipWorld,1,4):offset(glove.midWorld,-3,6):offset(an,3,8),b,sc,lock*(back||blocked?1:.76));
+          +    if(hit&&!stop)chokeDefense277(a,v,b,sc,t,kind,blocked);
+            }
+            if(!hit){
+          @@ -15065,6 +15096,6 @@
+            };
+            window.identityM169={face,ownFace};
+          - const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M276';
+          - document.title='FIGHT CAMP — Ver.222-M276';
+          + const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M277';
+          + document.title='FIGHT CAMP — Ver.222-M277';
+           })();
+           </script>
+          PATCH
+          git apply /tmp/m277.patch
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          raw=Path('/tmp/m277-base.html').read_bytes()
+          data=Path('index.html').read_bytes()
+          assert len(data)==8951575
+          assert hashlib.sha256(data).hexdigest()=='2c689a612329d6ca1295197035e67ce0b16982db856f0a8290ef46a779150db2'
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(raw)==images(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M277 CHOKE DEFENSE — 2026-12-27 JST\nPinned M276 main c6b5d11d83b3a23edd387e358593d3dd3b703d02, index blob 6fd74235b18e807cafc452d560f298230900fee4 matches mounted source. Candidate 8951575 bytes SHA256 2c689a612329d6ca1295197035e67ce0b16982db856f0a8290ef46a779150db2 Git blob 4e3331db90f83d0dc92cda97eede7e7556a43848. Live successful front/back choke receiver braces then regrips on separate forearm surfaces, phase-weighted and bounded elbow/floor/glove separation. Tap, misses, armbar and reduced-motion excluded. 86 image payloads unchanged, 168 scripts compiled. Chromium mobile/touch, set_content and memory localStorage, registered BJJ fighter and actual control sparring, legal move8 then game-native 4x AUTO: M276 390x844 and M277 390x844 and 320x568 finished 18s submission win HP96/0 ST65 hits5/7 mission8/8; exact career and stored string unchanged, no errors or result overflow. M277 weighted within-frame grip target error 127.65 to 96.10 (10/13 accepted) and 102.86 to 81.83 (8/12). Separate back-choke fixture unlocked technique in test only, legal move11 then AUTO: 8s submission win, 16/16 accepted, error 160.47 to 85.09, career/save unchanged and no errors/overflow. Not full-video comparison. V242 missing, bytes/SHA unknown, zero parts, no archive/integration. iPhone, native persistent storage, enemy-side choke, official weigh-in/injury unverified.\n\n".encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 4e3331db90f83d0dc92cda97eede7e7556a43848
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M277 CHOKE DEFENSE: staged receiving glove choreography'
+          git push origin HEAD:refs/heads/verified/m277-choke-defense
