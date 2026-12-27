@@ -1,0 +1,43 @@
+name: M279 exact tested reconstruction
+on:
+  push:
+    branches: ['build/m279-armbar-load']
+    paths: ['.github/workflows/m279-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0b4c8495c384392dfe6090fbf219e18e8ad80741
+          fetch-depth: 0
+      - name: Reconstruct tested candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 7d869c10236653be38c0cf5d5707363b13ca3321
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          p=Path('index.html')
+          raw=p.read_bytes();s=raw.decode()
+          for a,b in [("   if(hit&&!stop)A0.p.turnM1=32*extend;","   if(hit&&!stop)A0.p.turnM1=32*extend;\n   // M279: staged full-body armbar load before existing grip solve.\n   // Both athletes unload into the existing captured-pair release.\n   const brace279=hit&&!stop&&!view.rm?gate(t,.14,.36,.53,.65):0;\n   if(brace279>0){\n     A0.p.angle-=.19*brace279;\n     A0.p.dy+=14*brace279;\n     A0.p.turnM1+=12*brace279;\n   }"),("     [[L(428,stop?550:590,extend)+55*escape,L(709,stop?730:725,extend)-20*escape],[L(548,stop?472:420,extend)-31*escape,L(688,stop?650:725,extend)-42*escape]]);","     [[L(428,stop?550:590,extend)+55*escape,L(709,stop?730:725,extend)-20*escape],[L(548,stop?472:420,extend)-31*escape,L(688,stop?650:725,extend)-42*escape]]);\n   if(brace279>0){\n     B0.p.angle+=.10*brace279;\n     B0.p.dy-=9*brace279;\n     const near=B0.p.legs[0].target,far=B0.p.legs[1].target;\n     leg(B0.p,0,[near[0]-36*brace279,near[1]-19*brace279]);\n     leg(B0.p,1,[far[0]+16*brace279,far[1]+6*brace279]);\n     tallyM279.frames++;tallyM279.peak=Math.max(tallyM279.peak,brace279);\n   }"),("function pairedMat(fs,b,sc,now,tr,live,end){","const tallyM279={frames:0,peak:0};window.ringsideArmbarM279={diagnostics:()=>({...tallyM279})};\nfunction pairedMat(fs,b,sc,now,tr,live,end){")]:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          s=s.replace('222 M278','222 M279').replace('222-M278','222-M279')
+          data=s.encode()
+          assert len(data)==8953987
+          assert hashlib.sha256(data).hexdigest()=='a76592226e30bf2ab0ab16a34d5d20bd654cff0ebd276366a79d6e7d83931fc2'
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(raw)==images(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M279 ARMBAR LOAD — 2026-12-27 JST\nPinned M278 main 0b4c8495c384392dfe6090fbf219e18e8ad80741; mounted index blob 7d869c10236653be38c0cf5d5707363b13ca3321 matches remote. Candidate 8953987 bytes SHA256 a76592226e30bf2ab0ab16a34d5d20bd654cff0ebd276366a79d6e7d83931fc2 Git blob 3767c0dddd5dbe7842772797b7b01ea69faeddb3. Successful live armbar load adds staged recline, pelvis/shoulder movement and receiver torso/knee opposition before existing grip solver and captured release; misses, finishes and reduced motion retain existing path. 86 embedded images unchanged, 168 scripts compile. Chromium mobile/touch 390x844 and 320x568, real registration on M278 and reload of same memory save on M279: exact career JSON on load; test-only unlock armbar and fixed RNG .10 for legal attack7 hit, then seeded RNG44/native 4x AUTO; both finished 17s submission win HP96/0 ST52 hits5/7 mission8/8; career and memory save unchanged, zero page errors. New phase sampled 21 and 24 frames, peak 1. Small result overflow 0. Still frame shows residual body overlap; no matched old-video or collision improvement claim. Native URL blocked, memory storage used. iPhone, opponent armbar, official weigh-in/injury untested. V242 original not present in mounts or conversation/library HTML listing and matching branch search empty; bytes/SHA unknown, 0 parts, no archive/integration. Pinned fc_delta.py fetched with expected Git blob, not executed.\n\n".encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 3767c0dddd5dbe7842772797b7b01ea69faeddb3
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M279 ARMBAR LOAD: staged paired full-body motion'
+          git push origin HEAD:refs/heads/verified/m279-armbar-load
