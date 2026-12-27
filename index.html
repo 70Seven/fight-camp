@@ -9754,6 +9754,22 @@ function connectedHandoff288(weight,probe){
  }
  return {weight:lo,best};
 }
+// M290: preserve the shoulder-relative elbow hint radius when the bend
+// direction changes. Linear interpolation can collapse the hint toward the
+// shoulder, causing an abrupt IK elbow flip. Use a bounded shortest arc;
+// near-opposite and tiny vectors retain the authored linear path.
+const elbowArc290={samples:0,arc:0,fallback:0};
+function blendElbow290(a,z,w){
+ const ra=Math.hypot(...a),rz=Math.hypot(...z);
+ const delta=Math.atan2(a[0]*z[1]-a[1]*z[0],a[0]*z[0]+a[1]*z[1]);
+ elbowArc290.samples++;
+ if(!Number.isFinite(delta)||Math.min(ra,rz)<.75||Math.abs(delta)>Math.PI*2/3){elbowArc290.fallback++;return P(a,z,w);}
+ elbowArc290.arc++;
+ if(w<=0)return a.slice();if(w>=1)return z.slice();
+ const angle=Math.atan2(a[1],a[0])+delta*w,r=ra+(rz-ra)*w;
+ return [Math.cos(angle)*r,Math.sin(angle)*r];
+}
+window.ringsideElbowM290={diagnostics:()=>({...elbowArc290}),sample:blendElbow290};
 function comboHandoff40(f,prior,weight,b,sc,tally=tallyM40,opponent=null){
  const raw=f.p,anchors=[0,1].map(j=>limb(f,j,b,sc,true));
  if(!(weight>0))return false;
@@ -9770,7 +9786,10 @@ function comboHandoff40(f,prior,weight,b,sc,tally=tallyM40,opponent=null){
      // M289: keep both the glove target and the elbow bend plane attached
      // to the moving shoulder. Absolute elbow hints can flip the arm when
      // the torso moves through the old hint during a combination.
-     const relative=(k)=>P([a[k][0]-oa[0],a[k][1]-oa[1]],[z[k][0]-oz[0],z[k][1]-oz[1]],w);
+     const relative=(k)=>{
+       const x=[a[k][0]-oa[0],a[k][1]-oa[1]],y=[z[k][0]-oz[0],z[k][1]-oz[1]];
+       return k==='hint'?blendElbow290(x,y,w):P(x,y,w);
+     };
      const rel=relative('target'),hint=relative('hint');
      p.arms[j]={target:shift(o,rel[0],rel[1]),hint:shift(o,hint[0],hint[1])};
    }
@@ -15318,8 +15337,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M289';
- document.title='FIGHT CAMP — Ver.222-M289';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M290';
+ document.title='FIGHT CAMP — Ver.222-M290';
 })();
 </script>
 
