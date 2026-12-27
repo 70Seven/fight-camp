@@ -15251,8 +15251,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M285';
- document.title='FIGHT CAMP — Ver.222-M285';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M286';
+ document.title='FIGHT CAMP — Ver.222-M286';
 })();
 </script>
 
@@ -15330,6 +15330,9 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
  .tvMove283 .tvChain283{flex:none;font:900 10px/1.2 Arial,sans-serif;color:var(--corner);border:1px solid currentColor;border-radius:3px;padding:2px 4px;letter-spacing:.02em}
  .tvMove283 .tvChain283[data-varied="true"]{background:color-mix(in srgb,var(--corner) 16%,#131d2b);box-shadow:0 0 6px color-mix(in srgb,var(--corner) 25%,transparent)}
  .tvMove283 .tvChain283[hidden]{display:none}
+ .tvFeed .tvAction .tvComboTotal286{font-variant-numeric:tabular-nums;font-weight:850;color:var(--corner);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tvFeed .tvAction .tvComboTotal286[hidden],.tvFeed .tvAction .tvReceipt253[data-combo286=true]>.tvSingle286{display:none}
+ .tvFeed .tvAction .tvReceipt253[data-combo286=true] em{background:color-mix(in srgb,var(--corner) 20%,transparent)}
  .tvFeed .side1 .tvMove283{flex-direction:row-reverse}
  @media(max-width:350px){.tvMove283 .tvChain283{font-size:9px;padding:1px 3px}}
  .tvFeed .tvAction b{font-size:clamp(14px,3.7vw,19px);color:#f3f6fc;font-weight:850}
@@ -15479,18 +15482,19 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
   // Consecutive standing damage receipts within four game seconds. Own misses,
   // position changes, a received hit, a new round or stale receipts end the run.
   function chain283(rows,round,turn){
-    const chains=[{count:0,last:-Infinity,names:[],damage:0},{count:0,last:-Infinity,names:[],damage:0}];
-    const reset=i=>{chains[i]={count:0,last:-Infinity,names:[],damage:0};};
+    const empty=()=>({count:0,last:-Infinity,names:[],sequence:[],damage:0});
+    const chains=[empty(),empty()];
+    const reset=i=>{chains[i]=empty();};
     for(const v of rows){
       if(v.r!==round||v.follow)continue;
       const i=v.w;if(i!==0&&i!==1)continue;
       if(v.fromRange!==v.toRange||v.fromPos!==v.toPos){reset(0);reset(1);continue;}
       if(v.hpRaw>0)reset(1-i);
       if(v.type==='hit'&&v.hpRaw>0&&v.fromRange<3){
-        const old=chains[i],keep=v.t>=old.last&&v.t-old.last<=4;chains[i]={count:(keep?old.count:0)+1,last:v.t,names:[...new Set([...(keep?old.names:[]),v.name])].slice(0,8),damage:(keep?old.damage:0)+v.hpRaw};
+        const old=chains[i],keep=v.t>=old.last&&v.t-old.last<=4;chains[i]={count:(keep?old.count:0)+1,last:v.t,names:[...new Set([...(keep?old.names:[]),v.name])].slice(0,8),sequence:[...(keep?old.sequence:[]),v.name].slice(-4),damage:(keep?old.damage:0)+v.hpRaw};
       }else reset(i);
     }
-    return chains.map(x=>turn>=x.last&&turn-x.last<=4?{count:x.count,varied:x.names.length>1,damage:Math.round(x.damage*10)/10,names:x.names.slice(),last:x.last}:{count:0,varied:false,damage:0,names:[],last:-1});
+    return chains.map(x=>turn>=x.last&&turn-x.last<=4?{count:x.count,varied:x.names.length>1,damage:Math.round(x.damage*10)/10,names:x.names.slice(),sequence:x.sequence.slice(),last:x.last}:{count:0,varied:false,damage:0,names:[],sequence:[],last:-1});
   }
   window.ringsideChainM283={sample:(...args)=>chain283(...args).map(x=>x.count)};
   window.ringsideChainM284={sample:(...args)=>chain283(...args).map(({count,varied})=>({count,varied}))};
@@ -15522,9 +15526,9 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
      const row=element('div','tvAction side'+i,feed);
       const line=element('div','tvMove283',row),move=element('b','',line),chain=element('span','tvChain283',line);
       chain.hidden=true;chain.setAttribute('aria-label','連続命中');
-      const receipt=element('div','tvReceipt253',row),badge=element('em','',receipt),detail=element('span','',receipt);
-      badge.hidden=true;
-      return {row,move,detail,badge,chain,seq:-1};
+      const receipt=element('div','tvReceipt253',row),badge=element('em','',receipt),detail=element('span','tvSingle286',receipt),total=element('span','tvComboTotal286',receipt);
+      badge.hidden=true;total.hidden=true;
+      return {row,move,detail,badge,chain,receipt,total,seq:-1};
    });
    const mission=element('div','tvMission253',root),missionName=element('b','',mission),missionCount=element('strong','',mission);
    const missionBar=element('i','',element('div','tvMissionBar253',mission));mission.hidden=true;
@@ -15572,23 +15576,26 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
      }
      if(side.s!==st){side.st.style.transform='scaleX('+st/100+')';side.s=st;}
      write(side.value,'HP '+hp+'  •  ST '+st);
-      const a=g.actions[i],v=events[i],{count,varied,damage,names,last}=chains[i];
+      const a=g.actions[i],v=events[i],{count,varied,damage,sequence,last}=chains[i];
       a.chain.hidden=!!e||count<2;
       if(!a.chain.hidden){
         write(a.chain,count+(varied?' COMBO':' HIT'));
-        const label=count+'回連続命中 / 合計ダメージ '+damage+' / '+names.join('・');
+        const label=count+'回連続命中 / 合計ダメージ '+damage+' / '+(count>sequence.length?'… → ':'')+sequence.join(' → ');
         a.chain.setAttribute('aria-label',label);a.chain.title=label;
         a.chain.dataset.varied=String(varied);
         const signature=b.r+':'+last+':'+count;
         if(a.chain.dataset.beat!==signature){a.chain.dataset.beat=signature;
           if(!matchMedia('(prefers-reduced-motion: reduce)').matches)a.chain.animate?.([{transform:'scale(.92)',opacity:.5},{transform:'scale(1.08)',opacity:1,offset:.4},{transform:'scale(1)',opacity:1}],{duration:280,easing:'ease-out'});
         }
-      }else{delete a.chain.dataset.beat;a.chain.title='';}
+      }else{delete a.chain.dataset.beat;a.chain.title='';a.chain.removeAttribute('aria-label');}
+      a.total.hidden=a.chain.hidden;
+      a.receipt.dataset.combo286=String(!a.chain.hidden);
+      if(!a.chain.hidden){write(a.total,'合計 −'+damage+' HP');a.total.title=a.chain.title;}else{write(a.total,'');a.total.title='';}
       a.row.dataset.old253=String(!e&&v?.r===b.r&&b.turn-v.t>4);
      if(e){
        a.badge.hidden=true;a.row.dataset.event='final';write(a.move,e.r===0?'引き分け':e.r===(i?-1:1)?'勝利':'敗北');write(a.detail,e.m+'  /  '+b.r+'R');
      }else if(v?.r===b.r&&v.seq!==a.seq){
-       write(a.move,v.name);write(a.detail,v.detail);
+       write(a.move,v.name);write(a.detail,v.detail);a.move.title=v.name+' / '+v.detail;
        a.row.dataset.event=v.type;a.seq=v.seq;
        const badge={hit:'命中',guarded:'防御',position:'位置',avoid:'回避系',miss:'不発'}[v.type]||'';
        write(a.badge,badge);a.badge.hidden=!badge;
