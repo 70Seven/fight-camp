@@ -1,0 +1,45 @@
+name: M278 exact tested reconstruction
+on:
+  push:
+    branches: ['build/m278-armbar-brace']
+    paths: ['.github/workflows/m278-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dc85de02edb6b0950e2d91d00fe3a2fbba2784bf
+          fetch-depth: 0
+      - name: Reconstruct exact tested candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 4e3331db90f83d0dc92cda97eede7e7556a43848
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          p=Path('index.html')
+          raw=p.read_bytes()
+          s=raw.decode()
+          marker="function pairedMat(fs,b,sc,now,tr,live,end){"
+          old="    reach(v,0,hit&&!stop?offset(l.midWorld,-4,7):offset(l.midWorld,2,4),b,sc,hold);"
+          helper="// M278: the free glove actively supports the captured forearm, then\n// follows the attacker's near glove before release. Preserve the captured\n// arm and both attacking grips; no fight rules or finish/tap changes.\nconst tallyM278={frames:0,accepted:0,before:0,after:0,maxShift:0};\nwindow.ringsideArmbarM278={diagnostics:()=>({...tallyM278})};\nfunction armbarBrace278(a,v,b,sc,t,blocked){\n const w=gate(t,.24,.40,.57,.65);if(view.rm||!(sc>0)||w<.01)return;\n const held=limb(v,1,b,sc),grip=limb(a,0,b,sc),raw=limb(v,0,b,sc),old=v.p.arms[0];\n const floor=view.h*.916,change=step(t,.40,.55),target=shift(P(P(held.midWorld,held.tipWorld,.30),grip.tipWorld,change*.72),v.dir*3*sc,5*sc);\n const score=l=>D(l.tipWorld,target)/sc;\n const base=score(raw),gap=D(raw.tipWorld,held.tipWorld)/sc,gloveGap=D(raw.tipWorld,grip.tipWorld)/sc;\n if(!Number.isFinite(base+gap+gloveGap))return;\n let best=old,value=base,travel=0;\n for(const k of [1,.70,.42,.20]){\n  v.p.arms[0]=old;\n  reach(v,0,P(raw.tipWorld,target,Math.min(1,(blocked?14:11)*w*k/Math.max(.1,base))),b,sc,1);\n  const l=limb(v,0,b,sc),n=score(l),d=D(raw.tipWorld,l.tipWorld)/sc;\n  if(!Number.isFinite(n+d)||D(l.tipWorld,held.tipWorld)/sc<Math.min(8,gap)-.05||D(l.tipWorld,grip.tipWorld)/sc<Math.min(6,gloveGap)-.05||l.tipWorld[1]>Math.max(floor,raw.tipWorld[1])+.05*sc||D(l.midWorld,raw.midWorld)>14*sc*w+2*sc||d>14*w+1)continue;\n  if(n<value-.05){best=v.p.arms[0];value=n;travel=d;}\n }\n v.p.arms[0]=best;tallyM278.frames++;tallyM278.before+=base;tallyM278.after+=value;\n if(best!==old){tallyM278.accepted++;tallyM278.maxShift=Math.max(tallyM278.maxShift,travel);}\n}\n"
+          assert s.count(marker)==1 and s.count(old)==1
+          s=s.replace(marker,helper+marker).replace(old,old+"\n    if(hit&&!stop)armbarBrace278(a,v,b,sc,t,blocked);").replace("222 M277","222 M278").replace("222-M277","222-M278")
+          data=s.encode()
+          assert len(data)==8953242
+          assert hashlib.sha256(data).hexdigest()=="f103a68d46fa54eb2689db07d379f3c677abb587a5383bd20e3a3bfa9c137587"
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(raw)==images(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M278 ARMBAR BRACE — 2026-12-27 JST\nPinned M277 main dc85de02edb6b0950e2d91d00fe3a2fbba2784bf, index blob 4e3331db90f83d0dc92cda97eede7e7556a43848 matches mounted source. Candidate 8953242 bytes SHA256 f103a68d46fa54eb2689db07d379f3c677abb587a5383bd20e3a3bfa9c137587 Git blob 7d869c10236653be38c0cf5d5707363b13ca3321. Successful live armbar: free glove follows a staged support/regrip target, bounded against glove crowding, elbow travel and floor penetration, preserving held arm and attacker grips. Miss, tap, release and reduced-motion unchanged. 86 embedded images identical, 168 scripts compiled. Chromium 390x844 mobile/touch, real registration, control sparring, test-only armbar unlock and seeded RNG44: baseline M277 and candidate M278 finished 20s submission win HP95/0 ST71 hits5/6 mission8/8; both career and memory save identical, no page errors or overflow. Initial armbar did not activate new correction. Separate M278 fixture fixed RNG .10 only for legal attack7 to exercise hit, then native 4x AUTO: 17s submission win HP99/0 ST52 hits5/7 mission8/8, 16/16 correction frames, within-frame target distance sum 123.90 to 42.91, max accepted shift 8.66 rig units, career/save unchanged, no errors/overflow. Not a synchronized video or full collision test. Smaller viewport trial timed out; old save reload, iPhone, native persistence, opponent armbar, official weigh-in/injury unverified. V242 absent from mounts and file title search, archive/transfer refs unresolved; bytes/SHA unknown, zero parts, no integration.\n \n".encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 7d869c10236653be38c0cf5d5707363b13ca3321
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M278 ARMBAR BRACE: staged receiving glove support'
+          git push origin HEAD:refs/heads/verified/m278-armbar-brace
