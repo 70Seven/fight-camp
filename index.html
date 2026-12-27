@@ -9739,10 +9739,13 @@ function defenseHandoff292(kind,f,prior,w,b,sc,tally,opponent){
 // Keep the existing ankle lock and leave the authored impact window alone.
 const handoff287={frames:0,accepted:0,clipped:0,rejected:0,blue:0,red:0,maxFootError:0,maxClearanceLoss:0};
 window.ringsideHandoffM287={diagnostics:()=>({...handoff287})};
+// M293: distal forearm-to-head clearance during standing handoffs.
+const headClear293={probes:0,rejected:0,near:0,maxLoss:0};
+window.ringsideHeadM293={diagnostics:()=>({...headClear293})};
 function handoffGaps287(f,v,b,sc){
  const arms=[0,1].map(j=>limb(f,j,b,sc)),other=[0,1].map(j=>limb(v,j,b,sc));
  const h=head(f,b,sc),vh=head(v,b,sc),seg=l=>[P(l.midWorld,l.tipWorld,.28),l.tipWorld];
- return [D(arms[0].tipWorld,arms[1].tipWorld),...arms.flatMap(a=>[D(a.tipWorld,h),D(a.tipWorld,vh),...other.flatMap(o=>[D(a.tipWorld,o.tipWorld),segment255(...seg(a),...seg(o))])])];
+ return [D(arms[0].tipWorld,arms[1].tipWorld),...arms.flatMap(a=>[D(a.tipWorld,h),D(a.tipWorld,vh),...other.flatMap(o=>[D(a.tipWorld,o.tipWorld),segment255(...seg(a),...seg(o))])]),...arms.flatMap(a=>[segment255(...seg(a),h,h),segment255(...seg(a),vh,vh)]),...other.map(a=>segment255(...seg(a),h,h))];
 }
 // M288: traverse a connected, sampled handoff corridor rather than jumping
 // between powers of two. The source pose is the live, already solved stance.
@@ -9784,7 +9787,8 @@ function comboHandoff40(f,prior,weight,b,sc,tally=tallyM40,opponent=null){
  if(!(weight>0))return false;
  const guarded=!!opponent&&!view.rm&&!view.tr&&!view.end&&b.range<2&&sc>0;
  const before=guarded?handoffGaps287(f,opponent,b,sc):null;
- const limits=guarded?before.map((d,i)=>Math.min(d,(i===0?9:[8,8,6,4,6,4][(i-1)%6])*sc)):null;
+ const limits=guarded?before.map((d,i)=>Math.min(d,(i>=13?8:i===0?9:[8,8,6,4,6,4][(i-1)%6])*sc)):null;
+ if(guarded&&before.slice(13).some(d=>d<8*sc))headClear293.near++;
  function probe(w){
    const p=mixPose(raw,prior.p,w);
    for(const k of ['root','heel7','toeM1','plantM1','farM1'])p[k]=raw[k];
@@ -9812,7 +9816,11 @@ function comboHandoff40(f,prior,weight,b,sc,tally=tallyM40,opponent=null){
    let loss=0;
    if(guarded){
      const gaps=handoffGaps287(f,opponent,b,sc);
-     if(gaps.some((d,i)=>!Number.isFinite(d)||d<limits[i]-.02*sc)){handoff287.clipped++;handoff288.rejections++;return null;}
+     headClear293.probes++;
+     const blocked=(d,i)=>!Number.isFinite(d)||d<limits[i]-.02*sc;
+     if(gaps.slice(13).some((d,i)=>blocked(d,i+13)))headClear293.rejected++;
+     if(gaps.some(blocked)){handoff287.clipped++;handoff288.rejections++;return null;}
+     headClear293.maxLoss=Math.max(headClear293.maxLoss,...gaps.slice(13).map((d,i)=>Math.max(0,limits[i+13]-d)/sc));
      loss=Math.max(...gaps.map((d,i)=>Math.max(0,limits[i]-d)/sc));
    }
    return {p,err,loss};
@@ -15346,8 +15354,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M292';
- document.title='FIGHT CAMP — Ver.222-M292';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M293';
+ document.title='FIGHT CAMP — Ver.222-M293';
 })();
 </script>
 
