@@ -1,0 +1,36 @@
+name: Reconstruct verified M297
+on:
+  push:
+    branches: [build/m297-elbow-guard]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c5b0ed29d6c6bcb63c4e3aebf1a4fd4dd430cefa
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 7a0e4eae1b8e36c5785748c43a7a4582b3c9d1cc
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in json.loads(r'''[[" {angle:-.032,dy:-5,dx:-4,arms:[[-5,-18],[12,-21]],tempo:4.6,pulse:3},\n {angle:.056,dy:17,dx:7,arms:[[13,24],[2,29]],tempo:2.8,pulse:2},\n {angle:.015,dy:6,dx:2,arms:[[20,8],[26,4]],tempo:3.5,pulse:4}"," {angle:-.032,dy:-5,dx:-4,arms:[[-5,-18],[12,-21]],elbows:[[12,-12],[-14,-10]],tempo:4.6,pulse:3},\n {angle:.056,dy:17,dx:7,arms:[[13,24],[2,29]],elbows:[[-12,18],[16,20]],tempo:2.8,pulse:2},\n {angle:.015,dy:6,dx:2,arms:[[20,8],[26,4]],elbows:[[-17,3],[19,5]],tempo:3.5,pulse:4}"],["finalGuardFrames:0,maxFinalOffset:0};","finalGuardFrames:0,maxFinalOffset:0,elbowSamples:0,maxElbowOffset:0};"],[" const goal=(1-.55*tired)*(1-hold)**2*(1-.65*C(f.walk7.stride));\n state.weight=L(state.weight,goal,1-Math.exp(-Math.max(0,Math.min(100,dt))/180));\n const w=state.weight;"," // M297: taper the neutral silhouette before the protected guard threshold.\n // Apply attenuation directly, not through a lagged state, so it cannot spill\n // into a guard. The action/retained-exchange gate above remains absolute.\n const guardFade=1-S(hold/.12),goal=(1-.55*tired)*(1-.65*C(f.walk7.stride));\n state.weight=L(state.weight,goal,1-Math.exp(-Math.max(0,Math.min(100,dt))/180));\n const w=state.weight*guardFade;"],["return {angle:profile.angle*w,dy:(profile.dy+pulse*.7)*w,dx:profile.dx*w,arms};","return {angle:profile.angle*w,dy:(profile.dy+pulse*.7)*w,dx:profile.dx*w,arms,elbows:profile.elbows.map(v=>v.map(n=>n*w))};"],["   arm(p,j,shift(a.target,dx,dy));\n   genericStats295.finalGuardFrames++;","   // M297: give the upper arm its own style-specific bend plane, rather\n   // than moving only the glove. Retain the existing IK and contact passes.\n   const e=generic295.elbows[j],ex=e[0]*.65,ey=e[1]*.65;\n   p.arms[j]={target:shift(a.target,dx,dy),hint:shift(a.hint,ex,ey)};\n   genericStats295.elbowSamples++;\n   genericStats295.maxElbowOffset=Math.max(genericStats295.maxElbowOffset,Math.hypot(ex,ey));\n   genericStats295.finalGuardFrames++;"],["222 M296","222 M297"],["Ver.222-M296","Ver.222-M297"]]'''):
+              assert s.count(a)==1, a
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='0e1c37c2b80fb49d248ab14192351b90fb97ca0facea7977757041933c1bec8e'
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(json.loads(r'''"# M297 ELBOW GUARD — 2026-12-28 JST\nPinned main c5b0ed29d6c6bcb63c4e3aebf1a4fd4dd430cefa and index 7a0e4eae1b8e36c5785748c43a7a4582b3c9d1cc matched mounted M296. Style-specific elbow hints for neutral generic practice partners, direct smooth guard fade below protected threshold, retain existing IK/contact gates and rules. 8977914 bytes SHA256 0e1c37c2b80fb49d248ab14192351b90fb97ca0facea7977757041933c1bec8e Git blob eadc69016f2ef492e94c1005bc0ee719fe9d21f6. 86 images unchanged; 168 scripts compile. Chromium mobile touch memory storage, new registration, seed44 native 4x AUTO: M296/M297 result texts match for striker 390x844 24s KO/TKO HP86 ST80 hits6/8; wrestler 390x844 19s HP100 ST59 hits7/9; grappler 320x568 12s HP97 ST68 hits5/5. Six completed, exact career/save unchanged, zero runtime errors and result dialog overflow. M297 464 elbow applications, 869 protected frames, max elbow offset 16.03 rig units. Wrestler still inspected; full video, final collision change, native persistence, old save reload, iPhone, official matches, weigh-in and injuries not verified. V242 not found in mounts or conversation/library title search; archive/transfer branch search empty, original bytes/SHA unknown, zero parts, no integration.\n\n"''')+c.read_text())
+          PY
+          test "$(git hash-object index.html)" = eadc69016f2ef492e94c1005bc0ee719fe9d21f6
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "M297 elbow guard verified"
+          git push origin HEAD:refs/heads/verified/m297-elbow-guard
