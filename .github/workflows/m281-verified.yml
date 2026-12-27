@@ -1,0 +1,42 @@
+name: M281 exact tested reconstruction
+on:
+  push:
+    branches: ['build/m281-choke-reach']
+    paths: ['.github/workflows/m281-verified.yml']
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a34b7ec01d612d847c8fbf6046fc99340dbc170a
+          fetch-depth: 0
+      - name: Reconstruct tested candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = c7428b1b3a859781ee43434ee5b3a44edec158b2
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          p=Path('index.html')
+          raw=p.read_bytes();s=raw.decode()
+          for a,b in [["function pairedMat(fs,b,sc,now,tr,live,end){","// M281: close the gap to the neck with a supported torso reach, rather\n// than drawing a disconnected choke. Keep the receiving athlete and the\n// attacker's planted ankles fixed; choose only feasible paired body poses.\nconst tallyM281={front:0,back:0,accepted:0,before:0,after:0,maxShift:0,maxTilt:0};\nwindow.ringsideChokeReachM281={diagnostics:()=>({...tallyM281})};\nfunction chokeReach281(a,v,b,sc,t,back,top,blocked){\n const w=gate(t,.16,.37,.52,.653)*(blocked?.65:1);\n if(view.rm||!(sc>0)||w<.01)return;\n const d=a.dir,fwd=back?-(top?1:-1):top?1:-1;\n const n=world(v,b,sc,rot(v.p,R.neck));\n const goals=[shift(n,(back?(top?11:6)*fwd:-3)*d*sc,(back?10:6)*sc),shift(n,(back?3*fwd:6*fwd)*d*sc,(back?11:4)*sc)];\n const base=captureActor(a),feet=[0,1].map(j=>limb(a,j,b,sc,true).tipWorld);\n const footTargets=[0,1].map(j=>world(a,b,sc,a.p.legs[j].target));\n const floor=view.h*.916;\n const peer=[head(v,b,sc),world(v,b,sc,rot(v.p,R.neck)),world(v,b,sc,rot(v.p,R.hip))];\n const clearance=()=>{const h=head(a,b,sc);return peer.map((p,j)=>Math.max(0,[18,13,14][j]-D(h,p)/sc));};\n const reachError=()=>goals.reduce((sum,g,j)=>{const o=sh(a.p,j),z=loc(a,b,sc,g),l=localBones[0][j];return sum+Math.max(0,D(o,z)-l.l-l.r+8);},0);\n const baseClear=clearance(),before=reachError();\n if(!Number.isFinite(before)||before<.5)return;\n const baseFoot=feet.map(p=>Math.max(0,p[1]-floor));\n const hip=world(a,b,sc,rot(a.p,R.hip)),head0=head(a,b,sc);\n const direction=Math.sign(n[0]-hip[0])||d;\n let best=null,value=before,sum=0,avgMove=0,avgBend=0;\n const reset=()=>{a.x=base.x;a.y=base.y;a.p=clone(base.p);};\n const propose=(move,bend)=>{\n   reset();a.x+=direction*sc*move*w;a.p.angle+=direction*d*bend*w;\n   // Same two world-space foot targets, then re-solve the knees.\n   for(let j=0;j<2;j++)leg(a.p,j,loc(a,b,sc,footTargets[j]));\n   const f=[0,1].map(j=>limb(a,j,b,sc,true).tipWorld);\n   const error=reachError(),clear=clearance(),h=head(a,b,sc);\n   const cost=error+move*w*.22+bend*w*5;\n   if(!Number.isFinite(cost)||clear.some((x,j)=>x>baseClear[j]+.05)||h[1]>Math.max(head0[1],floor-10*sc)+.05*sc||f.some((p,j)=>D(p,feet[j])>4*sc||p[1]>floor+baseFoot[j]+.05*sc))return null;\n   return {cost,error};\n };\n for(const move of [0,4,8,12])for(const bend of [0,.09,.18,.27]){\n   if(!move&&!bend)continue;const q=propose(move,bend);if(!q)continue;\n   const vote=Math.max(0,before-q.cost)**2;sum+=vote;avgMove+=vote*move;avgBend+=vote*bend;\n }\n // Interpolate the successful candidates, then revalidate the continuous\n // pose. A small fallback scale keeps the adjustment inside the support base.\n if(sum>1e-6){for(const k of [1,.75,.5,.25]){\n   const q=propose(avgMove/sum*k,avgBend/sum*k);\n   if(q&&q.cost<before-.05&&q.error<before-.05){value=q.error;best=captureActor(a);break;}\n }}\n reset();tallyM281[back?'back':'front']++;tallyM281.before+=before;tallyM281.after+=value;\n if(best){a.x=best.x;a.y=best.y;a.p=best.p;tallyM281.accepted++;tallyM281.maxShift=Math.max(tallyM281.maxShift,Math.abs(a.x-base.x)/sc);tallyM281.maxTilt=Math.max(tallyM281.maxTilt,Math.abs(a.p.angle-base.p.angle));}\n}\nfunction pairedMat(fs,b,sc,now,tr,live,end){"],[" const n=world(v,b,sc,rot(v.p,R.neck)),an=world(a,b,sc,rot(a.p,R.neck));\n const offset=(xy,x,y)=>shift(xy,x*d*sc,y*sc);\n if(back&&top)a.p.turnM1=78*lock;"," if(back&&top)a.p.turnM1=78*lock;\n if(hit&&!stop&&!bar)chokeReach281(a,v,b,sc,t,back,top,blocked);\n const n=world(v,b,sc,rot(v.p,R.neck)),an=world(a,b,sc,rot(a.p,R.neck));\n const offset=(xy,x,y)=>shift(xy,x*d*sc,y*sc);"],["222 M280","222 M281"],["Ver.222-M280","Ver.222-M281"]]:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          data=s.encode()
+          assert len(data)==8957653
+          assert hashlib.sha256(data).hexdigest()=='af75bf83f4c789ab1a8fd2a7eacebf046495d1262068281b67d21e6fe830ae63'
+          images=lambda v:re.findall(rb'data:image/[^;]+;base64,[A-Za-z0-9+/=]+',v)
+          assert len(images(data))==86 and images(raw)==images(data)
+          p.write_bytes(data)
+          c=Path('CHANGELOG.md')
+          c.write_bytes("# M281 CHOKE REACH — 2026-12-27 JST\nPinned M280 main a34b7ec01d612d847c8fbf6046fc99340dbc170a, index blob c7428b1b3a859781ee43434ee5b3a44edec158b2 matches mounted source. Candidate 8957653 bytes SHA256 af75bf83f4c789ab1a8fd2a7eacebf046495d1262068281b67d21e6fe830ae63 Git blob 3cdf290046133a11ec2686190339191e86a9bc50. During successful live front/back chokes only, solve torso translation/tilt toward the authored neck targets before grip solving; preserve both foot targets, reject increased sampled head clearance penalties or excessive foot motion/floor penetration, interpolate feasible candidates and revalidate. Existing finish, miss, armbar and reduced-motion paths preserved. 86 images identical; 168 scripts compiled. Chromium mobile/touch set_content and memory localStorage (native navigation blocked). New BJJ registration, control sparring, seed44, RNG .10 only for initial legal attack; native 4x AUTO thereafter. M280/M281 front 390x844 both 18s submission victory HP93/0 ST65 hits5/7 mission8/8; M281 back 320x568 9s submission win HP95/0 ST45 hits3/4 mission8/8 (test-only technique unlock). All 3 complete with identical pre/post career and memory save, 0 page errors and 0 result overflow. Front 21/21 accepted, within-frame arm reach deficit 3836.10 to 2144.90; back 19/20 accepted, 882.49 to 469.80. Not synchronized video, actual glove error or full collision proof. Old save reload, native persistent storage, iPhone, opponent-side choke, reduced-motion, official weigh-in/injury untested. V242 original not present in mounts/title search, archive/transfer refs 404; bytes/SHA unknown, 0 parts, no archive/integration. Pinned fc_delta.py fetched with matching blob metadata, not executed.\n\n".encode()+c.read_bytes())
+          PY
+          test "$(git hash-object index.html)" = 3cdf290046133a11ec2686190339191e86a9bc50
+          git config user.name 'FIGHT CAMP development'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md
+          git commit -m 'M281 CHOKE REACH: supported torso and grip alignment'
+          git push origin HEAD:refs/heads/verified/m281-choke-reach
