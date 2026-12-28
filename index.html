@@ -4961,7 +4961,7 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
    x.overlay.remove();x.nodes.forEach(n=>{n.inert=false;});
    if(bout===x.b&&session===x.q){
      if(resume&&!x.wasPaused&&!x.left&&!document.hidden&&paused&&!x.b.cine39&&!x.b.intermission)togglePause();
-     if(focus&&x.button?.isConnected)x.button.focus();
+     if(focus){const target=x.left&&paused?$('pauseToggle'):x.button;if(target?.isConnected)target.focus();}
    }
  }
  function quit(){if(!session||session.ending||bout?.cine39)return;dismiss315(false,false);conclude(session,null,'途中終了');}
@@ -4974,7 +4974,7 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
    const nodes=[...root.children].filter(n=>!n.inert);nodes.forEach(n=>{n.inert=true;});root.append(overlay);
    const keep=overlay.querySelector('.exit315keep'),end=overlay.querySelector('.exit315end');
    const x={b,q,button,overlay,nodes,wasPaused,left:false};exit315=x;
-   x.visibility=()=>{x.left=true;};x.key=e=>{if(exit315!==x)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dismiss315(true);}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===keep?end:keep).focus();}};
+   x.visibility=e=>{if(e.type==='pagehide'||document.hidden){x.left=true;keep.textContent='停止した試合へ戻る';overlay.querySelector('#exit315desc').textContent='画面を離れたため、戻っても試合は一時停止したままです。';}};x.key=e=>{if(exit315!==x)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dismiss315(true);}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===keep?end:keep).focus();}};
    document.addEventListener('visibilitychange',x.visibility,true);window.addEventListener('pagehide',x.visibility);document.addEventListener('keydown',x.key,true);
    keep.onclick=()=>{if(exit315===x)dismiss315(true);};end.onclick=()=>{if(exit315===x&&bout===b&&session===q)quit();};keep.focus();
  }
@@ -9740,6 +9740,8 @@ window.ringsidePunchRecoveryM282={sample:returnLane282,diagnostics:()=>({...reco
 // M310: the non-striking hand actively protects the chin during a solo punch.
 // Use the moving shoulder/neck, never the opponent or a frozen world target.
 const cover310={frames:[0,0],maxOffset:0};
+const cover316={middle:[0,0],attempts:[0,0],maxOffset:0};
+window.ringsideCoverM316={diagnostics:()=>({...cover316,middle:[...cover316.middle],attempts:[...cover316.attempts]})};
 // M311: constrain the free glove in solved world coordinates, rather than
 // assuming a bounded local target cannot cross the face or either forearm.
 const cover311={attempts:0,limited:0,accepted:0,bySide:[0,0],maxGapLoss:0};
@@ -9833,12 +9835,14 @@ function strike7(a,v,q,t,b,sc,opBeat){
    }
    target243=recoverPunch282(a,v,q,t,b,sc,target243);
    arm(r,hand,target243);
-   if(!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range===0&&!q.avoid&&!q.blocked&&!q.feint&&['jab','punch','counter'].includes(q.k)&&!opBeat){
+   if(!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2&&!q.avoid&&!q.blocked&&!q.feint&&['jab','punch','counter'].includes(q.k)&&!opBeat){
      const j=1-hand,from=r.arms[j].target,neck=rot(r,R.neck),w=coverWeight310(p,t.t,t.until);
+     // M316: compact middle-distance cover uses the same solved collision corridor.
+     const middle=b.range===1, amplitude=middle?.72:1;
      const shield=shift(neck,j?56:24,j?-30:-23);
      // Limit the travel so the free glove cannot jump across the face or shoulder.
-     const dx=C(shield[0]-from[0],-28,28)*w,dy=C(shield[1]-from[1],-32,0)*w;
-     if(Math.hypot(dx,dy)>.01){const next=safeCover311(a,v,j,b,sc,from,[dx,dy]),travel=D(next,from);if(travel>.01){arm(r,j,next);cover310.frames[a.i]++;cover310.maxOffset=Math.max(cover310.maxOffset,travel);}}
+     const dx=C(shield[0]-from[0],-28,28)*w*amplitude,dy=C(shield[1]-from[1],-32,0)*w*amplitude;
+     if(Math.hypot(dx,dy)>.01){if(middle)cover316.attempts[a.i]++;const next=safeCover311(a,v,j,b,sc,from,[dx,dy]),travel=D(next,from);if(travel>.01){arm(r,j,next);cover310.frames[a.i]++;cover310.maxOffset=Math.max(cover310.maxOffset,travel);if(middle){cover316.middle[a.i]++;cover316.maxOffset=Math.max(cover316.maxOffset,travel);}}}
    }
  }else{
    const o=rot(r,R.th[1]),l=localBones[1][1],from=r.legs[1].target,
@@ -15654,8 +15658,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M315';
- document.title='FIGHT CAMP — Ver.222-M315';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M316';
+ document.title='FIGHT CAMP — Ver.222-M316';
 })();
 </script>
 
