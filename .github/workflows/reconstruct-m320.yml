@@ -1,0 +1,42 @@
+name: Reconstruct tested M320
+on:
+  push:
+    branches: [build/m320-signature]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6490a99c443536db43750456f2259c2f5986b03d
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 1182e40b0d97921aead98c09e35bfe0537d59f9a
+          python3 - <<'PY'
+          import pathlib,json,zlib,base64,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(zlib.decompress(base64.b64decode('eJy1VUtzozgQ/iuaHCaQCAXjeJKxg1Ozh61K7WT2MHOYFOEgQMZag0SQ8KNM/vu2BNjOZHdve7DV/bXol/oRRWeLRqSaS4GqmlW0Zr/JbHfjnGF0dnWFHseBP0UUZUyzuuSCK81TpPSuYJ6qWMoXwMKHXiqFpqlGGy4yr6kI+iZRuqQiZ0hL9OUBPwtQp3TNVwylhUxXGC25RprWOdMYLaQcGIVkjTJa0pwR9GPJENsasyJHiuurhz+QksWaWX1yIxTScEU1VSVrjRKq2AwlUi9RIROmEASEVCkNQEWGGPwStpCA9h6TZwGU0nCfZhDtd021CveLmpZMTX2seAZn5GM/xjbujsEWKOl26r/OnsUhiYrnguqmZqDKsffxClKCK8zLCsy5+2eBOoNKyyrsUI/4txNQT2sdEj+Y4IrRVWj5S8fc8yztXpDrW7CG+ML58K0pE1YTrn6HZ9HMqdy2fQf2Rtv2qOSOjPy2re469UDNQyN0awZuC3QIbnZwtKrlghcsjCJvgscYnA0+YW80jnHk3eLRtUHGAfYmBhjjG8OPJti7Mfw1tvLRLXzhx3FkcxK37a+So7lNmFMTT5cPm4ruz7p54Zh8hmF4/hdNzu/JtT8dgFQ2AsoUwE+T6cg1Gvug+ghISStnHc7XFxsjfT15N/P630/f7gVrnNjXgmSvOduQumxbS+i6J6CaeiprWBGM2jYhtan5eRi07QspWJ7vDLFgXGhD0LXkmSES0wIMyA8vBPoAzsgGhM8rcGkJ5xBNTLhIiwaq0HkhK/c/3qnk2/CF8HvRFMUUWuORb4PPt466J9TtateKEyLviWWn8AVoz9j2z4XzSPUSErR1CCGAuy7m2TY8FNQDOJOzuqtp9+NHe85Dv6furu87leOjP7LR4Zt+AIUYYsCaVPDTbl/KcI8oWTLzNNYLmihn7c6J749cd3/amKTry8vL2RvUNmkEwcXvJLZlI7D8TgSxhoegf5XggyPgXTSOXXf2eqwnwLr6MeNOQmnAdDI+fAUtZmSGe0XLCrJxGj7OOM2FNBNUTR03nDt7SPWp4X7YvA+NqIKnzHGHCfQPIQ5XXt038+jtUI8xis7614k0lKpasPpn4Pt4YJ5Oma+MilP+B8QOfBwOwCNwfafMzMb4n1RD4g+7KLO74LhpjhNXYSRFsUMcigpWBMyQDGYsTH2zOmxXQZY6VV/QiqerRG5ZbTu/XyJL2RQZqzEsvA3o0wWIFRcrZZC8plVlEU13CiK1o7VX2K0p8B2V0uZ9TWFXgsFh2xj9MIU0S41bw7bkpsPXtCCHnomMOz9NtRjiaSBMugbapAroOPyXmWXnHsm2l+GgawbsrmOfOhaGVME6pFcNoCntx1GH9kYAXbKO805vX5CbWVdNQRDAy4w+m+fv6MA/SLwTiddJ4r8Bf9Ddtg==')))
+          assert len(changes)==4
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          out=s.encode('utf-8')
+          assert len(out)==9026236
+          assert hashlib.sha256(out).hexdigest()=='3afa5b1ab3c4d5bba2e4f32b2bdf2cedaf6b670c6a6d8aa77ee5743ec85d34ee'
+          p.write_bytes(out)
+          note=json.loads(r'''"# M320 STYLE SIGNATURE — 2026-12-29 JST\n\nBase main 6490a99c443536db43750456f2259c2f5986b03d / blob 1182e40b0d97921aead98c09e35bfe0537d59f9a exactly matched mounted M319. Add four ability/style-specific isolated punch windups: shoulder loading, sinking, compact and balanced. Fade to zero before contact; no changes to AI, damage, attack clock, save schema or art. Candidate 9026236 bytes, SHA-256 3afa5b1ab3c4d5bba2e4f32b2bdf2cedaf6b670c6a6d8aa77ee5743ec85d34ee, Git blob e27e3773eb7e32d49f1598e9f32a688f38aae853. All 86 image payloads identical; 170 scripts compile.\n\nChromium mobile emulation via set_content and memory localStorage, seed44: M319 and M320 390x844 striker result text identical (KO/TKO 26s HP93 ST70 hits7/9); M320 wrestler 320x568 KO/TKO 25s HP100 ST41 hits7/11. All three completed with unchanged career JSON, no page errors or horizontal overflow. New signature active 3 striker frames and 33 wrestler frames on blue side; 1212 sampled phase/style/kind cases finite and zero at protected contact. Red side, actual visual improvement/foot stability, all motion types, iPhone, persistent saves, official match, injury and weigh-in not verified. Initial test harness selection error corrected and rerun; file:// blocked, direct blob transfer failed.\n\nV242 absent from mounted files and 216 library HTML entries; no matching archive/transfer branch. Original size/hash unknown, zero parts, not integrated. Helper retrieved with matching reported blob SHA, not run without original.\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          pathlib.Path('M320-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = e27e3773eb7e32d49f1598e9f32a688f38aae853
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M320-VERIFICATION.md
+          git commit -m "M320 distinguish punch windup by style"
+          git push origin HEAD:refs/heads/verified/m320-signature
