@@ -1,0 +1,8 @@
+# M308 MATCHUP LAB — 2026-12-28 JST
+
+Base main b863227584d695622779bf37340d075735bd28f8, index blob 38858801a47713412d666f8583f67495d16f7bd1 matched mounted M307. New optional full-body sparring analysis screen with actual blue/red combat rigs, opponent stance and technique preview, eight paired stat bars, reduced-motion support, return preserving selection. Preview uses existing rig and stance animations, not new art or combat timing. 86 embedded image payloads unchanged; all 170 inline scripts compile. Candidate 9004416 bytes, SHA256 9c753fdccb16ab0eecc56ab82d06f9ffd3a3e70a8c0a6ff93fa6a71ca6514453, git blob 9f7dc4a86d6f5cc0e94c8cdf01b69739e0de5987.
+
+Chromium touch emulation with memory localStorage: all three partners at 390x844 and 320x568, six preview checks with eight actual stats, painted canvas, no dialog/body overflow, return restores selected partner; wrestler motion sampled and screenshots visually inspected. Seed44 native 4x AUTO wrestler vs wrestler M307 390x844 and M308 390x844/320x568 all 25s KO/TKO, HP100 ST41, hits7/11, career JSON and storage unchanged in each test, zero page errors. First combined test timed out during small-screen fight; isolated repeat passed. Native persistence, mature save, real iPhone, official match, weigh-in, injury, other fight styles and full combat motion quality not verified. Reduced-motion mode not explicitly tested.
+
+V242 absent from mount and exact-title search; no matching archive/transfer branch from branch search. Original bytes/hash unknown, 0 parts; not transferred or integrated. Pinned transfer helper retrieved with expected Git blob SHA but not executed. Main publication and Pages verification separate.
+
