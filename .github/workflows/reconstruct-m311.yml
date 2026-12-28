@@ -1,0 +1,39 @@
+name: Reconstruct verified M311
+on:
+  push:
+    branches: [build/m311-cover-clearance]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6f5f35802081e3a0abf3faf539ee3820dc3532b6
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 04b96d6fae3380b465b016e1c559a5bce94a7da2
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in json.loads(r'''[["const cover310={frames:[0,0],maxOffset:0};","const cover310={frames:[0,0],maxOffset:0};\n// M311: constrain the free glove in solved world coordinates, rather than\n// assuming a bounded local target cannot cross the face or either forearm.\nconst cover311={attempts:0,limited:0,accepted:0,bySide:[0,0],maxGapLoss:0};\nfunction safeCover311(a,v,j,b,sc,from,delta){\n const r=a.p,o=sh(r,j),bone=localBones[0][j],slot=r.arms[j];\n const solved=z=>rig41.solve(o,z,bone.l,bone.r,slot.hint);\n const toWorld=z=>world(a,b,sc,z),base=solved(from),\n   forearms=[limb(a,1-j,b,sc),limb(v,0,b,sc),limb(v,1,b,sc)],\n   faces=[head(a,b,sc),head(v,b,sc)];\n const gaps=z=>{const [m,t]=z.map(toWorld),start=P(m,t,.28);\n   return [...faces.map(f=>D(t,f)),...forearms.flatMap(f=>[D(t,f.tipWorld),segment255(start,t,P(f.midWorld,f.tipWorld,.28),f.tipWorld)])];};\n const original=gaps(base),floor=original.map((x,i)=>Math.min(x,[9,10,8,5,8,5,8,5][i]*sc));\n const cross=z=>(z[0][0]-o[0])*(z[1][1]-z[0][1])-(z[0][1]-o[1])*(z[1][0]-z[0][0]);\n const sample=k=>{const target=shift(from,delta[0]*k,delta[1]*k),z=solved(target),g=gaps(z);\n   return z.flat().every(Number.isFinite)&&g.every((x,i)=>Number.isFinite(x)&&x>=floor[i]-.015*sc)&&cross(base)*cross(z)>=0?{target,g}:null;};\n cover311.attempts++;let lo=0,hi=1,limited=false;\n for(let i=1;i<=6;i++){const k=i/6;if(!sample(k)){hi=k;limited=true;break;}lo=k;}\n if(limited){cover311.limited++;for(let i=0;i<6;i++){const k=(lo+hi)/2;if(sample(k))lo=k;else hi=k;}lo*=.92;}\n const q=lo>0?sample(lo):null;\n if(!q||D(q.target,from)<.01)return from;\n cover311.accepted++;cover311.bySide[a.i]++;cover311.maxGapLoss=Math.max(cover311.maxGapLoss,...q.g.map((x,i)=>Math.max(0,floor[i]-x)/sc));return q.target;\n}\nwindow.ringsideCoverM311={diagnostics:()=>({...cover311,bySide:[...cover311.bySide]})};"],["if(Math.hypot(dx,dy)>.01){arm(r,j,shift(from,dx,dy));cover310.frames[a.i]++;cover310.maxOffset=Math.max(cover310.maxOffset,Math.hypot(dx,dy));}","if(Math.hypot(dx,dy)>.01){const next=safeCover311(a,v,j,b,sc,from,[dx,dy]),travel=D(next,from);if(travel>.01){arm(r,j,next);cover310.frames[a.i]++;cover310.maxOffset=Math.max(cover310.maxOffset,travel);}}"],["222 M310","222 M311"],["Ver.222-M310","Ver.222-M311"]]'''):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_bytes(s.encode())
+          assert len(p.read_bytes())==9010471
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='76c865394ad383591e9d2197a1412289486616d6fd7dd2e70913360229a8ec03'
+          note=json.loads(r'''"# M311 COVER CLEARANCE — 2026-12-28 JST\n\nBase main 6f5f35802081e3a0abf3faf539ee3820dc3532b6; mounted M310 matches remote index blob 04b96d6fae3380b465b016e1c559a5bce94a7da2 and SHA256 in M310 record. Constrain solo punching non-striking glove in solved world coordinates against both faces, three other gloves and distal forearm segments; sample candidate path and refine first unsafe boundary, preserve elbow bend sign. Does not change attack hand target, gameplay, AI, save schema or existing art. Baseline overlap can remain; this is a limited clearance constraint, not full collision physics. 86 image payloads identical; 170 inline scripts compile. Candidate 9010471 bytes, SHA256 76c865394ad383591e9d2197a1412289486616d6fd7dd2e70913360229a8ec03, Git blob 717e04199201630a177b568d4d2111169175c4c4.\n\nChromium touch emulation, memory localStorage, registration seed44 AUTO 4x: M310/M311 striker 390x844 both 26s KO/TKO victory HP93 ST70 hits7/9, identical full result text. M311 wrestler 320x568 25s KO/TKO victory HP100 ST41 hits7/11. All three complete, no page errors, exact career JSON and career storage unchanged, result overflow 0. Candidate clearance accepted 6/6 and 34/34 sampled attempts; constrained 6 and 25 respectively; maximum permitted gap loss below 0.015 in normalized coordinates. Striker guard movement was very small (max local offset 0.173); wrestler max 30.609. Red side not observed. Small screen sample screenshot inspected. No exhaustive contact review, native persistence, real iPhone, mature saves, official fight, weigh-in or injury tests. Direct file/HTTPS navigation blocked by browser policy; loaded via set_content. No new art.\n\nV242 original absent from mount and exact-title conversation/library search; no matching archive/transfer branch. Original bytes/hash unknown, zero parts; no transfer/integration. Pinned helper fetched with matching reported Git blob SHA, not executed. Recover original task file or preserved copy before packing. Pages confirmation separate.\n\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+c.read_text())
+          pathlib.Path('M311-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 717e04199201630a177b568d4d2111169175c4c4
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M311-VERIFICATION.md
+          git commit -m "M311 constrain punching guard clearance"
+          git push origin HEAD:refs/heads/verified/m311-cover-clearance
