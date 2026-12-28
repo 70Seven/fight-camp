@@ -1,0 +1,8 @@
+# M309 MOTION STUDY — 2026-12-28 JST
+
+Base main a002bdb0a682d364473c9c6170ec3427caf6f299, index blob 9f7dc4a86d6f5cc0e94c8cdf01b69739e0de5987 matched mounted M308. Matchup lab now selects blue stance and reference technique from the dominant developed ability among the first four stats; red keeps existing profile. Separate blue/red move buttons, pause, seek, half speed and reduced-motion manual study. Existing rigs and illustrative technique clips, no new art, battle animation or game rules. 86 embedded images identical, 170 scripts compile. Candidate 9007604 bytes, SHA256 f9e96f82f66fab26ec2e25c3c01e1775c65d6d7e801fbb861440ae1e6b4159ab, Git blob 9429305a0c215f5e6b91aca2ade5cf6aeb439c86.
+
+Chromium mobile touch emulation with in-memory localStorage: all three opponents at 390x844 and 320x568 plus reduced-motion 320x568; nine lab sessions and 18 side-specific seek tests, distinct frames, paused position stable, half speed control and resumed playback, reduced-motion disables auto playback but permits manual seek, no overflow, return preserves opponent. Seed44 native AUTO 4x wrestler vs wrestler M308/M309 both 25s KO/TKO victory, exact career JSON and career storage unchanged before/after, no page errors. Real iPhone, native persistent storage, older mature saves, official fights, weigh-in, injury and whole combat animation quality untested.
+
+V242 original absent from mount and title search; no matching branch. Original bytes/hash unknown, zero parts, no transfer/integration. Recover original task file or preserved copy before using pinned helper. Pages separately verified if accessible.
+

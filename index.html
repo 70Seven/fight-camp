@@ -15550,8 +15550,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M308';
- document.title='FIGHT CAMP — Ver.222-M308';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M309';
+ document.title='FIGHT CAMP — Ver.222-M309';
 })();
 </script>
 
@@ -16138,19 +16138,45 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
   if(!s||bout||!o||typeof back!=='function')return;
   const own=s.a.slice(),enemy=profile16(o),max=Math.max(1,...own,...enemy);
   const red=stance82.profile(o), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  modal(`<section class="panel64 fc308lab"><div class="eyebrow64">MATCHUP LAB / 実戦モデル</div><h2>対戦相手を分析</h2><div class="fc308stage"><div class="fc308labels"><div><small>BLUE CORNER</small><b>${esc(s.name)}</b></div><strong>VS</strong><div><small>RED CORNER</small><b>${esc(o.name)}</b></div></div><canvas width="360" height="252" aria-label="両選手の全身実戦モデル"></canvas><div class="fc308note">${esc(red?.name||'基本の構え')} ／ ${esc(red?.desc||'実戦モデル')}</div></div><div class="fc308mode"><button type="button" aria-pressed="true">構えを比較</button><button type="button" aria-pressed="false" ${reduced?'disabled':''}>${esc(red?.label||'得意動作')} ▶</button></div><div class="fc308stats"><small>能力比較 / 青＝自分　赤＝相手</small>${own.map((v,i)=>`<div class="fc308row"><b>${v}</b><div class="fc308bar blue"><i style="width:${100*v/max}%"></i></div><span>${esc(names[i])}</span><div class="fc308bar"><i style="width:${100*enemy[i]/max}%"></i></div><b>${enemy[i]}</b></div>`).join('')}</div><p>表示は現在の能力と練習相手の設定。動作は参考映像で、実際の命中・勝敗を予測するものではありません。</p><button class="primary" id="fc308back">練習設定へ戻る</button></section>`);
+  const mix=window.careerStanceM298.mix(own), dominant=mix.indexOf(Math.max(...mix)), blue={id:[0,1,2,3][dominant]}, bp=stance82.profile(blue);
+  const blueLabel=['打撃傾向','レスリング傾向','柔術傾向','防御傾向'][dominant];
+  const sequence=2.4;
+  modal(`<section class="panel64 fc308lab"><div class="eyebrow64">MATCHUP LAB / 実戦モデル</div><h2>対戦相手を分析</h2><div class="fc308stage"><div class="fc308labels"><div><small>BLUE CORNER</small><b>${esc(s.name)}</b></div><strong>VS</strong><div><small>RED CORNER</small><b>${esc(o.name)}</b></div></div><canvas width="360" height="252" aria-label="両選手の全身実戦モデル"></canvas><div class="fc308note"><span>${esc(blueLabel)} / ${esc(bp.name)}</span><span>${esc(red?.name||'基本の構え')}</span></div></div><div class="fc308mode"><button type="button" aria-pressed="true">構えを比較</button><button type="button" aria-pressed="false">青：${esc(bp.label)}</button><button type="button" aria-pressed="false">赤：${esc(red?.label||'得意動作')}</button></div><div class="fc309transport" hidden><button type="button" class="fc309play" aria-label="再生・停止">▶</button><input type="range" min="0" max="239" value="0" step="1" aria-label="技の動作位置"><output>0.00s</output><button type="button" class="fc309speed" aria-pressed="false">0.5×</button></div><div class="fc308stats"><small>能力比較 / 青＝自分　赤＝相手</small>${own.map((v,i)=>`<div class="fc308row"><b>${v}</b><div class="fc308bar blue"><i style="width:${100*v/max}%"></i></div><span>${esc(names[i])}</span><div class="fc308bar"><i style="width:${100*enemy[i]/max}%"></i></div><b>${enemy[i]}</b></div>`).join('')}</div><p>青は現在の能力傾向、赤は相手の設定。技は参考動作で、習得・命中・勝敗を保証しません。</p><button class="primary" id="fc308back">練習設定へ戻る</button></section>`);
   const root=$('dialog').querySelector('.fc308lab'),canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d'),buttons=[...root.querySelectorAll('.fc308mode button')];
-  let mode='idle',start=performance.now(),raf=0,last=0,tries=0;stats.opened++;
+  const transport=root.querySelector('.fc309transport'), seek=transport.querySelector('input'), output=transport.querySelector('output'), play=transport.querySelector('.fc309play'), speed=transport.querySelector('.fc309speed');
+  let mode=0,start=performance.now(),raf=0,last=0,tries=0,position=0,playing=false,slow=false,previous=0,dirty=true;stats.opened++;
   function valid(){return root.isConnected&&!$('modal').classList.contains('hidden')&&!bout;}
-  function frame(now){raf=0;if(!valid())return;const v=(s?.v27?.recruit??-1)<0?0:2,im=window.gear69?.rig(v,0)||rig41.images[v];if(!im?.complete||!im.naturalWidth||!identity81.rig(o)){if(++tries<180)raf=requestAnimationFrame(frame);return;}
-   if(!last||now-last>=32||reduced){last=now;const t=reduced?0:(now-start)/1000;ctx.clearRect(0,0,360,252);for(const x of [87,273]){const g=ctx.createRadialGradient(x,233,2,x,233,52);g.addColorStop(0,'#000a');g.addColorStop(1,'#0000');ctx.fillStyle=g;ctx.fillRect(x-54,210,108,42);}
-    const ownPose=motion53(rig41.model(t,'idle',1,false,false,null),t,'idle',1);rig41.draw(ctx,87,234,1,1.42,ownPose,palette35(false),0);rig41.draw(ctx,273,234,-1,1.42,stance82.preview(o,t,mode,reduced),palette35(true),1,o);stats.painted++;canvas.dataset.ready='true';}
-   if(!reduced)raf=requestAnimationFrame(frame);
+  function sync(){seek.value=String(Math.min(239,Math.round(position*100)));output.textContent=position.toFixed(2)+'s';play.textContent=playing?'Ⅱ':'▶';play.setAttribute('aria-label',playing?'一時停止':'再生');}
+  function schedule(){if(!raf&&valid())raf=requestAnimationFrame(frame);}
+  function frame(now){raf=0;if(!valid())return;const v=(s?.v27?.recruit??-1)<0?0:2,im=window.gear69?.rig(v,0)||rig41.images[v];if(!im?.complete||!im.naturalWidth||!identity81.rig(o)){if(++tries<180)schedule();return;}
+   if(playing&&mode){if(previous)position=(position+Math.min(.10,(now-previous)/1000)*(slow?.5:1))%sequence;previous=now;}
+   if(dirty||((!mode&&!reduced)||playing)&&now-last>=32){dirty=false;last=now;const t=mode?position:reduced?0:(now-start)/1000;ctx.clearRect(0,0,360,252);for(const x of [87,273]){const g=ctx.createRadialGradient(x,233,2,x,233,52);g.addColorStop(0,'#000a');g.addColorStop(1,'#0000');ctx.fillStyle=g;ctx.fillRect(x-54,210,108,42);}
+    const ownPose=stance82.preview(blue,t,mode===1?'move':'idle',!mode&&reduced);const enemyPose=stance82.preview(o,t,mode===2?'move':'idle',!mode&&reduced);
+    rig41.draw(ctx,87,234,1,1.42,ownPose,palette35(false),0);rig41.draw(ctx,273,234,-1,1.42,enemyPose,palette35(true),1,o);stats.painted++;canvas.dataset.ready='true';canvas.dataset.mode=String(mode);sync();}
+   if((!mode&&!reduced)||playing)schedule();
   }
-  buttons.forEach((b,i)=>b.onclick=()=>{if(!valid()||b.disabled)return;mode=i?'move':'idle';start=performance.now();last=0;buttons.forEach((z,j)=>z.setAttribute('aria-pressed',String(i===j)));if(i)stats.moves++;});
+  buttons.forEach((b,i)=>b.onclick=()=>{if(!valid())return;mode=i;position=0;previous=0;start=performance.now();dirty=true;playing=!!i&&!reduced;transport.hidden=!i;buttons.forEach((z,j)=>z.setAttribute('aria-pressed',String(i===j)));if(i)stats.moves++;sync();schedule();});
+  seek.oninput=()=>{if(!valid()||!mode)return;playing=false;previous=0;position=Number(seek.value)/100;dirty=true;sync();schedule();};
+  play.disabled=reduced;play.title=reduced?'動きの抑制設定中。スライダーで確認できます。':'';
+  play.onclick=()=>{if(!valid()||!mode||reduced)return;playing=!playing;previous=0;dirty=true;sync();schedule();};
+  speed.onclick=()=>{if(!valid()||!mode)return;slow=!slow;speed.setAttribute('aria-pressed',String(slow));previous=0;};
   $('fc308back').onclick=()=>{if(!valid())return;if(raf)cancelAnimationFrame(raf);stats.closed++;back();};raf=requestAnimationFrame(frame);
  }
  window.matchupM308={open,diagnostics:()=>({...stats})};
 })();
 </script>
+
+<style>
+#dialog .fc308mode{grid-template-columns:repeat(3,minmax(0,1fr))}
+#dialog .fc308mode button{font-size:10px;white-space:normal;min-width:0;padding:4px 2px}
+#dialog .fc308note{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:9px;color:#a8ddff}
+#dialog .fc308note span:last-child{color:#ffb6ae}
+#dialog .fc309transport{display:grid;grid-template-columns:36px minmax(0,1fr) 41px 43px;align-items:center;gap:4px;padding:3px 4px;border:1px solid #40556a;border-radius:6px;background:#111d2a;color:#d6e6f5;font-size:10px;font-variant-numeric:tabular-nums}
+#dialog .fc309transport[hidden]{display:none}
+#dialog .fc309transport input{width:100%;min-width:0;margin:0;padding:0;accent-color:#e6c481}
+#dialog .fc309transport button{min-height:29px;padding:2px;font-size:11px}
+#dialog .fc309transport button[aria-pressed=true]{border-color:#e6c481;color:#f8d9a0;background:#3d3327}
+#dialog .fc308lab:has(.fc309transport:not([hidden])) canvas{height:clamp(106px,25dvh,210px)}
+@media(max-height:650px){#dialog .fc308lab:has(.fc309transport:not([hidden])) canvas{height:clamp(89px,20dvh,132px)}#dialog .fc308mode button{min-height:29px}#dialog .fc309transport button{min-height:26px}}
+</style>
 </html>
