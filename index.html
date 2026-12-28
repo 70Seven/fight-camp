@@ -9706,6 +9706,29 @@ window.ringsidePunchRecoveryM282={sample:returnLane282,diagnostics:()=>({...reco
 // M310: the non-striking hand actively protects the chin during a solo punch.
 // Use the moving shoulder/neck, never the opponent or a frozen world target.
 const cover310={frames:[0,0],maxOffset:0};
+// M311: constrain the free glove in solved world coordinates, rather than
+// assuming a bounded local target cannot cross the face or either forearm.
+const cover311={attempts:0,limited:0,accepted:0,bySide:[0,0],maxGapLoss:0};
+function safeCover311(a,v,j,b,sc,from,delta){
+ const r=a.p,o=sh(r,j),bone=localBones[0][j],slot=r.arms[j];
+ const solved=z=>rig41.solve(o,z,bone.l,bone.r,slot.hint);
+ const toWorld=z=>world(a,b,sc,z),base=solved(from),
+   forearms=[limb(a,1-j,b,sc),limb(v,0,b,sc),limb(v,1,b,sc)],
+   faces=[head(a,b,sc),head(v,b,sc)];
+ const gaps=z=>{const [m,t]=z.map(toWorld),start=P(m,t,.28);
+   return [...faces.map(f=>D(t,f)),...forearms.flatMap(f=>[D(t,f.tipWorld),segment255(start,t,P(f.midWorld,f.tipWorld,.28),f.tipWorld)])];};
+ const original=gaps(base),floor=original.map((x,i)=>Math.min(x,[9,10,8,5,8,5,8,5][i]*sc));
+ const cross=z=>(z[0][0]-o[0])*(z[1][1]-z[0][1])-(z[0][1]-o[1])*(z[1][0]-z[0][0]);
+ const sample=k=>{const target=shift(from,delta[0]*k,delta[1]*k),z=solved(target),g=gaps(z);
+   return z.flat().every(Number.isFinite)&&g.every((x,i)=>Number.isFinite(x)&&x>=floor[i]-.015*sc)&&cross(base)*cross(z)>=0?{target,g}:null;};
+ cover311.attempts++;let lo=0,hi=1,limited=false;
+ for(let i=1;i<=6;i++){const k=i/6;if(!sample(k)){hi=k;limited=true;break;}lo=k;}
+ if(limited){cover311.limited++;for(let i=0;i<6;i++){const k=(lo+hi)/2;if(sample(k))lo=k;else hi=k;}lo*=.92;}
+ const q=lo>0?sample(lo):null;
+ if(!q||D(q.target,from)<.01)return from;
+ cover311.accepted++;cover311.bySide[a.i]++;cover311.maxGapLoss=Math.max(cover311.maxGapLoss,...q.g.map((x,i)=>Math.max(0,floor[i]-x)/sc));return q.target;
+}
+window.ringsideCoverM311={diagnostics:()=>({...cover311,bySide:[...cover311.bySide]})};
 function coverWeight310(p,impact,until){
  const ease=x=>{x=C(x);return x*x*(3-2*x);};
  return ease((p-.06)/.18)*(1-ease((p-Math.max(impact,until))/.24));
@@ -9749,7 +9772,7 @@ function strike7(a,v,q,t,b,sc){
      const shield=shift(neck,j?56:24,j?-30:-23);
      // Limit the travel so the free glove cannot jump across the face or shoulder.
      const dx=C(shield[0]-from[0],-28,28)*w,dy=C(shield[1]-from[1],-32,0)*w;
-     if(Math.hypot(dx,dy)>.01){arm(r,j,shift(from,dx,dy));cover310.frames[a.i]++;cover310.maxOffset=Math.max(cover310.maxOffset,Math.hypot(dx,dy));}
+     if(Math.hypot(dx,dy)>.01){const next=safeCover311(a,v,j,b,sc,from,[dx,dy]),travel=D(next,from);if(travel>.01){arm(r,j,next);cover310.frames[a.i]++;cover310.maxOffset=Math.max(cover310.maxOffset,travel);}}
    }
  }else{
    const o=rot(r,R.th[1]),l=localBones[1][1],from=r.legs[1].target,
@@ -15565,8 +15588,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M310';
- document.title='FIGHT CAMP — Ver.222-M310';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M311';
+ document.title='FIGHT CAMP — Ver.222-M311';
 })();
 </script>
 
