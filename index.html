@@ -8547,6 +8547,17 @@ function swing197(u,g){
  const x=C(u);return g?C(x+g.skew*x*x*(1-x)*(1-x)*4):x;
 }
 function lift197(u,g){return g?g.height*(1+g.skew*(2*C(u)-1)):1;}
+// M301: phase-lock the vertical swing to the horizontal foot trajectory.
+// Preserve the original contact windows and all protected movement paths.
+const phaseStats301={samples:[0,0],maxDelta:0,bySchool:[0,0,0,0]};
+function footPhase301(u,g,adv){
+ const x=C(u);if(!g||g.school<0)return x;
+ // A retreat clears the floor a little earlier, an advance lands later.
+ // The quartic envelope vanishes with zero slope at both contacts.
+ const direction=adv?-.10:.10;
+ return C(swing197(x,g)+direction*4*x*x*(1-x)*(1-x));
+}
+window.footPhaseM301={sample:footPhase301,diagnostics:()=>({...phaseStats301,samples:[...phaseStats301.samples],bySchool:[...phaseStats301.bySchool]})};
 window.ringsideGaitM197={diagnostics:()=>({...tallyM197,byIdentity:[...tallyM197.byIdentity],byTactic:[...tallyM197.byTactic]})};
 // M242: synchronize free footwork with a smooth acceleration/deceleration
 // profile and the actual support ankle. Reframes, carries and strikes keep
@@ -8614,8 +8625,13 @@ function travel7(fs,b,sc,now,live,target){
      const footDistance=Math.abs(destination-from)/sx;
      const baseLift=Math.sin(pi*speed)**2*(first?30:22)*C(footDistance/34,0,1);
      const gait=mv?.gait?.[i];
-     const arc=free?L(Math.sin(pi*speed)**2,arc242(speed),.65):Math.sin(pi*speed)**2;
-     const normal=arc*(first?30:22)*C(footDistance/34,0,1)*lift197(speed,gait);
+     const stylePhase=gait&&gait.school>=0?footPhase301(speed,gait,adv):speed;
+     const arc=free?L(Math.sin(pi*stylePhase)**2,arc242(stylePhase),.65):Math.sin(pi*stylePhase)**2;
+     const normal=arc*(first?30:22)*C(footDistance/34,0,1)*lift197(stylePhase,gait);
+     if(gait&&gait.school>=0&&speed>0&&speed<1&&footDistance>.25){
+       phaseStats301.samples[i]++;phaseStats301.bySchool[gait.school]++;
+       phaseStats301.maxDelta=Math.max(phaseStats301.maxDelta,Math.abs(stylePhase-speed));
+     }
      if(free&&speed>0&&speed<1&&footDistance>.25){gait242.swingFrames++;gait242.maxLiftDelta=Math.max(gait242.maxLiftDelta,Math.abs(normal-baseLift*lift197(speed,gait)));}
      if(gait&&speed>0&&speed<1&&footDistance>.25){
        tallyM197.frames++;(i?tallyM197.byIdentity:tallyM197.byTactic)[gait.id]++;
@@ -8627,7 +8643,7 @@ function travel7(fs,b,sc,now,live,target){
      const blend=carry&&first?S(C(speed/.42)):1;
      lift[j]=carry&&first?L(carry.h,normal,blend):normal;
      if(carry&&first&&blend<1)tallyM34.carryFrames++;
-     const phaseFoot=swing197(speed,mv?.gait?.[i]);
+     const phaseFoot=gait&&gait.school>=0?stylePhase:swing197(speed,gait);
      return L(from,destination,free?L(S(phaseFoot),ease242(phaseFoot),.45):S(phaseFoot));
    });
    f.x=x;f.walk7={u,adv,lift,stride,free,feet:feet.map((z,j)=>[256+(z-x)*dir/sx,R.ank[j][1]-lift[j]])};
@@ -15501,8 +15517,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M300';
- document.title='FIGHT CAMP — Ver.222-M300';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M301';
+ document.title='FIGHT CAMP — Ver.222-M301';
 })();
 </script>
 
