@@ -8818,6 +8818,15 @@ function ownAccent298(f,b,live,dt,tired,hold,time){
  ownStats298.frames++;ownStats298.bySchool[q.mix.indexOf(Math.max(...q.mix))]++;
  ownStats298.maxOffset=Math.max(ownStats298.maxOffset,...o.arms.map(a=>Math.hypot(...a)));return o;
 }
+// M302: bounded, continuous support-foot transfer, zero at both contacts.
+const supportStats302={frames:[0,0],maxShift:0};
+function supportM302(feet,lift,stride,adv){
+ const delta=lift[0]-lift[1],swing=delta>0?0:1;
+ const weight=S(C(Math.abs(delta)/18))*S(C(stride));
+ const anchor=C((feet[1-swing][0]-256)/80,-1,1);
+ return {weight,x:anchor*8*weight,y:(adv?3:1.5)*weight,roll:anchor*.019*weight,turn:anchor*13*weight};
+}
+window.supportM302={sample:supportM302,diagnostics:()=>({...supportStats302,frames:[...supportStats302.frames]})};
 function base7(f,b,now,live,dt){
  const i=f.i,p=f.p=neutral(i,now),m=f.walk7,near=b.range===2,
   identity=i?window.stance82?.profile(b.o):null,tired=C((46-(i?b.est:b.st))/46),style=i?b.o?.style:0,
@@ -8849,10 +8858,14 @@ function base7(f,b,now,live,dt){
  if(m.free&&!near&&!view.rm&&!view.tr&&!view.end&&live.every(a=>!a||a.k==='step')){
    const swing=m.lift[0]>m.lift[1]?0:1,load=C((m.lift[swing]-m.lift[1-swing])/30);
    const shiftX=C((m.feet[1-swing][0]-256)*.10,-10,10)*load;
-   p.dx+=shiftX;p.dy+=3*load;p.angle-=shiftX*.002;p.headTurn+=shiftX*.0013;
+   // M302: link pelvis and shoulder counter-rotation to the grounded ankle.
+   const z=supportM302(m.feet,m.lift,m.stride,m.adv);
+   p.dx+=shiftX+z.x;p.dy+=3*load+z.y;p.angle-=shiftX*.002+z.roll;p.headTurn+=shiftX*.0013+z.roll*.65;
+   p.supportTurn302=z.turn;
+   if(z.weight>.001){supportStats302.frames[i]++;supportStats302.maxShift=Math.max(supportStats302.maxShift,Math.abs(z.x));}
    if(load>.001){gait242.loadFrames++;gait242[i?'red':'blue']++;gait242.maxLoad=Math.max(gait242.maxLoad,Math.abs(shiftX));}
  }
- p.root=0;p.plantM1=1;p.turnM1=-7*probe+5*sway;p.toeM1=0;
+ p.root=0;p.plantM1=1;p.turnM1=-7*probe+5*sway+(p.supportTurn302||0);p.toeM1=0;
  const styleRhythm299=own298||generic295;
  if(styleRhythm299){
    const z=styleRhythm299.rhythm;
@@ -15517,8 +15530,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M301';
- document.title='FIGHT CAMP — Ver.222-M301';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M302';
+ document.title='FIGHT CAMP — Ver.222-M302';
 })();
 </script>
 
