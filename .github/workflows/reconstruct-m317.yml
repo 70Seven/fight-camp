@@ -1,0 +1,40 @@
+name: Reconstruct tested M317
+on:
+  push:
+    branches: [build/m317-slow-kick]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: be5164c2165f080dc2aa94060e26b5c8ee492b5a
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 1917656630233a70e33b58e2df54764ed1686285
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          patches=json.loads(r'''[["function strike7(a,v,q,t,b,sc,opBeat){","// M317: a solo round kick keeps the non-swinging glove near the jaw.\n// Apply after the existing M266 swing and M228 recovery, in solved world space.\n// Only the early chamber/contact envelope is affected; never alter the kick leg.\nconst kickCover317={samples:0,accepted:0,limited:0,side:[0,0],kind:[0,0],max:0};\nfunction kickCoverWeight317(p,impact,until){\n const start=.10,peak=Math.max(start+.05,impact-.05),release=Math.max(peak,until),end=Math.min(.88,release+.18);\n if(end<=release||peak>=end)return 0;\n return step(p,start,peak)*(1-step(p,release,end));\n}\nwindow.ringsideKickCoverM317={sample:kickCoverWeight317,diagnostics:()=>({...kickCover317,side:[...kickCover317.side],kind:[...kickCover317.kind]})};\nfunction strike7(a,v,q,t,b,sc,opBeat){"],["   leg(r,1,foot);\n   r.toeM1=","   leg(r,1,foot);\n   if(!knee&&!opBeat&&!q.avoid&&!q.blocked&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2){\n     const w=kickCoverWeight317(p,t.t,t.until),j=0,from=r.arms[j].target,neck=rot(r,R.neck);\n     const shield=shift(neck,25,-35),dx=C(shield[0]-from[0],-24,12)*w,dy=C(shield[1]-from[1],-40,0)*w;\n     if(Math.hypot(dx,dy)>.01){\n       kickCover317.samples++;const next=safeCover311(a,v,j,b,sc,from,[dx,dy]),travel=D(next,from);\n       if(D(next,shift(from,dx,dy))>.01)kickCover317.limited++;\n       if(travel>.01){arm(r,j,next);kickCover317.accepted++;kickCover317.side[a.i]++;kickCover317.kind[high?1:0]++;kickCover317.max=Math.max(kickCover317.max,travel);}\n     }\n   }\n   r.toeM1="],["222 M316","222 M317"],["Ver.222-M316","Ver.222-M317"],["const rates=[1,2,4];bout.speed34=rates[(rates.indexOf(bout.speed34||1)+1)%3]","const rates=[1,2,4,.5];bout.speed34=rates[(rates.indexOf(bout.speed34||1)+1)%rates.length]"],["const rate=b=>[1,2,4].includes(b?.speed34)?b.speed34:1;","const rate=b=>[.5,1,2,4].includes(b?.speed34)?b.speed34:1;"],["タップで1・2・4倍を切り替え","タップで1・2・4・0.5倍を切り替え"],["戦闘速度を切り替え（1 / 2 / 4倍）","戦闘速度を切り替え（1 / 2 / 4 / 0.5倍）"]]''')
+          for a,b in patches:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          assert len(p.read_bytes())==9019842
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='eb74a9cbfbad253afd1abc3fdae6c5008d5d9e7e543bcbc436aa52e7d90305f4'
+          note=json.loads(r'''"# M317 SLOW RINGSIDE — 2026-12-29 JST\n\nBase main be5164c2165f080dc2aa94060e26b5c8ee492b5a, blob 1917656630233a70e33b58e2df54764ed1686285 matched mounted M316. Add live 0.5x clock and speed control in 1→2→4→0.5 cycle. Keep phase-preserving scheduler and normal rates. Existing motion timing uses square root of speed, so this is half-speed simulation, not uniform half-speed video. Add optional jaw cover to solo round kicks through existing safeCover311 collision corridor, preserving leg solve, paired contact and M266/M228. No AI, damage, career or save schema changes. Candidate 9019842 bytes, SHA256 eb74a9cbfbad253afd1abc3fdae6c5008d5d9e7e543bcbc436aa52e7d90305f4, Git blob c7d8d9b5c001f7a75ed734c9f92da4c674a2b774. 86 image payloads identical, 170 scripts compile.\n\nChromium mobile emulation with fresh registration and in-memory storage: M316 and M317 pre-final-speed-change striker 390x844 AUTO 4x seed44 both 26s KO/TKO HP88 ST70 hits7/9, full result text equal. M317 pre-final-speed-change wrestler 320x568 32s KO/TKO HP88 ST68 hits8/11. Final candidate striker 390x844: live 0.5x clock advanced two turns in 4.2s; paused for 2.3s with no turn advance, then resumed at 4x and completed same 26s result, career/storage exact preserved. All runs zero page errors. Earlier two viewport tests document horizontal overflow zero. Targeted low/high kick test used actual attack handlers at long range with clock stopped and synthetic high-kick unlock; 20 accepted blue proposals (7 low, 13 high), all limited, maximum displacement only 0.091 local units. No material visible kick improvement proven; no red-side activation. Native iPhone, mature saves, actual persistence, official bouts, weigh-in and injuries untested. No new art.\n\nV242 original absent from mount and 216 library HTML entries; no matching archive/transfer branch. Original bytes/hash unknown, zero parts, no transfer/integration. Pinned helper fetched, blob SHA matches; not executed. Pages direct web access failed before publication. Exact hash reconstruction on separate build branch.\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          pathlib.Path('M317-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = c7d8d9b5c001f7a75ed734c9f92da4c674a2b774
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M317-VERIFICATION.md
+          git commit -m "M317 live half-speed and kick guard clearance"
+          git push origin HEAD:refs/heads/verified/m317-slow-kick
