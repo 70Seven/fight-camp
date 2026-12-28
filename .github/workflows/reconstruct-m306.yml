@@ -1,0 +1,39 @@
+name: Reconstruct verified M306
+on:
+  push:
+    branches: [build/m306-replay-chapters]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f8d5847cc85075ed1706162285442b3c97b863f0
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 345f750ee2bc0c043906c6f7997ac34887c42092
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in json.loads(r'''[["222 M305","222 M306"],["Ver.222-M305","Ver.222-M306"],["<p>収録時の直近攻防。命中の瞬間と一致しない場合があります。</p>","<div class=\"m306chapters\"><button type=\"button\" aria-label=\"前の攻防記録へ\">‹ 前の攻防</button><small>記録の切替点<br>命中時刻とは異なる</small><button type=\"button\" aria-label=\"次の攻防記録へ\">次の攻防 ›</button></div>"],["   const hud=root.querySelector('.m222hud')","   // M306: chapters are changes of actual recorded receipts, not predicted impact times.\n   const key306=v=>[0,1].map(w=>{const a=v.receipts305?.find(z=>z.w===w);return a?String(a.seq)+'/'+a.name+'/'+a.type:'';}).join('|');\n   const chapters306=f.map((v,i)=>i>0&&key306(v)!==key306(f[i-1])?i:-1).filter(i=>i>=0);\n   const nav306=[...root.querySelectorAll('.m306chapters button')];\n   let track306=input.parentElement;if(!track306.classList.contains('m291track')){track306=document.createElement('div');track306.className='m291track';input.before(track306);track306.append(input);}\n   for(const i of chapters306){const mark=document.createElement('i');mark.className='m306mark';mark.setAttribute('aria-hidden','true');mark.style.left=(100*(f[i].t-base)/total)+'%';track306.append(mark);}\n   const target306=(index,next)=>next?chapters306.find(i=>i>index):chapters306.findLast(i=>i<index);\n   nav306.forEach((button,i)=>button.onclick=()=>{if(viewer!==q||!root.isConnected)return;const target=target306(f.indexOf(q.shown),i===1);if(target===undefined)return;q.t=f[target].t-base;q.play=false;schedule();});\n   const hud=root.querySelector('.m222hud')"],["stepButtons[0].disabled=index===0;stepButtons[1].disabled=index===f.length-1;input.value=q.t;","stepButtons[0].disabled=index===0;stepButtons[1].disabled=index===f.length-1;nav306.forEach((b,i)=>b.disabled=target306(index,i===1)===undefined);input.value=q.t;"],["#dialog .replayM221 .m291mark{","#dialog .replayM221:has(.m306chapters) canvas{max-height:41dvh}\n@media(max-height:620px){#dialog .replayM221:has(.m306chapters) canvas{max-height:20dvh}}\n#dialog .replayM221 .m306chapters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;align-items:center}\n#dialog .replayM221 .m306chapters button{min-height:34px;padding:3px 2px;color:#c9e7ff;border-color:#46627a;background:#142637;font-size:11px;font-weight:700;white-space:nowrap}\n#dialog .replayM221 .m306chapters button:disabled{opacity:.35}\n#dialog .replayM221 .m306chapters small{text-align:center;color:#b8c7d8;font-size:9px;line-height:1.2}\n#dialog .replayM221 .m306mark{position:absolute;bottom:0;width:2px;height:5px;background:#8ccdf5;transform:translateX(-50%);pointer-events:none;z-index:2}\n#dialog .replayM221 .m291mark{"]]'''):
+              assert s.count(a)==1, a
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          assert len(p.read_bytes())==8994180
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='97c29db82b10f87ac9f6438cbc3ec2338bd930f5883d76ff991dbb8f0a7e112c'
+          note=json.loads(r'''"# M306 REPLAY CHAPTERS — 2026-12-28 JST\n\nBase main f8d5847cc85075ed1706162285442b3c97b863f0, index blob 345f750ee2bc0c043906c6f7997ac34887c42092 matched mounted M305. Add previous/next recorded action-change navigation and seek markers derived exclusively from M305 recorded receipts. Pause on jumps, disable at boundaries, preserve frame stepping and decision jump. Shrink replay canvas to fit portrait view; no new combat or save rules. Markers are receipt change points, not exact impacts.\n\nCandidate 8994180 bytes, SHA256 97c29db82b10f87ac9f6438cbc3ec2338bd930f5883d76ff991dbb8f0a7e112c, Git blob 369080b0c2087b53543f7e58c6b23e77567de3b6. All 86 image payloads unchanged, 168 inline scripts compile. Chromium touch emulation via set_content with memory localStorage, seed44 native AUTO 4x wrestler vs wrestler: M305 390x844 and final M306 390x844 and 320x568 each 25s KO/TKO, HP100 ST41 hits7/11, same career storage before/after. New chapter navigation visited 3 and 4 distinct recorded changes respectively; reverse jump, end limits, return to result and zero overflow on both final replay sizes verified. No runtime page errors. Initial candidate had 9px overflow; corrected by reducing canvas height. Native storage navigation blocked by administrator; real iPhone, mature save, other styles, official match, injury/weigh-in and full animation quality not verified.\n\nV242 not found in mount or exact-title search (only V222 result); archive/ver-242 and transfer/ver-242 refs returned 404. Bytes/hash unknown, 0 parts, no transfer or integration. Pinned fc_delta.py fetched with expected Git blob SHA but not run. No substitute claimed. Public Pages verification separate from main.\n\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+c.read_text())
+          pathlib.Path('M306-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 369080b0c2087b53543f7e58c6b23e77567de3b6
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M306-VERIFICATION.md
+          git commit -m "M306 recorded replay chapter navigation"
+          git push origin HEAD:refs/heads/verified/m306-replay-chapters
