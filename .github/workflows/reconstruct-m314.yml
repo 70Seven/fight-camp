@@ -1,0 +1,39 @@
+name: Reconstruct verified M314
+on:
+  push:
+    branches: [build/m314-arm-corridor]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b1e1df74787cea31953bf31cc780d4901f205898
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 9e299a8f2be9db3a1451e9c59e98db1b1a1509d8
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in json.loads(r'''[["function safeCover311(a,v,j,b,sc,from,delta){"," // M314: preserve elbow/upper-arm head clearance and the entire forearm\n // corridor against all other forearms. Existing overlap is never worsened\n // by this optional cover; shared shoulder joints are not tested as collisions.\n const cover314={samples:0,limited:0,accepted:0,bySide:[0,0],maxLoss:0};\n function gaps314(shoulder,elbow,tip,faces,arms){return [\n   ...faces.map(f=>pointSegment294(f,shoulder,elbow)),\n   ...arms.map(f=>segment255(elbow,tip,f.midWorld,f.tipWorld))];}\n window.ringsideCoverM314={distance:gaps314,diagnostics:()=>({...cover314,bySide:[...cover314.bySide]})};\n function safeCover311(a,v,j,b,sc,from,delta){"],["...headForearm313(faces,m,t)];};","...headForearm313(faces,m,t),...gaps314(toWorld(o),m,t,faces,forearms)];};"],["[9,10,8,5,8,5,8,5,7,8][i]*sc","[9,10,8,5,8,5,8,5,7,8,5,7,4,4,4][i]*sc"],["if(g.slice(8).some((x,i)=>!Number.isFinite(x)||x<floor[i+8]-.015*sc))cover313.headLimited++;","if(g.slice(8,10).some((x,i)=>!Number.isFinite(x)||x<floor[i+8]-.015*sc))cover313.headLimited++;\n    cover314.samples++;\n    if(g.slice(10).some((x,i)=>!Number.isFinite(x)||x<floor[i+10]-.015*sc))cover314.limited++;"],["...q.g.slice(8).map((x,i)=>Math.max(0,floor[i+8]-x)/sc));","...q.g.slice(8,10).map((x,i)=>Math.max(0,floor[i+8]-x)/sc));\n  cover314.accepted++;cover314.bySide[a.i]++;cover314.maxLoss=Math.max(cover314.maxLoss,...q.g.slice(10).map((x,i)=>Math.max(0,floor[i+10]-x)/sc));"],["logo.textContent='222 M313'","logo.textContent='222 M314'"],["document.title='FIGHT CAMP — Ver.222-M313'","document.title='FIGHT CAMP — Ver.222-M314'"]]'''):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_bytes(s.encode())
+          assert len(p.read_bytes())==9012950
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='57cb0d2da3621a4e42802eb422e97bbca7f0547ebf70a639e939799cca1b60fe'
+          note=json.loads(r'''"# M314 ARM CORRIDOR — 2026-12-29 JST\n\nBase main b1e1df74787cea31953bf31cc780d4901f205898, blob 9e299a8f2be9db3a1451e9c59e98db1b1a1509d8 matched mounted M313. M314 extends the optional free-hand cover clearance to shoulder-to-elbow against both heads and full elbow-to-glove against the other three forearms, rather than testing only their distal portions. Retains existing baseline overlap floors and connected candidate search; no attack targets, AI, damage, progression, save schema, or art changed. 86 embedded image payloads identical; 170 inline scripts compiled. Candidate 9012950 bytes, SHA256 57cb0d2da3621a4e42802eb422e97bbca7f0547ebf70a639e939799cca1b60fe, Git blob 20ddc2f10c696b8a85e7e218f0284c450d7b183e.\n\nChromium mobile touch emulation via set_content, in-memory localStorage, fresh registration, native AUTO and 4x control invoked programmatically after UI selection (seed 44). M313/M314 striker 390x844 both 26s KO/TKO HP93 ST70 hits7/9, identical full result text. M314 wrestler 320x568 25s KO/TKO HP100 ST41 hits7/11. Three completed runs, zero page errors, exact career and career storage unchanged, document overflow zero. Candidate 604 samples, 15 constrained by new metrics, 69 accepted (62 blue, 7 red), max normalized loss 0.013685 within 0.015 tolerance. Sample screenshot inspected. Initial attempts timed out before result; direct native handler retry succeeded. This is an optional pose constraint, not full-body collision physics; existing overlap and later pose blending may remain. Real iPhone, native persistence, mature saves, official matches, weigh-in, injury and exhaustive visual contact not tested. No new art.\n\nV242 absent from mount and exact-title conversation/library search (only v222 returned); no archive/transfer branch found. Original bytes/hash unknown, zero parts, not transferred or integrated. Pinned helper fetched, reported blob SHA matched; not executed without original. Recover original task file or preserved copy before packing. Direct large blob transfer failed with h2 protocol error; remote publication separate.\n\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+c.read_text())
+          pathlib.Path('M314-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 20ddc2f10c696b8a85e7e218f0284c450d7b183e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M314-VERIFICATION.md
+          git commit -m "M314 protect upper arms and full forearm corridors"
+          git push origin HEAD:refs/heads/verified/m314-arm-corridor
