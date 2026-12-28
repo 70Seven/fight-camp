@@ -4888,8 +4888,8 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
  const number=x=>Math.round(x*10)/10;
  function opponentFor(c,p,d){const q=partners[p],avg=c.a.reduce((a,b)=>a+b,0)/8,power=clamp(Math.round(avg*levels[d].factor),8,999),stats=[power+(q.style===0?18:-6),power+(q.style===1?18:q.style===2?6:-7),power+(q.style===2?20:q.style===1?4:-8),power+5,power,power,power,power].map(x=>clamp(x,8,999));return {id:q.id,style:q.style,name:q.n+'パートナー',power,stats,key:'practice122:'+p+':'+d,w:0,l:0};}
  function header(title,eyebrow='LIVE SPARRING / SIMULATION'){const legacy=eyebrow.startsWith('CAMP LEGACY');return `<div class="sp122head"><div><small>${eyebrow}</small><h2>${title}</h2></div>${legacy?'<b>54<span>CHALLENGES</span></b>':'<b>1R<span>45 SEC</span></b>'}</div>`;}
- function setup(){if(!available())return;delete selection.entry187;matchContext131=null;if(Number.isInteger(selection.rival))selection=normal128?{...normal128}:{p:0,d:1,m:0};delete selection.rival;normal128=null;refreshPassport();prepareHistory(s);const p=selection.p,d=selection.d,m=selection.m,o=opponentFor(s,p,d),a=Math.round(s.a.reduce((a,b)=>a+b,0)/8);modal(`<section class="panel64 spar122">${header('実戦スパーリング')}<div class="sp122hero"><div class="sp122art">${fighterArt()}</div><div><small>VIRTUAL CAMP</small><strong>実戦で試す</strong><span>現在の8能力・習得技・熟練度を使用。</span><button id="sp128rivals" class="sp128link">ライバル対策 ›</button></div></div><div class="sp125line"><span class="sp122label">01 / 練習メニュー</span><button id="sp125passport">達成 ${Object.values(passport).filter(x=>x.clear).length}/54 ›</button></div><div class="sp122choices sp123drills">${drills.map((q,i)=>`<button data-sp123-m="${i}" aria-pressed="${m===i}"><small>${q.en}</small><b>${q.n}</b></button>`).join('')}</div><div class="sp122label">02 / 対戦スタイル</div><div class="sp122choices">${partners.map((q,i)=>`<button data-sp122-p="${i}" aria-pressed="${p===i}"><small>${q.en}</small><b>${q.n}</b></button>`).join('')}</div><div class="sp122label">03 / 強さ</div><div class="sp122choices">${levels.map((q,i)=>`<button data-sp122-d="${i}" aria-pressed="${d===i}"><b>${q.n}</b><small>${Math.round(q.factor*100)}%</small></button>`).join('')}</div><div class="sp122compare"><div><small>自分の平均能力</small><b>${a}</b></div><i>VS</i><div><small>相手の基準能力</small><b>${o.power}</b></div></div><p class="sp122tip">${drills[m].tip}<br><small>HP・ST 100から開始。育成データ消費なし。</small></p><div class="sp122nav"><button id="sp122back">ガイドへ</button><button class="primary" id="sp122start">スパー開始 ▶</button></div></section>`);
-  $('dialog').querySelectorAll('[data-sp123-m]').forEach(e=>e.onclick=()=>{selection.m=+e.dataset.sp123M;if(selection.m===2||selection.m===3)selection.p=2;else if(selection.m===1||selection.m===4)selection.p=0;else if(selection.m===5)selection.p=1;setup();});$('dialog').querySelectorAll('[data-sp122-p]').forEach(e=>e.onclick=()=>{selection.p=+e.dataset.sp122P;setup();});$('dialog').querySelectorAll('[data-sp122-d]').forEach(e=>e.onclick=()=>{selection.d=+e.dataset.sp122D;setup();});$('sp122back').onclick=()=>{const back=reviewBack169;reviewBack169=null;if(back)back();else guide16();};if(reviewBack169)$('sp122back').textContent='対策課題へ';$('sp122start').onclick=start;if(!reviewBack169){const link=document.createElement('button');link.className='e187link';link.textContent='タイミング道場・段位記録 ›';link.onclick=()=>{if(link.isConnected)window.entry187?.show(null,d,()=>{selection={m,p,d};setup();});};$('dialog').querySelector('.sp122tip')?.append(document.createElement('br'),link);}$('sp125passport').onclick=()=>passportBoard();$('sp128rivals').onclick=()=>{reviewBack169=null;rivalSetup();};
+ function setup(){if(!available())return;delete selection.entry187;matchContext131=null;if(Number.isInteger(selection.rival))selection=normal128?{...normal128}:{p:0,d:1,m:0};delete selection.rival;normal128=null;refreshPassport();prepareHistory(s);const p=selection.p,d=selection.d,m=selection.m,o=opponentFor(s,p,d),a=Math.round(s.a.reduce((a,b)=>a+b,0)/8);modal(`<section class="panel64 spar122">${header('実戦スパーリング')}<div class="sp122hero fc307versus" aria-label="スパーリング対戦カード"><div class="fc307corner fc307blue"><canvas width="128" height="154" aria-label="自分の実戦モデル"></canvas><small>BLUE</small></div><div class="fc307center"><small>VIRTUAL CAMP</small><b>VS</b><strong>${esc(partners[p].n)}</strong><span>現在の能力で実戦</span><button id="sp128rivals" class="sp128link">ライバル対策 ›</button></div><div class="fc307corner fc307red"><canvas width="128" height="154" aria-label="${esc(o.name)}の実戦モデル"></canvas><small>RED</small></div></div><div class="sp125line"><span class="sp122label">01 / 練習メニュー</span><button id="sp125passport">達成 ${Object.values(passport).filter(x=>x.clear).length}/54 ›</button></div><div class="sp122choices sp123drills">${drills.map((q,i)=>`<button data-sp123-m="${i}" aria-pressed="${m===i}"><small>${q.en}</small><b>${q.n}</b></button>`).join('')}</div><div class="sp122label">02 / 対戦スタイル</div><div class="sp122choices">${partners.map((q,i)=>`<button data-sp122-p="${i}" aria-pressed="${p===i}"><small>${q.en}</small><b>${q.n}</b></button>`).join('')}</div><div class="sp122label">03 / 強さ</div><div class="sp122choices">${levels.map((q,i)=>`<button data-sp122-d="${i}" aria-pressed="${d===i}"><b>${q.n}</b><small>${Math.round(q.factor*100)}%</small></button>`).join('')}</div><div class="sp122compare"><div><small>自分の平均能力</small><b>${a}</b></div><i>VS</i><div><small>相手の基準能力</small><b>${o.power}</b></div></div><p class="sp122tip">${drills[m].tip}<br><small>HP・ST 100から開始。育成データ消費なし。</small></p><div class="sp122nav"><button id="sp122back">ガイドへ</button><button class="primary" id="sp122start">スパー開始 ▶</button></div></section>`);
+  $('dialog').querySelectorAll('[data-sp123-m]').forEach(e=>e.onclick=()=>{selection.m=+e.dataset.sp123M;if(selection.m===2||selection.m===3)selection.p=2;else if(selection.m===1||selection.m===4)selection.p=0;else if(selection.m===5)selection.p=1;setup();});$('dialog').querySelectorAll('[data-sp122-p]').forEach(e=>e.onclick=()=>{selection.p=+e.dataset.sp122P;setup();});$('dialog').querySelectorAll('[data-sp122-d]').forEach(e=>e.onclick=()=>{selection.d=+e.dataset.sp122D;setup();});$('sp122back').onclick=()=>{const back=reviewBack169;reviewBack169=null;if(back)back();else guide16();};if(reviewBack169)$('sp122back').textContent='対策課題へ';$('sp122start').onclick=start;if(!reviewBack169){const link=document.createElement('button');link.className='e187link';link.textContent='タイミング道場・段位記録 ›';link.onclick=()=>{if(link.isConnected)window.entry187?.show(null,d,()=>{selection={m,p,d};setup();});};$('dialog').querySelector('.sp122tip')?.append(document.createElement('br'),link);}$('sp125passport').onclick=()=>passportBoard();$('sp128rivals').onclick=()=>{reviewBack169=null;rivalSetup();};window.sparPreviewM307?.mount(o);
  }
  // V128: opponent-specific scouting, using the actual current league profile and identity.
  function allowedRival(id){return Number.isInteger(id)&&id>=0&&id<leagueNames14.length&&rival64.rankOf(id)<=tier();}
@@ -15550,8 +15550,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M306';
- document.title='FIGHT CAMP — Ver.222-M306';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M307';
+ document.title='FIGHT CAMP — Ver.222-M307';
 })();
 </script>
 
@@ -16069,6 +16069,48 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    if(data){if(practice)queueMicrotask(()=>mount(data,true));else mount(data,false);}return out;};
  const close=closeM;closeM=function(){stop();return close.apply(this,arguments);};
  window.highlightM221={begin,capture,frames,time,diagnostics:()=>({...stats})};
+})();
+</script>
+
+<style>
+#dialog .spar122 .fc307versus{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,.85fr) minmax(0,1fr);gap:0;grid-template-rows:minmax(0,1fr);min-height:108px;height:108px;padding:0;background:linear-gradient(110deg,#1c3d56 0%,#182433 45%,#37232d 100%);border-color:#50677c}
+#dialog .spar122 .fc307corner{position:relative;display:grid;place-items:center;height:100%;min-height:0;min-width:0;padding:0;overflow:hidden;isolation:isolate}
+#dialog .spar122 .fc307corner canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-height:none;display:block;filter:drop-shadow(0 2px 5px #060c16aa)}
+#dialog .spar122 .fc307corner small{position:absolute;bottom:3px;left:7px;color:#a7d9ff;font-size:8px;letter-spacing:1.2px;text-shadow:0 1px 3px #000}
+#dialog .spar122 .fc307red small{left:auto;right:7px;color:#ffb0b0}
+#dialog .spar122 .fc307center{display:grid;place-items:center;align-content:center;gap:2px;text-align:center;min-width:0;z-index:1}
+#dialog .spar122 .fc307center>small{font-size:8px;letter-spacing:.7px;white-space:nowrap}
+#dialog .spar122 .fc307center>b{font-style:italic;font-size:26px;font-weight:900;line-height:.92;letter-spacing:-2px;color:#f2d597;text-shadow:0 2px 7px #000}
+#dialog .spar122 .fc307center>strong{font-size:13px;line-height:1.15;color:#f5e5c5}
+#dialog .spar122 .fc307center>span{font-size:9px;line-height:1.1;white-space:nowrap}
+#dialog .spar122 .fc307center>.sp128link{font-size:9px;line-height:1.1;min-height:22px;padding:3px 6px;white-space:nowrap;margin:0}
+@media(max-height:700px){#dialog .spar122 .fc307versus{min-height:72px;height:72px}#dialog .spar122 .fc307center>b{font-size:18px}#dialog .spar122 .fc307center>span{display:none}#dialog .spar122 .fc307center>strong{font-size:11px}#dialog .spar122 .fc307center>.sp128link{min-height:18px;padding:2px 4px}}
+@media(max-height:590px){#dialog .spar122 .fc307versus{min-height:62px;height:62px}#dialog .spar122 .fc307center>small{font-size:7px}#dialog .spar122 .fc307center>b{font-size:15px}#dialog .spar122 .fc307corner small{font-size:7px;bottom:2px}}
+</style>
+<script>
+(()=>{
+ 'use strict';
+ const stats={mounts:0,painted:0,byStyle:[0,0,0]};
+ function mount(o){
+   const root=$('dialog').querySelector('.fc307versus');if(!root||!s||bout)return;
+   const canvases=[...root.querySelectorAll('canvas')];if(canvases.length!==2)return;
+   stats.mounts++;let tries=0;
+   const paint=()=>{
+     if(!root.isConnected||$('modal').classList.contains('hidden')||bout)return;
+     const v=(s?.v27?.recruit??-1)<0?0:2,own=window.gear69?.rig(v,0)||rig41.images[v],opp=identity81.rig(o);
+     if(!(own?.complete&&own.naturalWidth&&opp)){if(++tries<120)requestAnimationFrame(paint);return;}
+     canvases.forEach((c,i)=>{
+       const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+       // Portrait crop from the actual battle atlases, not a separate face illustration.
+       // Atlas head tile uses the same source rectangle as identity81.thumb/ownFace.
+       const im=i?opp:own;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+       ctx.save();if(i){ctx.translate(c.width,0);ctx.scale(-1,1);}
+       ctx.drawImage(im,2,2,99,124,3,1,122,153);ctx.restore();
+       c.dataset.ready='true';
+     });stats.painted++;if(Number.isInteger(o.style)&&o.style>=0&&o.style<3)stats.byStyle[o.style]++;
+   };requestAnimationFrame(paint);
+ }
+ window.sparPreviewM307={mount,diagnostics:()=>({...stats,byStyle:[...stats.byStyle]})};
 })();
 </script>
 </html>

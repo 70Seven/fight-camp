@@ -1,3 +1,11 @@
+# M307 SPARRING VERSUS — 2026-12-28 JST
+
+Pinned main f8cf2793d942f6c7797d7bfa8c7fd725fc8db28d; mounted M306 matched blob 369080b0c2087b53543f7e58c6b23e77567de3b6 and SHA256 from M306 record. Ordinary sparring setup now displays both corners using head crops from their actual combat texture atlases, with selected style, VS, and existing rival navigation in same space. Three unique opponent portraits are verified, not newly generated assets; original combat appearance and gameplay unchanged. Compact layout and portrait clipping were corrected after inspection. 86 embedded images unchanged; 169 inline scripts compile. Candidate 8998003 bytes, SHA256 ec655106925a484df7dd921daac249391f486bb2a1a4a16fce745dba780d2154, git blob 38858801a47713412d666f8583f67495d16f7bd1.
+
+Chromium mobile touch emulation with memory localStorage: selected all three partners at both 390x844 and 320x568; six preview checks, two painted portraits each, distinct red portrait hashes across all three partners, zero dialog/body overflow and start button within viewport. Seed44 native 4x AUTO wrestler vs wrestler in M306 and M307 both 25s KO/TKO, HP100 ST41, hits7/11, identical result text and exact career JSON/storage before and after. No page errors in successful tests. An initial locator-based test timed out before registration and was replaced by DOM-control invocation. Native storage, real iPhone, mature saves, weigh-in, injury, official matches and full animation quality unverified. No new motion or art claimed.
+
+V242 original absent in mount and exact-title search, no match among 216 library HTML records, no archive/transfer branch search match. Bytes/hash unknown, 0 parts; not transferred or integrated. Pinned helper fetched with expected Git blob SHA but not executed. Main publication separate from Pages verification.
+
 # M306 REPLAY CHAPTERS — 2026-12-28 JST
 
 Base main f8d5847cc85075ed1706162285442b3c97b863f0, index blob 345f750ee2bc0c043906c6f7997ac34887c42092 matched mounted M305. Add previous/next recorded action-change navigation and seek markers derived exclusively from M305 recorded receipts. Pause on jumps, disable at boundaries, preserve frame stepping and decision jump. Shrink replay canvas to fit portrait view; no new combat or save rules. Markers are receipt change points, not exact impacts.
