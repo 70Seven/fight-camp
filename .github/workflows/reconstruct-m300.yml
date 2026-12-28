@@ -1,0 +1,36 @@
+name: Reconstruct verified M300
+on:
+  push:
+    branches: [build/m300-style-footwork]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 98085d768b19a64dc24ae5fc183f5a66ccc63bd3
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = e5f2a177ed460b0c659b7df27e87513378c97574
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in json.loads(r'''[["function gait197(b,i){\n const id=i?identity81.id(b.o):b.t;\n const v=(i?gaitRival197:gaitOwn197)[id];\n if(!v)return null;\n const fatigue=C((50-(i?b.est:b.st))/50);\n return {id,height:L(v[0],.83,fatigue),skew:v[1]*(1-.55*fatigue)};\n}","// M300: carry trained style into free footwork, not just the guard.\n// Freeze the profile when a step begins. Keep named-rival and explicit-tactic\n// paths, existing destination, support ankle, action gates and step clock.\nconst gaitStyles300=[[1.20,.23],[.64,-.21],[.81,-.07],[1.08,.13]];\nconst gaitStats300={starts:[0,0],samples:[0,0],bySchool:[0,0,0,0],maxLift:0};\nfunction gaitBlend300(mix){\n let h=0,k=0;for(let i=0;i<4;i++){h+=mix[i]*gaitStyles300[i][0];k+=mix[i]*gaitStyles300[i][1];}\n return [C(h,.64,1.20),C(k,-.21,.23)];\n}\nwindow.styleFootworkM300={sample:gaitBlend300,diagnostics:()=>({...gaitStats300,starts:[...gaitStats300.starts],samples:[...gaitStats300.samples],bySchool:[...gaitStats300.bySchool]})};\nfunction gait197(b,i){\n const id=i?identity81.id(b.o):b.t;\n let v=(i?gaitRival197:gaitOwn197)[id],school=-1;\n if(i&&String(b.o?.key||'').startsWith('practice122:')&&gaitStyles300[b.o.style]){\n   school=b.o.style;v=gaitStyles300[school];\n }else if(!i&&b.t===3){\n   const mix=ownMix298(s?.a),strength=C((Math.max(...mix)-.25)/.40),style=gaitBlend300(mix);\n   if(strength>.02){school=mix.indexOf(Math.max(...mix));v=[L(v[0],style[0],strength),L(v[1],style[1],strength)];}\n }\n if(!v)return null;\n if(school>=0){gaitStats300.starts[i]++;gaitStats300.bySchool[school]++;}\n const fatigue=C((50-(i?b.est:b.st))/50);\n return {id,height:L(v[0],.83,fatigue),skew:v[1]*(1-.55*fatigue),school};\n}"],["tallyM197.maxLiftDelta=Math.max(tallyM197.maxLiftDelta,Math.abs(normal-baseLift));","tallyM197.maxLiftDelta=Math.max(tallyM197.maxLiftDelta,Math.abs(normal-baseLift));\n       if(gait.school>=0){gaitStats300.samples[i]++;gaitStats300.maxLift=Math.max(gaitStats300.maxLift,normal);}"],["logo.textContent='222 M299'","logo.textContent='222 M300'"],["document.title='FIGHT CAMP — Ver.222-M299'","document.title='FIGHT CAMP — Ver.222-M300'"]]'''):
+              assert s.count(a)==1, a
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='02c5fcd42fd7a097d76caf0d140efe0ad21dac2fa26f4807cce39a5b91d3908c'
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(json.loads(r'''"# M300 STYLE FOOTWORK — 2026-12-28 JST\nPinned M299 main 98085d768b19a64dc24ae5fc183f5a66ccc63bd3 and blob e5f2a177ed460b0c659b7df27e87513378c97574 matched mounted candidate. Blend four development-based gait profiles in balanced player tactics and three generic sparring styles. Freeze on step entry; retain existing free-step gates, anchors, destination, clock, explicit tactics and named-rival paths. No intended simulation/save changes. 8983239 bytes SHA256 02c5fcd42fd7a097d76caf0d140efe0ad21dac2fa26f4807cce39a5b91d3908c blob a73f2a2ab06e2799c6c4fb5ebdcd2c4ae1a6aa24. 86 embedded images unchanged; 168 scripts compile. Chromium touch with memory localStorage, new registration, actual AUTO free sparring seed44 4x: M299/M300 wrestler 390x844 identical result (20s KO/TKO HP100 ST61 hits7/9); M300 BJJ 320x568 23s submission HP90 ST43 hits5/8. All three completed, no page errors, result overflow zero, career/save unchanged. M300 97 sampled style foot swings, 12 profile starts across completed candidate bouts. Kickboxing run stopped by test timeout; karate not completed. Native persistence, iPhone, old saves, official weigh-in and injury, comparative full video untested. V242 original absent from mount and title search; no matching archive/transfer branch, bytes/hash unknown, zero parts, not integrated. Transfer helper fetched, not executed. Reconstruct exact candidate on isolated branch.\n\n"''')+c.read_text())
+          PY
+          test "$(git hash-object index.html)" = a73f2a2ab06e2799c6c4fb5ebdcd2c4ae1a6aa24
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "M300 style footwork verified"
+          git push origin HEAD:refs/heads/verified/m300-style-footwork
