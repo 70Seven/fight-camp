@@ -1,0 +1,8 @@
+# M310 CHIN COVER — 2026-12-28 JST
+
+Base main 9f37a087f13b6e96d5e44b01f5918926b9ded868; mounted M309 exactly matches remote index blob 9429305a0c215f5e6b91aca2ade5cf6aeb439c86. Solo standing jab/punch/counter now raises the non-striking glove toward the moving chin with a bounded smooth envelope, easing back after contact. No change to attack target, foot targets, damage, AI or save schema; skip simultaneous strikes, guarded/avoided strikes, transitions, finish, ground/clinch and reduced motion. 86 embedded image payloads unchanged; 170 inline scripts compile. Candidate 9008690 bytes, SHA256 122b00e778a6f4ad1dfb9b06e3505fe128e64f229d82980ee8708b605957ddaf, Git blob 04b96d6fae3380b465b016e1c559a5bce94a7da2.
+
+Chromium touch emulation, memory localStorage, new registration seed44 native AUTO 4x. M309 and M310 striker vs striker at 390x844 both 26s KO/TKO HP93 ST70 hits7/9. M310 320x568 same outcome; M310 wrestler vs wrestler at 390x844 25s KO/TKO HP100 ST41 hits7/11. All four complete, zero page errors, exact career JSON and career storage unchanged, result dialog vertical overflow zero. Cover activated on blue in all three candidate runs (7/6/31 sampled frames respectively; max local-rig offset 41.10); red not observed in these runs. Sample screenshot inspected; no exhaustive frame/contact review, native persistence, mature save, real iPhone, official fight, weigh-in or injury tests. No new art.
+
+V242 original not found in mounted files or exact-title conversation/library search; no matching archive/transfer branch. Bytes/hash unknown; 0 parts; no transfer/integration. Pinned helper fetched with matching reported Git blob SHA, not run. Recover original task file or preserved copy before packing. Pages confirmation separate.
+

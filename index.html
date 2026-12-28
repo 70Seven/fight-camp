@@ -9703,6 +9703,14 @@ function recoverPunch282(a,v,q,t,b,sc,target){
  return target;
 }
 window.ringsidePunchRecoveryM282={sample:returnLane282,diagnostics:()=>({...recovery282,profiles:recovery282.profiles.slice()})};
+// M310: the non-striking hand actively protects the chin during a solo punch.
+// Use the moving shoulder/neck, never the opponent or a frozen world target.
+const cover310={frames:[0,0],maxOffset:0};
+function coverWeight310(p,impact,until){
+ const ease=x=>{x=C(x);return x*x*(3-2*x);};
+ return ease((p-.06)/.18)*(1-ease((p-Math.max(impact,until))/.24));
+}
+window.ringsideCoverM310={sample:coverWeight310,diagnostics:()=>({...cover310,frames:[...cover310.frames]})};
 function strike7(a,v,q,t,b,sc){
  if(q.feint)return;
  const r=a.p,{high,knee,leggy,hand}=q,{extension:ext,hip,p}=t;
@@ -9736,6 +9744,13 @@ function strike7(a,v,q,t,b,sc){
    }
    target243=recoverPunch282(a,v,q,t,b,sc,target243);
    arm(r,hand,target243);
+   if(!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2&&!q.avoid&&!q.blocked&&!q.feint&&['jab','punch','counter'].includes(q.k)&&!scene.current7?.[1-a.i]){
+     const j=1-hand,from=r.arms[j].target,neck=rot(r,R.neck),w=coverWeight310(p,t.t,t.until);
+     const shield=shift(neck,j?56:24,j?-30:-23);
+     // Limit the travel so the free glove cannot jump across the face or shoulder.
+     const dx=C(shield[0]-from[0],-28,28)*w,dy=C(shield[1]-from[1],-32,0)*w;
+     if(Math.hypot(dx,dy)>.01){arm(r,j,shift(from,dx,dy));cover310.frames[a.i]++;cover310.maxOffset=Math.max(cover310.maxOffset,Math.hypot(dx,dy));}
+   }
  }else{
    const o=rot(r,R.th[1]),l=localBones[1][1],from=r.legs[1].target,
     lift=gate(p,.108,t.t-.122,t.until+.051,.849),
@@ -15550,8 +15565,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M309';
- document.title='FIGHT CAMP — Ver.222-M309';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M310';
+ document.title='FIGHT CAMP — Ver.222-M310';
 })();
 </script>
 
