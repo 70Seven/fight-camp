@@ -9223,10 +9223,34 @@ function signature320(style,kind,p,impact){
  const w=gate(p,start,peak,peak,stop)*(kind==='jab'?.40:kind==='counter'?.65:1);
  return profile.map(v=>v*w);
 }
+// M321: distinct return-to-guard silhouettes. Smooth lobes outside contact;
+// a punch can never inherit a style shift at its impact or final idle frame.
+const recovery321Stats={frames:0,sides:[0,0],max:0};
+function recovery321(weights,kind,p,until){
+ const start=until+.10,end=.94,span=end-start;
+ if(!Number.isFinite(p)||!Number.isFinite(until)||span<.15||p<=start||p>=end)return [0,0,0,0];
+ const profiles=[[5,-6,.018,12],[-5,12,-.020,-5],[-9,6,-.027,-8],[-5,-4,-.015,5]];
+ const strength=kind==='jab'?.48:kind==='counter'?.75:1;
+ return [0,1,2,3].map(j=>profiles.reduce((sum,v,i)=>{
+   const peak=start+span*[.33,.52,.41,.30][i];
+   return sum+v[j]*weights[i]*gate(p,start,peak,peak,end)*strength;
+ },0));
+}
+function signature321(weights,kind,p,impact,until){
+ const recovery=recovery321(weights,kind,p,until);
+ const loads=weights.map((w,i)=>signature320(i,kind,p,impact).map(v=>v*w));
+ return recovery.map((v,j)=>v+loads.reduce((sum,a)=>sum+a[j],0));
+}
+window.ringsideRecoveryM321={sample:signature321,recovery:recovery321,diagnostics:()=>({...recovery321Stats,sides:recovery321Stats.sides.slice()})};
 function loadSignature320(q,t,b){
  if(view.rm||view.tr||view.end||view.duel21||b.range>=2||q.leggy||q.feint||q.avoid||q.blocked||!q.hit||!['jab','punch','counter'].includes(q.k))return [0,0,0,0];
  const mix=q.i?null:ownMix298(s?.a),style=q.i?b.o?.style:mix.indexOf(Math.max(...mix)),idx=Number.isInteger(style)&&style>=0&&style<4?style:3;
- const out=signature320(idx,q.k,t.p,t.t);
+ // M321: blend ability profiles continuously, and differentiate the return
+ // to stance after the protected contact dwell. No changes to the strike clock.
+ const weights=q.i?[0,1,2,3].map(j=>+(j===idx)):mix;
+ const out=signature321(weights,q.k,t.p,t.t,t.until);
+ const recovery=recovery321(weights,q.k,t.p,t.until);
+ if(recovery.some(v=>Math.abs(v)>.01)){recovery321Stats.frames++;recovery321Stats.sides[q.i]++;recovery321Stats.max=Math.max(recovery321Stats.max,Math.hypot(recovery[0],recovery[1]));}
  if(out.some(v=>Math.abs(v)>.001)){load320Stats.frames++;load320Stats.sides[q.i]++;load320Stats.styles[idx]++;load320Stats.max=Math.max(load320Stats.max,Math.abs(out[3]));}
  return out;
 }
@@ -15720,8 +15744,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M320';
- document.title='FIGHT CAMP — Ver.222-M320';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M321';
+ document.title='FIGHT CAMP — Ver.222-M321';
 })();
 </script>
 

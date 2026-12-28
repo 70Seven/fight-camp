@@ -1,3 +1,11 @@
+# M321 STYLE RECOVERY — 2026-12-29 JST
+
+Base main d74d993d8a85c6b2caf1357c323369189e4df0e7, blob e27e3773eb7e32d49f1598e9f32a688f38aae853 matched mounted M320. Blend the four developed ability profiles continuously in the standing punch windup and add distinct post-contact return-to-stance profiles. Zero extra shift during protected contact and final idle. No AI, damage, save schema, art or progression changes. 9027806 bytes; SHA-256 3fd87a49559013be8c305a1c747450c2dc17de7e04ae6153e3b4dfe266599817; Git blob cbe8eea9a7492bc0216102eff8570d3388c5a556. All 86 embedded asset runs identical; 170 scripts compile.
+
+Chromium mobile emulation, fresh registration and memory storage, seed44, native AUTO 4x. M320/M321 striker 390x844 result text identical: KO/TKO 22s HP87 ST70 hits6/8. M321 wrestler 320x568 KO/TKO 30s HP95 ST34 hits8/13. Three finished bouts, no page errors, exact career and stored career JSON preserved, horizontal overflow zero. Candidate 26 recovery frames (9 striker, 17 wrestler) blue only; max local displacement 9.16. 5454 sampled conditions per candidate run finite and zero during protected contact and at idle. Static screenshot inspected, not full-motion visual or foot stability proof. First storage injection failed and was corrected. Native iPhone, persistent saves/reload, mature saves, official match, injuries, weigh-in and red activation not tested.
+
+V242 not found in mount, 216 library HTML entries, or matching archive/transfer branches. Original size/hash unknown, zero parts; transfer/integration not done. Pinned helper reported blob matches, not run without original. Direct blob write failed with h2 protocol error; use exact-hash reconstruction. Pages access failed.
+
 # M320 STYLE SIGNATURE — 2026-12-29 JST
 
 Base main 6490a99c443536db43750456f2259c2f5986b03d / blob 1182e40b0d97921aead98c09e35bfe0537d59f9a exactly matched mounted M319. Add four ability/style-specific isolated punch windups: shoulder loading, sinking, compact and balanced. Fade to zero before contact; no changes to AI, damage, attack clock, save schema or art. Candidate 9026236 bytes, SHA-256 3afa5b1ab3c4d5bba2e4f32b2bdf2cedaf6b670c6a6d8aa77ee5743ec85d34ee, Git blob e27e3773eb7e32d49f1598e9f32a688f38aae853. All 86 image payloads identical; 170 scripts compile.
