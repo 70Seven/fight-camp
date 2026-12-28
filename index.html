@@ -8519,12 +8519,29 @@ function pressureReady186(a,reduced){
 const gaitOwn197=[[1.12,.20],[.70,-.18],[.84,-.08],[.96,.02]];
 const gaitRival197=[[.98,-.12],[.65,-.20],[.85,.04],[.83,.22],[.69,-.12],[1.23,.22],[1.10,.10],[.79,-.04]];
 const tallyM197={steps:0,frames:0,protected:0,byIdentity:Array(8).fill(0),byTactic:Array(4).fill(0),maxLiftDelta:0};
+// M300: carry trained style into free footwork, not just the guard.
+// Freeze the profile when a step begins. Keep named-rival and explicit-tactic
+// paths, existing destination, support ankle, action gates and step clock.
+const gaitStyles300=[[1.20,.23],[.64,-.21],[.81,-.07],[1.08,.13]];
+const gaitStats300={starts:[0,0],samples:[0,0],bySchool:[0,0,0,0],maxLift:0};
+function gaitBlend300(mix){
+ let h=0,k=0;for(let i=0;i<4;i++){h+=mix[i]*gaitStyles300[i][0];k+=mix[i]*gaitStyles300[i][1];}
+ return [C(h,.64,1.20),C(k,-.21,.23)];
+}
+window.styleFootworkM300={sample:gaitBlend300,diagnostics:()=>({...gaitStats300,starts:[...gaitStats300.starts],samples:[...gaitStats300.samples],bySchool:[...gaitStats300.bySchool]})};
 function gait197(b,i){
  const id=i?identity81.id(b.o):b.t;
- const v=(i?gaitRival197:gaitOwn197)[id];
+ let v=(i?gaitRival197:gaitOwn197)[id],school=-1;
+ if(i&&String(b.o?.key||'').startsWith('practice122:')&&gaitStyles300[b.o.style]){
+   school=b.o.style;v=gaitStyles300[school];
+ }else if(!i&&b.t===3){
+   const mix=ownMix298(s?.a),strength=C((Math.max(...mix)-.25)/.40),style=gaitBlend300(mix);
+   if(strength>.02){school=mix.indexOf(Math.max(...mix));v=[L(v[0],style[0],strength),L(v[1],style[1],strength)];}
+ }
  if(!v)return null;
+ if(school>=0){gaitStats300.starts[i]++;gaitStats300.bySchool[school]++;}
  const fatigue=C((50-(i?b.est:b.st))/50);
- return {id,height:L(v[0],.83,fatigue),skew:v[1]*(1-.55*fatigue)};
+ return {id,height:L(v[0],.83,fatigue),skew:v[1]*(1-.55*fatigue),school};
 }
 function swing197(u,g){
  const x=C(u);return g?C(x+g.skew*x*x*(1-x)*(1-x)*4):x;
@@ -8603,6 +8620,7 @@ function travel7(fs,b,sc,now,live,target){
      if(gait&&speed>0&&speed<1&&footDistance>.25){
        tallyM197.frames++;(i?tallyM197.byIdentity:tallyM197.byTactic)[gait.id]++;
        tallyM197.maxLiftDelta=Math.max(tallyM197.maxLiftDelta,Math.abs(normal-baseLift));
+       if(gait.school>=0){gaitStats300.samples[i]++;gaitStats300.maxLift=Math.max(gaitStats300.maxLift,normal);}
      }
      // Ease from the actual height to the new arc, not from zero. The
      // other foot stays planted until the carried foot completes its swing.
@@ -15483,8 +15501,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M299';
- document.title='FIGHT CAMP — Ver.222-M299';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M300';
+ document.title='FIGHT CAMP — Ver.222-M300';
 })();
 </script>
 
