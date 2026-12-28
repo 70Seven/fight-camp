@@ -8827,6 +8827,17 @@ function supportM302(feet,lift,stride,adv){
  return {weight,x:anchor*8*weight,y:(adv?3:1.5)*weight,roll:anchor*.019*weight,turn:anchor*13*weight};
 }
 window.supportM302={sample:supportM302,diagnostics:()=>({...supportStats302,frames:[...supportStats302.frames]})};
+// M303: landing compression follows the two actual swing windows, not a generic bounce.
+// Smooth contact envelopes have zero slope at onset and release. No foot targets change.
+const landingStats303={frames:[0,0],first:0,second:0,maxDrop:0};
+function landingM303(u,stride,adv,tired){
+ const pulse=(a,b,c)=>u<a||u>c?0:u<b?S(C((u-a)/(b-a))):1-S(C((u-b)/(c-b)));
+ const first=pulse(.405,.468,.60),second=pulse(.900,.962,1);
+ const w=S(C(stride))*(1-.28*C(tired));
+ return {first:first*w,second:second*w,drop:(first*(adv?15:12)+second*10)*w,
+  tilt:(first*(adv?.024:-.018)-second*(adv?.012:-.009))*w};
+}
+window.landingM303={sample:landingM303,diagnostics:()=>({...landingStats303,frames:[...landingStats303.frames]})};
 function base7(f,b,now,live,dt){
  const i=f.i,p=f.p=neutral(i,now),m=f.walk7,near=b.range===2,
   identity=i?window.stance82?.profile(b.o):null,tired=C((46-(i?b.est:b.st))/46),style=i?b.o?.style:0,
@@ -8862,6 +8873,12 @@ function base7(f,b,now,live,dt){
    const z=supportM302(m.feet,m.lift,m.stride,m.adv);
    p.dx+=shiftX+z.x;p.dy+=3*load+z.y;p.angle-=shiftX*.002+z.roll;p.headTurn+=shiftX*.0013+z.roll*.65;
    p.supportTurn302=z.turn;
+   // Add a bounded contact-timed landing beat to the existing gait.
+   // No correction on protected strikes, clinches, mat transitions or finish poses.
+   const landing=landingM303(m.u,m.stride,m.adv,tired);
+   const drop=landing.drop;
+   p.dy+=drop;p.angle+=landing.tilt;p.headTurn-=landing.tilt*.68;
+   if(drop>.02){landingStats303.frames[i]++;landingStats303.first+=+(landing.first>.001);landingStats303.second+=+(landing.second>.001);landingStats303.maxDrop=Math.max(landingStats303.maxDrop,drop);}
    if(z.weight>.001){supportStats302.frames[i]++;supportStats302.maxShift=Math.max(supportStats302.maxShift,Math.abs(z.x));}
    if(load>.001){gait242.loadFrames++;gait242[i?'red':'blue']++;gait242.maxLoad=Math.max(gait242.maxLoad,Math.abs(shiftX));}
  }
@@ -15530,8 +15547,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M302';
- document.title='FIGHT CAMP — Ver.222-M302';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M303';
+ document.title='FIGHT CAMP — Ver.222-M303';
 })();
 </script>
 
