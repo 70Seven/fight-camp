@@ -8713,10 +8713,33 @@ const rhythmProfiles299=[
  {turn:-19,amp:9,rate:3.1,head:.030}  // karate: bladed stance
 ];
 const rhythmStats299={frames:[0,0],maxTurn:0,maxHead:0,byProfile:[0,0,0,0]};
-function rhythm299(mix,w,time){
+// M300: independent corner cadence; the shoulder, torso and lead/rear hand
+// move on a single phase, rather than two mirrored clocks. No simulation RNG.
+const cadence300={frames:[0,0],maxLean:0,maxHand:0,bySchool:[0,0,0,0]};
+const cadenceProfiles300=[
+ {lean:.018,bob:5,reach:11,cover:5,rate:4.6},
+ {lean:.022,bob:7,reach:7,cover:4,rate:2.8},
+ {lean:.012,bob:4,reach:13,cover:6,rate:3.5},
+ {lean:.015,bob:3,reach:9,cover:4,rate:3.1}
+];
+function cadencePose300(mix,w,time,corner){
+ let lean=0,bob=0,reach=0,cover=0;
+ for(let k=0;k<4;k++){
+   const a=cadenceProfiles300[k],v=(mix[k]||0)*w;
+   const phase=time*a.rate+k*.8+corner*2.37;
+   const roll=Math.sin(phase),soft=Math.sin(phase*.5+.7);
+   // One smooth probing beat; retract before the next beat.
+   const beat=(.5+.5*Math.sin(phase-.65))**3;
+   lean+=a.lean*roll*v;bob+=a.bob*soft*v;
+   reach+=a.reach*beat*v;cover+=a.cover*beat*v;
+ }
+ return {lean:C(lean,-.025,.025),bob:C(bob,-7,7),reach:C(reach,0,13),cover:C(cover,0,6)};
+}
+window.cadenceM300={sample:cadencePose300,diagnostics:()=>({...cadence300,frames:[...cadence300.frames],bySchool:[...cadence300.bySchool]})};
+function rhythm299(mix,w,time,corner=0){
  let turn=0,head=0;
  for(let k=0;k<4;k++){
-   const a=rhythmProfiles299[k],v=(mix[k]||0)*w,phase=time*a.rate+k*.8;
+   const a=rhythmProfiles299[k],v=(mix[k]||0)*w,phase=time*a.rate+k*.8+corner*2.37;
    turn+=(a.turn+a.amp*Math.sin(phase))*v;
    head+=(a.head*Math.sin(phase-.65)-a.turn*.0009)*v;
  }
@@ -8753,7 +8776,7 @@ function genericAccent295(f,b,live,dt,tired,hold,time,identity){
  const arms=profile.arms.map(([x,y],j)=>[(x+(j?pulse:0))*w,(y+pulse*(j?.5:1))*w]);
  genericStats295.frames[style]++;genericStats295.maxWeight=Math.max(genericStats295.maxWeight,w);
  for(const a of arms)genericStats295.maxArmOffset=Math.max(genericStats295.maxArmOffset,Math.hypot(...a));
- return {angle:profile.angle*w,dy:(profile.dy+pulse*.7)*w,dx:profile.dx*w,arms,elbows:profile.elbows.map(v=>v.map(n=>n*w)),rhythm:rhythm299([+(style===0),+(style===1),+(style===2),0],w,time),school:style};
+ return {angle:profile.angle*w,dy:(profile.dy+pulse*.7)*w,dx:profile.dx*w,arms,elbows:profile.elbows.map(v=>v.map(n=>n*w)),rhythm:rhythm299([+(style===0),+(style===1),+(style===2),0],w,time,1),cadence:cadencePose300([+(style===0),+(style===1),+(style===2),0],w,time,1),school:style};
 }
 // M298: balanced tactic reflects the fighter's actual developed abilities.
 // Continuous weights avoid sudden stance switches when two abilities are close.
@@ -8775,7 +8798,7 @@ function ownAccent298(f,b,live,dt,tired,hold,time){
  q.weight=L(q.weight,1,1-Math.exp(-Math.max(0,Math.min(100,dt))/230));
  const strength=C((Math.max(...q.mix)-.25)/.40),w=q.weight*strength*(1-S(hold/.12))*(1-.55*tired)*(1-.65*C(f.walk7.stride))*.66;
  if(w<.01)return null;
- const o={angle:0,dx:0,dy:0,arms:[[0,0],[0,0]],elbows:[[0,0],[0,0]],rhythm:rhythm299(q.mix,w,time),school:q.mix.indexOf(Math.max(...q.mix))};
+ const o={angle:0,dx:0,dy:0,arms:[[0,0],[0,0]],elbows:[[0,0],[0,0]],rhythm:rhythm299(q.mix,w,time),cadence:cadencePose300(q.mix,w,time,0),school:q.mix.indexOf(Math.max(...q.mix))};
  for(let k=0;k<4;k++){
    const p=ownProfiles298[k],v=q.mix[k]*w,pulse=Math.sin(time*p.tempo+k*.8)*p.pulse;
    o.angle+=p.angle*v;o.dx+=p.dx*v;o.dy+=(p.dy+pulse*.7)*v;
@@ -8823,6 +8846,11 @@ function base7(f,b,now,live,dt){
  if(styleRhythm299){
    const z=styleRhythm299.rhythm;
    p.turnM1+=z.turn;p.headTurn+=z.head;
+   const c=styleRhythm299.cadence;
+   p.angle+=c.lean;p.headTurn-=c.lean*.68;p.dy+=c.bob;
+   cadence300.frames[i]++;cadence300.bySchool[styleRhythm299.school]++;
+   cadence300.maxLean=Math.max(cadence300.maxLean,Math.abs(c.lean));
+   cadence300.maxHand=Math.max(cadence300.maxHand,c.reach);
    rhythmStats299.frames[i]++;rhythmStats299.byProfile[styleRhythm299.school]++;
    rhythmStats299.maxTurn=Math.max(rhythmStats299.maxTurn,Math.abs(z.turn));
    rhythmStats299.maxHead=Math.max(rhythmStats299.maxHead,Math.abs(z.head));
@@ -8873,6 +8901,14 @@ function base7(f,b,now,live,dt){
    genericStats295.maxElbowOffset=Math.max(genericStats295.maxElbowOffset,Math.hypot(ex,ey));
    genericStats295.finalGuardFrames++;
    genericStats295.maxFinalOffset=Math.max(genericStats295.maxFinalOffset,Math.hypot(dx,dy));
+ }
+ if(styleRhythm299){
+   const c=styleRhythm299.cadence;
+   // Probe only the lead glove while the rear hand covers the chin. The
+   // existing solved elbow hints, leg anchors and contact passes remain in use.
+   const rear=pose114.slot(p,'arms',0),lead=pose114.slot(p,'arms',1);
+   p.arms[0]={target:shift(rear.target,-c.cover*.35,-c.cover),hint:rear.hint};
+   p.arms[1]={target:shift(lead.target,c.reach,-c.reach*.18),hint:lead.hint};
  }
 }
 // The receiver braces before a block. A hit moves the head first and the torso
@@ -15483,8 +15519,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M299';
- document.title='FIGHT CAMP — Ver.222-M299';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M300';
+ document.title='FIGHT CAMP — Ver.222-M300';
 })();
 </script>
 
