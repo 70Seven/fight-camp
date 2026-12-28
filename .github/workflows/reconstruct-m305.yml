@@ -1,0 +1,39 @@
+name: Reconstruct verified M305
+on:
+  push:
+    branches: [build/m305-replay-receipts]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fa34473d3722e5b3714374b0b0bf92e9e4b4e4e1
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 2d42b21af99bda031ea5c01112a61ec21095f695
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in json.loads(r'''[["222 M304","222 M305"],["Ver.222-M304","Ver.222-M305"],["f.snapshot222={hp:","// M305: freeze the authoritative receipt labels with the actual captured frame. No recomputation at replay time.\n const prior305=J.frames.at(-1),pending305=scene42.hit&&now<scene42.hit.t&&scene42.hit.t-now<900;\n f.receipts305=pending305?(prior305?.round===b.r?prior305.receipts305||[]:[]):(window.exchange165?.snapshot(b)||[]).filter(v=>v&&v.r===b.r).map(v=>({w:v.w,name:String(v.name||'攻防'),type:v.type,detail:String(v.detail||''),seq:v.seq}));\n f.snapshot222={hp:"],["#dialog .replayM221 .m221bar{","#dialog .replayM221 .m305receipts{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0}\n#dialog .replayM221 .m305receipt{min-width:0;padding:5px 7px;border-radius:5px;background:#14283b;border-left:2px solid #6ac8ff;display:grid;gap:2px;line-height:1.15}\n#dialog .replayM221 .m305receipt[data-side=\"1\"]{background:#35222b;border-color:#ff9b91;text-align:right;border-left:0;border-right:2px solid #ff9b91}\n#dialog .replayM221 .m305receipt b{font-size:11px;color:#eef5ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n#dialog .replayM221 .m305receipt small{font-size:9px;color:#bed0e0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n#dialog .replayM221 .m305receipt[data-type=\"hit\"] b{color:#ffdfa1}\n@media(max-height:620px){#dialog .replayM221 .m305receipt{padding:3px 4px}#dialog .replayM221:has(.m305receipts) canvas{max-height:24dvh}}\n#dialog .replayM221 .m221bar{"],["<p>収録時のHP・ST・間合いを表示。育成・戦績は変わりません。</p>","<div class=\"m305receipts\" aria-label=\"収録時の直近攻防\"><div class=\"m305receipt\" data-side=\"0\"><b></b><small></small></div><div class=\"m305receipt\" data-side=\"1\"><b></b><small></small></div></div><p>収録時の直近攻防。命中の瞬間と一致しない場合があります。</p>"],["const index=f.indexOf(shot);number.textContent=","for(const cell of root.querySelectorAll('.m305receipt')){const v=shot.receipts305?.find(v=>v.w===Number(cell.dataset.side));const label=v?.name||'記録なし',detail=v?.detail||'—';if(cell.dataset.seq!==String(v?.seq??-1)){cell.dataset.seq=String(v?.seq??-1);cell.dataset.type=v?.type||'';cell.querySelector('b').textContent=label;cell.querySelector('small').textContent=detail;cell.title=label+' / '+detail;}}const index=f.indexOf(shot);number.textContent="]]'''):
+              assert s.count(a)==1, a
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          assert len(p.read_bytes())==8992074
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='7507c866383a4e5ffe0fb3c519eda5bf4c8e63a473fff117609960df85c05d8b'
+          note=json.loads(r'''"# M305 REPLAY RECEIPTS — 2026-12-28 JST\n\nBase: main fa34473d3722e5b3714374b0b0bf92e9e4b4e4e1, index blob 2d42b21af99bda031ea5c01112a61ec21095f695, verified against mounted M304. Capture the last authoritative receipt per corner alongside each recorded frame; hold prior same-round labels during a pending impact. Replay draws the captured labels when seeking or stepping; no guessed actions, no changes to simulation or save schema. Labels describe the latest recorded outcome, not necessarily the exact impact frame. Compact layout reserves space for two labels. Embedded image payloads unchanged; 168 inline scripts compile.\n\nCandidate: 8992074 bytes, SHA256 7507c866383a4e5ffe0fb3c519eda5bf4c8e63a473fff117609960df85c05d8b, blob 345f750ee2bc0c043906c6f7997ac34887c42092. Chromium touch emulation with set_content, memory localStorage, seeded44 new wrestler registration and native AUTO at speed4: M304 390x844 and M305 390x844 / 320x568 each completed at 25s KO/TKO, HP100 ST41 hits7/11. No page errors. M305 opened the recorded replay, paused, jumped to decision, stepped back, observed actual labels change from takedown to range adjustment, and returned to result. Replay overflow 0 on both sizes at sampled frames. Direct file navigation blocked; native persistence, mature save, official fight, injury, weigh-in, real iPhone and other styles unverified. No full animation quality improvement claimed.\n\nV242 original not present in mount or HTML library first page; no matching branch from branch search. Bytes/hash unknown, zero parts; not transferred/integrated. Transfer helper fetched but not executed. Direct large blob upload returned h2 protocol error; isolated reconstruction with exact hashes used. Pages direct web access failed; remote main verification separate.\n\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+c.read_text())
+          pathlib.Path('M305-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 345f750ee2bc0c043906c6f7997ac34887c42092
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M305-VERIFICATION.md
+          git commit -m "M305 recorded replay action receipts"
+          git push origin HEAD:refs/heads/verified/m305-replay-receipts
