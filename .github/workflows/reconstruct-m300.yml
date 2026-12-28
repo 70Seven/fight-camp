@@ -1,0 +1,36 @@
+name: Reconstruct verified M300
+on:
+  push:
+    branches: [build/m300-corner-cadence]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 98085d768b19a64dc24ae5fc183f5a66ccc63bd3
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = e5f2a177ed460b0c659b7df27e87513378c97574
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in json.loads(r'''[["function rhythm299(mix,w,time){\n let turn=0,head=0;","// M300: independent corner cadence; the shoulder, torso and lead/rear hand\n// move on a single phase, rather than two mirrored clocks. No simulation RNG.\nconst cadence300={frames:[0,0],maxLean:0,maxHand:0,bySchool:[0,0,0,0]};\nconst cadenceProfiles300=[\n {lean:.018,bob:5,reach:11,cover:5,rate:4.6},\n {lean:.022,bob:7,reach:7,cover:4,rate:2.8},\n {lean:.012,bob:4,reach:13,cover:6,rate:3.5},\n {lean:.015,bob:3,reach:9,cover:4,rate:3.1}\n];\nfunction cadencePose300(mix,w,time,corner){\n let lean=0,bob=0,reach=0,cover=0;\n for(let k=0;k<4;k++){\n   const a=cadenceProfiles300[k],v=(mix[k]||0)*w;\n   const phase=time*a.rate+k*.8+corner*2.37;\n   const roll=Math.sin(phase),soft=Math.sin(phase*.5+.7);\n   // One smooth probing beat; retract before the next beat.\n   const beat=(.5+.5*Math.sin(phase-.65))**3;\n   lean+=a.lean*roll*v;bob+=a.bob*soft*v;\n   reach+=a.reach*beat*v;cover+=a.cover*beat*v;\n }\n return {lean:C(lean,-.025,.025),bob:C(bob,-7,7),reach:C(reach,0,13),cover:C(cover,0,6)};\n}\nwindow.cadenceM300={sample:cadencePose300,diagnostics:()=>({...cadence300,frames:[...cadence300.frames],bySchool:[...cadence300.bySchool]})};\nfunction rhythm299(mix,w,time,corner=0){\n let turn=0,head=0;"],["phase=time*a.rate+k*.8;\n   turn+=","phase=time*a.rate+k*.8+corner*2.37;\n   turn+="],["rhythm:rhythm299([+(style===0),+(style===1),+(style===2),0],w,time),school:style","rhythm:rhythm299([+(style===0),+(style===1),+(style===2),0],w,time,1),cadence:cadencePose300([+(style===0),+(style===1),+(style===2),0],w,time,1),school:style"],["rhythm:rhythm299(q.mix,w,time),school:","rhythm:rhythm299(q.mix,w,time),cadence:cadencePose300(q.mix,w,time,0),school:"],["p.turnM1+=z.turn;p.headTurn+=z.head;","p.turnM1+=z.turn;p.headTurn+=z.head;\n   const c=styleRhythm299.cadence;\n   p.angle+=c.lean;p.headTurn-=c.lean*.68;p.dy+=c.bob;\n   cadence300.frames[i]++;cadence300.bySchool[styleRhythm299.school]++;\n   cadence300.maxLean=Math.max(cadence300.maxLean,Math.abs(c.lean));\n   cadence300.maxHand=Math.max(cadence300.maxHand,c.reach);"],["genericStats295.maxFinalOffset=Math.max(genericStats295.maxFinalOffset,Math.hypot(dx,dy));\n }\n}","genericStats295.maxFinalOffset=Math.max(genericStats295.maxFinalOffset,Math.hypot(dx,dy));\n }\n if(styleRhythm299){\n   const c=styleRhythm299.cadence;\n   // Probe only the lead glove while the rear hand covers the chin. The\n   // existing solved elbow hints, leg anchors and contact passes remain in use.\n   const rear=pose114.slot(p,'arms',0),lead=pose114.slot(p,'arms',1);\n   p.arms[0]={target:shift(rear.target,-c.cover*.35,-c.cover),hint:rear.hint};\n   p.arms[1]={target:shift(lead.target,c.reach,-c.reach*.18),hint:lead.hint};\n }\n}"],["logo.textContent='222 M299'","logo.textContent='222 M300'"],["document.title='FIGHT CAMP — Ver.222-M299'","document.title='FIGHT CAMP — Ver.222-M300'"]]'''):
+              assert s.count(a)==1, a
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='c1610cd0fda6a7569750ff3187d7d9d55595d9fe12c3125b9ddf242fe9766f87'
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(json.loads(r'''"# M300 CORNER CADENCE — 2026-12-28 JST\nPinned main 98085d768b19a64dc24ae5fc183f5a66ccc63bd3 and index e5f2a177ed460b0c659b7df27e87513378c97574 match mounted M299. Independent corner phase and coordinated shoulder/torso/lead-hand probe and rear-hand cover on the existing gated neutral stance layers; existing combat rules, contact solver and save code retained. Candidate 8983950 bytes SHA256 c1610cd0fda6a7569750ff3187d7d9d55595d9fe12c3125b9ddf242fe9766f87 Git blob 52002163348ffd8b8dee230f09d1e5b76625c840. 86 embedded image payloads identical; 168 scripts compile. Chromium touch with memory storage, registration, seeded free sparring with 4x AUTO: M299 and M300 kickboxing vs striker 390x844 result texts identical (24s KO/TKO HP90 ST80 hits6/8); M300 wrestler 390x844 22s KO/TKO, BJJ 320x568 23s submission. Four completed, no runtime errors, no result overflow, exact before/after career and save equality. 531 candidate fighter-frames across three profiles. No full video/collision improvement claim, karate live, iPhone, native persistence, old-save reload, official weigh-in and injuries not tested. V242 missing from mount and title search; no matching archive/transfer branch; bytes/hash unknown, zero parts, not integrated. Pinned helper retrieved, not executed. Pages read unavailable.\n\n"''')+c.read_text())
+          PY
+          test "$(git hash-object index.html)" = 52002163348ffd8b8dee230f09d1e5b76625c840
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "M300 independent corner cadence verified"
+          git push origin HEAD:refs/heads/verified/m300-corner-cadence
