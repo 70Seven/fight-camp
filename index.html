@@ -4942,7 +4942,7 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
  save=function(){if(session)return;return officialSave.apply(this,arguments);};
  opponent=function(){return session?session.o:officialOpponent.apply(this,arguments);};
  roundMax16=function(){return session?1:officialRounds.apply(this,arguments);};
- function restore(q){stopClock();if(scoreDesk107.isOpen())scoreDesk107.close(false);bout=null;paused=false;s=q.original;tab=q.tab;session=null;}
+ function restore(q){dismiss315(false,false);stopClock();if(scoreDesk107.isOpen())scoreDesk107.close(false);bout=null;paused=false;s=q.original;tab=q.tab;session=null;}
  function start(_event,forecast=null){if(!available())return;if(!forecast)prepareHistory(s);const original=s,config=forecast?{p:forecast.o.style,d:1,m:0,rival:forecast.o.id}:{...selection},isRival=Number.isInteger(config.rival),o=forecast?forecast.o:isRival?rivalSnapshot(config.rival):opponentFor(s,config.p,config.d);if(!o)return rivalSetup();const q={original,tab,config,o,forecast,ending:false,b:null,counter170:!forecast&&reviewBack169&&reviewSession170?.back===reviewBack169?reviewSession170.complete:null};let copy;try{copy=JSON.parse(JSON.stringify(original));}catch{return;}
   // All in-fight mastery, event, and auxiliary state writes target this clone only. Storage writes are suppressed until all final-action wrappers unwind.
   q.o.practice123={drill:q.config.m,entry:!!q.config.entry187,range:drills[q.config.m].range,pos:drills[q.config.m].pos};q.escapes=0;q.takedowns=0;session=q;s=copy;s.energy=100;s.cutPenalty=0;s.inj=0;s.retired=false;s.entered=0;if(s.v14)s.v14.cup=null;if(s.v64)s.v64.ticket=null;
@@ -4953,9 +4953,33 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
   queueMicrotask(()=>{if(session!==q)return;let report=null;try{if(b)report=summarize(b,r,m,q);}catch(e){console.warn('Sparring debrief failed',e);}finally{restore(q);}if(q.forecast){q.forecast.done(report);return;}if(report){record(report,q);if(q.counter170){try{report.counter170=q.counter170(report,q.config)||null;}catch(e){console.warn('Counter ladder record failed',e);}}result(report);}else{setup();const p=$('dialog').querySelector('.sp122tip');if(p)p.textContent='結果を表示できませんでした。元の育成データは保持されています。';}});
  }
  finish=function(r,m){if(session){conclude(session,r,m);return;}return officialFinish.apply(this,arguments);};
- function quit(){if(!session||session.ending||bout?.cine39)return;conclude(session,null,'途中終了');}
+ // M315: an explicit confirmation protects the auto fight from an accidental tap.
+ let exit315=null;
+ function dismiss315(resume,focus=true){
+   const x=exit315;if(!x)return;exit315=null;
+   document.removeEventListener('visibilitychange',x.visibility,true);window.removeEventListener('pagehide',x.visibility);document.removeEventListener('keydown',x.key,true);
+   x.overlay.remove();x.nodes.forEach(n=>{n.inert=false;});
+   if(bout===x.b&&session===x.q){
+     if(resume&&!x.wasPaused&&!x.left&&!document.hidden&&paused&&!x.b.cine39&&!x.b.intermission)togglePause();
+     if(focus&&x.button?.isConnected)x.button.focus();
+   }
+ }
+ function quit(){if(!session||session.ending||bout?.cine39)return;dismiss315(false,false);conclude(session,null,'途中終了');}
+ function confirmExit315(){
+   const b=bout,q=session,root=$('dialog')?.querySelector('.fight16'),button=$('sp122quit');
+   if(!q||q.ending||!b||b.cine39||b.intermission||!root||exit315||scoreDesk107.isOpen()||journal166.isOpen()||b.range94?.open)return;
+   const wasPaused=paused;if(!paused)togglePause();if(!paused)return;
+   const overlay=document.createElement('div');overlay.className='exit315';overlay.setAttribute('role','alertdialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','exit315title');overlay.setAttribute('aria-describedby','exit315desc');
+   overlay.innerHTML='<div class="exit315card"><small>SPARRING / SESSION HOLD</small><h2 id="exit315title">スパーを終了しますか？</h2><p id="exit315desc">この試合は途中終了扱いになります。<br>育成データ・公式戦績は変わりません。</p><button type="button" class="exit315keep">試合に戻る</button><button type="button" class="exit315end">途中終了する</button></div>';
+   const nodes=[...root.children].filter(n=>!n.inert);nodes.forEach(n=>{n.inert=true;});root.append(overlay);
+   const keep=overlay.querySelector('.exit315keep'),end=overlay.querySelector('.exit315end');
+   const x={b,q,button,overlay,nodes,wasPaused,left:false};exit315=x;
+   x.visibility=()=>{x.left=true;};x.key=e=>{if(exit315!==x)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dismiss315(true);}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===keep?end:keep).focus();}};
+   document.addEventListener('visibilitychange',x.visibility,true);window.addEventListener('pagehide',x.visibility);document.addEventListener('keydown',x.key,true);
+   keep.onclick=()=>{if(exit315===x)dismiss315(true);};end.onclick=()=>{if(exit315===x&&bout===b&&session===q)quit();};keep.focus();
+ }
  closeM=function(){if(session){quit();return;}matchContext131=null;reviewBack169=null;reviewSession170=null;return officialClose.apply(this,arguments);};
- fightUI=function(){const ret=officialUI.apply(this,arguments);if(!session||!bout)return ret;const host=$('dialog').querySelector('.fight16'),tools=host?.querySelector('.fighttools');if(!tools)return ret;host.dataset.spar122='yes';let btn=$('sp122quit');if(!btn){btn=document.createElement('button');btn.id='sp122quit';btn.type='button';btn.textContent='終了';btn.setAttribute('aria-label','スパーリングを終了する');btn.onclick=quit;tools.append(btn);}paintMission();return ret;};
+ fightUI=function(){const ret=officialUI.apply(this,arguments);if(!session||!bout)return ret;const host=$('dialog').querySelector('.fight16'),tools=host?.querySelector('.fighttools');if(!tools)return ret;host.dataset.spar122='yes';let btn=$('sp122quit');if(!btn){btn=document.createElement('button');btn.id='sp122quit';btn.type='button';btn.textContent='終了';btn.setAttribute('aria-label','スパーリングを終了する');btn.onclick=confirmExit315;tools.append(btn);}paintMission();return ret;};
  function result(v){if(!available())return;if(v.config.entry187&&window.entry187){const back=reviewBack169;return window.entry187.result(v,()=>{if(!available()||!$("e187again")?.isConnected)return;selection={...v.config};start();},()=>{if(!available())return;reviewBack169=null;reviewSession170=null;delete selection.entry187;if(back)back();else setup();});}const label=v.r===null?'SESSION ENDED':v.r===1?'VICTORY':v.r===-1?'DEFEAT':'DRAW',tip=v.mission.cleared&&v.mission.goal?'目標達成。次は強さや相手のスタイルを変えて挑戦しよう。':v.mission.goal&&!v.mission.cleared?'目標未達成。'+drills.find(d=>d.n===v.mission.name).tip:v.hard>=15?'硬直中・無防備の被弾が多め。攻撃予兆と硬直の重なりを減らそう。':v.evaded>v.conversion?'間合い回避から反撃への切り替えを練習しよう。':v.attempts===0?'攻撃を試して、距離とスタミナの関係を確認しよう。':v.hits/v.attempts<.5?'命中率を意識し、得意な距離と技を試そう。':v.rival!==null?'同じ相手で戦術を変え、詳細分析から改善点を探そう。':'相手の予兆を見ながら、別のスタイルにも挑戦しよう。';
   modal(`<section class="panel64 spar122 sp122result">${header(v.rival!==null?'ライバル模擬戦結果':'スパーリング結果',v.rival!==null?'RIVAL SIMULATION / DEBRIEF':'LIVE SPARRING / DEBRIEF')}<div class="sp122finish" data-win="${v.r===1}"><small>${esc(v.op)} · ${esc(v.m)} · ${v.t}秒</small><strong>${label}</strong><span>${v.passportNew?'NEW CLEAR / 初達成！':v.cards?`採点 ${v.cards.join(' – ')}`:v.rival!==null?(v.r===null?'途中終了・記録なし':v.note130?'対策カルテに記録':'カルテ保存不可'):'公式戦績への反映なし'}</span></div><div class="sp123mission" data-clear="${v.mission.cleared}"><div><small>${v.rival!==null&&!v.mission.goal?'RIVAL ACTION / 最多行動判定':'MISSION / '+esc(v.mission.name)}</small><b>${v.rival!==null&&!v.mission.goal?(v.enemyTop?esc(labels16[v.enemyTop[0]]||v.enemyTop[0]):'判定なし'):v.mission.goal?(v.mission.cleared?'達成':'未達成'):'自由練習'}</b></div><strong>${v.rival!==null&&!v.mission.goal?(v.enemyTop?v.enemyTop[1]+'回':'—'):v.mission.goal?Math.min(v.mission.count,v.mission.goal)+' / '+v.mission.goal:'—'}</strong></div><div class="sp122hp">${[['自分 HP',v.h],['相手 HP',v.oh],['残り ST',v.st]].map(([n,a])=>`<div><span>${n}<b>${Math.ceil(a)}</b></span><i><em style="width:${clamp(a)}%"></em></i></div>`).join('')}</div><div class="sp122metrics"><div><small>攻撃命中 / 試行</small><b>${v.hits} / ${v.attempts}</b></div><div><small>硬直・無防備の被弾HP</small><b>${number(v.hard)}</b></div><div><small>ガードで迎えた判定</small><b>${v.guard} 回</b></div><div><small>距離回避 / 反撃</small><b>${v.evaded} / ${v.conversion}</b></div></div><p class="sp122tip">${tip}<br><small>この練習では週・資金・戦績・熟練度は変わりません。${v.counter170?' '+esc(v.counter170):''}${v.rival!==null&&v.r!==null&&v.note130&&!v.note130.saved?' 端末保存不可・バックアップ推奨。':''}</small></p><div class="sp122nav"><button id="sp122setup">条件変更</button><button class="primary" id="sp122again">再戦 ▶</button></div><div class="sp122nav sp124sub"><button id="sp122guide">${matchValid131()?'公式カードへ':'戦闘ガイドへ'}</button><button id="sp124detail">詳細分析 ›</button></div></section>`);$('sp122setup').onclick=()=>v.rival!==null?rivalSetup(v.rival):setup();$('sp122again').onclick=()=>{selection={...v.config};start();};$('sp122guide').onclick=()=>{if(matchValid131())return leaveMatch131();const back=reviewBack169;reviewBack169=null;if(back&&v.rival===null)back();else guide16();};if(reviewBack169&&v.rival===null&&!matchValid131())$('sp122guide').textContent='対策課題へ';$('sp124detail').onclick=()=>detail(v);
  }
@@ -9733,21 +9757,32 @@ window.ringsideCoverM313={distance:headForearm313,diagnostics:()=>({...cover313,
    ...faces.map(f=>pointSegment294(f,shoulder,elbow)),
    ...arms.map(f=>segment255(elbow,tip,f.midWorld,f.tipWorld))];}
  window.ringsideCoverM314={distance:gaps314,diagnostics:()=>({...cover314,bySide:[...cover314.bySide]})};
+ // M315: protect the moving guard against the opponent's upper arms as well.
+ // A forearm may clear the face and fist but still cross the shoulder corridor.
+ const cover315={samples:0,limited:0,accepted:0,bySide:[0,0],maxLoss:0};
+ function gaps315(o,m,t,op){return op.flatMap(f=>[
+   segment255(m,t,f.originWorld,f.midWorld),
+   segment255(o,m,f.midWorld,f.tipWorld),
+   pointSegment294(t,f.originWorld,f.midWorld)]);}
+ window.ringsideCoverM315={distance:gaps315,diagnostics:()=>({...cover315,bySide:[...cover315.bySide]})};
  function safeCover311(a,v,j,b,sc,from,delta){
  const r=a.p,o=sh(r,j),bone=localBones[0][j],slot=r.arms[j];
  const solved=z=>rig41.solve(o,z,bone.l,bone.r,slot.hint);
  const toWorld=z=>world(a,b,sc,z),base=solved(from),
    forearms=[limb(a,1-j,b,sc),limb(v,0,b,sc),limb(v,1,b,sc)],
-   faces=[head(a,b,sc),head(v,b,sc)];
+   faces=[head(a,b,sc),head(v,b,sc)],
+   otherArms=forearms.slice(1).map(f=>({...f,originWorld:world(v,b,sc,f.origin)}));
  const gaps=z=>{const [m,t]=z.map(toWorld),start=P(m,t,.28);
-   return [...faces.map(f=>D(t,f)),...forearms.flatMap(f=>[D(t,f.tipWorld),segment255(start,t,P(f.midWorld,f.tipWorld,.28),f.tipWorld)]),...headForearm313(faces,m,t),...gaps314(toWorld(o),m,t,faces,forearms)];};
- const original=gaps(base),floor=original.map((x,i)=>Math.min(x,[9,10,8,5,8,5,8,5,7,8,5,7,4,4,4][i]*sc));
+   return [...faces.map(f=>D(t,f)),...forearms.flatMap(f=>[D(t,f.tipWorld),segment255(start,t,P(f.midWorld,f.tipWorld,.28),f.tipWorld)]),...headForearm313(faces,m,t),...gaps314(toWorld(o),m,t,faces,forearms),...gaps315(toWorld(o),m,t,otherArms)];};
+ const original=gaps(base),floor=original.map((x,i)=>Math.min(x,[9,10,8,5,8,5,8,5,7,8,5,7,4,4,4,4,4,7,4,4,7][i]*sc));
  const cross=z=>(z[0][0]-o[0])*(z[1][1]-z[0][1])-(z[0][1]-o[1])*(z[1][0]-z[0][0]);
  const sample=k=>{const target=shift(from,delta[0]*k,delta[1]*k),z=solved(target),g=gaps(z);
    cover313.samples++;
    if(g.slice(8,10).some((x,i)=>!Number.isFinite(x)||x<floor[i+8]-.015*sc))cover313.headLimited++;
     cover314.samples++;
-    if(g.slice(10).some((x,i)=>!Number.isFinite(x)||x<floor[i+10]-.015*sc))cover314.limited++;
+    if(g.slice(10,15).some((x,i)=>!Number.isFinite(x)||x<floor[i+10]-.015*sc))cover314.limited++;
+    cover315.samples++;
+    if(g.slice(15).some((x,i)=>!Number.isFinite(x)||x<floor[i+15]-.015*sc))cover315.limited++;
    return z.flat().every(Number.isFinite)&&g.every((x,i)=>Number.isFinite(x)&&x>=floor[i]-.015*sc)&&cross(base)*cross(z)>=0?{target,g}:null;};
  cover311.attempts++;let lo=0,hi=1,limited=false;
  for(let i=1;i<=6;i++){const k=i/6;if(!sample(k)){hi=k;limited=true;break;}lo=k;}
@@ -9755,7 +9790,8 @@ window.ringsideCoverM313={distance:headForearm313,diagnostics:()=>({...cover313,
  const q=lo>0?sample(lo):null;
  if(!q||D(q.target,from)<.01)return from;
  cover313.accepted++;cover313.bySide[a.i]++;cover313.maxHeadLoss=Math.max(cover313.maxHeadLoss,...q.g.slice(8,10).map((x,i)=>Math.max(0,floor[i+8]-x)/sc));
-  cover314.accepted++;cover314.bySide[a.i]++;cover314.maxLoss=Math.max(cover314.maxLoss,...q.g.slice(10).map((x,i)=>Math.max(0,floor[i+10]-x)/sc));
+  cover314.accepted++;cover314.bySide[a.i]++;cover314.maxLoss=Math.max(cover314.maxLoss,...q.g.slice(10,15).map((x,i)=>Math.max(0,floor[i+10]-x)/sc));
+  cover315.accepted++;cover315.bySide[a.i]++;cover315.maxLoss=Math.max(cover315.maxLoss,...q.g.slice(15).map((x,i)=>Math.max(0,floor[i+15]-x)/sc));
  cover311.accepted++;cover311.bySide[a.i]++;cover311.maxGapLoss=Math.max(cover311.maxGapLoss,...q.g.map((x,i)=>Math.max(0,floor[i]-x)/sc));return q.target;
 }
 window.ringsideCoverM311={diagnostics:()=>({...cover311,bySide:[...cover311.bySide]})};
@@ -15618,8 +15654,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M314';
- document.title='FIGHT CAMP — Ver.222-M314';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M315';
+ document.title='FIGHT CAMP — Ver.222-M315';
 })();
 </script>
 
@@ -16246,5 +16282,11 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 #dialog .fc309transport button[aria-pressed=true]{border-color:#e6c481;color:#f8d9a0;background:#3d3327}
 #dialog .fc308lab:has(.fc309transport:not([hidden])) canvas{height:clamp(106px,25dvh,210px)}
 @media(max-height:650px){#dialog .fc308lab:has(.fc309transport:not([hidden])) canvas{height:clamp(89px,20dvh,132px)}#dialog .fc308mode button{min-height:29px}#dialog .fc309transport button{min-height:26px}}
+</style>
+<style>
+#modal #dialog .fight16.tv170>.exit315,#modal #dialog .fight16>.exit315{display:grid!important;position:absolute;inset:0;z-index:80;place-items:center;background:#080e19cc;padding:12px;box-sizing:border-box;backdrop-filter:blur(3px)}
+#dialog .exit315card{display:grid;gap:11px;width:min(100%,290px);padding:18px;box-sizing:border-box;background:linear-gradient(145deg,#243749,#131e2b);border:1px solid #b49b70;border-radius:13px;text-align:center;box-shadow:0 16px 40px #000a;color:#f8f4eb}
+#dialog .exit315card small{color:#edcf93;font-weight:800;font-size:10px;letter-spacing:.14em}#dialog .exit315card h2{font-size:19px;margin:0;line-height:1.3}#dialog .exit315card p{font-size:12px;color:#d3dce5;margin:0;line-height:1.5}#dialog .exit315card button{width:100%;min-height:43px;margin:0;font-size:13px;font-weight:800;border-radius:8px}#dialog .exit315keep{background:linear-gradient(120deg,#f0d79b,#bd9a5d);color:#151a20;border-color:#ffe3a8}#dialog .exit315end{background:#35202a;border-color:#96535b;color:#ffb4b8}#dialog .exit315card button:focus-visible{outline:2px solid #e9d29a;outline-offset:2px}
+@media(max-height:620px){#dialog .exit315card{gap:7px;padding:12px}#dialog .exit315card h2{font-size:16px}#dialog .exit315card button{min-height:38px}}
 </style>
 </html>
