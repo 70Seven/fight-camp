@@ -9725,26 +9725,37 @@ const cover311={attempts:0,limited:0,accepted:0,bySide:[0,0],maxGapLoss:0};
 const cover313={samples:0,headLimited:0,accepted:0,bySide:[0,0],maxHeadLoss:0};
 function headForearm313(faces,m,t){return faces.map(f=>pointSegment294(f,m,t));}
 window.ringsideCoverM313={distance:headForearm313,diagnostics:()=>({...cover313,bySide:[...cover313.bySide]})};
-function safeCover311(a,v,j,b,sc,from,delta){
+ // M314: preserve elbow/upper-arm head clearance and the entire forearm
+ // corridor against all other forearms. Existing overlap is never worsened
+ // by this optional cover; shared shoulder joints are not tested as collisions.
+ const cover314={samples:0,limited:0,accepted:0,bySide:[0,0],maxLoss:0};
+ function gaps314(shoulder,elbow,tip,faces,arms){return [
+   ...faces.map(f=>pointSegment294(f,shoulder,elbow)),
+   ...arms.map(f=>segment255(elbow,tip,f.midWorld,f.tipWorld))];}
+ window.ringsideCoverM314={distance:gaps314,diagnostics:()=>({...cover314,bySide:[...cover314.bySide]})};
+ function safeCover311(a,v,j,b,sc,from,delta){
  const r=a.p,o=sh(r,j),bone=localBones[0][j],slot=r.arms[j];
  const solved=z=>rig41.solve(o,z,bone.l,bone.r,slot.hint);
  const toWorld=z=>world(a,b,sc,z),base=solved(from),
    forearms=[limb(a,1-j,b,sc),limb(v,0,b,sc),limb(v,1,b,sc)],
    faces=[head(a,b,sc),head(v,b,sc)];
  const gaps=z=>{const [m,t]=z.map(toWorld),start=P(m,t,.28);
-   return [...faces.map(f=>D(t,f)),...forearms.flatMap(f=>[D(t,f.tipWorld),segment255(start,t,P(f.midWorld,f.tipWorld,.28),f.tipWorld)]),...headForearm313(faces,m,t)];};
- const original=gaps(base),floor=original.map((x,i)=>Math.min(x,[9,10,8,5,8,5,8,5,7,8][i]*sc));
+   return [...faces.map(f=>D(t,f)),...forearms.flatMap(f=>[D(t,f.tipWorld),segment255(start,t,P(f.midWorld,f.tipWorld,.28),f.tipWorld)]),...headForearm313(faces,m,t),...gaps314(toWorld(o),m,t,faces,forearms)];};
+ const original=gaps(base),floor=original.map((x,i)=>Math.min(x,[9,10,8,5,8,5,8,5,7,8,5,7,4,4,4][i]*sc));
  const cross=z=>(z[0][0]-o[0])*(z[1][1]-z[0][1])-(z[0][1]-o[1])*(z[1][0]-z[0][0]);
  const sample=k=>{const target=shift(from,delta[0]*k,delta[1]*k),z=solved(target),g=gaps(z);
    cover313.samples++;
-   if(g.slice(8).some((x,i)=>!Number.isFinite(x)||x<floor[i+8]-.015*sc))cover313.headLimited++;
+   if(g.slice(8,10).some((x,i)=>!Number.isFinite(x)||x<floor[i+8]-.015*sc))cover313.headLimited++;
+    cover314.samples++;
+    if(g.slice(10).some((x,i)=>!Number.isFinite(x)||x<floor[i+10]-.015*sc))cover314.limited++;
    return z.flat().every(Number.isFinite)&&g.every((x,i)=>Number.isFinite(x)&&x>=floor[i]-.015*sc)&&cross(base)*cross(z)>=0?{target,g}:null;};
  cover311.attempts++;let lo=0,hi=1,limited=false;
  for(let i=1;i<=6;i++){const k=i/6;if(!sample(k)){hi=k;limited=true;break;}lo=k;}
  if(limited){cover311.limited++;for(let i=0;i<6;i++){const k=(lo+hi)/2;if(sample(k))lo=k;else hi=k;}lo*=.92;}
  const q=lo>0?sample(lo):null;
  if(!q||D(q.target,from)<.01)return from;
- cover313.accepted++;cover313.bySide[a.i]++;cover313.maxHeadLoss=Math.max(cover313.maxHeadLoss,...q.g.slice(8).map((x,i)=>Math.max(0,floor[i+8]-x)/sc));
+ cover313.accepted++;cover313.bySide[a.i]++;cover313.maxHeadLoss=Math.max(cover313.maxHeadLoss,...q.g.slice(8,10).map((x,i)=>Math.max(0,floor[i+8]-x)/sc));
+  cover314.accepted++;cover314.bySide[a.i]++;cover314.maxLoss=Math.max(cover314.maxLoss,...q.g.slice(10).map((x,i)=>Math.max(0,floor[i+10]-x)/sc));
  cover311.accepted++;cover311.bySide[a.i]++;cover311.maxGapLoss=Math.max(cover311.maxGapLoss,...q.g.map((x,i)=>Math.max(0,floor[i]-x)/sc));return q.target;
 }
 window.ringsideCoverM311={diagnostics:()=>({...cover311,bySide:[...cover311.bySide]})};
@@ -15607,8 +15618,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M313';
- document.title='FIGHT CAMP — Ver.222-M313';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M314';
+ document.title='FIGHT CAMP — Ver.222-M314';
 })();
 </script>
 
