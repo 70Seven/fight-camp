@@ -8735,6 +8735,35 @@ function genericAccent295(f,b,live,dt,tired,hold,time,identity){
  for(const a of arms)genericStats295.maxArmOffset=Math.max(genericStats295.maxArmOffset,Math.hypot(...a));
  return {angle:profile.angle*w,dy:(profile.dy+pulse*.7)*w,dx:profile.dx*w,arms,elbows:profile.elbows.map(v=>v.map(n=>n*w))};
 }
+// M298: balanced tactic reflects the fighter's actual developed abilities.
+// Continuous weights avoid sudden stance switches when two abilities are close.
+// This is a rendering-only layer. Active exchanges and explicit tactics win.
+const ownStats298={frames:0,protected:0,bySchool:[0,0,0,0],maxOffset:0};
+const ownProfiles298=[...genericProfiles295,{angle:-.04,dy:-3,dx:-6,arms:[[-8,-17],[7,-8]],elbows:[[9,-8],[-12,-6]],tempo:3.1,pulse:2}];
+function ownMix298(a){
+ const v=Array.from({length:4},(_,i)=>Number.isFinite(a?.[i])?Math.max(0,a[i]):0),mean=v.reduce((x,y)=>x+y,0)/4;
+ const scale=Math.max(18,mean*.55),w=v.map(n=>Math.exp(C((n-mean)/scale,-3,3)*2));
+ const total=w.reduce((x,y)=>x+y,0);return w.map(n=>n/total);
+}
+window.careerStanceM298={mix:ownMix298,diagnostics:()=>({...ownStats298,bySchool:[...ownStats298.bySchool]})};
+function ownAccent298(f,b,live,dt,tired,hold,time){
+ if(f.i!==0)return null;
+ const q=scene.own298??={bout:null,weight:0,mix:null};
+ if(q.bout!==b){q.bout=b;q.weight=0;q.mix=ownMix298(s?.a);}
+ const retained=(scene.current7||[]).some(a=>a?.act&&view.now<a.act.t+a.act.d);
+ if(view.rm||view.tr||view.end||b.t!==3||b.range>=2||hold>.12||retained||live.some(Boolean)){q.weight=0;ownStats298.protected++;return null;}
+ q.weight=L(q.weight,1,1-Math.exp(-Math.max(0,Math.min(100,dt))/230));
+ const strength=C((Math.max(...q.mix)-.25)/.40),w=q.weight*strength*(1-S(hold/.12))*(1-.55*tired)*(1-.65*C(f.walk7.stride))*.66;
+ if(w<.01)return null;
+ const o={angle:0,dx:0,dy:0,arms:[[0,0],[0,0]],elbows:[[0,0],[0,0]]};
+ for(let k=0;k<4;k++){
+   const p=ownProfiles298[k],v=q.mix[k]*w,pulse=Math.sin(time*p.tempo+k*.8)*p.pulse;
+   o.angle+=p.angle*v;o.dx+=p.dx*v;o.dy+=(p.dy+pulse*.7)*v;
+   for(let j=0;j<2;j++){o.arms[j][0]+=(p.arms[j][0]+(j?pulse:0))*v;o.arms[j][1]+=(p.arms[j][1]+pulse*(j?.5:1))*v;for(let n=0;n<2;n++)o.elbows[j][n]+=p.elbows[j][n]*v;}
+ }
+ ownStats298.frames++;ownStats298.bySchool[q.mix.indexOf(Math.max(...q.mix))]++;
+ ownStats298.maxOffset=Math.max(ownStats298.maxOffset,...o.arms.map(a=>Math.hypot(...a)));return o;
+}
 function base7(f,b,now,live,dt){
  const i=f.i,p=f.p=neutral(i,now),m=f.walk7,near=b.range===2,
   identity=i?window.stance82?.profile(b.o):null,tired=C((46-(i?b.est:b.st))/46),style=i?b.o?.style:0,
@@ -8757,6 +8786,8 @@ function base7(f,b,now,live,dt){
  if(own191){p.angle+=own191.angle;p.headTurn-=own191.angle*.68;p.dy+=own191.dy;p.dx+=own191.dx;}
  const rival193=identity&&!view.rm&&!String(b.o?.key||'').startsWith('practice122:')?rivalAccent193(b,identity,dt,near,hold,tired,!!(live[0]||live[1]),time,m.stride):null;
  if(rival193){p.angle+=rival193.angle;p.headTurn-=rival193.angle*.62;p.dy+=rival193.dy;p.dx+=rival193.dx;}
+ const own298=ownAccent298(f,b,live,dt,tired,hold,time);
+ if(own298){p.angle+=own298.angle;p.headTurn-=own298.angle*.68;p.dy+=own298.dy;p.dx+=own298.dx;}
  const generic295=genericAccent295(f,b,live,dt,tired,hold,time,identity);
  if(generic295){p.angle+=generic295.angle;p.headTurn-=generic295.angle*.68;p.dy+=generic295.dy;p.dx+=generic295.dx;}
  // A lifted foot cannot carry the torso. Lean toward the planted foot
@@ -8799,6 +8830,10 @@ function base7(f,b,now,live,dt){
  // M296: apply practice style AFTER the authored identity blend. Otherwise
  // that blend attenuates the guard and the silhouette becomes misleading.
  // Use a bounded correction, retaining the existing elbow hint and downstream IK.
+ if(own298)for(let j=0;j<2;j++){
+   const a=pose114.slot(p,'arms',j),v=own298.arms[j],e=own298.elbows[j];
+   p.arms[j]={target:shift(a.target,v[0]*.76,v[1]*.76),hint:shift(a.hint,e[0]*.65,e[1]*.65)};
+ }
  if(generic295)for(let j=0;j<2;j++){
    const a=pose114.slot(p,'arms',j),v=generic295.arms[j];
    const gain=.76,dx=v[0]*gain,dy=v[1]*gain;
@@ -15420,8 +15455,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M297';
- document.title='FIGHT CAMP — Ver.222-M297';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M298';
+ document.title='FIGHT CAMP — Ver.222-M298';
 })();
 </script>
 
