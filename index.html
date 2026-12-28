@@ -15593,24 +15593,26 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 </style>
 <script>
 (()=>{
- function available(b,host,btn){return !!b&&bout===b&&host.isConnected&&btn.isConnected&&!host.inert&&!btn.inert&&!b.intermission&&!b.cine39&&!b.range94?.open&&!scoreDesk107.isOpen();}
+ function available(b,host,btn){return !!b&&bout===b&&host.isConnected&&btn.isConnected&&!host.inert&&!btn.inert&&!b.intermission&&!b.cine39&&!b.range94?.open&&!scoreDesk107.isOpen()&&!journal166.isOpen()&&!document.hidden&&!host.querySelector('.exit315,.return175');}
  let picker318=null;
- function close318(focus=false){const q=picker318;if(!q)return;picker318=null;q.el.remove();q.btn.setAttribute('aria-expanded','false');if(focus&&q.btn.isConnected&&!q.btn.disabled)q.btn.focus({preventScroll:true});}
+ function close318(focus=false,resume=false){const q=picker318;if(!q)return;picker318=null;q.el.remove();q.btn.setAttribute('aria-expanded','false');if(resume&&q.ownedPause&&paused&&available(q.b,q.host,q.btn))togglePause();if(focus&&q.btn.isConnected&&!q.btn.disabled)q.btn.focus({preventScroll:true});}
  function open318(b,host,btn){
-   if(picker318?.btn===btn){close318(true);return;}close318();
-   const el=document.createElement('section');el.className='speedPicker318';el.setAttribute('role','group');el.setAttribute('aria-label','観戦速度');el.innerHTML='<div class="speedHeader318"><b>観戦速度</b><small>PLAYBACK SPEED</small></div><div class="speedOptions318"></div><p>次の動作から選択した速度で再生</p>';
+   if(picker318?.btn===btn){close318(true,true);return;}close318();
+   const ownedPause=!paused;if(ownedPause)togglePause();if(!paused||!available(b,host,btn))return;
+   const el=document.createElement('section');el.className='speedPicker318';el.setAttribute('role','group');el.setAttribute('aria-label','観戦速度');el.innerHTML='<div class="speedHeader318"><b>観戦速度</b><small>PLAYBACK SPEED</small></div><div class="speedOptions318"></div><p class="speedHold319">一時停止中 · 次の動作から速度を変更</p><button type="button" class="speedCancel319">変更せず戻る</button>';
    const options=el.querySelector('.speedOptions318');
    for(const [rate,name] of [[.5,'低速'],[1,'通常'],[2,'高速'],[4,'最速']]){
      const option=document.createElement('button');option.type='button';option.dataset.rate=String(rate);option.setAttribute('aria-pressed',String((b.speed34||1)===rate));option.setAttribute('aria-label',name+' '+rate+'倍');option.innerHTML='<strong>×'+rate+'</strong><span>'+name+'</span>';
-     option.onclick=()=>{if(!available(b,host,btn)||!el.isConnected){close318();return;}close318(true);if(b.speed34!==rate){b.speed34=rate;restartClock34();updateBattle();}};options.append(option);
+     option.onclick=()=>{if(!available(b,host,btn)||!el.isConnected){close318();return;}if(b.speed34!==rate){b.speed34=rate;restartClock34();updateBattle();}close318(true,true);};options.append(option);
    }
-   picker318={b,host,btn,el};host.append(el);btn.setAttribute('aria-expanded','true');el.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+   picker318={b,host,btn,el,ownedPause};el.querySelector('.speedCancel319').onclick=()=>close318(true,true);if(!ownedPause)el.querySelector('.speedHold319').textContent='停止を維持 · 再開は一時停止ボタンから';host.append(el);btn.setAttribute('aria-expanded','true');el.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
  }
  document.addEventListener('pointerdown',e=>{const q=picker318;if(q&&!q.el.contains(e.target)&&!q.btn.contains(e.target))close318();},true);
- document.addEventListener('keydown',e=>{if(picker318&&e.key==='Escape'){e.preventDefault();e.stopPropagation();close318(true);}},true);
+ document.addEventListener('keydown',e=>{if(picker318&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close318(true,true);}},true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)close318();});
+ window.addEventListener('pagehide',()=>close318());
  function mount(){
-   if(picker318&&(!available(picker318.b,picker318.host,picker318.btn)||picker318.btn.disabled||!picker318.el.isConnected))close318();
+   if(picker318&&(!available(picker318.b,picker318.host,picker318.btn)||picker318.btn.disabled||!picker318.el.isConnected||!paused))close318();
    const b=bout,host=$('dialog')?.querySelector('.fight16'),btn=$('speed34');
    const tools=host?.querySelector('.fighttools'),flow=host?.querySelector('#flow34');
    if(!b||!host||!tools||!flow||!btn||!host.contains(btn))return;
@@ -15627,7 +15629,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    btn.disabled=!available(b,host,btn);
    const auto=tools.querySelector('#auto33');
    if(auto){const mode=b.auto33?'AUTO':'手動';if(auto.textContent!==mode)auto.textContent=mode;
-     auto.setAttribute('aria-label','自動戦闘中');
+     auto.setAttribute('aria-label',b.auto33?'自動戦闘中':'手動戦闘中');
      auto.setAttribute('aria-pressed',String(!!b.auto33));auto.title=auto.getAttribute('aria-label');}
 
  }
@@ -15694,8 +15696,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M318';
- document.title='FIGHT CAMP — Ver.222-M318';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M319';
+ document.title='FIGHT CAMP — Ver.222-M319';
 })();
 </script>
 
@@ -16025,7 +16027,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const e=wait?null:finish,mission=g.arena.dataset.mission123||'';
    const state=e?'final':paused?'pause':'live';
    if(g.root.dataset.tvState!==state)g.root.dataset.tvState=state;
-   write(g.status,e?'FINAL':paused?'PAUSED':'LIVE');
+   write(g.status,e?'FINAL':paused?'PAUSED':b.speed34===.5?'SLOW ½':b.speed34>1?'LIVE ×'+b.speed34:'LIVE');
+   g.root.dataset.playback319=String(b.speed34||1);
    // Use the existing authoritative practice receipt; reserve the strip for
    // match context. The goal remains readable even on narrow phones.
    const objective=mission.match(/^(.*?)\s+(\d+)\/(\d+)(?:\s*✓)?$/),hasGoal=!!objective&&Number(objective[3])>0;
@@ -16332,5 +16335,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 <style>
 #modal #dialog .fight16.tv170>.speedPicker318,#modal #dialog .fight16>.speedPicker318{position:absolute;left:8px;right:8px;bottom:53px;z-index:75;display:grid!important;gap:8px;padding:11px;box-sizing:border-box;background:linear-gradient(145deg,#203144,#101a28);border:1px solid #a68a54;border-radius:12px;box-shadow:0 8px 32px #000c;color:#f3f1eb}
 #dialog .speedHeader318{display:flex;align-items:center;justify-content:space-between;gap:5px}#dialog .speedHeader318 b{font-size:13px}#dialog .speedHeader318 small{font-size:9px;letter-spacing:.1em;color:#d6bd87}#dialog .speedOptions318{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#dialog .speedOptions318 button{display:grid;place-items:center;gap:2px;min-height:53px;padding:5px 2px;margin:0;border-radius:8px;background:#192635;color:#e9edf3;border:1px solid #4c5d70;line-height:1.1}#dialog .speedOptions318 button strong{font-size:19px;font-variant-numeric:tabular-nums}#dialog .speedOptions318 button span{font-size:10px;font-weight:700}#dialog .speedOptions318 button[aria-pressed=true]{background:linear-gradient(150deg,#f3dba1,#b08e51);color:#17212e;border-color:#ffe8b4}#dialog .speedOptions318 button:focus-visible{outline:2px solid #fff3cd;outline-offset:2px}#dialog .speedPicker318 p{margin:0;color:#b8c7d6;font-size:10px;text-align:center}
+#dialog .speedPicker318 .speedHold319{color:#efce90;font-weight:750;letter-spacing:.02em}#dialog .speedPicker318 .speedCancel319{min-height:34px;padding:4px 8px;font-size:11px;margin:0;color:#cfdbe8;background:#142130;border-color:#4c5d70}#dialog .tv170[data-tv-state=live][data-playback319="0.5"] .tvLive{background:#ecc98a;color:#18212d}#dialog .tv170 .tvLive{white-space:nowrap}
+@media(max-height:620px){#dialog .speedPicker318{gap:5px;padding:8px}#dialog .speedPicker318 .speedOptions318 button{min-height:44px}#dialog .speedPicker318 .speedCancel319{min-height:30px}}
 </style>
 </html>
