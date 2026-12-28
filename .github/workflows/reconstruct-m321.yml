@@ -1,0 +1,41 @@
+name: Reconstruct tested M321
+on:
+  push:
+    branches: [build/m321-recovery]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d74d993d8a85c6b2caf1357c323369189e4df0e7
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = e27e3773eb7e32d49f1598e9f32a688f38aae853
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["function loadSignature320(q,t,b){","// M321: distinct return-to-guard silhouettes. Smooth lobes outside contact;\n// a punch can never inherit a style shift at its impact or final idle frame.\nconst recovery321Stats={frames:0,sides:[0,0],max:0};\nfunction recovery321(weights,kind,p,until){\n const start=until+.10,end=.94,span=end-start;\n if(!Number.isFinite(p)||!Number.isFinite(until)||span<.15||p<=start||p>=end)return [0,0,0,0];\n const profiles=[[5,-6,.018,12],[-5,12,-.020,-5],[-9,6,-.027,-8],[-5,-4,-.015,5]];\n const strength=kind==='jab'?.48:kind==='counter'?.75:1;\n return [0,1,2,3].map(j=>profiles.reduce((sum,v,i)=>{\n   const peak=start+span*[.33,.52,.41,.30][i];\n   return sum+v[j]*weights[i]*gate(p,start,peak,peak,end)*strength;\n },0));\n}\nfunction signature321(weights,kind,p,impact,until){\n const recovery=recovery321(weights,kind,p,until);\n const loads=weights.map((w,i)=>signature320(i,kind,p,impact).map(v=>v*w));\n return recovery.map((v,j)=>v+loads.reduce((sum,a)=>sum+a[j],0));\n}\nwindow.ringsideRecoveryM321={sample:signature321,recovery:recovery321,diagnostics:()=>({...recovery321Stats,sides:recovery321Stats.sides.slice()})};\nfunction loadSignature320(q,t,b){"],[" const out=signature320(idx,q.k,t.p,t.t);"," // M321: blend ability profiles continuously, and differentiate the return\n // to stance after the protected contact dwell. No changes to the strike clock.\n const weights=q.i?[0,1,2,3].map(j=>+(j===idx)):mix;\n const out=signature321(weights,q.k,t.p,t.t,t.until);\n const recovery=recovery321(weights,q.k,t.p,t.until);\n if(recovery.some(v=>Math.abs(v)>.01)){recovery321Stats.frames++;recovery321Stats.sides[q.i]++;recovery321Stats.max=Math.max(recovery321Stats.max,Math.hypot(recovery[0],recovery[1]));}"],["222 M320","222 M321"],["222-M320","222-M321"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          out=s.encode('utf-8')
+          assert len(out)==9027806
+          assert hashlib.sha256(out).hexdigest()=='3fd87a49559013be8c305a1c747450c2dc17de7e04ae6153e3b4dfe266599817'
+          p.write_bytes(out)
+          note=json.loads(r'''"# M321 STYLE RECOVERY — 2026-12-29 JST\n\nBase main d74d993d8a85c6b2caf1357c323369189e4df0e7, blob e27e3773eb7e32d49f1598e9f32a688f38aae853 matched mounted M320. Blend the four developed ability profiles continuously in the standing punch windup and add distinct post-contact return-to-stance profiles. Zero extra shift during protected contact and final idle. No AI, damage, save schema, art or progression changes. 9027806 bytes; SHA-256 3fd87a49559013be8c305a1c747450c2dc17de7e04ae6153e3b4dfe266599817; Git blob cbe8eea9a7492bc0216102eff8570d3388c5a556. All 86 embedded asset runs identical; 170 scripts compile.\n\nChromium mobile emulation, fresh registration and memory storage, seed44, native AUTO 4x. M320/M321 striker 390x844 result text identical: KO/TKO 22s HP87 ST70 hits6/8. M321 wrestler 320x568 KO/TKO 30s HP95 ST34 hits8/13. Three finished bouts, no page errors, exact career and stored career JSON preserved, horizontal overflow zero. Candidate 26 recovery frames (9 striker, 17 wrestler) blue only; max local displacement 9.16. 5454 sampled conditions per candidate run finite and zero during protected contact and at idle. Static screenshot inspected, not full-motion visual or foot stability proof. First storage injection failed and was corrected. Native iPhone, persistent saves/reload, mature saves, official match, injuries, weigh-in and red activation not tested.\n\nV242 not found in mount, 216 library HTML entries, or matching archive/transfer branches. Original size/hash unknown, zero parts; transfer/integration not done. Pinned helper reported blob matches, not run without original. Direct blob write failed with h2 protocol error; use exact-hash reconstruction. Pages access failed.\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          pathlib.Path('M321-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = cbe8eea9a7492bc0216102eff8570d3388c5a556
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M321-VERIFICATION.md
+          git commit -m "M321 blend style-specific punch recovery"
+          git push origin HEAD:refs/heads/verified/m321-recovery
