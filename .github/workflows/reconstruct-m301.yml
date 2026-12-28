@@ -1,0 +1,37 @@
+name: Reconstruct verified M301
+on:
+  push:
+    branches: [build/m301-foot-phase]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7a352e1c648e26c726453529490c18cb5387cc85
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = a73f2a2ab06e2799c6c4fb5ebdcd2c4ae1a6aa24
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in json.loads(r'''[["function lift197(u,g){return g?g.height*(1+g.skew*(2*C(u)-1)):1;}","function lift197(u,g){return g?g.height*(1+g.skew*(2*C(u)-1)):1;}\n// M301: phase-lock the vertical swing to the horizontal foot trajectory.\n// Preserve the original contact windows and all protected movement paths.\nconst phaseStats301={samples:[0,0],maxDelta:0,bySchool:[0,0,0,0]};\nfunction footPhase301(u,g,adv){\n const x=C(u);if(!g||g.school<0)return x;\n // A retreat clears the floor a little earlier, an advance lands later.\n // The quartic envelope vanishes with zero slope at both contacts.\n const direction=adv?-.10:.10;\n return C(swing197(x,g)+direction*4*x*x*(1-x)*(1-x));\n}\nwindow.footPhaseM301={sample:footPhase301,diagnostics:()=>({...phaseStats301,samples:[...phaseStats301.samples],bySchool:[...phaseStats301.bySchool]})};"],["const arc=free?L(Math.sin(pi*speed)**2,arc242(speed),.65):Math.sin(pi*speed)**2;\n     const normal=arc*(first?30:22)*C(footDistance/34,0,1)*lift197(speed,gait);","const stylePhase=gait&&gait.school>=0?footPhase301(speed,gait,adv):speed;\n     const arc=free?L(Math.sin(pi*stylePhase)**2,arc242(stylePhase),.65):Math.sin(pi*stylePhase)**2;\n     const normal=arc*(first?30:22)*C(footDistance/34,0,1)*lift197(stylePhase,gait);\n     if(gait&&gait.school>=0&&speed>0&&speed<1&&footDistance>.25){\n       phaseStats301.samples[i]++;phaseStats301.bySchool[gait.school]++;\n       phaseStats301.maxDelta=Math.max(phaseStats301.maxDelta,Math.abs(stylePhase-speed));\n     }"],["const phaseFoot=swing197(speed,mv?.gait?.[i]);","const phaseFoot=gait&&gait.school>=0?stylePhase:swing197(speed,gait);"],["logo.textContent='222 M300'","logo.textContent='222 M301'"],["document.title='FIGHT CAMP — Ver.222-M300'","document.title='FIGHT CAMP — Ver.222-M301'"]]'''):
+              assert s.count(a)==1, a
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='339cf5f3c9a38fa083eec79bbe6f18d947499a49c4d7de3a9c8784f0715341ba'
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(json.loads(r'''"# M301 FOOT PHASE — 2026-12-28 JST\nPinned M300 main 7a352e1c648e26c726453529490c18cb5387cc85 and index blob a73f2a2ab06e2799c6c4fb5ebdcd2c4ae1a6aa24 matched mounted candidate. Synchronize style-specific horizontal and vertical swing phase with bounded advance/retreat asymmetry; maintain contact windows, endpoints, explicit tactics and protected paths. 8984270 bytes SHA256 339cf5f3c9a38fa083eec79bbe6f18d947499a49c4d7de3a9c8784f0715341ba blob d85f3e22bc8572c082ef0248fffa951467869b0e. 86 embedded images unchanged; 168 scripts compile. Chromium mobile touch memory storage registration, seeded44 native 4x AUTO: M300/M301 wrestler 390x844 full result identical (20s KO/TKO HP100 ST61 hits7/9); M301 BJJ 320x568 23s submission HP90 ST43 hits5/8. Three completed, career/save unchanged, zero page errors and result overflow. Candidate 66 phase samples (39 wrestler/27 BJJ). Full motion comparison, actual iPhone, persistent storage, older saves, striking/karate activation, official weigh-in/injury not verified. V242 absent from mount and title search; no matching archive/transfer branch; bytes/hash unknown, zero parts, not integrated. Transfer helper fetched, not executed.\n\n"''')+c.read_text())
+          pathlib.Path('M301-VERIFICATION.md').write_text(json.loads(r'''"# M301 FOOT PHASE — 2026-12-28 JST\nPinned M300 main 7a352e1c648e26c726453529490c18cb5387cc85 and index blob a73f2a2ab06e2799c6c4fb5ebdcd2c4ae1a6aa24 matched mounted candidate. Synchronize style-specific horizontal and vertical swing phase with bounded advance/retreat asymmetry; maintain contact windows, endpoints, explicit tactics and protected paths. 8984270 bytes SHA256 339cf5f3c9a38fa083eec79bbe6f18d947499a49c4d7de3a9c8784f0715341ba blob d85f3e22bc8572c082ef0248fffa951467869b0e. 86 embedded images unchanged; 168 scripts compile. Chromium mobile touch memory storage registration, seeded44 native 4x AUTO: M300/M301 wrestler 390x844 full result identical (20s KO/TKO HP100 ST61 hits7/9); M301 BJJ 320x568 23s submission HP90 ST43 hits5/8. Three completed, career/save unchanged, zero page errors and result overflow. Candidate 66 phase samples (39 wrestler/27 BJJ). Full motion comparison, actual iPhone, persistent storage, older saves, striking/karate activation, official weigh-in/injury not verified. V242 absent from mount and title search; no matching archive/transfer branch; bytes/hash unknown, zero parts, not integrated. Transfer helper fetched, not executed.\n\n"'''))
+          PY
+          test "$(git hash-object index.html)" = d85f3e22bc8572c082ef0248fffa951467869b0e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M301-VERIFICATION.md
+          git commit -m "M301 synchronize foot swing phases"
+          git push origin HEAD:refs/heads/verified/m301-foot-phase
