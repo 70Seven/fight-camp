@@ -1,3 +1,11 @@
+# M306 REPLAY CHAPTERS — 2026-12-28 JST
+
+Base main f8d5847cc85075ed1706162285442b3c97b863f0, index blob 345f750ee2bc0c043906c6f7997ac34887c42092 matched mounted M305. Add previous/next recorded action-change navigation and seek markers derived exclusively from M305 recorded receipts. Pause on jumps, disable at boundaries, preserve frame stepping and decision jump. Shrink replay canvas to fit portrait view; no new combat or save rules. Markers are receipt change points, not exact impacts.
+
+Candidate 8994180 bytes, SHA256 97c29db82b10f87ac9f6438cbc3ec2338bd930f5883d76ff991dbb8f0a7e112c, Git blob 369080b0c2087b53543f7e58c6b23e77567de3b6. All 86 image payloads unchanged, 168 inline scripts compile. Chromium touch emulation via set_content with memory localStorage, seed44 native AUTO 4x wrestler vs wrestler: M305 390x844 and final M306 390x844 and 320x568 each 25s KO/TKO, HP100 ST41 hits7/11, same career storage before/after. New chapter navigation visited 3 and 4 distinct recorded changes respectively; reverse jump, end limits, return to result and zero overflow on both final replay sizes verified. No runtime page errors. Initial candidate had 9px overflow; corrected by reducing canvas height. Native storage navigation blocked by administrator; real iPhone, mature save, other styles, official match, injury/weigh-in and full animation quality not verified.
+
+V242 not found in mount or exact-title search (only V222 result); archive/ver-242 and transfer/ver-242 refs returned 404. Bytes/hash unknown, 0 parts, no transfer or integration. Pinned fc_delta.py fetched with expected Git blob SHA but not run. No substitute claimed. Public Pages verification separate from main.
+
 # M305 REPLAY RECEIPTS — 2026-12-28 JST
 
 Base: main fa34473d3722e5b3714374b0b0bf92e9e4b4e4e1, index blob 2d42b21af99bda031ea5c01112a61ec21095f695, verified against mounted M304. Capture the last authoritative receipt per corner alongside each recorded frame; hold prior same-round labels during a pending impact. Replay draws the captured labels when seeking or stepping; no guessed actions, no changes to simulation or save schema. Labels describe the latest recorded outcome, not necessarily the exact impact frame. Compact layout reserves space for two labels. Embedded image payloads unchanged; 168 inline scripts compile.
