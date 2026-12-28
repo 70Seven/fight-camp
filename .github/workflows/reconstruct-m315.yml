@@ -1,0 +1,41 @@
+name: Reconstruct tested M315
+on:
+  push:
+    branches: [build/m315-safe-exit]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 956e6fedff103d88460ae8b6534127b790490eee
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 20ddc2f10c696b8a85e7e218f0284c450d7b183e
+          python3 - <<'PY'
+          import pathlib,json,hashlib,zlib,base64
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          patches=json.loads(zlib.decompress(base64.b64decode('eNqtWFtv3MYV/iuU1GrJmkuRe5G0pCjXsJXYgGUbkdE+yHoYksPdiUgOxZmVVl4tYMm9OM1D0iZAUfShL0WANm2DFiiQNkH7X7qxkz71L/TM8CKu7r1A8IKcOffLdw69vT2vhMPE54QmCkMhvkv3cda2LBXp+/q7uqczXw8zGusBjjjSxvO6Mq8sLSmbbatrK2lGOfa5wgdYiek+SfpKf4iyQEF9RBKWX9A0pQlOeIMpwzTFmYKymCmIKQc4ioxniRB3RwlphuFCidGh4kfwKHlD5GMFJYESEpDmDbnCOIkixc8oY5KCDegwCkCqT7OMBDQTEn0qlPu5L113zFCcRpjZph6RmHAcwBPyfZzmj97hFgmwvW3q5o4eo9FDEG6bEwckVcHpo5SBLJXqsc51mmrjDPNhloB7RhghvolSNXTXt4FHURjux+Bxq9tVBXVo0Iz0SfJ9mkUBvMUkkI+afpZaSD+9h0dO0jppSknCtwr6Xke9QvaO5kyA54AkAT0wMsgNAydlfjdlUAIIKUp8bBeu6QFB/YRCgH1mq5q7ro4NwyiDWAWpdmbkZzsTbTZWNyqkHV3Znhf5Ze72AKMACAWRpsuX/fxlx6myKax0n7vrogKvZcujRaFAsjtQbW5RXcxgEfGxamlGnOdL+hjqtRjaB+K3kFSFV5to2gW2SCdAQh5CyAeVMlSqyTKRduqlcvBm4gjzb8ygV5Tds5SVb7lUach2T7dMfVXvVv9Wit+O+NvZJjvfYb6w4BpK+Zc/r5RcUgMJ1X4ZQ1MzGI2xqo50AtUy92gYezgzCHuLJNBj6kg7OhqthRGl2Ta5ZZk7TcO0uiBK04oC6hhFO966JeMyI123uv9XBbIiKkwwCkioLuq6/0PF3fOKu3XPyiLZM+qxEwVYKNhEfADvI9XU696MtCUhsiyZOrsMzs0lCBcry0rgA9PONPI2MshO/bjAQrcSf/ZGn7XreqO6NbdkXE5RY29IuKqNIRFzDDMGR0dHxYOBkwAA7OjIo0N+2/BJgts9LQdgsDbxo2GA1YJYT4ZRpDf++eLjrz7//dd/Pvnqrz9qABbOTi6UKHiUgtVEzIkkJFmMpBXFSMuHCxpyCqOnP+CKwC7BBdGDSCUcRQpHqRg2EeYgi3ABqkL1DBQCyMaEyQbOMBvGGJrbHzKXZ0OsjWXp5ZAycgsZjgjAqHTurGBFCYBfwL+RYRi5eGMfnh8ClOMEZ2pjnzDikYjwQ3+Akj5u6CPj9EyXap1yJlwkIEV9PAAPZxk152q1u/gQJCaCCR4LNdLckSFKJkKHBaOqOSMjoQFmBsDcBvIHauKujxMDcppxN0QRw86kYIZQiIy7rjsyvMXFIsHyda+IniTKQ7u4ODcyDhB7goYMB/ItwiGHh8p48AySt7iYnpJ4RTkVLzBfcSZSBoo0Tvv9CEt5amGS1CdzuLgI9EPOaXIboOEuTRKoGxxo5akhqUo+MYsn9cr4b8u9VlEyWLr81W7aBnUTisLfyGtMnalHzxXK9T23FJdRyt1vqQ3YEiLab2i3jb0hzg63cARuU6gBQzaKtdzQ9DwAgpqlVqslXG2cpnRu7+hor/JxzgM/Cx/FUz0BcCvUHh0VbQARgjUP38Ns1zJXIOqPU5yogMbvUggNiqzl5dqhZ2SiBXqd2waFozKANSerYnHzgpC9lz+eyX3t4ryYosLdqsx8mN8cb0RYvImQ7YP7ZR/4EWLsEYqx2yjcalR3DPM7nGcEAojVRkYj6MMGiqAzyrBfQooygpoxDVAEDKL9rqaMkAfLNw68QyAvrOCER9ewQdf6cDDLJw7L7Ja8BJohu/9086HbWAPvFemz+2y+YPHhG+HZ/Poai1EUrW89ufPOOw8eva0sKVsbW1sPHj9S7j9+eG9tKb9eG7QUEpwySzuBe3ryl+nLn05ffjk9+Vle39Pjn0+P/zY9/sX0+P1/ffmrtaVBa30tnWEWxgre44+mx3/45jefvP7w1fT4s3qTvHnvj9PjH0yPP50e/3Z68pNC4IuTNS9b/+bkT29efTh9+WOp9e/Tl1+8/uHvXn/5wZtXn3z9OdB99vrX701PPijZfjk9+UhwLqXra3lLKPwwxWBN/vZs/mxgdjFOwbzSsE/fvPpievL+2lJOf1Mp0FogpO6UcKEuZwmSst6o17CEZFds96LjDH9AoiDDyQ50dQQNKUB6rgBpzbkcv0XpCfiWQhB87iWwseZFodXVCUfdslrOAkktGAAmIOI6SiBpzIgfuWNP3ytwSC+4dWm2XjW9LqaDLeFzUg3aUTm2ToefKz6GxvkwKRx05JxzMZwDMhS8czCXSnQQp5LEdRsbzEcpdNYYG2mGxeC8h0M0jAD+HWwwTtMHcYyhwTl+klEYwHITgcsa1OcTdYLBVqUu+ynyLhasVmCEAOz3SzACHhHW2xAxWzxo1ZSaTM7sFygI/ofl4jz3tZvFeZbL1wphuyEmHvF38/yc5kHsB9r52Dng81Usi4vFrjGzaexp+aAGfqmzNtQn+Qbr8aQSK2gdTmnEyuKH23yDr5PNDt6LGPKv43JQw34D9Y5VWHpEudyNqL+bD6UL56Emv5EvYL5sd7iZUGkTDCFqcDzisPBwUVCNVqsllupOQ2i99LrbyPmrbEsYdxtvPXj7/lPl7p3NJ8o/XnysfA++s4CjWQm8OX2pAWCfx5H8f4I1xg8jvP4sWZCjUVnIp6hSrioG37dWzPUSRvRLyCoCEcAUkMTuZySYI3FKM44S7qSUERFrG3mMRjAvHZLA+LRN53kT2gGP7FXTAUYfN+GjMGa2j8WW43jI3+1ndAjNuGCumtjq+b6TQh/AZmRbrXTkeHTUZOS5ePdoFuCsCSeSLwCoaObgbHvRMFPb6UiD9a4yvjZrZ+x2+ii1LQuEH5CAD+yYJPBFaX5bb/VMEHGqf/VK/YXdEeA+ypr9DAVELDtWB2ZsX19oddornZ6+YLUt3PI0J+e2Qa0CISKBsuB1et6KWVw0Bf+Q2RZ44Yj6aaKI9JMqUMKMAQIwsE3FWgYhHbBVWTBNE8HmG9HMXghXww72LomAIneJcUGKAz/stZ0QarR5gEWSIUFm/g7eYtsC6Q582IHuJkuRL/w3rA6OJxcKH7TGNd4e8MYo65MECkDEpznIdVhG+2L+tM4u0l7YGbQDH3cvE9a9WFg+9MZ5ckViHchwydVp142raRXnZ+Mxmxooh3MKBSSOr6qGlimrITSDlZ6nL3hBD3UDrfTP6lqoVekp8xjiNlo9pwqwsa5pod1tmS10hre33G13vaoiQq/jrV4VJVvCeVOOowiPAf+FB3brtEpxL2j1kFPcNGkYisYGAii078qprcZoVIZ3uSVaaHxhD4q2W4Eo1/v7JuW0fBlZkehadtsiR2AYrM4F8JVguLPzb6u9brc=')))
+          assert len(patches)==12
+          for a,b in patches:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_bytes(s.encode())
+          assert len(p.read_bytes())==9017689
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='cd19d9f5ed22ee7f0c282e035b5250ba87d02f6f87ec8029231db527d5fa2e3d'
+          note=json.loads(r'''"# M315 SAFE EXIT — 2026-12-29 JST\n\nBase main 956e6fedff103d88460ae8b6534127b790490eee, index blob 20ddc2f10c696b8a85e7e218f0284c450d7b183e matched mounted M314. Explicit confirmation before ending sparring; pauses the live match, focuses the safe action, supports Escape/Tab, resumes only when originally running and not interrupted by a page departure. Existing pause and result flow maintained. Adds six clearance measures between free guard and opponent upper arms/forearms, retains previous floors. No attack, damage, AI, progression, save schema or image changes. 86 embedded image payloads identical. 170 inline scripts compiled. Candidate 9017689 bytes, SHA256 cd19d9f5ed22ee7f0c282e035b5250ba87d02f6f87ec8029231db527d5fa2e3d, Git blob 019ec7c29bd3d57e4aa6c912a80070bc4525c924.\n\nChromium mobile touch emulation, set_content, in-memory storage, seed44. M314/M315 striker 390x844 both 26s KO/TKO HP93 ST70 hits7/9, full result text identical. M315 wrestler 320x568 25s KO/TKO HP100 ST41 hits7/11. At both viewport sizes, quit confirmation paused clock, safe action resumed, Escape preserved existing pause, explicit quit returned correct unfinished result; focus checked. Five sessions completed, no page errors, career and career storage exact unchanged, document/result overflow zero. 474 candidate clearance samples, 55 accepted, no new metric limiting in these runs, so visual contact improvement is not demonstrated; red-side activation not observed. New exit screen visually inspected on small phone. Page departure while confirming, iPhone, real persistent storage, old mature saves, official fights, weigh-in, injury, exhaustive visual contact not tested. No new art.\n\nV242 absent from mount, all 216 library HTML entries and six conversation HTML entries, no matching branch. Original bytes/hash unknown, zero parts, no transfer/integration. Pinned fc_delta.py retrieved with matching reported blob SHA, not executed. Recover original source or preserved copy before packing. Pages access failed during prepublication check. Reconstruction uses pinned exact input/output hashes.\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          pathlib.Path('M315-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 019ec7c29bd3d57e4aa6c912a80070bc4525c924
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M315-VERIFICATION.md
+          git commit -m "M315 confirm sparring exit and protect guard corridors"
+          git push origin HEAD:refs/heads/verified/m315-safe-exit
