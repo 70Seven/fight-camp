@@ -1,0 +1,42 @@
+name: Reconstruct tested M319
+on:
+  push:
+    branches: [build/m319-hold]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bada67fb912bcc6ea4d631591dc34890807808bc
+      - name: Reconstruct exact locally tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 0d8c0ac8a79cdd8239d48ecb0ecf750c80ec74ed
+          python3 - <<'PY'
+          import pathlib,json,zlib,base64,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(zlib.decompress(base64.b64decode('eNrVVm1vG0UQ/itnV8r5hH31+SWJ7VxMSAOtlNJIgfKhzof13fhyZH17uduzExxLdSpBS+ALKhRoRQVCRUIUPoCgAlVI8E9w45J/weyd47c6fUGtEF+S29mdZ2aeeXbWly7Fa4FjcJs5EmkQm5IqhUQ1ucl8nqxyR2l5wAPPkWKx6sxMlQVc13X8Evuq7S8zxwGDg4l73Bk3xKIzDngcF+H28Td+cfDqtu9j3NBg4F62EH56xLGgkCurzAWx6RvMgzPgb2npOYxwAa0JpdSOJ/+fmaP9bYZ5EarNzo5aTWYEdXC4ummbZugfprEdgLe7DhRzY15CVmHH5lktn1Sj8rS5vCzY2EiOdNKgzIesNp+oIaav1wj1QWkZzPG5tK27trEFHm6X7Foitq1EQKWBWXcCSkvbKlCMUWcNQLq3VUGDD3yJc8+uBhwSMvFskoIdlzgmmHJSDsNgMogaxp2ZibzGuY1spu2LfplKtAzPJ1quBw1kYN3wGKVF7gXQnuj0tMqSHvjI3H9QZhRY1MmaDphrJPBx5Yp/WOpQlQib3FZDZYYRFIUzy6IQOiReAGNCDQg6qLUsfIT+xb0YcCiOK6U+L+2BWSkh40/nnTwRouJIkhS1YsiNHou4EQUPrY+S0T+2txeberOPWxmWueAu9r77stv5/vDg4wf3b3U7B939a0ede733v+h2bnQ7t48u3z789U63883hux8+vH574bS7iPUtuKgl4vt6Je67AOZZRs2sVqjEFx/cu9z7bP+wc6t396sH9+5Kf/wiTQkQge5/dPj1td7NnwToAsqFo0T5rguIGq0q8fEwy8QxgEaBItdu52a383nv6m/d/YOF05HXYljZRJ+Ql6oagmRzMV33CEexDyzhGhvhc+LxZcqMrWwOyQxcE+2vEM4p9Kfmc8GZpoIw6eH1ag07lgTaLoXTjLg47swE0FBkJx1ODsXRLuH9nJyB41TKisocgyKWnlD0xWmpCU2NCO4kyL4IEJDDDsc7yPFu6XKkBWz2w5/v9j7oCEWglo4+Oeh2fhhVS/fKre7+790rP0YakR8tefJezsyAugW7eLfkFd8gLs6VFqj9S30GaiSgHOkG1efMXfOYSywi5iDaJtTRnrizz4R8rl4H08YGPyZE8jiOqGHwVhHTXBGIq7aPXAEy2bB9u2pTm+8am+I9lJOiKS3MbeKBU0amRTuUwwtAxTHUtB2TNadgYqWATn2soV+/T3t7AzLHBjBOpeEGKmlkWCvK+BD9FxBiKxx+41giIRJwNu1twvkIFB+mv9/7FkdU7+qdoxuf4uCSwxSe4FRVxYFstvyId1HuXTuYxBNpND0bUSwUDuGBn4Sy/Oq515dW5WKUd1leW3pzfeUMAqyeu7gSZfHUPsM5pOtqviyvr154S/rj/sjGolYOgaU/b8gvDayDYOG7Y6keY1zFkUWwdNWlZLdKcJJpBX0daXCs4QTc29P6dUWPFWUW0weampwSYlfy64TS6AeAWCviz/jAyGQy0nnsnCzSGYBxG4enjpW/dvYNaXnp/Jr01+Xr0kXwVDyfis4jV88/j8Iz5oHnQ0ZO4UxAUCniau1YsZLbqhPPsp1iumQwyrziqeq8MWfOlmoYOOXb70BRS7s7JZFLilDbcooGiN/NYkg9f9CKcxLm2FRv9WGhZkAhHcE2wbY2eXEuny5R4AiW8l2Cv+itoprOQL39eODBC9Sq205qM8LK5jBJF6eNQMFvaR7XIzVouJys1KiZVZgvCY1aHgscs3hKy2W0bLpUZZ6JWfXP5Yy8OZceZsUb2lz6kpB5ijdS4nKBTu0GbES2Ud1X4mk1X4lvCKdVPNIaDQaGUZgnx9lo8xktY05EGfg1N/EqhzRB0WFNj7jYgJfD9yNRJzvHNMxmsFlK6wQCWxZxi/kRopCkJ5B9wRWvki8M0Y+kUdJzuSf6T28WJtnGJ23jH/7TcJ0=')))
+          assert len(changes)==13
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          out=s.encode('utf-8')
+          assert len(out)==9024387
+          assert hashlib.sha256(out).hexdigest()=='d9c64e1765162df3338a9aba5be678bbff40c80c993550b262dfbd00bf068821'
+          p.write_bytes(out)
+          note=json.loads(r'''"# M319 RINGSIDE HOLD — 2026-12-29 JST\n\nBase main bada67fb912bcc6ea4d631591dc34890807808bc, blob 0d8c0ac8a79cdd8239d48ecb0ecf750c80ec74ed matched mounted M318. Speed picker freezes active bout, resumes only on explicit rate/cancel/Escape if it owned pause; previously paused matches stay paused. Outside tap and page departure dismiss without resume. Broadcast strip shows slow/fast mode, correct accessible auto/manual label. No change to motion geometry, art, AI, damage, progression or save schema. Candidate 9024387 bytes, SHA-256 d9c64e1765162df3338a9aba5be678bbff40c80c993550b262dfbd00bf068821, Git blob 1182e40b0d97921aead98c09e35bfe0537d59f9a. All 86 encoded assets identical, 170 scripts compile.\n\nChromium mobile emulation, fresh registration, seed44, memory localStorage. M319 striker 390x844 and wrestler 320x568: opening picker froze turn/HP/phase for 2.3s; direct 0.5x resumed and SLOW ½ displayed; selection while already paused retained pause; Escape resumed owned pause; synthetic pagehide closed without resuming; explicit resume at 4x then both bouts completed. M318/M319 striker full result text identical (KO/TKO 26s, HP93 ST70, 7/9 hits). M319 wrestler KO/TKO 25s HP100 ST41 hits7/11. Three completed bouts, zero page errors, stored career JSON unchanged, picker fits viewport, no horizontal overflow. Local HTTP navigation blocked; real-origin persistence/reload not verified. Outside tap, real backgrounding, official match, weigh-in, injury, mature saves, native Safari and frame-level realism not verified.\n\nV242 original absent from mount and 216 library HTML entries, no matching archive/transfer branch. Bytes/hash unknown, 0 parts, no transfer/integration. Pinned helper retrieved with reported blob match, inspected, not run. Pages web access failed.\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          pathlib.Path('M319-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 1182e40b0d97921aead98c09e35bfe0537d59f9a
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M319-VERIFICATION.md
+          git commit -m "M319 freeze match while choosing playback speed"
+          git push origin HEAD:refs/heads/verified/m319-hold
