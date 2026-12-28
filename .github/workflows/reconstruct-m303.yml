@@ -1,0 +1,38 @@
+name: Reconstruct verified M303
+on:
+  push:
+    branches: [build/m303-landing-beat]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2a3ccd055a12d8cc038124ebd3b990a73526958d
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 4139e8acebd78b0c061223e9a7ff2ef2ece903d5
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in json.loads(r'''[["function base7(f,b,now,live,dt){","// M303: landing compression follows the two actual swing windows, not a generic bounce.\n// Smooth contact envelopes have zero slope at onset and release. No foot targets change.\nconst landingStats303={frames:[0,0],first:0,second:0,maxDrop:0};\nfunction landingM303(u,stride,adv,tired){\n const pulse=(a,b,c)=>u<a||u>c?0:u<b?S(C((u-a)/(b-a))):1-S(C((u-b)/(c-b)));\n const first=pulse(.405,.468,.60),second=pulse(.900,.962,1);\n const w=S(C(stride))*(1-.28*C(tired));\n return {first:first*w,second:second*w,drop:(first*(adv?15:12)+second*10)*w,\n  tilt:(first*(adv?.024:-.018)-second*(adv?.012:-.009))*w};\n}\nwindow.landingM303={sample:landingM303,diagnostics:()=>({...landingStats303,frames:[...landingStats303.frames]})};\nfunction base7(f,b,now,live,dt){"],["   p.supportTurn302=z.turn;","   p.supportTurn302=z.turn;\n   // Add a bounded contact-timed landing beat to the existing gait.\n   // No correction on protected strikes, clinches, mat transitions or finish poses.\n   const landing=landingM303(m.u,m.stride,m.adv,tired);\n   const drop=landing.drop;\n   p.dy+=drop;p.angle+=landing.tilt;p.headTurn-=landing.tilt*.68;\n   if(drop>.02){landingStats303.frames[i]++;landingStats303.first+=+(landing.first>.001);landingStats303.second+=+(landing.second>.001);landingStats303.maxDrop=Math.max(landingStats303.maxDrop,drop);}"],["logo.textContent='222 M302'","logo.textContent='222 M303'"],["document.title='FIGHT CAMP — Ver.222-M302'","document.title='FIGHT CAMP — Ver.222-M303'"]]'''):
+              assert s.count(a)==1, a
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='7ec2cd0fd7e1d2f12ec6fc8d2fe0c4af12107c52d6cd641966491483b2bdf60c'
+          note=json.loads(r'''"# M303 LANDING BEAT — 2026-12-28 JST\nPinned main 2a3ccd055a12d8cc038124ebd3b990a73526958d and index blob 4139e8acebd78b0c061223e9a7ff2ef2ece903d5 matched mounted M302. Add bounded, contact-timed landing compression and head counter-tilt at two swing endpoints, only during existing free-standing gait gate, no changes to foot targets or simulation. 8986362 bytes, SHA256 7ec2cd0fd7e1d2f12ec6fc8d2fe0c4af12107c52d6cd641966491483b2bdf60c, blob f7c42ac424172b671cc89decd0044cf0251597d9. 86 image payloads unchanged, 168 scripts compile. Chromium touch 390x844 and 320x568 memory storage, new registrations and seed44 native 4x AUTO sparring: M302/M303 wrestler vs wrestler identical result (25s KO/TKO, HP100 ST41 hits7/11); M303 BJJ 21s KO/TKO, karate 21s KO/TKO, kickboxing 26s KO/TKO. Five completed, no page errors, exact career state unchanged, result overflow zero. Storage changed on all five including baseline (new clear recorded); exact storage equality not established. Landing applied 14 fighter-frame samples in wrestler and karate bouts, both footfall phases sampled, not activated in BJJ/striker bouts. No claim of improved full video, native persistence, real iPhone, mature save, official weigh-in/injury untested. V242 original not in mount or exact title search, no matching archive/transfer branch, bytes/hash unknown, zero parts, not integrated. Pinned helper fetched (blob matches) but not executed. Reconstruct on isolated branch with exact SHA and Git blob checks before main update.\n\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+c.read_text())
+          pathlib.Path('M303-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = f7c42ac424172b671cc89decd0044cf0251597d9
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M303-VERIFICATION.md
+          git commit -m "M303 contact-timed landing compression"
+          git push origin HEAD:refs/heads/verified/m303-landing-beat
