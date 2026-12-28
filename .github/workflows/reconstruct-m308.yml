@@ -1,0 +1,39 @@
+name: Reconstruct verified M308
+on:
+  push:
+    branches: [build/m308-matchup-lab]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b863227584d695622779bf37340d075735bd28f8
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 38858801a47713412d666f8583f67495d16f7bd1
+          python3 - <<'PY'
+          import pathlib,json,hashlib,zlib,base64
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in json.loads(zlib.decompress(base64.b64decode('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'))):
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          assert len(p.read_bytes())==9004416
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='9c753fdccb16ab0eecc56ab82d06f9ffd3a3e70a8c0a6ff93fa6a71ca6514453'
+          note=json.loads(r'''"# M308 MATCHUP LAB — 2026-12-28 JST\n\nBase main b863227584d695622779bf37340d075735bd28f8, index blob 38858801a47713412d666f8583f67495d16f7bd1 matched mounted M307. New optional full-body sparring analysis screen with actual blue/red combat rigs, opponent stance and technique preview, eight paired stat bars, reduced-motion support, return preserving selection. Preview uses existing rig and stance animations, not new art or combat timing. 86 embedded image payloads unchanged; all 170 inline scripts compile. Candidate 9004416 bytes, SHA256 9c753fdccb16ab0eecc56ab82d06f9ffd3a3e70a8c0a6ff93fa6a71ca6514453, git blob 9f7dc4a86d6f5cc0e94c8cdf01b69739e0de5987.\n\nChromium touch emulation with memory localStorage: all three partners at 390x844 and 320x568, six preview checks with eight actual stats, painted canvas, no dialog/body overflow, return restores selected partner; wrestler motion sampled and screenshots visually inspected. Seed44 native 4x AUTO wrestler vs wrestler M307 390x844 and M308 390x844/320x568 all 25s KO/TKO, HP100 ST41, hits7/11, career JSON and storage unchanged in each test, zero page errors. First combined test timed out during small-screen fight; isolated repeat passed. Native persistence, mature save, real iPhone, official match, weigh-in, injury, other fight styles and full combat motion quality not verified. Reduced-motion mode not explicitly tested.\n\nV242 absent from mount and exact-title search; no matching archive/transfer branch from branch search. Original bytes/hash unknown, 0 parts; not transferred or integrated. Pinned transfer helper retrieved with expected Git blob SHA but not executed. Main publication and Pages verification separate.\n\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+c.read_text())
+          pathlib.Path('M308-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 9f7dc4a86d6f5cc0e94c8cdf01b69739e0de5987
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M308-VERIFICATION.md
+          git commit -m "M308 full-body sparring matchup lab"
+          git push origin HEAD:refs/heads/verified/m308-matchup-lab
