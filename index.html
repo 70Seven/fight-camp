@@ -15547,8 +15547,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M303';
- document.title='FIGHT CAMP — Ver.222-M303';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M304';
+ document.title='FIGHT CAMP — Ver.222-M304';
 })();
 </script>
 
@@ -15630,6 +15630,16 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
  .tvFeed .tvAction .tvComboTotal286[hidden],.tvFeed .tvAction .tvReceipt253[data-combo286=true]>.tvSingle286{display:none}
  .tvFeed .tvAction .tvReceipt253[data-combo286=true] em{background:color-mix(in srgb,var(--corner) 20%,transparent)}
  .tvFeed .side1 .tvMove283{flex-direction:row-reverse}
+ /* M304: a compact real-receipt action film, not an inferred score. */
+ #modal #dialog .fight16.tv170>.tvFilm304{order:4;display:grid!important;grid-template-columns:43px repeat(4,minmax(0,1fr));gap:3px;align-items:stretch;padding:4px 6px;background:#0c1420;border-top:1px solid #ffffff15;min-height:32px}
+ .tvFilm304 .filmTitle304{align-self:center;color:#a2afc0;font-size:9px;line-height:1.15;font-weight:750;letter-spacing:.03em}
+ .tvFilm304 .filmCell304{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px;padding:3px 3px;background:#1a2430;border-left:2px solid #455568;border-radius:3px;color:#c7d2df;font-size:10px;line-height:1.1}
+ .tvFilm304 .filmCell304[data-side="0"]{border-color:var(--ice);background:#142b40}.tvFilm304 .filmCell304[data-side="1"]{border-color:var(--fire);background:#361f2c}
+ .tvFilm304 .filmCell304[data-side="0"] .filmMark304{color:var(--ice)}.tvFilm304 .filmCell304[data-side="1"] .filmMark304{color:var(--fire)}
+ .tvFilm304 .filmMark304{font-size:11px;font-weight:900}.tvFilm304 .filmName304{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tvFilm304 .filmCell304[data-type="hit"] .filmName304{color:#fff;font-weight:800}
+ @media(max-width:360px){#modal #dialog .fight16.tv170>.tvFilm304{grid-template-columns:34px repeat(4,minmax(0,1fr));gap:2px;padding:3px 4px;min-height:28px}.tvFilm304 .filmCell304{font-size:9px;padding:2px 1px}.tvFilm304 .filmTitle304{font-size:8px}}
+ @media(max-height:620px) and (orientation:portrait){#modal #dialog .fight16.tv170:has(.tvFilm304) .arena.animated35{height:min(96vw,calc(100dvh - 272px))!important}#modal #dialog .fight16.tv170[data-mission253=true]:has(.tvFilm304) .arena.animated35{height:min(96vw,calc(100dvh - 301px))!important}}
+ @media(max-height:480px) and (orientation:landscape){#modal #dialog .fight16.tv170>.tvFilm304{display:none!important}}
  @media(max-width:350px){.tvMove283 .tvChain283{font-size:9px;padding:1px 3px}}
  .tvFeed .tvAction b{font-size:clamp(14px,3.7vw,19px);color:#f3f6fc;font-weight:850}
 .tvFeed .tvAction span{font-size:11px;color:#bfcddb;font-weight:650}
@@ -15795,6 +15805,26 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
   window.ringsideChainM283={sample:(...args)=>chain283(...args).map(x=>x.count)};
   window.ringsideChainM284={sample:(...args)=>chain283(...args).map(({count,varied})=>({count,varied}))};
   window.ringsideChainM285={sample:chain283};
+  // M304: show only completed authoritative receipts from this round. Follow-up
+  // annotations are not a second action; the timeline cannot affect simulation.
+  function film304(rows,round,turn){
+    return rows.filter(v=>v.r===round&&!v.follow&&(v.w===0||v.w===1)&&Number.isFinite(v.t)&&v.t<=turn)
+      .slice(-4).map(v=>({side:v.w,name:String(v.name||'攻防'),type:v.type,detail:String(v.detail||''),seq:v.seq,hp:v.hpRaw||0}));
+  }
+  const filmMarks304={hit:'●',guarded:'盾',position:'↔',avoid:'◇',miss:'×'};
+  const filmLabels304={hit:'命中',guarded:'防御',position:'位置変化',avoid:'回避',miss:'不発'};
+  window.ringsideFilmM304={sample:film304};
+  function paintFilm304(g,rows,b){
+    const data=film304(rows,b.r,b.turn),signature=b.r+':'+data.map(v=>v.seq).join(',');
+    if(g.filmSignature===signature)return;g.filmSignature=signature;
+    for(let j=0;j<4;j++){
+      const v=data[j],c=g.filmCells[j];
+      c.root.dataset.side=v?String(v.side):'';c.root.dataset.type=v?.type||'';
+      write(c.mark,v?(filmMarks304[v.type]||'·'):'–');write(c.name,v?v.name:'');
+      const label=v?`${v.side?'赤':'青'} ${v.name} / ${filmLabels304[v.type]||v.type}${v.hp>0?' / −'+Math.round(v.hp*10)/10+' HP':''}${v.detail?' / '+v.detail:''}`:'未記録';
+      c.root.title=label;c.root.setAttribute('aria-label',label);
+    }
+  }
   function corner(parent,i,b){
    const side=element('div','tvAthlete side'+i,parent),src=i?identityM169.face(b.o):identityM169.ownFace();
    if(src){const face=element('img','tvFace',side);face.alt='';face.src=src;}
@@ -15826,6 +15856,9 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
       badge.hidden=true;total.hidden=true;
       return {row,move,detail,badge,chain,receipt,total,seq:-1};
    });
+   const film=element('div','tvFilm304',root);film.setAttribute('role','group');film.setAttribute('aria-label','直近4件の攻防、左から時系列');
+   element('span','filmTitle304',film,'直近\n4攻防').style.whiteSpace='pre-line';
+   const filmCells=Array.from({length:4},()=>{const cell=element('div','filmCell304',film);cell.setAttribute('role','img');return {root:cell,mark:element('span','filmMark304',cell,'–'),name:element('span','filmName304',cell)};});
    const mission=element('div','tvMission253',root),missionName=element('b','',mission),missionCount=element('strong','',mission);
    const missionBar=element('i','',element('div','tvMissionBar253',mission));mission.hidden=true;
    const stats=element('div','tvStats',root);
@@ -15835,7 +15868,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    });
    const log=element('button','tvLog',tools,'攻防録');log.type='button';
    log.onclick=()=>{if(b===bout&&!b.cine39&&!b.intermission)journal166.open(b,-1);};
-   hud={b,root,arena,status,channel,situation,clock,sides:[left,right],actions,statsRows,mission,missionName,missionCount,missionBar};
+   hud={b,root,arena,status,channel,situation,clock,sides:[left,right],actions,statsRows,mission,missionName,missionCount,missionBar,filmCells};
    $('dialog').scrollTop=0;paint();
  }
  function paint(now=performance.now()){
@@ -15860,7 +15893,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const sec=Math.max(0,Math.ceil(b.time));write(g.clock,Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
    g.dirty=wait||!!(!finish&&!paused&&hit&&now<hit.t&&hit.t-now<900);
    if(g.dirty)return;
-    const events=exchange165.snapshot(b),chains=chain283(journal166.history(b),b.r,b.turn);
+    const receipts=journal166.history(b),events=exchange165.snapshot(b),chains=chain283(receipts,b.r,b.turn);
+    paintFilm304(g,receipts,b);
     for(let i=0;i<2;i++){
      const side=g.sides[i],hp=Math.ceil(clamp(i?b.oh:b.h)),st=Math.ceil(clamp(i?b.est:b.st));
      if(side.h!==hp){
