@@ -1,0 +1,7 @@
+# M320 STYLE SIGNATURE — 2026-12-29 JST
+
+Base main 6490a99c443536db43750456f2259c2f5986b03d / blob 1182e40b0d97921aead98c09e35bfe0537d59f9a exactly matched mounted M319. Add four ability/style-specific isolated punch windups: shoulder loading, sinking, compact and balanced. Fade to zero before contact; no changes to AI, damage, attack clock, save schema or art. Candidate 9026236 bytes, SHA-256 3afa5b1ab3c4d5bba2e4f32b2bdf2cedaf6b670c6a6d8aa77ee5743ec85d34ee, Git blob e27e3773eb7e32d49f1598e9f32a688f38aae853. All 86 image payloads identical; 170 scripts compile.
+
+Chromium mobile emulation via set_content and memory localStorage, seed44: M319 and M320 390x844 striker result text identical (KO/TKO 26s HP93 ST70 hits7/9); M320 wrestler 320x568 KO/TKO 25s HP100 ST41 hits7/11. All three completed with unchanged career JSON, no page errors or horizontal overflow. New signature active 3 striker frames and 33 wrestler frames on blue side; 1212 sampled phase/style/kind cases finite and zero at protected contact. Red side, actual visual improvement/foot stability, all motion types, iPhone, persistent saves, official match, injury and weigh-in not verified. Initial test harness selection error corrected and rerun; file:// blocked, direct blob transfer failed.
+
+V242 absent from mounted files and 216 library HTML entries; no matching archive/transfer branch. Original size/hash unknown, zero parts, not integrated. Helper retrieved with matching reported blob SHA, not run without original.

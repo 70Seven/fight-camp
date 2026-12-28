@@ -9212,6 +9212,25 @@ window.ringsideTransferM200={diagnostics:()=>({...tallyM200,byKind:{...tallyM200
 // The near glove returns before the counterbalancing arm; impact and leg IK are unchanged.
 const kickGuard228={frames:0,low:0,high:0,peak:0};
 window.kickGuardM228={diagnostics:()=>({...kickGuard228})};
+// M320: a deterministic style-specific pre-contact wind-up. No change to AI,
+// strike clock, hit target, foot targets or damage. The existing sit/IK solve
+// owns the support base; both lobes are smooth and end before contact.
+const load320Stats={frames:0,sides:[0,0],styles:[0,0,0,0],max:0};
+function signature320(style,kind,p,impact){
+ const stop=impact-.085,start=.025,peak=start+(stop-start)*.48;
+ if(!Number.isFinite(p)||!Number.isFinite(impact)||stop-start<.10||p<=start||p>=stop)return [0,0,0,0];
+ const profile=[[-5,3,-.026,-13],[-8,14,-.032,-5],[-3,7,-.015,-7],[-4,4,-.018,-10]][style]||[-4,4,-.018,-10];
+ const w=gate(p,start,peak,peak,stop)*(kind==='jab'?.40:kind==='counter'?.65:1);
+ return profile.map(v=>v*w);
+}
+function loadSignature320(q,t,b){
+ if(view.rm||view.tr||view.end||view.duel21||b.range>=2||q.leggy||q.feint||q.avoid||q.blocked||!q.hit||!['jab','punch','counter'].includes(q.k))return [0,0,0,0];
+ const mix=q.i?null:ownMix298(s?.a),style=q.i?b.o?.style:mix.indexOf(Math.max(...mix)),idx=Number.isInteger(style)&&style>=0&&style<4?style:3;
+ const out=signature320(idx,q.k,t.p,t.t);
+ if(out.some(v=>Math.abs(v)>.001)){load320Stats.frames++;load320Stats.sides[q.i]++;load320Stats.styles[idx]++;load320Stats.max=Math.max(load320Stats.max,Math.abs(out[3]));}
+ return out;
+}
+window.ringsideLoadM320={sample:signature320,diagnostics:()=>({...load320Stats,sides:load320Stats.sides.slice(),styles:load320Stats.styles.slice()})};
 function prepareBody7(a,q,t,b,sc,receiver){
  const {p,load,hip,shoulder,returning}=t,{k,leggy,knee,low,high,style:c}=q;
  const r=a.p,counter=k==='counter',jab=k==='jab';
@@ -9237,6 +9256,11 @@ function prepareBody7(a,q,t,b,sc,receiver){
  r.turnM1=L(r.turnM1,c[1],shoulder)+(jab?6:leggy?11:counter?-15:-19)*load;
  r.headTurn=L(r.headTurn,-r.angle*(leggy?.83:.73)+.063,1-(1-hip)*(1-load))+.041*load;
  const [transferX200,transferY200,transferLean200,transferTurn200]=transferM200(q,t,b);
+ // M320: distinct wind-up signatures, only in isolated standing punches.
+ // A kickboxer loads the shoulder, a wrestler sinks, a grappler stays compact.
+ // The extra motion vanishes before the protected contact interval.
+ const [loadX320,loadY320,loadLean320,loadTurn320]=loadSignature320(q,t,b);
+ r.dx+=loadX320;r.dy+=loadY320;r.angle+=loadLean320;r.turnM1+=loadTurn320;r.headTurn-=loadLean320*.7;
  r.dx+=transferX200;r.dy+=transferY200;r.angle+=transferLean200;r.turnM1+=transferTurn200;r.headTurn-=transferLean200*.70;
  let rear=r.legs[0].target;
  const front=r.legs[1].target;
@@ -15696,8 +15720,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M319';
- document.title='FIGHT CAMP — Ver.222-M319';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M320';
+ document.title='FIGHT CAMP — Ver.222-M320';
 })();
 </script>
 
