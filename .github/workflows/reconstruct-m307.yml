@@ -1,0 +1,39 @@
+name: Reconstruct verified M307
+on:
+  push:
+    branches: [build/m307-sparring-versus]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f8cf2793d942f6c7797d7bfa8c7fd725fc8db28d
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 369080b0c2087b53543f7e58c6b23e77567de3b6
+          python3 - <<'PY'
+          import pathlib,json,hashlib,zlib,base64
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in json.loads(zlib.decompress(base64.b64decode('eNq9WP9v28YV/1cYJ6lIRKJJypIsUpLnZMkWIB2ypM1+sP3DiTxJt1B33N1RcioLSCyg7frLtqLYMGxAgWHoV6wbsAHDujX9X6a5yZ+xd0dRplXHSgpsMeIcj+/ee5/P+3KP2dvbaEVkZIQxEqK9vyES1/MGmLP9jc63XyAuYf/KpEf6A4n5LpemNW1tgpwW7rTEEMVx58Hte2+8uXvHuLH7+t3WZrbXEpIz2u+cfPHhN+9+NH/y8fNP4fdv4XW23xIJop1nv3h68vtP5k++2H4+++rkvd/NZ/989vX7J09/8817j9X67Q+f/f1vJ19+ND9+/z9fff3sg0/mj49BhTra6qZSMmqQaOHtNicjFIv9jTMYtmNCHwKI+ezT+fEf57Nfzmefn/z56bM//dr49+MvW5uZls4ClP69UX4BR0YvrDqNEeYiVWYQJ6gSoy6OQWh+/I/57Ffz2b/ms8/ms7/Oj/8CVhTy48/15s9XCda6QsYp5pnebpxiJRQiOkLCGJNIDkAOIICtAVYhUI+1rVXTz9/57OTdt4HEBdezP8xn7wBMpWwz05ZH6vqdN28uI7SM44pPmEKs1eELotvtPLgP5C3DfGWCRWgmkDCAR+wlBzZVmXJ+sBexfvJx5vD/MqAXMs5x9J0Iz8Aym6IhtqYvRfy9m99f4T1LtYPy3sYVs6SA1RJwM2Fcliyb0TAm4cO2abU7+fZ1hnhkWsFCfMHOivCE4xHB4+sofOjWm22axnGgBe9jmSZwehpAev+fLY4JjdjYhijzu5n068D+jj1kKZUmswJNQ2tzIIexqr59Cmn1KMadfXo5IihmfUMfhjI07EINTiIikhg98vucRIH6VZF4CDsSV0IWp0Mq/CGhQ3RoOmW3xy1j8dT0ksOyvV0rbGUCQR8lvrOiirPxip4AnipZhvius50cBmceEhRFhPZBURdY6XOAGfmQthjxSp+jiECFma7rRLhfvuyG1ahWN5yrsNz2tqpVY6sG62rDq3qR4TrOVSvoMh5hrjAx7l+uOfVGI5y+kJwsxScJE0QSRn2OAQYZ4eAMXbAKcYUASuFnJX8KwrlaROjoB10esD4FxyAKvZiN/QGJIkwDIpgyBBazFV7nopHVyKmnqAsHU4kDQgVWhjOj2qGic6z7UxzKSo9IP2RUIkIDCE7uL2X0FGs3ZuHDoEdiAOhHnCUVMUCQjaZjQBIYNfh72ak7oVtHyFrrsK7gc/ztMmg6Q78KwY9xT/oNWCyihRpRs9cLeuBnRZC3sL+thST4UwEboeLStcGXQOJDufDOdwwXPKtq7xznxX5BC1s4pe2iVDKoPsVCwYVer+t0L1CShX+yLj1QTPq0ogiH53xTFczSeS2RvykmzVsVaAH40HfXOdHJwFzIlq2gjQfgm97CEPAxR8la1d2FWtVafCLB2bAQFq8OWvXjOEujpuMEqmjztLKb3qonFa9AshfVmo2VIKoUa6wNYg5dX5YF7K7Op4ILru3WlvZquBbW1iuFq7Wgsvltjd+FSnt5E6/RXWgjnldojSqz6+eGESqZ9wn1FV/fG2JwwyzUdsNxkkNrcvG1UDDa8E6bs1pPXy5FNPvba8U1uXnZqLYzfdUIu2ttFKgu3jrFe0Zl2RYoOpexWvPVGKsXGKuvZ2y1XhuvxnHtAvFiyz1jIG+3XoZZjZnZtNASISeJhJWpR5N9apRSgQ3gnYSyFMAztC8hYQNJ0Z7oAUT4TjmBK0TiCFbdR/d1f9hzyvBzMFVneikNVb838oFFKTYWqjhjsg0TUgYChqOfpZg/uo9juKEYN0tFnktWQHrmJXXk6OiSODrqslRaHAYlToOCzuxexKK9Z9u2kj6rdDeOzVImU7IOlMr8gB1j2peDS+22d0atxpvNW+LaNdXGDKAEDDhFs5qFds6c+pN7axNxg1EK1nF0dARohyxCMYDVs/UdIqS9uIiFWcrGgZJ1Drzc0qhtih175MEQyHHIUyJ3diqu1XJ2HN8rszFtL2bGPsxM9SZIkb45KjugE1Zbrk2GqI/F3uigzJKkTcCeJPLRtqsFYaIs+G+Cuh1wD6Y5LPFrr8EjTO7gE4p/oq4n2EkSy5qA7LVrmpWW6zngNnAu5C4FUyr4tzhM+6amyAoWmKY5qJz+HuM3UTgwzbBMCjQu4yoP2yFgkjfUJXoozZIXQU7ANhAJSO8BwaZKvNDWNyf8m1XiEpBhbG4ad2E254iAPphnjB5nQ0MOsIFCmaLY6CIpY3iSsXKpbFAmDWQIDMUFM5nRg1ZrkDhOoSg0MLuoeledgo8fFBmSgBaoHqGVC0BvCJZyOA0hk4j2lRFhFLiXg3TY3QR+b4ENewU7GbbJDjDtw3uNWIfw/hCyawBN7CZF3RhHbclTfM7rHwMyMNKG5OoPSqdsKEmBRtjUlUWsidoAYFSoAdTMeXQykkWIYmxW3LJrLWOX6Yg4Gt9WFk0yLHvw02yWXW+rXC2DsOeV3Vo1U8EhJxhX9k7P2xGSwLWElygCHxWGpY9TK8iqb9FjoPzA0x8BU5hDWd2GvT7m8DWpm5gF2ZitOm1nuW5VrUzHojvtLfYPQJk2Mw0uTFeQUXDP/w5btMEyNLA+ZUKSUPiqB5gTaD7a7GlTzHdyRw6mluqQU0vzAY0477/5x5z6sIO2yGyV7jey0bFd8qDJg+l6CT72Xvi2UdKnIxamQ9i3Icli3C7duv2DH76h/zMCvvc/MB4Ai3Cgkqt7eXGl/+C/UeHPzQ=='))):
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          assert len(p.read_bytes())==8998003
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='ec655106925a484df7dd921daac249391f486bb2a1a4a16fce745dba780d2154'
+          note=json.loads(r'''"# M307 SPARRING VERSUS — 2026-12-28 JST\n\nPinned main f8cf2793d942f6c7797d7bfa8c7fd725fc8db28d; mounted M306 matched blob 369080b0c2087b53543f7e58c6b23e77567de3b6 and SHA256 from M306 record. Ordinary sparring setup now displays both corners using head crops from their actual combat texture atlases, with selected style, VS, and existing rival navigation in same space. Three unique opponent portraits are verified, not newly generated assets; original combat appearance and gameplay unchanged. Compact layout and portrait clipping were corrected after inspection. 86 embedded images unchanged; 169 inline scripts compile. Candidate 8998003 bytes, SHA256 ec655106925a484df7dd921daac249391f486bb2a1a4a16fce745dba780d2154, git blob 38858801a47713412d666f8583f67495d16f7bd1.\n\nChromium mobile touch emulation with memory localStorage: selected all three partners at both 390x844 and 320x568; six preview checks, two painted portraits each, distinct red portrait hashes across all three partners, zero dialog/body overflow and start button within viewport. Seed44 native 4x AUTO wrestler vs wrestler in M306 and M307 both 25s KO/TKO, HP100 ST41, hits7/11, identical result text and exact career JSON/storage before and after. No page errors in successful tests. An initial locator-based test timed out before registration and was replaced by DOM-control invocation. Native storage, real iPhone, mature saves, weigh-in, injury, official matches and full animation quality unverified. No new motion or art claimed.\n\nV242 original absent in mount and exact-title search, no match among 216 library HTML records, no archive/transfer branch search match. Bytes/hash unknown, 0 parts; not transferred or integrated. Pinned helper fetched with expected Git blob SHA but not executed. Main publication separate from Pages verification.\n\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+c.read_text())
+          pathlib.Path('M307-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 38858801a47713412d666f8583f67495d16f7bd1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M307-VERIFICATION.md
+          git commit -m "M307 actual combat atlas sparring versus card"
+          git push origin HEAD:refs/heads/verified/m307-sparring-versus
