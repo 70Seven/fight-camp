@@ -1,0 +1,39 @@
+name: Reconstruct verified M312
+on:
+  push:
+    branches: [build/m312-unified-guard]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d974f580743cceec680b188b03559b2f182acd8e
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 717e04199201630a177b568d4d2111169175c4c4
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in json.loads(r'''[["function strike7(a,v,q,t,b,sc){","function strike7(a,v,q,t,b,sc,opBeat){"],["b.range<2&&!q.avoid&&!q.blocked&&!q.feint&&['jab','punch','counter'].includes(q.k)&&!scene.current7?.[1-a.i]","b.range===0&&!q.avoid&&!q.blocked&&!q.feint&&['jab','punch','counter'].includes(q.k)&&!opBeat"],["strike7(fs[q.i],fs[1-q.i],q,beats[q.i],b,sc);","strike7(fs[q.i],fs[1-q.i],q,beats[q.i],b,sc,beats[1-q.i]);"],["function followCover262(a,v,q,t,b,sc,opBeat){","// M312: one cover owner in punching range, using the current exchange, not the previous frame.\nconst unified312={attempts:0,accepted:0,limited:0,solo:0,pair:0,bySide:[0,0]};\nwindow.ringsideCoverM312={diagnostics:()=>({...unified312,bySide:[...unified312.bySide]})};\nfunction followCover262(a,v,q,t,b,sc,opBeat){"],["const before=D(raw,aim),amount=w*(q.k==='jab'?.62:.85);","const before=D(raw,aim),soloWeight=!opBeat&&!q.avoid&&!q.blocked?coverWeight310(t.p,t.t,t.until):0;\n // The stronger envelope wins; never stack two independent glove offsets.\n const amount=Math.max(w*(q.k==='jab'?.62:.85),soloWeight*.85);"],["if(!result)return;\n arm(r,j,candidate);if(tail284","if(!result)return;\n unified312.attempts++;unified312[opBeat?'pair':'solo']++;\n const safe=safeCover311(a,v,j,b,sc,raw,[candidate[0]-raw[0],candidate[1]-raw[1]]);\n if(D(safe,candidate)>.01)unified312.limited++;\n result=allowed(safe);if(!result||D(safe,raw)<.01)return;\n candidate=safe;unified312.accepted++;unified312.bySide[a.i]++;\n arm(r,j,candidate);if(tail284"],["logo.textContent='222 M311'","logo.textContent='222 M312'"],["document.title='FIGHT CAMP — Ver.222-M311'","document.title='FIGHT CAMP — Ver.222-M312'"]]'''):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_bytes(s.encode())
+          assert len(p.read_bytes())==9011239
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='745fb001c04cecb9cfdbe3c030c4bd302ec0ac5fd8f6b610b237c54e5cf5788f'
+          note=json.loads(r'''"# M312 UNIFIED GUARD — 2026-12-28 JST\n\nBase main d974f580743cceec680b188b03559b2f182acd8e, index blob 717e04199201630a177b568d4d2111169175c4c4 matched mounted M311 (SHA256 76c865394ad383591e9d2197a1412289486616d6fd7dd2e70913360229a8ec03). M310 cover and M262/M284 follow-cover previously applied successive offsets in striking range, and M310 read the previous frame's opponent action. M312 uses the current exchange and one owner per range: long-range keeps M310; striking-range chooses the stronger envelope rather than stacking, then validates final candidate with M311 face/glove/forearm clearance and existing M262 reach/aim checks. Protected paired contact windows remain. No gameplay, AI, save schema or art change. 86 embedded image payloads identical, 170 inline scripts compile. Candidate 9011239 bytes, SHA256 745fb001c04cecb9cfdbe3c030c4bd302ec0ac5fd8f6b610b237c54e5cf5788f, Git blob 181464de6f23036d38f9aaf24d64b06b62498a63.\n\nChromium mobile touch emulation via set_content, in-memory localStorage, new registration and native AUTO 4x: M311/M312 striker 390x844 seed44 both 26s KO/TKO, HP93 ST70 hits7/9, identical full result text. M312 wrestler 320x568 seed44 25s KO/TKO HP100 ST41 hits7/11; striker 390x844 seed99 20s KO/TKO HP97 ST65 hits7/7; grappler 320x568 seed73 20s KO/TKO HP100 ST59 hits6/8. All five complete, zero page errors, exact career JSON and career storage unchanged, result overflow zero. M312 unified cover accepted 62/62 sampled proposals, 39 limited, 4 paired, red 3 accepted; maximum permitted normalized gap loss 0.014044. One seed produced no proposal. Sample battle screenshot inspected. Not full-body collision physics; existing overlap may remain and later pose blending may alter the result. Real iPhone, native persistence, mature save, official match, weigh-in, injury and exhaustive visual contact untested. Direct file navigation blocked by policy. No new art.\n\nV242 original absent from mount and 216 library HTML entries; no matching archive/transfer branch. Original bytes/hash unknown, zero parts, no transfer/integration. Pinned fc_delta.py retrieved with reported matching Git blob SHA; not executed. Recover original task file or preserved copy before packing. Direct large blob transfer returned h2 protocol error; reconstruction from pinned base with exact hashes is the alternative. Pages verification separate.\n\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+c.read_text())
+          pathlib.Path('M312-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 181464de6f23036d38f9aaf24d64b06b62498a63
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M312-VERIFICATION.md
+          git commit -m "M312 unify striking guard clearance"
+          git push origin HEAD:refs/heads/verified/m312-unified-guard
