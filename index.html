@@ -9569,6 +9569,9 @@ function coverCorridor263({a,b,c,r}){
  return C(t);
 }
 window.ringsideCoverM263={sample:coverCorridor263,diagnostics:()=>({...cover263})};
+// M312: one cover owner in punching range, using the current exchange, not the previous frame.
+const unified312={attempts:0,accepted:0,limited:0,solo:0,pair:0,bySide:[0,0]};
+window.ringsideCoverM312={diagnostics:()=>({...unified312,bySide:[...unified312.bySide]})};
 function followCover262(a,v,q,t,b,sc,opBeat){
  if(view.rm||view.tr||view.end||b.range!==1||q.leggy||q.feint||!['jab','punch','counter'].includes(q.k))return;
  const r=a.p,j=1-q.hand,slot=r.arms[j],bone=localBones[0][j],o=sh(r,j),n=rot(r,R.neck);
@@ -9582,7 +9585,9 @@ function followCover262(a,v,q,t,b,sc,opBeat){
  // The late envelope has zero slope at both ends; no change at impact.
  const tail284=opBeat||q.avoid||q.blocked||end<=t.until+.21?0:gate(t.p,t.until+.04,t.until+.14,t.until+.21,end);
  const aim=shift(n,(j?62:30)-(q.k==='jab'?8:4)*tail284,(j?-21:-28)-(q.k==='jab'?7:14)*tail284),raw=slot.target;
- const before=D(raw,aim),amount=w*(q.k==='jab'?.62:.85);
+ const before=D(raw,aim),soloWeight=!opBeat&&!q.avoid&&!q.blocked?coverWeight310(t.p,t.t,t.until):0;
+ // The stronger envelope wins; never stack two independent glove offsets.
+ const amount=Math.max(w*(q.k==='jab'?.62:.85),soloWeight*.85);
  if(before<.01||amount<=0)return;
  const z=P(raw,aim,amount*Math.min(1,36/Math.max(36,before)));
  const solve=target=>rig41.solve(o,target,bone.l,bone.r,slot.hint)[1];
@@ -9609,6 +9614,11 @@ function followCover262(a,v,q,t,b,sc,opBeat){
    candidate=P(raw,z,amount263);result=allowed(candidate);if(result)break;
  }
  if(!result)return;
+ unified312.attempts++;unified312[opBeat?'pair':'solo']++;
+ const safe=safeCover311(a,v,j,b,sc,raw,[candidate[0]-raw[0],candidate[1]-raw[1]]);
+ if(D(safe,candidate)>.01)unified312.limited++;
+ result=allowed(safe);if(!result||D(safe,raw)<.01)return;
+ candidate=safe;unified312.accepted++;unified312.bySide[a.i]++;
  arm(r,j,candidate);if(tail284>.01){cover284.frames++;cover284[a.i?'red':'blue']++;cover284[q.k==='jab'?'jab':'straight']++;}cover262.frames++;cover262[a.i?'red':'blue']++;
  cover262.before+=oldError;cover262.after+=result.error;cover262.maxMove=Math.max(cover262.maxMove,D(oldTip,result.next));
  cover263.frames++;if(amount263<.999)cover263.partial++;cover263.minFraction=Math.min(cover263.minFraction,amount263);
@@ -9734,7 +9744,7 @@ function coverWeight310(p,impact,until){
  return ease((p-.06)/.18)*(1-ease((p-Math.max(impact,until))/.24));
 }
 window.ringsideCoverM310={sample:coverWeight310,diagnostics:()=>({...cover310,frames:[...cover310.frames]})};
-function strike7(a,v,q,t,b,sc){
+function strike7(a,v,q,t,b,sc,opBeat){
  if(q.feint)return;
  const r=a.p,{high,knee,leggy,hand}=q,{extension:ext,hip,p}=t;
  let target=loc(a,b,sc,q.goal);
@@ -9767,7 +9777,7 @@ function strike7(a,v,q,t,b,sc){
    }
    target243=recoverPunch282(a,v,q,t,b,sc,target243);
    arm(r,hand,target243);
-   if(!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2&&!q.avoid&&!q.blocked&&!q.feint&&['jab','punch','counter'].includes(q.k)&&!scene.current7?.[1-a.i]){
+   if(!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range===0&&!q.avoid&&!q.blocked&&!q.feint&&['jab','punch','counter'].includes(q.k)&&!opBeat){
      const j=1-hand,from=r.arms[j].target,neck=rot(r,R.neck),w=coverWeight310(p,t.t,t.until);
      const shield=shift(neck,j?56:24,j?-30:-23);
      // Limit the travel so the free glove cannot jump across the face or shoulder.
@@ -10731,7 +10741,7 @@ function standing7(fs,b,sc,now,live,dt,target){
  mixedEntry7(fs,current,beats,b,sc);
  for(const q of current)if(q)plan7(fs[q.i],fs[1-q.i],q,beats[q.i],b,sc);
  for(const f of fs)applyPlan7(f,current[f.i]);
- for(const q of current)if(q)strike7(fs[q.i],fs[1-q.i],q,beats[q.i],b,sc);
+ for(const q of current)if(q)strike7(fs[q.i],fs[1-q.i],q,beats[q.i],b,sc,beats[1-q.i]);
  for(const q of current)if(q)followCover262(fs[q.i],fs[1-q.i],q,beats[q.i],b,sc,beats[1-q.i]);
  // Use a short transition only when the previous motion really was interrupted.
  // Applying two independent blends to every new move makes the first frames stall.
@@ -15588,8 +15598,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M311';
- document.title='FIGHT CAMP — Ver.222-M311';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M312';
+ document.title='FIGHT CAMP — Ver.222-M312';
 })();
 </script>
 
