@@ -1,0 +1,41 @@
+name: Reconstruct tested M316
+on:
+  push:
+    branches: [build/m316-middle-cover]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c6c1d9e9caf9cecbedc3f44d314ef0ed08af77d1
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 019ec7c29bd3d57e4aa6c912a80070bc4525c924
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          patches=json.loads(r'''[["const cover310={frames:[0,0],maxOffset:0};","const cover310={frames:[0,0],maxOffset:0};\nconst cover316={middle:[0,0],attempts:[0,0],maxOffset:0};\nwindow.ringsideCoverM316={diagnostics:()=>({...cover316,middle:[...cover316.middle],attempts:[...cover316.attempts]})};"],["b.range===0&&!q.avoid&&!q.blocked&&!q.feint&&['jab','punch','counter'].includes(q.k)&&!opBeat","b.range<2&&!q.avoid&&!q.blocked&&!q.feint&&['jab','punch','counter'].includes(q.k)&&!opBeat"],["const shield=shift(neck,j?56:24,j?-30:-23);","// M316: compact middle-distance cover uses the same solved collision corridor.\n     const middle=b.range===1, amplitude=middle?.72:1;\n     const shield=shift(neck,j?56:24,j?-30:-23);"],["const dx=C(shield[0]-from[0],-28,28)*w,dy=C(shield[1]-from[1],-32,0)*w;","const dx=C(shield[0]-from[0],-28,28)*w*amplitude,dy=C(shield[1]-from[1],-32,0)*w*amplitude;"],["if(Math.hypot(dx,dy)>.01){const next=safeCover311(a,v,j,b,sc,from,[dx,dy]),travel=D(next,from);if(travel>.01){arm(r,j,next);cover310.frames[a.i]++;cover310.maxOffset=Math.max(cover310.maxOffset,travel);}}","if(Math.hypot(dx,dy)>.01){if(middle)cover316.attempts[a.i]++;const next=safeCover311(a,v,j,b,sc,from,[dx,dy]),travel=D(next,from);if(travel>.01){arm(r,j,next);cover310.frames[a.i]++;cover310.maxOffset=Math.max(cover310.maxOffset,travel);if(middle){cover316.middle[a.i]++;cover316.maxOffset=Math.max(cover316.maxOffset,travel);}}}"],["x.visibility=()=>{x.left=true;};","x.visibility=e=>{if(e.type==='pagehide'||document.hidden){x.left=true;keep.textContent='停止した試合へ戻る';overlay.querySelector('#exit315desc').textContent='画面を離れたため、戻っても試合は一時停止したままです。';}};"],["if(focus&&x.button?.isConnected)x.button.focus();","if(focus){const target=x.left&&paused?$('pauseToggle'):x.button;if(target?.isConnected)target.focus();}"],["222 M315';","222 M316';"],["Ver.222-M315';","Ver.222-M316';"]]''')
+          assert len(patches)==9
+          for a,b in patches:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          assert len(p.read_bytes())==9018426
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='e80dccf019f6c54862635c8c164de622336c6181056ad453842b4ccc64ec90ce'
+          note=json.loads(r'''"# M316 MIDDLE COVER — 2026-12-29 JST\n\nBase main c6c1d9e9caf9cecbedc3f44d314ef0ed08af77d1, blob 019ec7c29bd3d57e4aa6c912a80070bc4525c924 matched mounted M315. Extend optional solo-punch free-hand guard to middle distance with 72% amplitude and same solved clearance corridor; long distance unchanged. No contact/AI/damage/progression/save schema changes. Exit confirmation after pagehide/hidden now explains that returning remains paused and focuses resume. Candidate 9018426 bytes, SHA256 e80dccf019f6c54862635c8c164de622336c6181056ad453842b4ccc64ec90ce, Git blob 1917656630233a70e33b58e2df54764ed1686285. Long encoded asset runs identical; 170 inline scripts compile.\n\nChromium mobile touch emulation, fresh registration, in-memory storage, seed44, AUTO 4x: M315/M316 striker 390x844 both 26s KO/TKO HP93 ST70 hits7/9, full result text equal; M316 wrestler 320x568 25s KO/TKO HP100 ST41 hits7/11. Three completed bouts, zero page errors, exact career and career storage preserved, document horizontal overflow zero. Middle-distance cover accepted 7 and 57 samples respectively, blue only; maximum local target displacement 27.74 in wrestler case. Initial test injection failed to install storage due absent plain head tag; corrected and reran. Synthetic pagehide during exit confirmation correctly preserved pause/turn, changed guidance, focused resume and explicitly resumed. Screenshot inspected. No claim of complete collision physics; other side, native iPhone, real background departure, mature saves, official matches, weigh-in, injury and native persistence not tested. No new art.\n\nV242 absent from mount and 216 library HTML entries; no matching archive/transfer branch. Pinned helper retrieved with matching reported Git blob SHA, not executed. Original bytes/hash unknown, zero parts, not transferred or integrated. Recover original task file before packing. Direct create_blob transfer failed with h2 error; reconstruction uses exact input/output hashes. Pages web check inaccessible.\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          pathlib.Path('M316-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 1917656630233a70e33b58e2df54764ed1686285
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M316-VERIFICATION.md
+          git commit -m "M316 middle-distance cover and explicit paused return"
+          git push origin HEAD:refs/heads/verified/m316-middle-cover
