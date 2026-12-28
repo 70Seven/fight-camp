@@ -1,0 +1,36 @@
+name: Reconstruct verified M298
+on:
+  push:
+    branches: [build/m298-career-stance]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3917f6efca8f65a21bf82b6656b3bc4da7912411
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = eadc69016f2ef492e94c1005bc0ee719fe9d21f6
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in json.loads(r'''[["function base7(f,b,now,live,dt){","// M298: balanced tactic reflects the fighter's actual developed abilities.\n// Continuous weights avoid sudden stance switches when two abilities are close.\n// This is a rendering-only layer. Active exchanges and explicit tactics win.\nconst ownStats298={frames:0,protected:0,bySchool:[0,0,0,0],maxOffset:0};\nconst ownProfiles298=[...genericProfiles295,{angle:-.04,dy:-3,dx:-6,arms:[[-8,-17],[7,-8]],elbows:[[9,-8],[-12,-6]],tempo:3.1,pulse:2}];\nfunction ownMix298(a){\n const v=Array.from({length:4},(_,i)=>Number.isFinite(a?.[i])?Math.max(0,a[i]):0),mean=v.reduce((x,y)=>x+y,0)/4;\n const scale=Math.max(18,mean*.55),w=v.map(n=>Math.exp(C((n-mean)/scale,-3,3)*2));\n const total=w.reduce((x,y)=>x+y,0);return w.map(n=>n/total);\n}\nwindow.careerStanceM298={mix:ownMix298,diagnostics:()=>({...ownStats298,bySchool:[...ownStats298.bySchool]})};\nfunction ownAccent298(f,b,live,dt,tired,hold,time){\n if(f.i!==0)return null;\n const q=scene.own298??={bout:null,weight:0,mix:null};\n if(q.bout!==b){q.bout=b;q.weight=0;q.mix=ownMix298(s?.a);}\n const retained=(scene.current7||[]).some(a=>a?.act&&view.now<a.act.t+a.act.d);\n if(view.rm||view.tr||view.end||b.t!==3||b.range>=2||hold>.12||retained||live.some(Boolean)){q.weight=0;ownStats298.protected++;return null;}\n q.weight=L(q.weight,1,1-Math.exp(-Math.max(0,Math.min(100,dt))/230));\n const strength=C((Math.max(...q.mix)-.25)/.40),w=q.weight*strength*(1-S(hold/.12))*(1-.55*tired)*(1-.65*C(f.walk7.stride))*.66;\n if(w<.01)return null;\n const o={angle:0,dx:0,dy:0,arms:[[0,0],[0,0]],elbows:[[0,0],[0,0]]};\n for(let k=0;k<4;k++){\n   const p=ownProfiles298[k],v=q.mix[k]*w,pulse=Math.sin(time*p.tempo+k*.8)*p.pulse;\n   o.angle+=p.angle*v;o.dx+=p.dx*v;o.dy+=(p.dy+pulse*.7)*v;\n   for(let j=0;j<2;j++){o.arms[j][0]+=(p.arms[j][0]+(j?pulse:0))*v;o.arms[j][1]+=(p.arms[j][1]+pulse*(j?.5:1))*v;for(let n=0;n<2;n++)o.elbows[j][n]+=p.elbows[j][n]*v;}\n }\n ownStats298.frames++;ownStats298.bySchool[q.mix.indexOf(Math.max(...q.mix))]++;\n ownStats298.maxOffset=Math.max(ownStats298.maxOffset,...o.arms.map(a=>Math.hypot(...a)));return o;\n}\nfunction base7(f,b,now,live,dt){"],[" const generic295=genericAccent295(f,b,live,dt,tired,hold,time,identity);"," const own298=ownAccent298(f,b,live,dt,tired,hold,time);\n if(own298){p.angle+=own298.angle;p.headTurn-=own298.angle*.68;p.dy+=own298.dy;p.dx+=own298.dx;}\n const generic295=genericAccent295(f,b,live,dt,tired,hold,time,identity);"],[" if(generic295)for(let j=0;j<2;j++){"," if(own298)for(let j=0;j<2;j++){\n   const a=pose114.slot(p,'arms',j),v=own298.arms[j],e=own298.elbows[j];\n   p.arms[j]={target:shift(a.target,v[0]*.76,v[1]*.76),hint:shift(a.hint,e[0]*.65,e[1]*.65)};\n }\n if(generic295)for(let j=0;j<2;j++){"],["logo.textContent='222 M297'","logo.textContent='222 M298'"],["document.title='FIGHT CAMP — Ver.222-M297'","document.title='FIGHT CAMP — Ver.222-M298'"]]'''):
+              assert s.count(a)==1, a
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode())
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='f8fdc84250e418b29bcc5b295e3745dea0489a45d60ff66aa4a23d38117a4fd6'
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(json.loads(r'''"# M298 CAREER STANCE — 2026-12-28 JST\nPinned main 3917f6efca8f65a21bf82b6656b3bc4da7912411 and index eadc69016f2ef492e94c1005bc0ee719fe9d21f6 match mounted M297. Player neutral balanced tactic now blends four pose profiles by actual striking/wrestling/BJJ/defense abilities, with continuous weighting, fatigue and stride attenuation, guard fade and absolute action/close/finish/reduced-motion/explicit-tactic gates. No intended battle rule or save changes. 8980339 bytes SHA256 f8fdc84250e418b29bcc5b295e3745dea0489a45d60ff66aa4a23d38117a4fd6 blob 92c8e72d442c88c8cbc0343c3ecad98c6a7fd2d6. 86 embedded images identical; 168 scripts compile. Chromium touch 390x844 and 320x568, actual registration and free sparring seed44 native 4x AUTO; M297/M298 wrestler result text identical (22s KO/TKO HP100 ST49 hits7/10); M298 kickboxing 24s KO/TKO, BJJ 23s submission, karate 26s KO/TKO. Five completed, career/save identical before/after all, zero page errors/result overflow; M298 500 stance frames across four backgrounds. Only wrestler matched against old version; no proof of collision reduction or video quality, native persistence, iPhone, long save, official weigh-in/injury untested. V242 original absent from mount and matching library HTML names on first page, archive/transfer branch search empty, bytes/hash unknown, zero parts, no integration. Pinned transfer helper fetched, not executed.\n\n"''')+c.read_text())
+          PY
+          test "$(git hash-object index.html)" = 92c8e72d442c88c8cbc0343c3ecad98c6a7fd2d6
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md
+          git commit -m "M298 career stance verified"
+          git push origin HEAD:refs/heads/verified/m298-career-stance
