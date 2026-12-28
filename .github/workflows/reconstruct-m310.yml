@@ -1,0 +1,39 @@
+name: Reconstruct verified M310
+on:
+  push:
+    branches: [build/m310-chin-cover]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9f37a087f13b6e96d5e44b01f5918926b9ded868
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 9429305a0c215f5e6b91aca2ade5cf6aeb439c86
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode()
+          for a,b in json.loads(r'''[["function strike7(a,v,q,t,b,sc){","// M310: the non-striking hand actively protects the chin during a solo punch.\n// Use the moving shoulder/neck, never the opponent or a frozen world target.\nconst cover310={frames:[0,0],maxOffset:0};\nfunction coverWeight310(p,impact,until){\n const ease=x=>{x=C(x);return x*x*(3-2*x);};\n return ease((p-.06)/.18)*(1-ease((p-Math.max(impact,until))/.24));\n}\nwindow.ringsideCoverM310={sample:coverWeight310,diagnostics:()=>({...cover310,frames:[...cover310.frames]})};\nfunction strike7(a,v,q,t,b,sc){"],["   arm(r,hand,target243);\n }else{","   arm(r,hand,target243);\n   if(!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2&&!q.avoid&&!q.blocked&&!q.feint&&['jab','punch','counter'].includes(q.k)&&!scene.current7?.[1-a.i]){\n     const j=1-hand,from=r.arms[j].target,neck=rot(r,R.neck),w=coverWeight310(p,t.t,t.until);\n     const shield=shift(neck,j?56:24,j?-30:-23);\n     // Limit the travel so the free glove cannot jump across the face or shoulder.\n     const dx=C(shield[0]-from[0],-28,28)*w,dy=C(shield[1]-from[1],-32,0)*w;\n     if(Math.hypot(dx,dy)>.01){arm(r,j,shift(from,dx,dy));cover310.frames[a.i]++;cover310.maxOffset=Math.max(cover310.maxOffset,Math.hypot(dx,dy));}\n   }\n }else{"],["222 M309","222 M310"],["Ver.222-M309","Ver.222-M310"]]'''):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          p.write_bytes(s.encode())
+          assert len(p.read_bytes())==9008690
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='122b00e778a6f4ad1dfb9b06e3505fe128e64f229d82980ee8708b605957ddaf'
+          note=json.loads(r'''"# M310 CHIN COVER — 2026-12-28 JST\n\nBase main 9f37a087f13b6e96d5e44b01f5918926b9ded868; mounted M309 exactly matches remote index blob 9429305a0c215f5e6b91aca2ade5cf6aeb439c86. Solo standing jab/punch/counter now raises the non-striking glove toward the moving chin with a bounded smooth envelope, easing back after contact. No change to attack target, foot targets, damage, AI or save schema; skip simultaneous strikes, guarded/avoided strikes, transitions, finish, ground/clinch and reduced motion. 86 embedded image payloads unchanged; 170 inline scripts compile. Candidate 9008690 bytes, SHA256 122b00e778a6f4ad1dfb9b06e3505fe128e64f229d82980ee8708b605957ddaf, Git blob 04b96d6fae3380b465b016e1c559a5bce94a7da2.\n\nChromium touch emulation, memory localStorage, new registration seed44 native AUTO 4x. M309 and M310 striker vs striker at 390x844 both 26s KO/TKO HP93 ST70 hits7/9. M310 320x568 same outcome; M310 wrestler vs wrestler at 390x844 25s KO/TKO HP100 ST41 hits7/11. All four complete, zero page errors, exact career JSON and career storage unchanged, result dialog vertical overflow zero. Cover activated on blue in all three candidate runs (7/6/31 sampled frames respectively; max local-rig offset 41.10); red not observed in these runs. Sample screenshot inspected; no exhaustive frame/contact review, native persistence, mature save, real iPhone, official fight, weigh-in or injury tests. No new art.\n\nV242 original not found in mounted files or exact-title conversation/library search; no matching archive/transfer branch. Bytes/hash unknown; 0 parts; no transfer/integration. Pinned helper fetched with matching reported Git blob SHA, not run. Recover original task file or preserved copy before packing. Pages confirmation separate.\n\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+c.read_text())
+          pathlib.Path('M310-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 04b96d6fae3380b465b016e1c559a5bce94a7da2
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M310-VERIFICATION.md
+          git commit -m "M310 solo punching chin cover"
+          git push origin HEAD:refs/heads/verified/m310-chin-cover
