@@ -1,0 +1,43 @@
+name: Reconstruct tested M330
+on:
+  push:
+    branches: [build/m330-mat-efficiency]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ecd869fea28fd01c38c54c1aa9316f6f3b70b0b3
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 1872519374f36cb84c530d0dc948b4689785b894
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='2161a8c76773cbdc13be51865a98783bfa311a41179ba32c4f7f3a4d34da3e04'
+          s=raw.decode('utf-8')
+          pairs=json.loads("[[\"window.matThighM329={diagnostics:()=>({...thighClear329}),penalty:thighPenalty329};\",\"window.matThighM329={diagnostics:()=>({...thighClear329}),penalty:thighPenalty329};\\n// M330: identical clamped offsets produce identical IK candidates. Evaluate once per solver/frame.\\nconst quietSearch330={frames:0,attempted:0,solved:0,duplicates:0,bottomArm:0,topArm:0,leg:0};\\nfunction quietSeen330(seen,dx,dy,kind){\\n quietSearch330.attempted++;\\n const key=dx+','+dy;\\n if(seen.has(key)){quietSearch330.duplicates++;return true;}\\n seen.add(key);quietSearch330.solved++;quietSearch330[kind]++;return false;\\n}\\nwindow.matSearchM330={diagnostics:()=>({...quietSearch330})};\"],[\"let best=null,value=before,rank=Infinity;\\n for(const [x,y] of [[-4,-3]\",\"let best=null,value=before,rank=Infinity;\\n const seen330=new Set();quietSearch330.frames++;\\n for(const [x,y] of [[-4,-3]\"],[\"v.p.arms[j]=old;\\n   reach(v,j,shift(raw.tipWorld,dx*sc,dy*sc),b,sc,1);\",\"if(quietSeen330(seen330,dx,dy,'bottomArm'))continue;\\n   v.p.arms[j]=old;\\n   reach(v,j,shift(raw.tipWorld,dx*sc,dy*sc),b,sc,1);\"],[\"let best=null,score=Infinity,value=before;\\n for(const [x,y] of [[0,-5]\",\"let best=null,score=Infinity,value=before;\\n const seen330=new Set();quietSearch330.frames++;\\n for(const [x,y] of [[0,-5]\"],[\"a.p.arms[0]=old;reach(a,0,shift(raw.tipWorld,dx*sc,dy*sc),b,sc,1);\",\"if(quietSeen330(seen330,dx,dy,'topArm'))continue;\\n   a.p.arms[0]=old;reach(a,0,shift(raw.tipWorld,dx*sc,dy*sc),b,sc,1);\"],[\"let best=null,value=before,rank=before;\\n for(const [x,y] of [[-5,-2]\",\"let best=null,value=before,rank=before;\\n const seen330=new Set();quietSearch330.frames++;\\n for(const [x,y] of [[-5,-2]\"],[\"v.p.legs[j]=old;leg(v.p,j,loc(v,b,sc,shift(raw[2],dx*sc,dy*sc)));\",\"if(quietSeen330(seen330,dx,dy,'leg'))continue;\\n   v.p.legs[j]=old;leg(v.p,j,loc(v,b,sc,shift(raw[2],dx*sc,dy*sc)));\"],[\"logo.textContent='222 M329'\",\"logo.textContent='222 M330'\"],[\"document.title='FIGHT CAMP — Ver.222-M329'\",\"document.title='FIGHT CAMP — Ver.222-M330'\"]]")
+          for a,b in pairs:
+           assert s.count(a)==1,(a,s.count(a))
+           s=s.replace(a,b)
+          raw=s.encode('utf-8')
+          assert len(raw)==9039050 and hashlib.sha256(raw).hexdigest()=='f4e6289fac09a7bd9612316e90d528057035f6d43dbaa92fbd4ed0aff6ea8f1f'
+          p.write_bytes(raw)
+          note="# M330 MAT SOLVER EFFICIENCY — 2026-12-29 JST\n\nBase main ecd869fea28fd01c38c54c1aa9316f6f3b70b0b3 / blob 1872519374f36cb84c530d0dc948b4689785b894 matches mounted M329. Deduplicate identical clamped offset pairs separately within each frame of quiet bottom arm, rider arm and free leg IK searches; candidate scoring, motion constraints, draw order, AI and save format unchanged. 86 long asset runs unchanged, all 170 script bodies compile. Candidate 9039050 bytes; SHA-256 f4e6289fac09a7bd9612316e90d528057035f6d43dbaa92fbd4ed0aff6ea8f1f; Git blob ed3fcea89390f788026609f132ae715ae99c209b.\n\nChromium mobile emulation via set_content, fresh BJJ career, in-memory localStorage, seed44, native sparring controls, tick held 2.3s then restored, 4x programmatic speed and AUTO. M329/M330 top-control 390x844 identical result text: submission win 20s HP99 ST68 hits6/7 goal8/8. M330 bottom-escape 320x568 submission win 29s HP80 ST61 hits6/7 goal1/1. Three complete bouts, zero page errors, zero horizontal overflow in sampled quiet mount, career JSON unchanged. Candidate diagnostics 8568 attempted offsets, 6200 solved, 2368 duplicate searches omitted (27.64% of these three solvers' candidates, not overall FPS or time improvement). An earlier additional knee penalty yielded zero improvement in quiet-mount samples and was discarded. No claim of better physical clearance, measured frame-rate improvement, or full-motion visual equivalence. Persistent storage, mature saves, official bouts, weigh-in, injuries and native iPhone untested.\n\nV242 absent from mounted files and 216 library HTML entries; no matching branches. Original bytes/hash unknown, 0 transfer parts, no archival/integration. Pinned helper retrieved; not executed without original. Pages URL inaccessible via web lookup. Direct large blob write failed h2 protocol error; exact-hash reconstruction fallback.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M330-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = ed3fcea89390f788026609f132ae715ae99c209b
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M330-VERIFICATION.md
+          git commit -m "M330 mat solver efficiency"
+          git push origin HEAD:refs/heads/verified/m330-mat-efficiency
