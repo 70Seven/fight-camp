@@ -11293,6 +11293,16 @@ function shotLoad267(u,double){
  while(i<keys.length-1&&p>keys[i][0])i++;
  return sampleDrive108(keys,i,p);
 }
+// M324: style-specific level change and penetration step. Scale the existing
+// entry curves, not the shared grip or landing. Fade the difference before
+// the two bodies are locked; preserve the original exit and idle exactly.
+const shot324={frames:0,sides:[0,0],maxDrop:0,maxStep:0};
+function shotAccent324(u,weights){
+ const w=gate(u,.015,.145,.245,.375);
+ const profiles=[[-.24,-.12,-.32,-.22,-.18],[.32,.22,.44,.31,.26],[-.10,-.22,.18,-.26,-.16],[-.18,-.14,-.16,-.14,-.10]];
+ return [0,1,2,3,4].map(j=>1+w*profiles.reduce((n,a,i)=>n+a[j]*weights[i],0));
+}
+window.shotAccentM324={sample:shotAccent324,diagnostics:()=>({...shot324,sides:shot324.sides.slice()})};
 function shotStep267(u,double){
  // Lead foot swings ahead and lifts before the drive; the rear-foot anchor
  // and the receiver's feet remain owned by the existing shared solver.
@@ -11342,14 +11352,19 @@ function takedown(fs,b,tr,sc,now){
  tallyM108.samples++;tallyM165.entryFrames++;tallyM165[tr.actor56===0?"player":"enemy"]++;
  a.p.angle+=at;a.p.dx+=ax;a.p.dy+=ay;a.p.headTurn-=.085*lock;
  const dbl=tr.double267===true,[lean267,drive267,drop267]=shotLoad267(u,dbl);
- a.p.angle+=lean267;a.p.dx+=drive267;a.p.dy+=drop267;
+ const mix324=ownMix298(tr.actor56?b.oa:s?.a),school324=b.o?.style;
+ const weights324=tr.actor56&&Number.isInteger(school324)&&school324>=0&&school324<4?mix324.map((w,j)=>.55*w+.45*(j===school324)):mix324;
+ const accent324=shotAccent324(u,weights324);
+ a.p.angle+=lean267*accent324[0];a.p.dx+=drive267*accent324[1];a.p.dy+=drop267*accent324[2];
  if(drop267>.001){shot267[dbl?'double':'basic']++;shot267[tr.actor56===0?'blue':'red']++;shot267.maxDrop=Math.max(shot267.maxDrop,drop267);}
  v.p.angle+=vt;v.p.dx+=vx;v.p.dy-=vy;
  // The lead ankle travels while the rear leg remains the early support.
  // The receiver loses the far foot first, then the near foot in the fall.
  const lead105=gate(u,.07,.30,.48,.76),leadSlot=pose114.slot(a.p,'legs',1).target;
  const [stepX267,stepY267]=shotStep267(u,dbl);
- leg(a.p,1,shift(leadSlot,37*lead105+stepX267,-27*gate(u,.07,.19,.24,.37)+stepY267));
+ leg(a.p,1,shift(leadSlot,37*lead105+stepX267*accent324[3],-27*gate(u,.07,.19,.24,.37)+stepY267*accent324[4]));
+ const change324=Math.hypot(stepX267*(accent324[3]-1),stepY267*(accent324[4]-1)),drop324=Math.abs(drop267*(accent324[2]-1));
+ if(change324+drop324>.01){shot324.frames++;shot324.sides[tr.actor56]++;shot324.maxStep=Math.max(shot324.maxStep,change324);shot324.maxDrop=Math.max(shot324.maxDrop,drop324);}
  shot267.maxStep=Math.max(shot267.maxStep,Math.hypot(stepX267,stepY267));
  const travel=(-3.4*gate(u,0,.21,.24,.42)+10*gate(u,.32,.625,.652,1))*a.dir*sc;
  a.x+=travel-a.dir*sc*5.8*lock;v.x+=travel;
@@ -15787,8 +15802,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M323';
- document.title='FIGHT CAMP — Ver.222-M323';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M324';
+ document.title='FIGHT CAMP — Ver.222-M324';
 })();
 </script>
 
