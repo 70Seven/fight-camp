@@ -1,0 +1,41 @@
+name: Reconstruct tested M326
+on:
+  push:
+    branches: [build/m326-mat-clearance]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3a8cece7b236a06fd45ec22e564b9e445927e5ba
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 3f5b266b898cec562b8f8ec76f12ca9e1912d280
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["function quietMount207(fs,b,sc,now,tr,live,end,dt){","// M326: continuous forearm clearance, including intersections between sample points.\n// Screen-plane clearance is a visual heuristic, not a physical collision or game rule.\nconst clear326={bottom:0,top:0,before:0,after:0};\nfunction segmentGap326(a,b,c,d){\n const cross=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);\n const dist=(p,x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],t=C(((p[0]-x[0])*dx+(p[1]-x[1])*dy)/Math.max(1e-12,dx*dx+dy*dy));return D(p,[x[0]+t*dx,x[1]+t*dy]);};\n const u=cross(a,b,c),v=cross(a,b,d),w=cross(c,d,a),z=cross(c,d,b);\n if(((u>0&&v<0)||(u<0&&v>0))&&((w>0&&z<0)||(w<0&&z>0)))return 0;\n return Math.min(dist(a,c,d),dist(b,c,d),dist(c,a,b),dist(d,a,b));\n}\nfunction armPenalty326(a,b,r,sc){return Math.max(0,r-segmentGap326(a.midWorld,a.tipWorld,b.midWorld,b.tipWorld)/sc)**2;}\nwindow.matClearM326={gap:segmentGap326,diagnostics:()=>({...clear326})};\nfunction quietMount207(fs,b,sc,now,tr,live,end,dt){"],["const score=z=>[near,...posts].reduce((sum,h,k)=>{const r=k?6:8,weight=k?.7:1;return sum+weight*([z.tipWorld,z.midWorld,P(z.midWorld,z.tipWorld,.5)].reduce((n,p)=>n+pen(p,h,r),0)+pen(h.tipWorld,z,r));},0);","const legacy=z=>[near,...posts].reduce((sum,h,k)=>{const r=k?6:8,weight=k?.7:1;return sum+weight*([z.tipWorld,z.midWorld,P(z.midWorld,z.tipWorld,.5)].reduce((n,p)=>n+pen(p,h,r),0)+pen(h.tipWorld,z,r));},0);\n const crossing=z=>[near,...posts].reduce((sum,h,k)=>sum+(k?.7:1)*armPenalty326(z,h,k?6:8,sc),0);\n const score=z=>legacy(z)+crossing(z)*1.5;"],["const before=score(raw),floor=view.h*.916,faceGap=D(raw.tipWorld,face),travel=z=>D(z.tipWorld,prev.tipWorld)+D(z.midWorld,prev.midWorld);","const before=score(raw),oldLegacy=legacy(raw),oldCross=crossing(raw),floor=view.h*.916,faceGap=D(raw.tipWorld,face),travel=z=>D(z.tipWorld,prev.tipWorld)+D(z.midWorld,prev.midWorld);"],["if(!Number.isFinite(n+wr+el)||n>before+.05||wr>5.1*w","if(!Number.isFinite(n+wr+el)||n>before+.05||legacy(z)>oldLegacy+.02||crossing(z)>oldCross+.02||wr>5.1*w"],["v.p.arms[j]=best?.slot||old;\n tallyM230.samples++","v.p.arms[j]=best?.slot||old;\n clear326.bottom++;clear326.before+=oldCross;clear326.after+=crossing(limb(v,j,b,sc));\n tallyM230.samples++"],["const cost=(z)=>{const pts=[z.midWorld,P(z.midWorld,z.tipWorld,.5),z.tipWorld];let n=0;for(const [k,h] of [post,...guard].entries())for(const p of pts)n+=Math.max(0,(k?9:7)-distance(p,h.midWorld,h.tipWorld))**2;return n+1.5*Math.max(0,15-distance(face,z.midWorld,z.tipWorld))**2;};","const legacy=(z)=>{const pts=[z.midWorld,P(z.midWorld,z.tipWorld,.5),z.tipWorld];let n=0;for(const [k,h] of [post,...guard].entries())for(const p of pts)n+=Math.max(0,(k?9:7)-distance(p,h.midWorld,h.tipWorld))**2;return n+1.5*Math.max(0,15-distance(face,z.midWorld,z.tipWorld))**2;};\n const crossing=z=>[post,...guard].reduce((sum,h,k)=>sum+armPenalty326(z,h,k?9:7,sc),0);\n const cost=z=>legacy(z)+1.5*crossing(z);"],["const before=cost(raw),rate=C(dt/16.667,.25,3),limit=.8*rate;","const before=cost(raw),oldLegacy=legacy(raw),oldCross=crossing(raw),rate=C(dt/16.667,.25,3),limit=.8*rate;"],["if(!Number.isFinite(n+wr+el)||n>before+.02||wr>6.5*w","if(!Number.isFinite(n+wr+el)||n>before+.02||legacy(z)>oldLegacy+.02||crossing(z)>oldCross+.02||wr>6.5*w"],["a.p.arms[0]=best?.slot||old;q.dx=best?.dx||0;q.dy=best?.dy||0;\n tallyM231.samples++","a.p.arms[0]=best?.slot||old;q.dx=best?.dx||0;q.dy=best?.dy||0;\n clear326.top++;clear326.before+=oldCross;clear326.after+=crossing(limb(a,0,b,sc));\n tallyM231.samples++"],["logo.textContent='222 M325'","logo.textContent='222 M326'"],["document.title='FIGHT CAMP — Ver.222-M325'","document.title='FIGHT CAMP — Ver.222-M326'"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          out=s.encode('utf-8')
+          assert len(out)==9035547
+          assert hashlib.sha256(out).hexdigest()=='eea1f1fd527180a27a68c19a501c78dfece48454d2ce4a4b095edf0ebe91d34d'
+          p.write_bytes(out)
+          note=json.loads(r'''"# M326 MAT FOREARM CLEARANCE — 2026-12-29 JST\n\nBase main 3a8cece7b236a06fd45ec22e564b9e445927e5ba / blob 3f5b266b898cec562b8f8ec76f12ca9e1912d280 matched mounted M325. Add continuous segment-distance scoring to the existing quiet-mount bottom guard and top free-arm solvers, detecting intersections between point samples; reject candidates that worsen either the old point score or new segment score beyond tolerance. Preserve existing wrist/elbow travel and support constraints, active technique/transition exclusions, AI, damage, save schema and embedded assets. Candidate 9035547 bytes; SHA-256 eea1f1fd527180a27a68c19a501c78dfece48454d2ce4a4b095edf0ebe91d34d; Git blob 3f1becec433e4ed656700ee1c4f4ab716ee90ef6. 170 script bodies compile; all long asset runs unchanged.\n\nChromium mobile emulation, fresh registration, seed44, memory localStorage. Native navigation rejected ERR_BLOCKED_BY_ADMINISTRATOR; use set_content. Clock held for 2.2 seconds to examine actual renderer in quiet mount, then restarted, UI speed 4x, native AUTO. M325/M326 top-control drill at 390x844 identical full result text: submission win 30s, HP90 ST69, 5/8 hits, 8/8 mission. M326 bottom-escape drill at 320x568: submission win 41s, HP77 ST9, 7/12 hits, 1/1 mission. All three completed with zero page errors, zero horizontal overflow, unchanged stored career JSON. Six geometry cases plus reversed order passed in each candidate run. Top/bottom samples 185 each and 203 each over candidate bouts; combined segment-penalty score 13266.45 before correction, 7009.14 after (47.2% lower within M326, not comparison with M325 or physical overlap area). Static screenshots inspected; body/leg overlap persists and whole-motion quality is not proven. No new art. iPhone, persistent native storage, mature saves, official bouts, weight and injury not verified.\n\nV242 original absent from mounted files and 216 library HTML entries; no ver-242 branch match. Original bytes/hash unknown, zero parts, transfer/integration incomplete. Pinned helper returned expected blob SHA; not executed without original. Pages URL unavailable via web lookup before release.\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          pathlib.Path('M326-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 3f1becec433e4ed656700ee1c4f4ab716ee90ef6
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M326-VERIFICATION.md
+          git commit -m "M326 continuous mat forearm clearance"
+          git push origin HEAD:refs/heads/verified/m326-mat-clearance
