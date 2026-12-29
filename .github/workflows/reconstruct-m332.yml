@@ -1,0 +1,43 @@
+name: Reconstruct tested M332
+on:
+  push:
+    branches: [build/m332-touch-film]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9cce9d14578d50c687dea76201a1960c3eb6eaa1
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 2d0c127cfe37b901ecffdbdb6778d93f63e48151
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='dd012edf8e242d14654e39bc618bcc55c2f9cf364d5dcc013fa78444b668adab'
+          s=raw.decode('utf-8')
+          pairs=json.loads("[[\"if(restore){updateBattle();$('exchange165')?.children[q.origin]?.focus();}\",\"if(restore){updateBattle();const target=q.trigger?.isConnected&&!q.trigger.disabled?q.trigger:document.querySelector('.tv170 .tvLog');if(target)target.focus();else $('exchange165')?.children[q.origin]?.focus();}\"],[\"map(v=>`<article data-w=\\\"${v.w}\\\"><div><small>${String(v.t).padStart\",\"map(v=>`<article data-w=\\\"${v.w}\\\" ${v.seq===q.selected?'data-selected332=\\\"true\\\"':''}><div><small>${String(v.t).padStart\"],[\"function openJournal(b,side=-1){\",\"function openJournal(b,side=-1,seq=null,trigger=null){\"],[\"opened={b,box,nodes,wasPaused:paused,origin:side===1?1:0,r:b.r,side,page:0};\",\"const list=rows(b,b.r,side),index=Number.isInteger(seq)?list.findIndex(v=>v.seq===seq):-1;opened={b,box,nodes,wasPaused:paused,origin:side===1?1:0,r:b.r,side,page:index>=0?Math.floor(index/rowsPerPage):0,selected:index>=0?seq:null,trigger};\"],[\"const label=v?`${v.side?'赤':'青'} ${v.name}\",\"c.root.disabled=!v;c.root.dataset.seq332=v?String(v.seq):'';\\n      const label=v?`${v.side?'赤':'青'} ${v.name}\"],[\"c.root.title=label;c.root.setAttribute('aria-label',label);\",\"c.root.title=label;c.root.setAttribute('aria-label',v?label+'。詳細を開く（時計停止）':label);\"],[\"const cell=element('div','filmCell304',film);cell.setAttribute('role','img');return\",\"const cell=element('button','filmCell304',film);cell.type='button';cell.disabled=true;cell.onclick=()=>{if(cell.dataset.seq332&&b===bout&&!b.cine39&&!b.intermission)journal166.open(b,-1,Number(cell.dataset.seq332),cell);};return\"],[\"journal166.open(b,-1);};\",\"journal166.open(b,-1,null,log);};\"],[\"'直近\\\\n4攻防'\",\"'攻防\\\\n詳細 ›'\"],[\" const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M331';\\n document.title='FIGHT CAMP — Ver.222-M331';\",\" const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M332';\\n document.title='FIGHT CAMP — Ver.222-M332';\"],[\" /* M304: a compact real-receipt action film, not an inferred score. */\",\"/* M332: touch the actual receipt to open the existing paused journal. */\\n#modal #dialog .tvFilm304 button.filmCell304{margin:0;min-height:0;min-width:0;width:100%;padding:3px;text-align:left;border:1px solid #ffffff20;border-left:2px solid #455568;box-shadow:none;font-weight:650;cursor:pointer;touch-action:manipulation}\\n#modal #dialog .tvFilm304 button.filmCell304[data-side=\\\"0\\\"]{border-left-color:var(--ice)}\\n#modal #dialog .tvFilm304 button.filmCell304[data-side=\\\"1\\\"]{border-left-color:var(--fire)}\\n#modal #dialog .tvFilm304 button.filmCell304:disabled{opacity:.48;cursor:default}\\n#modal #dialog .tvFilm304 button.filmCell304:focus-visible{outline:2px solid #f1ce86;outline-offset:-2px}\\n#dialog .jList166 article[data-selected332=\\\"true\\\"]{outline:2px solid #e4c581;outline-offset:-2px;background:#323047}\\n /* M304: a compact real-receipt action film, not an inferred score. */\"]]")
+          for a,b in pairs:
+           assert s.count(a)==1,(a,s.count(a))
+           s=s.replace(a,b)
+          raw=s.encode('utf-8')
+          assert len(raw)==9041184 and hashlib.sha256(raw).hexdigest()=='98aca58429ecdeed694dc4a8338c3c400a2cfa3466e718b35ccd3668d91a9d1f'
+          p.write_bytes(raw)
+          note="# M332 TOUCH FILM — 2026-12-29 JST\n\nBase main 9cce9d14578d50c687dea76201a1960c3eb6eaa1 / blob 2d0c127cfe37b901ecffdbdb6778d93f63e48151 matched mounted M331. Convert the four real fight receipts to accessible touch buttons; open the existing paused journal on the page containing the selected receipt and highlight it. Restore focus to the triggering visible button on close; preserve prior pause state. No changes to poses, AI, damage, or save format. All 86 long asset runs unchanged; 170 script bodies compile. Candidate 9041184 bytes; SHA-256 98aca58429ecdeed694dc4a8338c3c400a2cfa3466e718b35ccd3668d91a9d1f; Git blob ca181f8640e3feac842ccf4f52af93a10627345b.\n\nChromium mobile emulation, 390x844 and 320x568; memory-backed localStorage, fresh BJJ registration via visible controls, seeded RNG 44, sparring setup invoked programmatically then native drill/start buttons. Both bouts started AUTO natively; touch selected guard receipt, correct row highlighted, turn unchanged over 1.3 seconds, close resumed and restored focus. Reopening while paused and closing preserved pause. Dialog scrollHeight/clientHeight 744/744 and 518/518 respectively; no horizontal overflow. Both bouts completed at 4x (set programmatically): submission win 20s HP99 ST68 hits6/7 mission8/8, week 1 and eight stats unchanged, no page errors. First combined run timed out after small-screen interaction; separately reran small screen to completion. Native navigation blocked, persistent storage, mature saves, official bouts, weigh-in, injury and iPhone hardware untested. Multi-page receipt selection not directly exercised. No new fighter animation in this version.\n\nV242 absent from mounted files, 216 library HTML entries and matching GitHub branches; original bytes/hash unknown, 0 parts; no archival/integration. Pinned helper retrieved at expected Git blob SHA, not executed without original. Pages URL inaccessible from web tool. Direct large blob write failed h2 protocol error; exact-hash reconstruction fallback.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M332-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = ca181f8640e3feac842ccf4f52af93a10627345b
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M332-VERIFICATION.md
+          git commit -m "M332 touch film"
+          git push origin HEAD:refs/heads/verified/m332-touch-film
