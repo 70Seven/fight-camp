@@ -1,0 +1,43 @@
+name: Reconstruct tested M336
+on:
+  push:
+    branches: [build/m336-receiver-return]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 044ee66255a4c9d3db93e5cf592396edbe4481b0
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 0c3a4047f3b41599df144ed9f9d2de035d072b2e
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='eaed94ef6e0c1147e9828ec55592bfda79025da7ef0c911519001be2ae4ddc09'
+          s=raw.decode('utf-8')
+          pairs=json.loads("[[\"// M159: load the rider over the planted knees, then release the torso into\",\"// M336: the receiving fighter restores the far glove along a school-specific arc.\\n// Preserve the front shield (the impact target), hips and planted leg anchors.\\nconst tallyM336={tested:0,accepted:0,sides:[0,0],maxShift:0,protected:0};\\nfunction receiverReturn336(v,leader,b,sc,p,c,act,block,preview){\\n if(view.rm||view.tr||view.end||!(sc>0)||!act)return;\\n if(p<=c+.17){if(!preview)tallyM336.protected++;return;}\\n const start=c+.17,end=.98,span=end-start;\\n if(span<.08)return;\\n const t=gate(p,start,start+span*.30,start+span*.55,end);\\n if(t<.01)return;\\n const mix=ownMix298(v.i?b.oa:s?.a),school=b.o?.style;\\n const weights=v.i&&Number.isInteger(school)&&school>=0&&school<4?mix.map((w,i)=>.55*w+.45*(i===school)):mix;\\n const profiles=[[4,-13],[15,2],[10,-7],[2,-16]];\\n const outcome=act.hit?(block?.8:1):1.1;\\n const offset=[0,1].map(j=>profiles.reduce((n,a,i)=>n+weights[i]*a[j],0)*t*outcome);\\n const face=head(v,b,sc),front=limb(v,0,b,sc).tipWorld,post=limb(leader,1,b,sc).tipWorld;\\n const base=limb(v,1,b,sc),clear=q=>Math.min(D(q.tipWorld,face),D(q.tipWorld,front),D(q.tipWorld,post));\\n const gap=clear(base);\\n if(!preview)tallyM336.tested++;\\n for(const gain of [1,.6,.3]){\\n   const q=captureActor(v),target=shift(base.tipWorld,v.dir*offset[0]*sc*gain,offset[1]*sc*gain);\\n   reach(q,1,target,b,sc,1);const solved=limb(q,1,b,sc),delta=D(solved.tipWorld,base.tipWorld)/sc;\\n   if(!Number.isFinite(delta)||delta<.1||delta>18||clear(solved)<Math.min(gap,13*sc)-.25*sc||D(solved.tipWorld,target)>2.5*sc||D(solved.midWorld,base.midWorld)>14*sc)continue;\\n   v.p.arms[1]=q.p.arms[1];\\n   if(!preview){tallyM336.accepted++;tallyM336.sides[v.i]++;tallyM336.maxShift=Math.max(tallyM336.maxShift,delta);}\\n   return;\\n }\\n}\\nwindow.receiverReturnM336={diagnostics:()=>({...tallyM336,sides:tallyM336.sides.slice()})};\\n// M159: load the rider over the planted knees, then release the torso into\"],[\" reach(leader,1,shift(anchor,d*4*sc,-6*sc),b,sc,1);\",\" reach(leader,1,shift(anchor,d*4*sc,-6*sc),b,sc,1);\\n if(defend&&hit&&weight>.99)receiverReturn336(v,leader,b,sc,p,c,act,block,preview);\"],[\"222 M335\",\"222 M336\"],[\"Ver.222-M335\",\"Ver.222-M336\"]]")
+          for a,b in pairs:
+           assert s.count(a)==1,(a,s.count(a))
+           s=s.replace(a,b)
+          raw=s.encode('utf-8')
+          assert len(raw)==9050035 and hashlib.sha256(raw).hexdigest()=='f0b97fa11a5f1c1d0053ac23f8a17a4e0f5aa68dc714fe29164c627dcc99ef93'
+          p.write_bytes(raw)
+          note="# M336 RECEIVER RETURN — 2026-12-29 JST\n\nBase main 044ee66255a4c9d3db93e5cf592396edbe4481b0 / blob 0c3a4047f3b41599df144ed9f9d2de035d072b2e matched mounted M335. The bottom fighter's rear glove returns on a school-specific arc after the contact interval, preserving the front shield and existing hip/leg targets. Candidate IK rejects excess displacement, elbow travel, reach error and reduced glove clearance. No simulation/AI/save format changes. 170 scripts compile and long asset strings unchanged. Candidate 9050035 bytes SHA256 f0b97fa11a5f1c1d0053ac23f8a17a4e0f5aa68dc714fe29164c627dcc99ef93 Git blob 72be9eca123a0837afdf61f615e4116a7d55973f.\n\nChromium mobile emulation, set_content and memory-backed localStorage, seeded RNG44, new registration and visible drill/start controls; setup and AUTO programmatically, manual pound via attack(6) at 390x844. M336 top drill: 14s submission victory HP97 ST68 6/6 hits 8/8 mission, 41/41 accepted proposals, 30 protected samples. 320x568 escape drill: 25s KO/TKO victory HP87 ST62 7/7 hits 1/1 mission, 30/30 proposals accepted, 5 protected samples. Max normalized rear-glove shift 11.9932 canvas units. Both red-side receiver samples, blue-side unverified. M335 top comparison completed 21s submission HP92 ST75 5/6 hits 8/8 mission; real-time manual inputs differ in timing, so no deterministic outcome equivalence claim. All three completed without page errors or horizontal overflow, name/week/eight stats preserved. Native iPhone, persistent/mature saves, official bouts, weigh-in/injury, all style/outcome combinations and full motion naturalness unverified. No quantified overlap reduction claimed.\n\nV242 absent mounted files and 216 library HTML entries; matching archive/transfer branch search returned none. Original bytes/hash unknown, 0 parts, archival and integration not performed. Pinned fc_delta.py returned expected blob SHA, not executed without original. Pages URL inaccessible via web tool before release. Exact-hash reconstruction branch used to avoid large-file transfer issues.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M336-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 72be9eca123a0837afdf61f615e4116a7d55973f
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M336-VERIFICATION.md
+          git commit -m "M336 ground receiver return"
+          git push origin HEAD:refs/heads/verified/m336-receiver-return
