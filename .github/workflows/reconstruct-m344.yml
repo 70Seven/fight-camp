@@ -1,0 +1,42 @@
+name: Reconstruct tested M344
+on:
+  push:
+    branches: [build/m344-release-continuity]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 11c13e403a0880c1c1aed1c97e3af197472084c1
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = ee963c77ae41e175d74b1675c2becfe81348d54f
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='8f38adae4ef747903a1a6f05868a62c4cb5366aaf1f37e702f9a10a48d36aca2'
+          s=raw.decode()
+          for a,b in [[" const engage=step(t,0,stop?.19:.46),letGo="," // M344: a cached release is valid only in the same continuous, forward-moving\n // action and ground position. Never reuse a pair captured before an interruption.\n const adjacent344=q.lastFrame342===scene.frame342-1&&q.lastPos344===b.pos;\n const forward344=Number.isFinite(q.lastPhase)&&q.lastPhase<=t;\n if(!adjacent344||!forward344){q.release129=null;q.release155=null;}\n q.lastPos344=b.pos;\n const engage=step(t,0,stop?.19:.46),letGo="],[" if((bar||chokeRelease280)&&!stop&&settled&&(hit||t>=.58)&&q.lastPhase!==undefined&&scene.last){\n   if(!q.release129){q.release129={pose:scene.last.map(captureActor),from:Math.min(t,hit?.90:.806),load:gate(q.lastPhase,0,.46,hit?.653:.443,hit?.99:.836)};tallyM129.starts++;}"," // M343: only hand off a pose painted by this same action on the preceding frame.\n const consecutive343=adjacent344&&forward344&&q.lastPhase<t;\n if((bar||chokeRelease280)&&!stop&&settled&&(hit||t>=.58)&&scene.last&&(q.release129||consecutive343)){\n   if(!q.release129){q.release129={pose:scene.last.map(captureActor),from:Math.min(q.lastPhase,hit?.90:.806),load:gate(q.lastPhase,0,.46,hit?.653:.443,hit?.99:.836)};tallyM129.starts++;}"],["else{tallyM129.frames++;if(u>=1)tallyM129.settled++;}q.lastPhase=t;return;","else{tallyM129.frames++;if(u>=1)tallyM129.settled++;}q.lastPhase=t;q.lastFrame342=scene.frame342;return;"],["if(!q.release155&&q.lastFrame342===scene.frame342-1&&q.lastPhase155<t){","if(!q.release155&&adjacent344&&forward344&&q.lastPhase155<t){"],["q.lastPhase155=t;q.lastFrame342=scene.frame342;return;","q.lastPhase155=t;q.lastPhase=t;q.lastFrame342=scene.frame342;return;"],["logo.textContent='222 M342'","logo.textContent='222 M344'"],["document.title='FIGHT CAMP — Ver.222-M342'","document.title='FIGHT CAMP — Ver.222-M344'"]]:
+              assert s.count(a)==1, a
+              s=s.replace(a,b,1)
+          raw=s.encode()
+          assert len(raw)==9057454 and hashlib.sha256(raw).hexdigest()=='29dc27b29973fd7ebc45929123a4cbf3c7d99214ab905c0e2419cf60e5f94875'
+          p.write_bytes(raw)
+          note="# M344 RELEASE CONTINUITY — 2026-12-30 JST\n\nBase main 11c13e403a0880c1c1aed1c97e3af197472084c1 / blob ee963c77ae41e175d74b1675c2becfe81348d54f matched mounted M342. Incorporates unpublished M343 handoff fix and additionally invalidates both cached release poses (129/155) if the last painted frame is not adjacent, ground position changes, or phase reverses. Same-frame phase equality can retain a valid release but cannot capture a new pose. Synchronizes the phase on the failed-choke early return. No simulation, AI, save schema or image changes. 86/86 long asset runs unchanged; 170/170 script blocks compile. Candidate 9057454 bytes SHA256 29dc27b29973fd7ebc45929123a4cbf3c7d99214ab905c0e2419cf60e5f94875 Git blob cf0fec3135889b92ce62623e2685130c214b3b01.\n\nChromium mobile emulation, set_content and memory-backed localStorage (file navigation blocked), seed44. New registration, programmatic sparring setup, visible drill/start controls, forced first choke hit at 390x844 or miss at 320x568, then programmatic 4x AUTO. Exact candidate: top 28s submission victory HP93 ST34 hits6/9 mission8/8, successful choke release 3 starts/22 frames/5 settled samples. Bottom 30s submission victory HP91 ST65 hits5/8 mission1/1, failed release 1 start and successful release 3 starts/24 frames/5 settled samples. Two additional instrumented runs injected a frame-serial gap of 2 during a live cached release: both caches reset on the 129 (hit) and 155 (miss) paths, subsequent release starts observed, identical final match outcomes to corresponding uninstrumented runs. All four bouts finished; zero page errors, no horizontal overflow; name/week/energy preserved. This is a controlled frame-serial discontinuity, not a measured physical-device frame drop or naturalness benchmark. Position-change/rewind branches not separately injected; armbar, blue receiver, reduced motion, persistent/mature saves, official bouts, weigh-in/injury and iPhone unverified.\n\nV242 absent mounted files and current exact title search; no matching archive/transfer branches. Original bytes/hash unknown, 0 parts; no archive/integration. Pinned fc_delta.py retrieved at expected blob SHA, not executed without the original. Direct 9MB blob creation failed; reconstruct exact tested bytes on a separate build branch.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M344-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = cf0fec3135889b92ce62623e2685130c214b3b01
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M344-VERIFICATION.md
+          git commit -m "M344 submission recovery continuity"
+          git push origin HEAD:refs/heads/verified/m344-release-continuity
