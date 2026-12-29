@@ -1,0 +1,43 @@
+name: Reconstruct tested M340
+on:
+  push:
+    branches: [build/m340-armbar-continuity]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ccb00291f9238bc9511d71dc1d30adf7167f07bb
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = e13765d2aa7b817eec21d7ca2f2cd82f971a01a8
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='22e08f9ed4526eeefceed9c3e6da3ba1d7cdf5faf017be9ec2d7614c27885481'
+          s=raw.decode()
+          a=s.index(' tallyM338.tested++;',s.index('function armbarTurn338'))
+          b=s.index('\n tallyM338.after+=value;',a)
+          s=s[:a]+" // M340: continuous feasibility weighting for the shoulder-anchored roll.\n // Blend safe proposals, then revalidate the actual blended pose. No motion state\n // is retained between frames, so a new hold cannot inherit a stale correction.\n tallyM338.tested++;tallyM338.before+=oldGap;let value=oldGap;\n function candidate(theta){\n   const q=pose(theta),h=head(q,b,sc),hp=world(q,b,sc,rot(q.p,R.hip)),ls=[0,1].map(j=>limb(q,j,b,sc,true));\n   const fd=Math.max(...ls.map((l,j)=>D(l.tipWorld,feet[j].tipWorld)/sc)),hd=D(hp,hips)/sc,sd=D(world(q,b,sc,sh(q.p,1)),shoulder)/sc,gap=D(h,peer)/sc;\n   const neckTravel=D(h,face)/sc,knee=Math.max(...ls.map((l,j)=>D(l.midWorld,feet[j].midWorld)/sc));\n   if(!Number.isFinite(fd+hd+sd+gap+knee+neckTravel)||fd>1||hd>10||sd>.05||neckTravel>7||h[1]>Math.max(face[1],floor-9*sc)+.1*sc||ls.some((l,j)=>D(l.midWorld,feet[j].midWorld)>9*sc||l.midWorld[1]>Math.max(floor-2*sc,feet[j].midWorld[1])+.1*sc))return null;\n   const margin=Math.min(1-step(fd,.65,1),1-step(hd,7,10),1-step(knee,6,9),1-step(neckTravel,4.8,7));\n   return {q,fd,hd,sd,gap,theta,margin};\n }\n let sum=0,weighted=0;\n for(const k of [1,.75,.5,.25]){\n   const p=candidate(angle*k);if(!p)continue;\n   const vote=Math.max(0,p.gap-oldGap)**2*p.margin;\n   sum+=vote;weighted+=vote*p.theta;\n }\n if(sum>1e-9){\n   const blended=weighted/(sum+.008);\n   for(const k of [1,.75,.5,.25]){\n     const p=candidate(blended*k);if(!p||p.gap<oldGap+.0001)continue;\n     v.p=p.q.p;value=p.gap;tallyM338.accepted++;tallyM338.sides[v.i]++;tallyM338.maxFoot=Math.max(tallyM338.maxFoot,p.fd);tallyM338.maxHip=Math.max(tallyM338.maxHip,p.hd);tallyM338.maxShoulder=Math.max(tallyM338.maxShoulder,p.sd);tallyM338.maxTilt=Math.max(tallyM338.maxTilt,Math.abs(p.theta));break;\n   }\n }"+s[b:]
+          s=s.replace('222 M339','222 M340').replace('Ver.222-M339','Ver.222-M340')
+          raw=s.encode()
+          assert len(raw)==9055940 and hashlib.sha256(raw).hexdigest()=='b85cd86c1409bf41a9888abf460ce7394f427ef83ed2adaec556860768c63122'
+          p.write_bytes(raw)
+          note="# M340 ARMBAR CONTINUITY — 2026-12-30 JST\n\nBase main ccb00291f9238bc9511d71dc1d30adf7167f07bb / blob e13765d2aa7b817eec21d7ca2f2cd82f971a01a8 matched mounted M339. Blend shoulder-anchored armbar receiver roll proposals using safe head, pelvis, knee and ankle margins; validate the blended pose; no cross-frame state. Existing grip solve, finish, choke, AI and save schema unchanged. 86/86 long asset runs unchanged, 170/170 scripts compile. Candidate 9055940 bytes SHA256 b85cd86c1409bf41a9888abf460ce7394f427ef83ed2adaec556860768c63122 Git blob 781d230dced62a6d514c6829d2a417eef8132678.\n\nChromium mobile emulation, set_content and memory-backed localStorage after navigation blocked. Seed44, visible registration and drill/start controls, test-only armbar skill and force-hit attack(7), then programmatic 4x AUTO. 390x844 top: 17s submission victory HP99 ST52 hits5/7 mission8/8; 12/13 accepted, normalized head distance sum 1018.7552 to 1020.1122, max hip 1.6576, tilt .04559 rad. 320x568 bottom: 24s submission victory HP87 ST72 hits6/6 mission1/1; 8/10 accepted, distance sum 770.8998 to 771.6529, hip 1.3321, tilt .03677. Zero ankle displacement, shoulder drift negligible within proposed poses. Whole career object and in-memory save unchanged in both runs, no page errors or horizontal overflow. Red receiver only. No controlled temporal smoothness or overlap-area comparison; native iPhone, persistent/mature save, blue-side, official bouts, weigh-in/injury unverified.\n\nV242 not mounted, 216 library HTML entries checked, no matching archive/transfer branch. Original bytes/hash unknown, zero parts, no archive/integration. Pinned helper retrieved at expected Git blob SHA, not executed. Pages inaccessible before update.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M340-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 781d230dced62a6d514c6829d2a417eef8132678
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M340-VERIFICATION.md
+          git commit -m "M340 armbar continuity"
+          git push origin HEAD:refs/heads/verified/m340-armbar-continuity
