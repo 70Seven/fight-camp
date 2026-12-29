@@ -1,0 +1,42 @@
+name: Reconstruct tested M342
+on:
+  push:
+    branches: [build/m342-late-escape]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f775b0bae0ab49129f669676c374b203c71f29bf
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 3e9db241914eb5ec829a69b3243fcaf1166c8fe3
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='db4dfa812f8df3c5db9083d0e4df01784e062a4d8ddeae04f7acf37432ff37c3'
+          s=raw.decode()
+          for a,b in [["if(!q.release155&&t<.836){q.release155={pose:scene.last.map(captureActor),from:q.lastPhase155,load:gate(q.lastPhase155,0,.46,.443,.836)};tallyM155.starts++;if(!back)tallyM341.frontStarts++;}","// M342: a fast playback frame may cross the entire end of the release window.\n   // Still enter the pair-wide travel limiter instead of falling back to a fresh lock pose.\n   // Only capture a genuinely consecutive painted choke frame, never a different action.\n   if(!q.release155&&q.lastFrame342===scene.frame342-1&&q.lastPhase155<t){\n     q.release155={pose:scene.last.map(captureActor),from:Math.min(q.lastPhase155,.806),load:gate(q.lastPhase155,0,.46,.443,.836)};\n     tallyM155.starts++;if(!back)tallyM341.frontStarts++;\n     tallyM342.starts++;if(t>=.836)tallyM342.lateStarts++;\n   }"],["q.lastPhase155=t;return;","q.lastPhase155=t;q.lastFrame342=scene.frame342;return;"],["q.lastPhase155=t;\n const tap","q.lastPhase155=t;q.lastFrame342=scene.frame342;\n const tap"],["view={b,fs,w,h,sc,rm,now,end,tr,drawn:0,streaks:[],struck:[],cam:null};scene.now=now;","scene.frame342=(scene.frame342||0)+1;\n view={b,fs,w,h,sc,rm,now,end,tr,drawn:0,streaks:[],struck:[],cam:null};scene.now=now;"],["const tallyM341={","const tallyM342={starts:0,lateStarts:0};\nwindow.ringsideEscapeM342={diagnostics:()=>({...tallyM342})};\nconst tallyM341={"],["logo.textContent='222 M341'","logo.textContent='222 M342'"],["document.title='FIGHT CAMP — Ver.222-M341'","document.title='FIGHT CAMP — Ver.222-M342'"]]:
+              assert s.count(a)==1, a
+              s=s.replace(a,b,1)
+          raw=s.encode()
+          assert len(raw)==9056864 and hashlib.sha256(raw).hexdigest()=='8f38adae4ef747903a1a6f05868a62c4cb5366aaf1f37e702f9a10a48d36aca2'
+          p.write_bytes(raw)
+          note="# M342 LATE ESCAPE — 2026-12-30 JST\n\nBase main f775b0bae0ab49129f669676c374b203c71f29bf / blob 3e9db241914eb5ec829a69b3243fcaf1166c8fe3 matched mounted M341. Failed choke release now enters the existing bounded pair-wide solver even when the first release frame crosses .836, provided the preceding painted frame belonged to the same technique. Frame serial rather than timestamp guards the capture. No simulation, AI, save schema or asset changes. 86 long asset runs unchanged, 170 scripts compile. Candidate 9056864 bytes, SHA256 8f38adae4ef747903a1a6f05868a62c4cb5366aaf1f37e702f9a10a48d36aca2, blob ee963c77ae41e175d74b1675c2becfe81348d54f.\n\nChromium set_content, memory-backed localStorage, seed44, visible registration/drill/start, forced missed attack(8), then programmatic 4x AUTO. Normal 390x844 top: 1 release start, 20 frames, 8 settled samples, 21s submission win HP92 ST67 hits5/7 mission8/8. Normal 320x568 bottom: 1 start, 20 frames, 8 settled, 30s submission win HP91 ST65 hits5/8 mission1/1. Controlled visual-clock skip (phase .37-.39 to .86) triggered 1 late start and 6 settled samples on both candidate sizes, M341 comparator 390x844 zero starts/frames. Five bouts completed, no page errors or horizontal overflow, complete career JSON and career storage snapshot identical before/after in each; same seeded outcomes at 390. Independent practice passport may change. This deliberately injected timestamp jump is not a measured normal-device frame drop or a full motion-quality benchmark. Persistent/mature saves, blue receiver, reduced motion, official fights, weight/injury and iPhone remain unverified.\n\nV242 absent mounted files and 216 library HTML entries; no matching archive/transfer branches. Original bytes/hash unknown, zero parts, no archive/integration. Pinned helper blob fetched, not executed. Next recovery requires the original from the old conversation or export.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M342-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = ee963c77ae41e175d74b1675c2becfe81348d54f
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M342-VERIFICATION.md
+          git commit -m "M342 late choke release continuity"
+          git push origin HEAD:refs/heads/verified/m342-late-escape
