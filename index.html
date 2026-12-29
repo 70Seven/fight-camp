@@ -6321,11 +6321,11 @@ const logo=document.querySelector('.logo small');if(logo)logo.textContent='69';i
  let opened=null;
  const rowsPerPage=4;
  function rows(b,r,side){return get(b).history.filter(v=>v.r===r&&(side===-1||v.w===side)).slice().reverse();}
- function closeJournal(restore=true){const q=opened;if(!q)return;opened=null;q.box.remove();q.nodes.forEach(([n,was])=>{n.inert=was;});if(bout===q.b&&!bout.cine39&&!bout.intermission){if(paused!==q.wasPaused)togglePause();if(restore){updateBattle();$('exchange165')?.children[q.origin]?.focus();}}}
+ function closeJournal(restore=true){const q=opened;if(!q)return;opened=null;q.box.remove();q.nodes.forEach(([n,was])=>{n.inert=was;});if(bout===q.b&&!bout.cine39&&!bout.intermission){if(paused!==q.wasPaused)togglePause();if(restore){updateBattle();const target=q.trigger?.isConnected&&!q.trigger.disabled?q.trigger:document.querySelector('.tv170 .tvLog');if(target)target.focus();else $('exchange165')?.children[q.origin]?.focus();}}}
  function renderJournal(){const q=opened;if(!q)return;const all=rows(q.b,q.r,-1),list=rows(q.b,q.r,q.side),pages=Math.max(1,Math.ceil(list.length/rowsPerPage));q.page=Math.min(pages-1,Math.max(0,q.page));const totals=[0,1].map(w=>Math.round(all.filter(v=>v.w===w).reduce((n,v)=>n+v.hpRaw,0)*10)/10);const signed=v=>v===0?'±0':v>0?'+'+v:'−'+Math.abs(v);
- q.box.innerHTML=`<section class="deskCard107 journal166" aria-labelledby="journalTitle166"><div class="deskHead107"><div><small>RINGSIDE / ACTION JOURNAL</small><h2 id="journalTitle166">攻防ログ</h2></div><span class="deskHold107">Ⅱ 時計停止</span></div><div class="jRound166"><button id="jRoundPrev166" ${q.r<=1?'disabled':''}>‹</button><b>ROUND ${q.r} / ${q.b.r}</b><button id="jRoundNext166" ${q.r>=q.b.r?'disabled':''}>›</button></div><div class="jTotals166"><div><small>自分の与ダメージ</small><b>${totals[0]}</b></div><div><small>自分の被ダメージ</small><b>${totals[1]}</b></div></div><div class="jFilters166" aria-label="表示対象">${[-1,0,1].map((v,i)=>`<button data-j166="${v}" aria-pressed="${q.side===v}">${['全て','自分','相手'][i]}</button>`).join('')}</div><div class="jList166">${list.slice(q.page*rowsPerPage,(q.page+1)*rowsPerPage).map(v=>`<article data-w="${v.w}"><div><small>${String(v.t).padStart(2,'0')}秒 · ${v.w?'相手':v.auto?'AUTO':'自分'}${v.follow?' / 判定':''}</small><b>${esc(v.name)}</b></div><div><strong>${esc(v.detail)}</strong><small>${v.follow?'見切りの判定':`HP −${v.hp} / ST ${signed(v.st)}`}</small></div></article>`).join('')||'<div class="jEmpty166">このラウンドの行動記録はまだありません。</div>'}</div><div class="jPager166"><button id="jPrev166" ${q.page===0?'disabled':''}>‹</button><span>${q.page+1} / ${pages} · ${list.length}件</span><button id="jNext166" ${q.page===pages-1?'disabled':''}>›</button></div><p>行動直後の実測値。自然回復・ラウンド回復は含みません。新しい順に表示。</p><button type="button" class="primary" id="journalClose166">${q.wasPaused?'閉じる（停止を維持）':'戦闘に戻る ▶'}</button></section>`;
+ q.box.innerHTML=`<section class="deskCard107 journal166" aria-labelledby="journalTitle166"><div class="deskHead107"><div><small>RINGSIDE / ACTION JOURNAL</small><h2 id="journalTitle166">攻防ログ</h2></div><span class="deskHold107">Ⅱ 時計停止</span></div><div class="jRound166"><button id="jRoundPrev166" ${q.r<=1?'disabled':''}>‹</button><b>ROUND ${q.r} / ${q.b.r}</b><button id="jRoundNext166" ${q.r>=q.b.r?'disabled':''}>›</button></div><div class="jTotals166"><div><small>自分の与ダメージ</small><b>${totals[0]}</b></div><div><small>自分の被ダメージ</small><b>${totals[1]}</b></div></div><div class="jFilters166" aria-label="表示対象">${[-1,0,1].map((v,i)=>`<button data-j166="${v}" aria-pressed="${q.side===v}">${['全て','自分','相手'][i]}</button>`).join('')}</div><div class="jList166">${list.slice(q.page*rowsPerPage,(q.page+1)*rowsPerPage).map(v=>`<article data-w="${v.w}" ${v.seq===q.selected?'data-selected332="true"':''}><div><small>${String(v.t).padStart(2,'0')}秒 · ${v.w?'相手':v.auto?'AUTO':'自分'}${v.follow?' / 判定':''}</small><b>${esc(v.name)}</b></div><div><strong>${esc(v.detail)}</strong><small>${v.follow?'見切りの判定':`HP −${v.hp} / ST ${signed(v.st)}`}</small></div></article>`).join('')||'<div class="jEmpty166">このラウンドの行動記録はまだありません。</div>'}</div><div class="jPager166"><button id="jPrev166" ${q.page===0?'disabled':''}>‹</button><span>${q.page+1} / ${pages} · ${list.length}件</span><button id="jNext166" ${q.page===pages-1?'disabled':''}>›</button></div><p>行動直後の実測値。自然回復・ラウンド回復は含みません。新しい順に表示。</p><button type="button" class="primary" id="journalClose166">${q.wasPaused?'閉じる（停止を維持）':'戦闘に戻る ▶'}</button></section>`;
  q.box.querySelectorAll('[data-j166]').forEach(e=>e.onclick=()=>{q.side=+e.dataset.j166;q.page=0;renderJournal();q.box.querySelector(`[data-j166="${q.side}"]`)?.focus();});const set=(id,fn)=>$(id).onclick=()=>{fn();renderJournal();const next=$(id);if(next&&!next.disabled)next.focus();else $('journalClose166')?.focus();};set('jRoundPrev166',()=>{q.r--;q.page=0;});set('jRoundNext166',()=>{q.r++;q.page=0;});set('jPrev166',()=>q.page--);set('jNext166',()=>q.page++);$('journalClose166').onclick=()=>closeJournal();}
- function openJournal(b,side=-1){const host=$('dialog')?.querySelector('.fight16');if(opened||!host||b!==bout||b.cine39||b.intermission||b.range94?.open||scoreDesk107.isOpen())return;const box=document.createElement('div');box.className='deskOverlay107 journalOverlay166';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','journalTitle166');const nodes=[...host.children].map(n=>[n,n.inert]);opened={b,box,nodes,wasPaused:paused,origin:side===1?1:0,r:b.r,side,page:0};host.append(box);nodes.forEach(([n])=>n.inert=true);if(!paused)togglePause();renderJournal();$('journalClose166').focus();}
+ function openJournal(b,side=-1,seq=null,trigger=null){const host=$('dialog')?.querySelector('.fight16');if(opened||!host||b!==bout||b.cine39||b.intermission||b.range94?.open||scoreDesk107.isOpen())return;const box=document.createElement('div');box.className='deskOverlay107 journalOverlay166';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','journalTitle166');const nodes=[...host.children].map(n=>[n,n.inert]);const list=rows(b,b.r,side),index=Number.isInteger(seq)?list.findIndex(v=>v.seq===seq):-1;opened={b,box,nodes,wasPaused:paused,origin:side===1?1:0,r:b.r,side,page:index>=0?Math.floor(index/rowsPerPage):0,selected:index>=0?seq:null,trigger};host.append(box);nodes.forEach(([n])=>n.inert=true);if(!paused)togglePause();renderJournal();$('journalClose166').focus();}
  const modal0=modal;modal=function(){if(opened)closeJournal(false);return modal0.apply(this,arguments);};const close0=closeM;closeM=function(){if(opened)closeJournal(false);return close0.apply(this,arguments);};const tick0=tickBattle;tickBattle=function(){if(opened&&opened.b===bout)return;return tick0.apply(this,arguments);};
  document.addEventListener('keydown',e=>{if(!opened)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeJournal();}else if(e.key==='Tab'){const list=[...opened.box.querySelectorAll('button:not(:disabled)')],i=list.indexOf(document.activeElement);if(list.length){e.preventDefault();e.stopImmediatePropagation();list[(i+(e.shiftKey?-1:1)+list.length)%list.length].focus();}}},true);
  window.exchange165={snapshot:b=>get(b).last.map(v=>v?{...v}:null),result};window.journal166={open:openJournal,close:closeJournal,isOpen:()=>!!opened,history:b=>get(b).history.map(v=>({...v}))};
@@ -15895,8 +15895,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M331';
- document.title='FIGHT CAMP — Ver.222-M331';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M332';
+ document.title='FIGHT CAMP — Ver.222-M332';
 })();
 </script>
 
@@ -15978,6 +15978,13 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
  .tvFeed .tvAction .tvComboTotal286[hidden],.tvFeed .tvAction .tvReceipt253[data-combo286=true]>.tvSingle286{display:none}
  .tvFeed .tvAction .tvReceipt253[data-combo286=true] em{background:color-mix(in srgb,var(--corner) 20%,transparent)}
  .tvFeed .side1 .tvMove283{flex-direction:row-reverse}
+/* M332: touch the actual receipt to open the existing paused journal. */
+#modal #dialog .tvFilm304 button.filmCell304{margin:0;min-height:0;min-width:0;width:100%;padding:3px;text-align:left;border:1px solid #ffffff20;border-left:2px solid #455568;box-shadow:none;font-weight:650;cursor:pointer;touch-action:manipulation}
+#modal #dialog .tvFilm304 button.filmCell304[data-side="0"]{border-left-color:var(--ice)}
+#modal #dialog .tvFilm304 button.filmCell304[data-side="1"]{border-left-color:var(--fire)}
+#modal #dialog .tvFilm304 button.filmCell304:disabled{opacity:.48;cursor:default}
+#modal #dialog .tvFilm304 button.filmCell304:focus-visible{outline:2px solid #f1ce86;outline-offset:-2px}
+#dialog .jList166 article[data-selected332="true"]{outline:2px solid #e4c581;outline-offset:-2px;background:#323047}
  /* M304: a compact real-receipt action film, not an inferred score. */
  #modal #dialog .fight16.tv170>.tvFilm304{order:4;display:grid!important;grid-template-columns:43px repeat(4,minmax(0,1fr));gap:3px;align-items:stretch;padding:4px 6px;background:#0c1420;border-top:1px solid #ffffff15;min-height:32px}
  .tvFilm304 .filmTitle304{align-self:center;color:#a2afc0;font-size:9px;line-height:1.15;font-weight:750;letter-spacing:.03em}
@@ -16169,8 +16176,9 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
       const v=data[j],c=g.filmCells[j];
       c.root.dataset.side=v?String(v.side):'';c.root.dataset.type=v?.type||'';
       write(c.mark,v?(filmMarks304[v.type]||'·'):'–');write(c.name,v?v.name:'');
+      c.root.disabled=!v;c.root.dataset.seq332=v?String(v.seq):'';
       const label=v?`${v.side?'赤':'青'} ${v.name} / ${filmLabels304[v.type]||v.type}${v.hp>0?' / −'+Math.round(v.hp*10)/10+' HP':''}${v.detail?' / '+v.detail:''}`:'未記録';
-      c.root.title=label;c.root.setAttribute('aria-label',label);
+      c.root.title=label;c.root.setAttribute('aria-label',v?label+'。詳細を開く（時計停止）':label);
     }
   }
   function corner(parent,i,b){
@@ -16205,8 +16213,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
       return {row,move,detail,badge,chain,receipt,total,seq:-1};
    });
    const film=element('div','tvFilm304',root);film.setAttribute('role','group');film.setAttribute('aria-label','直近4件の攻防、左から時系列');
-   element('span','filmTitle304',film,'直近\n4攻防').style.whiteSpace='pre-line';
-   const filmCells=Array.from({length:4},()=>{const cell=element('div','filmCell304',film);cell.setAttribute('role','img');return {root:cell,mark:element('span','filmMark304',cell,'–'),name:element('span','filmName304',cell)};});
+   element('span','filmTitle304',film,'攻防\n詳細 ›').style.whiteSpace='pre-line';
+   const filmCells=Array.from({length:4},()=>{const cell=element('button','filmCell304',film);cell.type='button';cell.disabled=true;cell.onclick=()=>{if(cell.dataset.seq332&&b===bout&&!b.cine39&&!b.intermission)journal166.open(b,-1,Number(cell.dataset.seq332),cell);};return {root:cell,mark:element('span','filmMark304',cell,'–'),name:element('span','filmName304',cell)};});
    const mission=element('div','tvMission253',root),missionName=element('b','',mission),missionCount=element('strong','',mission);
    const missionBar=element('i','',element('div','tvMissionBar253',mission));mission.hidden=true;
    const stats=element('div','tvStats',root);
@@ -16215,7 +16223,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
      element('span','',item,label);return [a,element('b','',item,0)];
    });
    const log=element('button','tvLog',tools,'攻防録');log.type='button';
-   log.onclick=()=>{if(b===bout&&!b.cine39&&!b.intermission)journal166.open(b,-1);};
+   log.onclick=()=>{if(b===bout&&!b.cine39&&!b.intermission)journal166.open(b,-1,null,log);};
    hud={b,root,arena,status,channel,situation,clock,sides:[left,right],actions,statsRows,mission,missionName,missionCount,missionBar,filmCells};
    $('dialog').scrollTop=0;paint();
  }
