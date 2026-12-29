@@ -11760,6 +11760,43 @@ function groundBrace151(v,b,sc,weight,pre){
  v.p=q.p;tallyM151.accepted++;tallyM151[v.i?'enemy':'player']++;
  tallyM151.peakHipLift=Math.max(tallyM151.peakHipLift,lift);tallyM151.maxFootDrift=Math.max(tallyM151.maxFootDrift,drift);tallyM151.maxHeadDrift=Math.max(tallyM151.maxHeadDrift,headDrift);tallyM151.maxKneeShift=Math.max(tallyM151.maxKneeShift,kneeShift);
 }
+// M335: distinguish the ground striker's chamber and return by trained school.
+// Only the free striking glove is adjusted, away from the contact interval.
+// The posting arm, legs, strike target, result and simulation clock are unchanged.
+const tallyM335={samples:0,accepted:0,windup:0,recovery:0,sides:[0,0],maxShift:0,minGain:Infinity,protected:0};
+function poundSignature335(weights,p,c,outcome){
+ const start=.025,end=c-.12,span=end-start;
+ const after=c+.17,stop=.94,tail=stop-after;
+ const load=span>.06?gate(p,start,start+span*.42,start+span*.62,end):0;
+ const back=tail>.08?gate(p,after,after+tail*.30,after+tail*.55,stop):0;
+ const profiles=[[-15,-10,8,-12], [12,15,-8,11], [5,20,-12,4], [-8,-5,5,-6]];
+ const recoverScale=outcome==='miss'?1.15:outcome==='block'?.8:1;
+ return [0,1].map(j=>profiles.reduce((n,v,i)=>n+weights[i]*(v[j]*load+v[j+2]*back*recoverScale),0));
+}
+function groundGlove335(a,v,b,sc,baseAim,p,c,block,act,preview){
+ if(view.rm||view.tr||view.end||!(sc>0)||!act||b.pos===0)return baseAim;
+ if(p>=c-.12&&p<=c+.17){if(!preview)tallyM335.protected++;return baseAim;}
+ const mix=ownMix298(a.i?b.oa:s?.a),school=b.o?.style;
+ const weights=a.i&&Number.isInteger(school)&&school>=0&&school<4?mix.map((w,i)=>.55*w+.45*(i===school)):mix;
+ const offset=poundSignature335(weights,p,c,block?'block':act.hit?'hit':'miss');
+ if(Math.hypot(...offset)<.05)return baseAim;
+ const face=head(v,b,sc),post=limb(a,1,b,sc).tipWorld;
+ const copy=captureActor(a);reach(copy,0,baseAim,b,sc,1);
+ const orig=limb(copy,0,b,sc),shoulder=world(a,b,sc,sh(a.p,0));
+ const gap=q=>Math.min(D(q.tipWorld,face),D(q.tipWorld,post));
+ const baseGap=gap(orig);
+ if(!preview)tallyM335.samples++;
+ // Re-solve the arm and reject closer penetration or excessive reach error.
+ for(const gain of [1,.55,.28]){
+   const target=shift(baseAim,offset[0]*a.dir*sc*gain,offset[1]*sc*gain),q=captureActor(a);
+   reach(q,0,target,b,sc,1);const solved=limb(q,0,b,sc),change=D(solved.tipWorld,orig.tipWorld)/sc;
+   if(!Number.isFinite(change)||change<.08||gap(solved)<Math.min(baseGap,12*sc)-.25*sc||D(solved.tipWorld,target)>D(orig.tipWorld,baseAim)+2*sc||D(solved.tipWorld,shoulder)>D(orig.tipWorld,shoulder)+22*sc)continue;
+   if(!preview){tallyM335.accepted++;tallyM335[p<c?'windup':'recovery']++;tallyM335.sides[a.i]++;tallyM335.maxShift=Math.max(tallyM335.maxShift,change);tallyM335.minGain=Math.min(tallyM335.minGain,(gap(solved)-Math.min(baseGap,12*sc))/sc);}
+   return target;
+ }
+ return baseAim;
+}
+window.groundSignatureM335={sample:poundSignature335,diagnostics:()=>({...tallyM335,sides:tallyM335.sides.slice(),minGain:Number.isFinite(tallyM335.minGain)?tallyM335.minGain:null})};
 // M159: load the rider over the planted knees, then release the torso into
 // the existing contact pose. Both legs are re-solved, not translated with the
 // chest. The original hit pose and timing remain the authority.
@@ -11933,6 +11970,7 @@ function mount(fs,live,b,sc,now,weight,preview=false){
    const slot163=pose114.slot(leader.p,'arms',0);
    leader.p.arms[0]={target:slot163.target,hint:P(slot163.hint,loc(leader,b,sc,elbowGuard163),.64*return163)};
  }
+ if(hit&&weight>.99)aim162=groundGlove335(leader,v,b,sc,aim162,p,c,block,act,preview);
  reach(leader,0,aim162,b,sc,1);
  if(preview&&defend&&weight>.99)postClearance81(leader,v,b,sc,now,hip,neck,face,true);
  blendActor(a,leader,weight);
@@ -15897,8 +15935,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M334';
- document.title='FIGHT CAMP — Ver.222-M334';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M335';
+ document.title='FIGHT CAMP — Ver.222-M335';
 })();
 </script>
 
