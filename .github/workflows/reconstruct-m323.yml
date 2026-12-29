@@ -1,0 +1,41 @@
+name: Reconstruct tested M323
+on:
+  push:
+    branches: [build/m323-kick]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 79c0ac31fe74985363f461d6e6083c954bf7027a
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 8e10f5b58f21177464e5581e306d1775622b13b5
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["function prepareBody7(a,q,t,b,sc,receiver){","// M323: style-sensitive kick chamber and landing, with the contact interval\n// protected. Blend trained ability and school; never edit the foot targets.\nconst kick323Stats={frames:0,sides:[0,0],kind:{low:0,high:0},stage:{chamber:0,landing:0},max:0};\nfunction kickSignature323(weights,high,p,impact,until,outcome){\n if(![p,impact,until].every(Number.isFinite)||until<impact)return [0,0,0,0];\n const start=.035,stop=impact-.10,ret=until+.075,end=.955;\n const load=stop-start>.10?gate(p,start,start+(stop-start)*.43,start+(stop-start)*.61,stop):0;\n const recover=end-ret>.12?gate(p,ret,ret+(end-ret)*.31,ret+(end-ret)*.49,end):0;\n const profiles=[[-9,7,-.038,-24,12,5,.025,18],[-15,22,-.052,-10,-10,18,-.034,-9],[-8,11,-.027,-14,-12,9,-.026,-12],[-5,9,-.021,-12,-6,10,-.018,5]];\n const factor=high?1:.73,landing=outcome==='miss'?1.15:outcome==='block'?.78:1;\n return [0,1,2,3].map(j=>factor*profiles.reduce((v,a,i)=>v+(a[j]*load+a[j+4]*recover*landing)*weights[i],0));\n}\nfunction kickAccent323(q,t,b){\n if(!q.leggy||q.knee||q.feint||view.rm||view.tr||view.end||view.duel21||b.range>=2)return [0,0,0,0];\n const mix=ownMix298(q.i?b.oa:s?.a),style=b.o?.style;\n const weights=q.i&&Number.isInteger(style)&&style>=0&&style<4?mix.map((w,j)=>.55*w+.45*(j===style)):mix;\n const result=kickSignature323(weights,q.high,t.p,t.t,t.until,q.blocked?'block':q.hit&&!q.avoid?'hit':'miss');\n if(result.some(v=>Math.abs(v)>.01)){kick323Stats.frames++;kick323Stats.sides[q.i]++;kick323Stats.kind[q.high?'high':'low']++;kick323Stats.stage[t.p<t.t?'chamber':'landing']++;kick323Stats.max=Math.max(kick323Stats.max,Math.hypot(result[0],result[1]));}\n return result;\n}\nwindow.kickSignatureM323={sample:kickSignature323,diagnostics:()=>({...kick323Stats,sides:kick323Stats.sides.slice(),kind:{...kick323Stats.kind},stage:{...kick323Stats.stage}})};\nfunction prepareBody7(a,q,t,b,sc,receiver){"],["r.dx+=transferX200;r.dy+=transferY200;r.angle+=transferLean200;r.turnM1+=transferTurn200;r.headTurn-=transferLean200*.70;","r.dx+=transferX200;r.dy+=transferY200;r.angle+=transferLean200;r.turnM1+=transferTurn200;r.headTurn-=transferLean200*.70;\n const [kickX323,kickY323,kickLean323,kickTurn323]=kickAccent323(q,t,b);\n r.dx+=kickX323;r.dy+=kickY323;r.angle+=kickLean323;r.turnM1+=kickTurn323;r.headTurn-=kickLean323*.70;"],["logo.textContent='222 M322'","logo.textContent='222 M323'"],["document.title='FIGHT CAMP — Ver.222-M322'","document.title='FIGHT CAMP — Ver.222-M323'"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          out=s.encode('utf-8')
+          assert len(out)==9031276
+          assert hashlib.sha256(out).hexdigest()=='33cff578d6a302a6bbad2a4b64626c8788f51ecb71b2850b4ca6b317f69e3af1'
+          p.write_bytes(out)
+          note=json.loads(r'''"# M323 KICK SIGNATURE — 2026-12-29 JST\n\nBase main 79c0ac31fe74985363f461d6e6083c954bf7027a, blob 8e10f5b58f21177464e5581e306d1775622b13b5 exactly matched mounted M322. Add ability-weighted kick chamber and landing arcs for low and high kicks, varying return by hit/miss/block. Protect contact and idle; exclude knees, paired exchanges and finish/transitions. No changes to foot target commands, AI, damage, save schema, progression or art. Candidate 9031276 bytes; SHA-256 33cff578d6a302a6bbad2a4b64626c8788f51ecb71b2850b4ca6b317f69e3af1; Git blob db75906a3719931688802ae8587b8cc98dedcfd7. All 86 long asset runs identical, 170 scripts compile.\n\nChromium mobile emulation via set_content, fresh registration, seed44, memory localStorage, native 4x AUTO. M322 and M323 striker 390x844 full result text identical: KO/TKO 19s, HP81 ST67, 7/7 hits. M323 wrestler 320x568 KO/TKO 26s, HP100 ST62, 7/11 hits. Three completed bouts, zero page errors, stored career JSON unchanged, horizontal overflow zero. Fourth run timed out, not counted. No new kick arc activated during those three bouts. Separate live renderer test in sparring with clock stopped, forced long range, scripted low/high kick calls (high kick temporarily unlocked in detached test career) activated 26 low and 33 high frames on blue; 28 chamber and 31 landing frames, max displacement 12.81, no page errors. 18180 numerical cases per candidate run finite and zero in protected intervals. Static screenshot inspected, not proof of full motion realism or support foot stability. Red activation, natural kick-heavy AUTO bout, iPhone, mature saves, native persistent storage/reload, official bouts, weigh-in and injury unverified. File navigation blocked by administrator; memory storage used instead.\n\nV242 original absent from mounted files and 216 library HTML entries; archive/transfer branches not found. Original bytes/hash unknown, 0 parts; transfer/integration not done. Pinned helper fetched but not executed without original. Direct large blob write failed with h2 protocol error; exact-hash reconstruction is fallback.\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          pathlib.Path('M323-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = db75906a3719931688802ae8587b8cc98dedcfd7
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M323-VERIFICATION.md
+          git commit -m "M323 style-sensitive kick chamber and landing"
+          git push origin HEAD:refs/heads/verified/m323-kick
