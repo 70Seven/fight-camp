@@ -1,0 +1,43 @@
+name: Reconstruct tested M334
+on:
+  push:
+    branches: [build/m334-receipt-navigation]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a4dea14a175cea6b493610893f349bc346554485
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = cba6b7bec339b3b194f3fa79cffc460ae6d6bf41
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='49ea8ffb12fa7adb391aafe7252ffde9ebbe32761351cb127ffc60180c73e58d'
+          s=raw.decode('utf-8')
+          pairs=json.loads("[[\"222 M333\",\"222 M334\"],[\"Ver.222-M333\",\"Ver.222-M334\"],[\"const inspected=list.find(v=>v.seq===q.inspect333);\",\"const idx334=list.findIndex(v=>v.seq===q.inspect333),inspected=list[idx334];if(inspected)q.page=Math.floor(idx334/rowsPerPage);\"],[\"<div class=\\\"jPager166\\\"><button id=\\\"jPrev166\\\" ${q.page===0?'disabled':''}>‹</button><span>${q.page+1} / ${pages} · ${list.length}件</span><button id=\\\"jNext166\\\" ${q.page===pages-1?'disabled':''}>›</button></div>\",\"<div class=\\\"jPager166\\\" ${inspected?'data-detail334=\\\"true\\\"':''}><button id=\\\"jPrev166\\\" aria-label=\\\"${inspected?'新しい攻防':'前のページ'}\\\" ${(inspected?idx334===0:q.page===0)?'disabled':''}>‹</button><span aria-live=\\\"polite\\\">${inspected?`新しい ‹ ${idx334+1} / ${list.length} › 古い`:`${q.page+1} / ${pages} · ${list.length}件`}</span><button id=\\\"jNext166\\\" aria-label=\\\"${inspected?'古い攻防':'次のページ'}\\\" ${(inspected?idx334===list.length-1:q.page===pages-1)?'disabled':''}>›</button></div>\"],[\"set('jPrev166',()=>q.page--);set('jNext166',()=>q.page++);\",\"const step334=(id,delta)=>$(id).onclick=()=>{if(inspected){const target=list[idx334+delta];if(!target)return;q.inspect333=target.seq;q.selected=target.seq;}else q.page+=delta;renderJournal();const next=$(id);if(next&&!next.disabled)next.focus();else (inspected?$('jBack333'):$('journalClose166'))?.focus();};step334('jPrev166',-1);step334('jNext166',1);\"],[\"/* M333: compact inspection\",\"/* M334: inspect successive real receipts across list pages without resuming the clock. */\\n#dialog .jPager166[data-detail334=true] span{font-size:11px;color:#efd399;font-variant-numeric:tabular-nums}\\n#dialog .jPager166[data-detail334=true] button:not(:disabled){border-color:#ad925d;background:#41392b;color:#ffe0a0}\\n/* M333: compact inspection\"]]")
+          for a,b in pairs:
+           assert s.count(a)==1,(a,s.count(a))
+           s=s.replace(a,b)
+          raw=s.encode('utf-8')
+          assert len(raw)==9045392 and hashlib.sha256(raw).hexdigest()=='576229b6c67cb88b9779aeb8bb9eea2cd2a8196cead319d7b782d0927874178f'
+          p.write_bytes(raw)
+          note="# M334 RECEIPT NAVIGATION — 2026-12-29 JST\n\nBase main a4dea14a175cea6b493610893f349bc346554485 / blob cba6b7bec339b3b194f3fa79cffc460ae6d6bf41 matched mounted M333. In detail mode the existing pager moves between individual actual receipts across pages, with ordinal, accessible direction labels, boundary states, and correct list-page/focus restoration. No change to simulation, save format or motion. 170 scripts compile; all long asset runs unchanged. Candidate 9045392 bytes SHA256 576229b6c67cb88b9779aeb8bb9eea2cd2a8196cead319d7b782d0927874178f Git blob aae5893de0fe2b67a5463555887622fff2dfd616.\n\nChromium mobile emulation set_content, in-memory localStorage, seeded RNG44, start() and visible registration fields, sparring122.setup() and visible drill/start, AUTO and opening journal programmatically. Both 390x844 and 320x568: seven real receipts at turn 6; native detail controls advanced five times across page boundary, returned to page 2 with correct receipt focus, reopened and moved backwards; clock unchanged during inspection, overlay scrollHeight/clientHeight 744/744 and 518/518, width 374/374 and 304/304. Resumed and completed both submission victories at 20s HP99 ST68 hits6/7 mission8/8, no page errors, name/week/eight stats unchanged. Native iPhone, persistent saves, mature saves, official bouts, weigh-in, injury, and exhaustive boundary/filter testing not performed. No motion improvement claimed.\n\nV242 absent mounted files and 216 library HTML entries; archive/ver-242 and transfer/ver-242 not found. Original bytes/hash unknown, 0 parts, no archival/integration. Pinned helper retrieved at expected Git blob SHA, not run without original. Pages URL access failed. Exact-hash reconstruction branch.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M334-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = aae5893de0fe2b67a5463555887622fff2dfd616
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M334-VERIFICATION.md
+          git commit -m "M334 receipt navigation"
+          git push origin HEAD:refs/heads/verified/m334-receipt-navigation
