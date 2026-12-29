@@ -1,0 +1,43 @@
+name: Reconstruct tested M337
+on:
+  push:
+    branches: [build/m337-choke-roll]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 704b9b80a5946fd81f47903fd709a6912a0741aa
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 72be9eca123a0837afdf61f615e4116a7d55973f
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='f0b97fa11a5f1c1d0053ac23f8a17a4e0f5aa68dc714fe29164c627dcc99ef93'
+          s=raw.decode('utf-8')
+          pairs=json.loads("[[\"function pairedMat(fs,b,sc,now,tr,live,end){\",\"// M337: live choke defence uses a supported torso roll under the hand-fight.\\n// Keep the neck anchor (grip rail), both ankle targets and finish/tap unchanged.\\nconst tallyM337={tested:0,accepted:0,front:0,back:0,sides:[0,0],before:0,after:0,maxFoot:0,maxHip:0,maxTilt:0};\\nfunction chokeRoll337(a,v,b,sc,t,back,blocked){\\n const w=gate(t,.29,.45,.55,.65)*(blocked?1:.70);\\n if(view.rm||!(sc>0)||w<.015)return;\\n const base=captureActor(v),neck=rot(base.p,R.neck),face=head(base,b,sc),peer=head(a,b,sc);\\n const hips=world(base,b,sc,rot(base.p,R.hip)),feet=[0,1].map(j=>limb(base,j,b,sc,true));\\n const floor=view.h*.916,oldGap=D(face,peer)/sc;\\n if(!Number.isFinite(oldGap)||oldGap>52)return;\\n let best=null,bestGap=oldGap,foot=0,hip=0,tilt=0;\\n for(const sign of [-1,1])for(const gain of [1,.6,.3]){\\n   const q=captureActor(base);q.p.angle+=sign*.13*w*gain;\\n   const n=rot(q.p,R.neck);q.p.dx+=neck[0]-n[0];q.p.dy+=neck[1]-n[1];\\n   const h=head(q,b,sc),hp=world(q,b,sc,rot(q.p,R.hip)),ls=[0,1].map(j=>limb(q,j,b,sc,true));\\n   const fd=Math.max(...ls.map((l,j)=>D(l.tipWorld,feet[j].tipWorld)/sc)),hd=D(hp,hips)/sc,gap=D(h,peer)/sc;\\n   if(!Number.isFinite(fd+hd+gap)||fd>.8||hd>9||D(h,face)>6*sc||h[1]>Math.max(face[1],floor-9*sc)+.1*sc||ls.some((l,j)=>D(l.midWorld,feet[j].midWorld)>8*sc||l.midWorld[1]>Math.max(floor-2*sc,feet[j].midWorld[1])+.1*sc))continue;\\n   if(gap>bestGap+.025){best=q;bestGap=gap;foot=fd;hip=hd;tilt=Math.abs(q.p.angle-base.p.angle);}\\n }\\n tallyM337.tested++;tallyM337.before+=oldGap;tallyM337.after+=bestGap;\\n if(best){v.p=best.p;tallyM337.accepted++;tallyM337[back?'back':'front']++;tallyM337.sides[v.i]++;tallyM337.maxFoot=Math.max(tallyM337.maxFoot,foot);tallyM337.maxHip=Math.max(tallyM337.maxHip,hip);tallyM337.maxTilt=Math.max(tallyM337.maxTilt,tilt);}\\n}\\nwindow.chokeRollM337={diagnostics:()=>({...tallyM337,sides:tallyM337.sides.slice()})};\\nfunction pairedMat(fs,b,sc,now,tr,live,end){\"],[\" if(hit&&!stop&&!bar)chokeReach281(a,v,b,sc,t,back,top,blocked);\",\" if(hit&&!stop&&!bar){chokeRoll337(a,v,b,sc,t,back,blocked);chokeReach281(a,v,b,sc,t,back,top,blocked);}\"],[\"222 M336\",\"222 M337\"],[\"Ver.222-M336\",\"Ver.222-M337\"]]")
+          for a,b in pairs:
+           assert s.count(a)==1
+           s=s.replace(a,b)
+          raw=s.encode('utf-8')
+          assert len(raw)==9051939 and hashlib.sha256(raw).hexdigest()=='4743c89c7e4fe004b7153e0c91332d80f15b0f661695af1ea84bb8c678fa8f40'
+          p.write_bytes(raw)
+          note="# M337 CHOKE BODY ROLL — 2026-12-30 JST\n\nBase main 704b9b80a5946fd81f47903fd709a6912a0741aa / blob 72be9eca123a0837afdf61f615e4116a7d55973f matched mounted M336. Live successful non-finishing choke defense gains a neck-anchored torso roll with bounded head, hip, knee and ankle movement; existing grip solve follows the roll. Reduced motion, finish, escape and armbar unchanged. Rendering only; simulation, AI, save format and long asset strings unchanged. 170 scripts compile. Candidate 9051939 bytes SHA256 4743c89c7e4fe004b7153e0c91332d80f15b0f661695af1ea84bb8c678fa8f40, Git blob ff7a35f7958cfe7b193ea8f416be5b3f98d31f11.\n\nChromium mobile emulation with set_content, memory-backed localStorage, seeded RNG44. New registration, visible drill/start controls; manual choke via attack(8) with forced hit RNG then programmatic 4x AUTO. 390x844 top drill: 21s submission victory HP95 ST58, hits6/8 goal8/8; nine of nine sampled rolls accepted, head-center distance sum 323.1857 to 327.1938 normalized canvas units (not overlap area), maximum ankle drift 0 within proposal, hip shift 3.9389, tilt .091 radians. Red-side front choke only. 320x568 bottom drill: 29s submission victory HP80 ST61 hits6/7 goal1/1; no roll sampled. Both completed with no page errors, no horizontal overflow, name/week/eight stats/energy unchanged. Native iPhone, persistent/mature saves, official bouts, weigh-in/injury, back choke, blue-side roll and full-motion naturalness unverified. No deterministic equivalence claim.\n\nV242 absent mounted files and 216 library HTML entries; no matching archive/transfer branches. Original bytes/hash unknown, 0 parts, no archive/integration. Pinned helper retrieved, not executed without original.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M337-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = ff7a35f7958cfe7b193ea8f416be5b3f98d31f11
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M337-VERIFICATION.md
+          git commit -m "M337 supported choke body roll"
+          git push origin HEAD:refs/heads/verified/m337-choke-roll
