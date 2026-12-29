@@ -13971,6 +13971,12 @@ function pairedMat(fs,b,sc,now,tr,live,end){
    return separateM2(q,a,v,b,sc,ct);
  }
  const t=stop?finishPhaseM4(ct,q.contactPhase):c===.5?ph:ph<c?.5*ph/c:.5+.5*(ph-c)/(1-c);
+ // M344: a cached release is valid only in the same continuous, forward-moving
+ // action and ground position. Never reuse a pair captured before an interruption.
+ const adjacent344=q.lastFrame342===scene.frame342-1&&q.lastPos344===b.pos;
+ const forward344=Number.isFinite(q.lastPhase)&&q.lastPhase<=t;
+ if(!adjacent344||!forward344){q.release129=null;q.release155=null;}
+ q.lastPos344=b.pos;
  const engage=step(t,0,stop?.19:.46),letGo=stop?step(t,.429,.625):step(t,hit?.653:.443,hit?.99:.836),
    load=engage*(1-letGo),lock=gate(t,stop?.064:.135,stop?.19:.465,stop?.389:hit?.636:.411,stop?.536:hit?.877:.683),
    escape=hit?0:gate(t,.351,.55,.57,.89),
@@ -14057,13 +14063,15 @@ function pairedMat(fs,b,sc,now,tr,live,end){
  // M280: successful non-finishing chokes also release from the last painted
  // pair, not from a fresh lock pose. Use the existing bounded handoff solver.
  const chokeRelease280=!bar&&hit&&!stop&&!view.rm;
- if((bar||chokeRelease280)&&!stop&&settled&&(hit||t>=.58)&&q.lastPhase!==undefined&&scene.last){
-   if(!q.release129){q.release129={pose:scene.last.map(captureActor),from:Math.min(t,hit?.90:.806),load:gate(q.lastPhase,0,.46,hit?.653:.443,hit?.99:.836)};tallyM129.starts++;}
+ // M343: only hand off a pose painted by this same action on the preceding frame.
+ const consecutive343=adjacent344&&forward344&&q.lastPhase<t;
+ if((bar||chokeRelease280)&&!stop&&settled&&(hit||t>=.58)&&scene.last&&(q.release129||consecutive343)){
+   if(!q.release129){q.release129={pose:scene.last.map(captureActor),from:Math.min(q.lastPhase,hit?.90:.806),load:gate(q.lastPhase,0,.46,hit?.653:.443,hit?.99:.836)};tallyM129.starts++;}
    const r=q.release129,u=step(t,Math.max(hit?.653:.58,r.from),hit?.93:.836);
    for(const f of fs){const start=r.pose[f.i];f.x=start.x;f.y=start.y;f.p=clone(start.p);blendActor(f,settled[f.i],u);}
    view.pair={w:i,kind,load:r.load*(1-u),layer:r.load*(1-u)>.42,pulse:0,hit,stop,t,release129:true};
    if(chokeRelease280){scene.release31.paired155=true;tallyM280[back?'back':'front']++;if(!q.count280){q.count280=true;tallyM280.starts++;}if(u>=1)tallyM280.settled++;}
-   else{tallyM129.frames++;if(u>=1)tallyM129.settled++;}q.lastPhase=t;return;
+   else{tallyM129.frames++;if(u>=1)tallyM129.settled++;}q.lastPhase=t;q.lastFrame342=scene.frame342;return;
  }
  for(const f of fs){
     const leader=f===a;
@@ -14148,7 +14156,7 @@ function pairedMat(fs,b,sc,now,tr,live,end){
    // M342: a fast playback frame may cross the entire end of the release window.
    // Still enter the pair-wide travel limiter instead of falling back to a fresh lock pose.
    // Only capture a genuinely consecutive painted choke frame, never a different action.
-   if(!q.release155&&q.lastFrame342===scene.frame342-1&&q.lastPhase155<t){
+   if(!q.release155&&adjacent344&&forward344&&q.lastPhase155<t){
      q.release155={pose:scene.last.map(captureActor),from:Math.min(q.lastPhase155,.806),load:gate(q.lastPhase155,0,.46,.443,.836)};
      tallyM155.starts++;if(!back)tallyM341.frontStarts++;
      tallyM342.starts++;if(t>=.836)tallyM342.lateStarts++;
@@ -14159,7 +14167,7 @@ function pairedMat(fs,b,sc,now,tr,live,end){
      for(const f of fs){const start=r.pose[f.i];f.x=start.x;f.y=start.y;f.p=clone(start.p);blendActor(f,settled[f.i],u);}
      scene.release31.paired155=true;
      view.pair={w:i,kind,load:r.load*(1-u),layer:r.load*(1-u)>.42,pulse:0,hit,stop,t,release129:true};
-     tallyM155.frames++;if(u>=1)tallyM155.settled++;if(!back){tallyM341.frontFrames++;if(u>=1)tallyM341.frontSettled++;}q.lastPhase155=t;q.lastFrame342=scene.frame342;return;
+     tallyM155.frames++;if(u>=1)tallyM155.settled++;if(!back){tallyM341.frontFrames++;if(u>=1)tallyM341.frontSettled++;}q.lastPhase155=t;q.lastPhase=t;q.lastFrame342=scene.frame342;return;
    }
  }
  q.lastPhase155=t;q.lastFrame342=scene.frame342;
@@ -16064,8 +16072,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M342';
- document.title='FIGHT CAMP — Ver.222-M342';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M344';
+ document.title='FIGHT CAMP — Ver.222-M344';
 })();
 </script>
 
