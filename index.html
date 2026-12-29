@@ -10400,6 +10400,16 @@ function riseReply49(b,now,live,current,dt,blocked){
 const tallyM139={mixedShooter:0};
 window.ringsideMotionM139={diagnostics:()=>({...tallyM139})};
 const tallyM104={frames:0,shooter:0,defender:0,contactFrames:0,maxAnkleError:0};
+// M325: distinct failed-shot and sprawl recovery, without moving either
+// planted ankle or changing the shared contact window. Render-only.
+const miss325={frames:[0,0],shooter:0,defender:0,maxShift:0};
+function missedAccent325(t,weights,attacker){
+ const entry=gate(t,0,.14,.19,.32),exit=gate(t,.65,.77,.85,1);
+ const profiles=attacker?[[.025,-5,-8,-3],[-.04,7,12,5],[-.025,2,5,2],[.015,-4,-6,-2]]:[[.025,-5,3,3],[-.04,-9,8,5],[-.02,-4,5,2],[.01,-2,-4,-2]];
+ const w=profiles[0].map((_,j)=>profiles.reduce((a,p,k)=>a+p[j]*weights[k],0));
+ return [w[0]*(entry+.65*exit),w[1]*(entry+.75*exit),w[2]*(entry+.65*exit),w[3]*(entry+exit)];
+}
+window.missedShotM325={sample:missedAccent325,diagnostics:()=>({...miss325,frames:miss325.frames.slice()})};
 function shotPose104(f,act,attacker,b,sc,now){
  const t=phase7(act,now),p=f.p,old=[0,1].map(j=>[...p.legs[j].target]);
  const shape=attacker?[
@@ -10417,8 +10427,16 @@ function shotPose104(f,act,attacker,b,sc,now){
  // M138: carry velocity through monotone shot/sprawl keys. Keep extrema,
  // stance endpoints and planted-foot plateaus fixed, without stop-start easing.
  const [tilt,dx,dy,rx,ry,lx,ly]=sampleDrive108(shape,n,t);
- p.angle+=tilt;p.dx+=dx;p.dy+=dy;p.headTurn-=tilt*.52;
- leg(p,0,shift(old[0],rx,-ry));leg(p,1,shift(old[1],lx,-ly));
+ const mix325=ownMix298(f.i?b.oa:s?.a),school325=b.o?.style;
+ const weights325=f.i&&Number.isInteger(school325)&&school325>=0&&school325<4?mix325.map((v,j)=>.55*v+.45*(j===school325)):mix325;
+ const [a325,x325,y325,lift325]=missedAccent325(t,weights325,attacker);
+ // A lift accent can only modify an already airborne ankle; never break
+ // the original zero-height plateaus or change its horizontal target.
+ const rear325=lift325*S(C(ry/18)),lead325=lift325*S(C(ly/18));
+ p.angle+=tilt+a325;p.dx+=dx+x325;p.dy+=dy+y325;p.headTurn-=(tilt+a325)*.52;
+ leg(p,0,shift(old[0],rx,-Math.max(0,ry+rear325)));leg(p,1,shift(old[1],lx,-Math.max(0,ly+lead325)));
+ const move325=Math.hypot(x325,y325,rear325,lead325);
+ if(move325>.01){miss325.frames[f.i]++;miss325[attacker?'shooter':'defender']++;miss325.maxShift=Math.max(miss325.maxShift,move325);}
  sit7(p);
  const neck=rot(p,R.neck),w=gate(t,.025,.32,.57,.97);
  for(let j=0;j<2;j++)arm(p,j,attacker?shift(neck,j?113:36,145+j*20):shift(neck,j?151:93,115+j*17),w);
@@ -15802,8 +15820,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M324';
- document.title='FIGHT CAMP — Ver.222-M324';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M325';
+ document.title='FIGHT CAMP — Ver.222-M325';
 })();
 </script>
 
