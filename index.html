@@ -13913,12 +13913,30 @@ function armbarTurn338(a,v,b,sc,t,blocked){
  const slope=(D(head(pose(.025),b,sc),peer)-D(head(pose(-.025),b,sc),peer))/(.05*sc);
  const angle=.17*w*Math.tanh(slope/8);
  if(!Number.isFinite(angle)||Math.abs(angle)<.002)return;
+ // M340: continuous feasibility weighting for the shoulder-anchored roll.
+ // Blend safe proposals, then revalidate the actual blended pose. No motion state
+ // is retained between frames, so a new hold cannot inherit a stale correction.
  tallyM338.tested++;tallyM338.before+=oldGap;let value=oldGap;
- for(const k of [1,.75,.5,.25]){
-   const q=pose(angle*k),h=head(q,b,sc),hp=world(q,b,sc,rot(q.p,R.hip)),ls=[0,1].map(j=>limb(q,j,b,sc,true));
+ function candidate(theta){
+   const q=pose(theta),h=head(q,b,sc),hp=world(q,b,sc,rot(q.p,R.hip)),ls=[0,1].map(j=>limb(q,j,b,sc,true));
    const fd=Math.max(...ls.map((l,j)=>D(l.tipWorld,feet[j].tipWorld)/sc)),hd=D(hp,hips)/sc,sd=D(world(q,b,sc,sh(q.p,1)),shoulder)/sc,gap=D(h,peer)/sc;
-   if(!Number.isFinite(fd+hd+sd+gap)||fd>1||hd>10||sd>.05||D(h,face)>7*sc||h[1]>Math.max(face[1],floor-9*sc)+.1*sc||ls.some((l,j)=>D(l.midWorld,feet[j].midWorld)>9*sc||l.midWorld[1]>Math.max(floor-2*sc,feet[j].midWorld[1])+.1*sc)||gap<oldGap+.025)continue;
-   v.p=q.p;value=gap;tallyM338.accepted++;tallyM338.sides[v.i]++;tallyM338.maxFoot=Math.max(tallyM338.maxFoot,fd);tallyM338.maxHip=Math.max(tallyM338.maxHip,hd);tallyM338.maxShoulder=Math.max(tallyM338.maxShoulder,sd);tallyM338.maxTilt=Math.max(tallyM338.maxTilt,Math.abs(angle*k));break;
+   const neckTravel=D(h,face)/sc,knee=Math.max(...ls.map((l,j)=>D(l.midWorld,feet[j].midWorld)/sc));
+   if(!Number.isFinite(fd+hd+sd+gap+knee+neckTravel)||fd>1||hd>10||sd>.05||neckTravel>7||h[1]>Math.max(face[1],floor-9*sc)+.1*sc||ls.some((l,j)=>D(l.midWorld,feet[j].midWorld)>9*sc||l.midWorld[1]>Math.max(floor-2*sc,feet[j].midWorld[1])+.1*sc))return null;
+   const margin=Math.min(1-step(fd,.65,1),1-step(hd,7,10),1-step(knee,6,9),1-step(neckTravel,4.8,7));
+   return {q,fd,hd,sd,gap,theta,margin};
+ }
+ let sum=0,weighted=0;
+ for(const k of [1,.75,.5,.25]){
+   const p=candidate(angle*k);if(!p)continue;
+   const vote=Math.max(0,p.gap-oldGap)**2*p.margin;
+   sum+=vote;weighted+=vote*p.theta;
+ }
+ if(sum>1e-9){
+   const blended=weighted/(sum+.008);
+   for(const k of [1,.75,.5,.25]){
+     const p=candidate(blended*k);if(!p||p.gap<oldGap+.0001)continue;
+     v.p=p.q.p;value=p.gap;tallyM338.accepted++;tallyM338.sides[v.i]++;tallyM338.maxFoot=Math.max(tallyM338.maxFoot,p.fd);tallyM338.maxHip=Math.max(tallyM338.maxHip,p.hd);tallyM338.maxShoulder=Math.max(tallyM338.maxShoulder,p.sd);tallyM338.maxTilt=Math.max(tallyM338.maxTilt,Math.abs(p.theta));break;
+   }
  }
  tallyM338.after+=value;
 }
@@ -16033,8 +16051,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M339';
- document.title='FIGHT CAMP — Ver.222-M339';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M340';
+ document.title='FIGHT CAMP — Ver.222-M340';
 })();
 </script>
 
