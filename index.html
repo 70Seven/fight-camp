@@ -11797,6 +11797,35 @@ function groundGlove335(a,v,b,sc,baseAim,p,c,block,act,preview){
  return baseAim;
 }
 window.groundSignatureM335={sample:poundSignature335,diagnostics:()=>({...tallyM335,sides:tallyM335.sides.slice(),minGain:Number.isFinite(tallyM335.minGain)?tallyM335.minGain:null})};
+// M336: the receiving fighter restores the far glove along a school-specific arc.
+// Preserve the front shield (the impact target), hips and planted leg anchors.
+const tallyM336={tested:0,accepted:0,sides:[0,0],maxShift:0,protected:0};
+function receiverReturn336(v,leader,b,sc,p,c,act,block,preview){
+ if(view.rm||view.tr||view.end||!(sc>0)||!act)return;
+ if(p<=c+.17){if(!preview)tallyM336.protected++;return;}
+ const start=c+.17,end=.98,span=end-start;
+ if(span<.08)return;
+ const t=gate(p,start,start+span*.30,start+span*.55,end);
+ if(t<.01)return;
+ const mix=ownMix298(v.i?b.oa:s?.a),school=b.o?.style;
+ const weights=v.i&&Number.isInteger(school)&&school>=0&&school<4?mix.map((w,i)=>.55*w+.45*(i===school)):mix;
+ const profiles=[[4,-13],[15,2],[10,-7],[2,-16]];
+ const outcome=act.hit?(block?.8:1):1.1;
+ const offset=[0,1].map(j=>profiles.reduce((n,a,i)=>n+weights[i]*a[j],0)*t*outcome);
+ const face=head(v,b,sc),front=limb(v,0,b,sc).tipWorld,post=limb(leader,1,b,sc).tipWorld;
+ const base=limb(v,1,b,sc),clear=q=>Math.min(D(q.tipWorld,face),D(q.tipWorld,front),D(q.tipWorld,post));
+ const gap=clear(base);
+ if(!preview)tallyM336.tested++;
+ for(const gain of [1,.6,.3]){
+   const q=captureActor(v),target=shift(base.tipWorld,v.dir*offset[0]*sc*gain,offset[1]*sc*gain);
+   reach(q,1,target,b,sc,1);const solved=limb(q,1,b,sc),delta=D(solved.tipWorld,base.tipWorld)/sc;
+   if(!Number.isFinite(delta)||delta<.1||delta>18||clear(solved)<Math.min(gap,13*sc)-.25*sc||D(solved.tipWorld,target)>2.5*sc||D(solved.midWorld,base.midWorld)>14*sc)continue;
+   v.p.arms[1]=q.p.arms[1];
+   if(!preview){tallyM336.accepted++;tallyM336.sides[v.i]++;tallyM336.maxShift=Math.max(tallyM336.maxShift,delta);}
+   return;
+ }
+}
+window.receiverReturnM336={diagnostics:()=>({...tallyM336,sides:tallyM336.sides.slice()})};
 // M159: load the rider over the planted knees, then release the torso into
 // the existing contact pose. Both legs are re-solved, not translated with the
 // chest. The original hit pose and timing remain the authority.
@@ -11938,6 +11967,7 @@ function mount(fs,live,b,sc,now,weight,preview=false){
  }
  const anchor=P(hip,neck,.48),def=limb(v,0,b,sc).tipWorld;
  reach(leader,1,shift(anchor,d*4*sc,-6*sc),b,sc,1);
+ if(defend&&hit&&weight>.99)receiverReturn336(v,leader,b,sc,p,c,act,block,preview);
  const shoulder=world(leader,b,sc,sh(leader.p,0));
  // M63: keep the punching hand chambered during the neutral reset;
  const ready=P(shift(neck,-d*10*sc,-16*sc),shift(shoulder,d*11*sc,19*sc),.78);
@@ -15935,8 +15965,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M335';
- document.title='FIGHT CAMP — Ver.222-M335';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M336';
+ document.title='FIGHT CAMP — Ver.222-M336';
 })();
 </script>
 
