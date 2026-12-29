@@ -1,0 +1,42 @@
+name: Reconstruct tested M341
+on:
+  push:
+    branches: [build/m341-front-escape]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f6078bb1b633849a3143b5cf63ebe8578d23a7f8
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 781d230dced62a6d514c6829d2a417eef8132678
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='b85cd86c1409bf41a9888abf460ce7394f427ef83ed2adaec556860768c63122'
+          s=raw.decode()
+          for a,b in [["paired155:back&&!hit&&!stop&&!!q.release155","paired155:!bar&&!hit&&!stop&&!!q.release155"],[" // M155: finish a failed choke escape from the last painted pair rather"," // M341: front and back failed choke escapes share the captured-pair handoff.\n // M155: finish a failed choke escape from the last painted pair rather"],["if(back&&!hit&&!stop&&settled&&t>=.60&&scene.last&&q.lastPhase155!=null){","if(!bar&&!hit&&!stop&&settled&&t>=.60&&scene.last&&q.lastPhase155!=null&&(!view.rm||back)){"],["if(!q.release155&&t<.836){q.release155={pose:scene.last.map(captureActor),from:q.lastPhase155,load:gate(q.lastPhase155,0,.46,.443,.836)};tallyM155.starts++;}","if(!q.release155&&t<.836){q.release155={pose:scene.last.map(captureActor),from:q.lastPhase155,load:gate(q.lastPhase155,0,.46,.443,.836)};tallyM155.starts++;if(!back)tallyM341.frontStarts++;}"],["tallyM155.frames++;if(u>=1)tallyM155.settled++;q.lastPhase155=t;return;","tallyM155.frames++;if(u>=1)tallyM155.settled++;if(!back){tallyM341.frontFrames++;if(u>=1)tallyM341.frontSettled++;}q.lastPhase155=t;return;"],["const tallyM155={starts:0,frames:0,settled:0};","const tallyM341={frontStarts:0,frontFrames:0,frontSettled:0};\nwindow.ringsideEscapeM341={diagnostics:()=>({...tallyM341})};\nconst tallyM155={starts:0,frames:0,settled:0};"],["logo.textContent='222 M340'","logo.textContent='222 M341'"],["document.title='FIGHT CAMP — Ver.222-M340'","document.title='FIGHT CAMP — Ver.222-M341'"]]:
+              assert s.count(a)==1
+              s=s.replace(a,b,1)
+          raw=s.encode()
+          assert len(raw)==9056262 and hashlib.sha256(raw).hexdigest()=='db4dfa812f8df3c5db9083d0e4df01784e062a4d8ddeae04f7acf37432ff37c3'
+          p.write_bytes(raw)
+          note="# M341 FRONT CHOKE ESCAPE — 2026-12-30 JST\n\nBase main f6078bb1b633849a3143b5cf63ebe8578d23a7f8, blob 781d230dced62a6d514c6829d2a417eef8132678 exactly matched mounted M340. A failed front choke now hands off the last painted pair to the existing constrained ground recovery, like failed back chokes. No changes to simulation, hit probability, techniques, or successful/finishing holds. Reduced-motion front path unchanged. 86 long asset runs unchanged; 170 scripts compile. Candidate 9056262 bytes, SHA256 db4dfa812f8df3c5db9083d0e4df01784e062a4d8ddeae04f7acf37432ff37c3, Git blob 3e9db241914eb5ec829a69b3243fcaf1166c8fe3.\n\nChromium mobile emulation via set_content, memory-backed localStorage, seed44; visible new registration/drill/start, forced MISS attack(8), programmatic 4x AUTO after observed handoff. 390x844 top: 1 handoff, 12 frames, 1 settled sample, 30s submission win HP90 ST64 hits5/9 mission8/8. 320x568 bottom: 1 handoff, 6 frames, no settled sample observed, 40s KO win HP88 ST57 hits6/8 mission1/1. Both no page errors or horizontal overflow; stored career snapshot unchanged, in-memory career JSON changed (not investigated). No claim of full save equivalence or measured temporal improvement. Blue-side attacks, reduced-motion, real iPhone, persistent/mature saves, official matches, weight and injury unverified.\n\nV242 absent mounted files, exact title search and 216 library HTML listings; no matching archive/transfer branches. Original bytes/hash unknown, zero parts, no archive/integration. Pinned helper fetched, not executed.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M341-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 3e9db241914eb5ec829a69b3243fcaf1166c8fe3
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M341-VERIFICATION.md
+          git commit -m "M341 front choke escape continuity"
+          git push origin HEAD:refs/heads/verified/m341-front-escape
