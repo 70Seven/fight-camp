@@ -1,0 +1,43 @@
+name: Reconstruct tested M335
+on:
+  push:
+    branches: [build/m335-ground-signature]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 38f5a3d17c62ca04c7501837aad8222356741c6b
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = aae5893de0fe2b67a5463555887622fff2dfd616
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='576229b6c67cb88b9779aeb8bb9eea2cd2a8196cead319d7b782d0927874178f'
+          s=raw.decode('utf-8')
+          pairs=json.loads("[[\"// M159: load the rider over the planted knees, then release the torso into\",\"// M335: distinguish the ground striker's chamber and return by trained school.\\n// Only the free striking glove is adjusted, away from the contact interval.\\n// The posting arm, legs, strike target, result and simulation clock are unchanged.\\nconst tallyM335={samples:0,accepted:0,windup:0,recovery:0,sides:[0,0],maxShift:0,minGain:Infinity,protected:0};\\nfunction poundSignature335(weights,p,c,outcome){\\n const start=.025,end=c-.12,span=end-start;\\n const after=c+.17,stop=.94,tail=stop-after;\\n const load=span>.06?gate(p,start,start+span*.42,start+span*.62,end):0;\\n const back=tail>.08?gate(p,after,after+tail*.30,after+tail*.55,stop):0;\\n const profiles=[[-15,-10,8,-12], [12,15,-8,11], [5,20,-12,4], [-8,-5,5,-6]];\\n const recoverScale=outcome==='miss'?1.15:outcome==='block'?.8:1;\\n return [0,1].map(j=>profiles.reduce((n,v,i)=>n+weights[i]*(v[j]*load+v[j+2]*back*recoverScale),0));\\n}\\nfunction groundGlove335(a,v,b,sc,baseAim,p,c,block,act,preview){\\n if(view.rm||view.tr||view.end||!(sc>0)||!act||b.pos===0)return baseAim;\\n if(p>=c-.12&&p<=c+.17){if(!preview)tallyM335.protected++;return baseAim;}\\n const mix=ownMix298(a.i?b.oa:s?.a),school=b.o?.style;\\n const weights=a.i&&Number.isInteger(school)&&school>=0&&school<4?mix.map((w,i)=>.55*w+.45*(i===school)):mix;\\n const offset=poundSignature335(weights,p,c,block?'block':act.hit?'hit':'miss');\\n if(Math.hypot(...offset)<.05)return baseAim;\\n const face=head(v,b,sc),post=limb(a,1,b,sc).tipWorld;\\n const copy=captureActor(a);reach(copy,0,baseAim,b,sc,1);\\n const orig=limb(copy,0,b,sc),shoulder=world(a,b,sc,sh(a.p,0));\\n const gap=q=>Math.min(D(q.tipWorld,face),D(q.tipWorld,post));\\n const baseGap=gap(orig);\\n if(!preview)tallyM335.samples++;\\n // Re-solve the arm and reject closer penetration or excessive reach error.\\n for(const gain of [1,.55,.28]){\\n   const target=shift(baseAim,offset[0]*a.dir*sc*gain,offset[1]*sc*gain),q=captureActor(a);\\n   reach(q,0,target,b,sc,1);const solved=limb(q,0,b,sc),change=D(solved.tipWorld,orig.tipWorld)/sc;\\n   if(!Number.isFinite(change)||change<.08||gap(solved)<Math.min(baseGap,12*sc)-.25*sc||D(solved.tipWorld,target)>D(orig.tipWorld,baseAim)+2*sc||D(solved.tipWorld,shoulder)>D(orig.tipWorld,shoulder)+22*sc)continue;\\n   if(!preview){tallyM335.accepted++;tallyM335[p<c?'windup':'recovery']++;tallyM335.sides[a.i]++;tallyM335.maxShift=Math.max(tallyM335.maxShift,change);tallyM335.minGain=Math.min(tallyM335.minGain,(gap(solved)-Math.min(baseGap,12*sc))/sc);}\\n   return target;\\n }\\n return baseAim;\\n}\\nwindow.groundSignatureM335={sample:poundSignature335,diagnostics:()=>({...tallyM335,sides:tallyM335.sides.slice(),minGain:Number.isFinite(tallyM335.minGain)?tallyM335.minGain:null})};\\n// M159: load the rider over the planted knees, then release the torso into\"],[\" reach(leader,0,aim162,b,sc,1);\",\" if(hit&&weight>.99)aim162=groundGlove335(leader,v,b,sc,aim162,p,c,block,act,preview);\\n reach(leader,0,aim162,b,sc,1);\"],[\"222 M334\",\"222 M335\"],[\"Ver.222-M334\",\"Ver.222-M335\"]]")
+          for a,b in pairs:
+           assert s.count(a)==1,(a,s.count(a))
+           s=s.replace(a,b)
+          raw=s.encode('utf-8')
+          assert len(raw)==9048149 and hashlib.sha256(raw).hexdigest()=='eaed94ef6e0c1147e9828ec55592bfda79025da7ef0c911519001be2ae4ddc09'
+          p.write_bytes(raw)
+          note="# M335 GROUND SIGNATURE — 2026-12-29 JST\n\nBase main 38f5a3d17c62ca04c7501837aad8222356741c6b / blob aae5893de0fe2b67a5463555887622fff2dfd616 matched mounted M334. Ground-and-pound wind-up and recovery blend existing school weights; hit/miss/block affect recovery envelope only. Contact interval protected, post and feet unchanged by this layer. Glove candidate re-solved and rejected on clearance/reach checks. No simulation, AI, save schema or asset changes. 170 scripts compile and long assets unchanged. 9048149 bytes SHA256 eaed94ef6e0c1147e9828ec55592bfda79025da7ef0c911519001be2ae4ddc09 Git blob 0c3a4047f3b41599df144ed9f9d2de035d072b2e.\n\nChromium mobile emulation set_content, memory-backed localStorage, seed44, visible registration fields and drill/start after programmatic setup. M334 and M335 390x844 one manual pound via attack(6) then AUTO, identical complete result submission win 20s HP95 ST68 hits6/6 goal8/8. Candidate 46/52 proposals accepted (17 wind-up, 29 recovery), max normalized glove displacement 12.62, 13 contact samples protected. 320x568 bottom escape completed submission win 22s HP90 ST54 hits6/7 goal1/1, 11/12 accepted. Extra 390x844 bottom escape initially manual then 4x AUTO completed submission win 35s HP61 ST62 hits6/6, 17/17 accepted. No page errors in completed runs, name/week/eight stats unchanged, no horizontal overflow. Combined test timed out; small screen rerun succeeded. Only blue-side adjustment sampled; red-side, all style/outcome combinations, full motion naturalness, native iPhone, persistent/mature saves, official bouts, weigh-in/injury unverified. Not full-body rewrite or overlap reduction measurement.\n\nV242 absent mounted files, 216 library HTML entries and matching archive/transfer branches. Original bytes/hash unknown, 0 parts, no archival/integration. Pinned helper fetched at expected Git blob SHA but not executed without original. Pages inaccessible via web tool before release. Exact-hash reconstruction branch.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M335-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 0c3a4047f3b41599df144ed9f9d2de035d072b2e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M335-VERIFICATION.md
+          git commit -m "M335 ground strike signature"
+          git push origin HEAD:refs/heads/verified/m335-ground-signature
