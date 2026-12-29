@@ -9275,6 +9275,27 @@ function loadSignature320(q,t,b){
  return out;
 }
 window.ringsideLoadM320={sample:signature320,diagnostics:()=>({...load320Stats,sides:load320Stats.sides.slice(),styles:load320Stats.styles.slice()})};
+// M323: style-sensitive kick chamber and landing, with the contact interval
+// protected. Blend trained ability and school; never edit the foot targets.
+const kick323Stats={frames:0,sides:[0,0],kind:{low:0,high:0},stage:{chamber:0,landing:0},max:0};
+function kickSignature323(weights,high,p,impact,until,outcome){
+ if(![p,impact,until].every(Number.isFinite)||until<impact)return [0,0,0,0];
+ const start=.035,stop=impact-.10,ret=until+.075,end=.955;
+ const load=stop-start>.10?gate(p,start,start+(stop-start)*.43,start+(stop-start)*.61,stop):0;
+ const recover=end-ret>.12?gate(p,ret,ret+(end-ret)*.31,ret+(end-ret)*.49,end):0;
+ const profiles=[[-9,7,-.038,-24,12,5,.025,18],[-15,22,-.052,-10,-10,18,-.034,-9],[-8,11,-.027,-14,-12,9,-.026,-12],[-5,9,-.021,-12,-6,10,-.018,5]];
+ const factor=high?1:.73,landing=outcome==='miss'?1.15:outcome==='block'?.78:1;
+ return [0,1,2,3].map(j=>factor*profiles.reduce((v,a,i)=>v+(a[j]*load+a[j+4]*recover*landing)*weights[i],0));
+}
+function kickAccent323(q,t,b){
+ if(!q.leggy||q.knee||q.feint||view.rm||view.tr||view.end||view.duel21||b.range>=2)return [0,0,0,0];
+ const mix=ownMix298(q.i?b.oa:s?.a),style=b.o?.style;
+ const weights=q.i&&Number.isInteger(style)&&style>=0&&style<4?mix.map((w,j)=>.55*w+.45*(j===style)):mix;
+ const result=kickSignature323(weights,q.high,t.p,t.t,t.until,q.blocked?'block':q.hit&&!q.avoid?'hit':'miss');
+ if(result.some(v=>Math.abs(v)>.01)){kick323Stats.frames++;kick323Stats.sides[q.i]++;kick323Stats.kind[q.high?'high':'low']++;kick323Stats.stage[t.p<t.t?'chamber':'landing']++;kick323Stats.max=Math.max(kick323Stats.max,Math.hypot(result[0],result[1]));}
+ return result;
+}
+window.kickSignatureM323={sample:kickSignature323,diagnostics:()=>({...kick323Stats,sides:kick323Stats.sides.slice(),kind:{...kick323Stats.kind},stage:{...kick323Stats.stage}})};
 function prepareBody7(a,q,t,b,sc,receiver){
  const {p,load,hip,shoulder,returning}=t,{k,leggy,knee,low,high,style:c}=q;
  const r=a.p,counter=k==='counter',jab=k==='jab';
@@ -9306,6 +9327,8 @@ function prepareBody7(a,q,t,b,sc,receiver){
  const [loadX320,loadY320,loadLean320,loadTurn320]=loadSignature320(q,t,b);
  r.dx+=loadX320;r.dy+=loadY320;r.angle+=loadLean320;r.turnM1+=loadTurn320;r.headTurn-=loadLean320*.7;
  r.dx+=transferX200;r.dy+=transferY200;r.angle+=transferLean200;r.turnM1+=transferTurn200;r.headTurn-=transferLean200*.70;
+ const [kickX323,kickY323,kickLean323,kickTurn323]=kickAccent323(q,t,b);
+ r.dx+=kickX323;r.dy+=kickY323;r.angle+=kickLean323;r.turnM1+=kickTurn323;r.headTurn-=kickLean323*.70;
  let rear=r.legs[0].target;
  const front=r.legs[1].target;
  // M36: keep the support ankle on the mat through a punch that overlaps
@@ -15764,8 +15787,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M322';
- document.title='FIGHT CAMP — Ver.222-M322';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M323';
+ document.title='FIGHT CAMP — Ver.222-M323';
 })();
 </script>
 
