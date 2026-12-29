@@ -13188,8 +13188,10 @@ function quietMount207(fs,b,sc,now,tr,live,end,dt){
  if(!Number.isFinite(before+faceGap)||raw.tipWorld[1]>=floor-3*sc){q.dx=q.dy=0;return;}
  const rate=C(dt/16.667,.25,3),limit=.65*rate;
  let best=null,value=before,rank=Infinity;
+ const seen330=new Set();quietSearch330.frames++;
  for(const [x,y] of [[-4,-3],[-4,0],[-4,3],[4,-3],[4,0],[4,3],[0,-3],[0,0],[q.dx,q.dy]]){
    const dx=C(C(x*w,q.dx-limit,q.dx+limit),-4*w,4*w),dy=C(C(y*w,q.dy-limit,q.dy+limit),-3*w,3*w);
+   if(quietSeen330(seen330,dx,dy,'bottomArm'))continue;
    v.p.arms[j]=old;
    reach(v,j,shift(raw.tipWorld,dx*sc,dy*sc),b,sc,1);
    v.p.arms[j]={...v.p.arms[j],hint:loc(v,b,sc,shift(raw.midWorld,dx*1.25*sc,dy*.67*sc))};
@@ -13260,8 +13262,10 @@ function quietRider231(fs,b,sc,now,tr,live,end,dt){
  const before=cost(raw),oldLegacy=legacy(raw),oldCross=crossing(raw),oldChest=chest(raw),rate=C(dt/16.667,.25,3),limit=.8*rate;
  if(!Number.isFinite(before)||raw.tipWorld[1]>=floor-4*sc){q.dx=q.dy=0;return;}
  let best=null,score=Infinity,value=before;
+ const seen330=new Set();quietSearch330.frames++;
  for(const [x,y] of [[0,-5],[-4,-4],[4,-4],[-4,0],[4,0],[0,0],[q.dx,q.dy]]){
    const dx=C(C(x*w,q.dx-limit,q.dx+limit),-4*w,4*w),dy=C(C(y*w,q.dy-limit,q.dy+limit),-5*w,0);
+   if(quietSeen330(seen330,dx,dy,'topArm'))continue;
    a.p.arms[0]=old;reach(a,0,shift(raw.tipWorld,dx*sc,dy*sc),b,sc,1);
    a.p.arms[0]={...a.p.arms[0],hint:loc(a,b,sc,shift(raw.midWorld,dx*.7*sc,dy*.35*sc))};
    const z=limb(a,0,b,sc),n=cost(z),wr=D(z.tipWorld,raw.tipWorld)/sc,el=D(z.midWorld,raw.midWorld)/sc;
@@ -13330,6 +13334,15 @@ function thighPenalty329(x,other,sc){
  return other.reduce((n,y)=>n+Math.max(0,23-segmentGap326(x[1],x[2],P(y[0],y[1],.28),y[1])/sc)**2,0);
 }
 window.matThighM329={diagnostics:()=>({...thighClear329}),penalty:thighPenalty329};
+// M330: identical clamped offsets produce identical IK candidates. Evaluate once per solver/frame.
+const quietSearch330={frames:0,attempted:0,solved:0,duplicates:0,bottomArm:0,topArm:0,leg:0};
+function quietSeen330(seen,dx,dy,kind){
+ quietSearch330.attempted++;
+ const key=dx+','+dy;
+ if(seen.has(key)){quietSearch330.duplicates++;return true;}
+ seen.add(key);quietSearch330.solved++;quietSearch330[kind]++;return false;
+}
+window.matSearchM330={diagnostics:()=>({...quietSearch330})};
 function quietLeg229(fs,b,sc,now,tr,live,end,dt){
  const i=b.pos===1?0:b.pos===-1?1:-1;
  const stable=!tr&&!end&&!view.rm&&b.range===3&&i>=0&&view.support66?.top===i&&view.mount61===i&&!view.pair&&!live.some(Boolean)&&!scene.take9&&!scene.ground30?.base&&!scene.settle73&&!scene.attack74&&!scene.recovery76&&!scene.release31&&sc>0&&dt>0&&dt<=100;
@@ -13355,8 +13368,10 @@ function quietLeg229(fs,b,sc,now,tr,live,end,dt){
  const before=score(raw,j),oldLegacy=legacy(raw,j),oldCross=crossing(raw,j),oldChest=chest(raw),oldThigh=thigh(raw),prior=pts(prev,j);if(!Number.isFinite(before))return;
  const rate=C(dt/16.667,.25,3),maxStep=.65*rate;
  let best=null,value=before,rank=before;
+ const seen330=new Set();quietSearch330.frames++;
  for(const [x,y] of [[-5,-2],[5,-2],[-3,-4],[3,-4],[0,-4],[-5,2],[5,2],[-3,3],[3,3],[0,3],[0,0],[q.dx,q.dy]]){
    const dx=C(C(x*w,q.dx-maxStep,q.dx+maxStep),-5*w,5*w),dy=C(C(y*w,q.dy-maxStep,q.dy+maxStep),-4*w,Math.min(3*w,Math.max(0,(floor-5*sc-raw[2][1])/sc)));
+   if(quietSeen330(seen330,dx,dy,'leg'))continue;
    v.p.legs[j]=old;leg(v.p,j,loc(v,b,sc,shift(raw[2],dx*sc,dy*sc)));
    const z=pts(v,j),foot=D(z[2],raw[2])/sc,knee=D(z[1],raw[1])/sc,n=score(z,j);
    if(!Number.isFinite(n+foot+knee)||legacy(z,j)>oldLegacy+.02||crossing(z,j)>oldCross+.02||chest(z)>oldChest+1e-7||thigh(z)>oldThigh+1e-7||foot>6.5*w||knee>5.5*w||bend(z)*bend(raw)<0&&Math.abs(bend(raw))>4*sc*sc||[1,2].some(k=>z[k][1]>Math.max(floor,raw[k][1])+.02*sc||D(z[k],prior[k])>D(raw[k],prior[k])+1.2*sc*rate))continue;
@@ -15870,8 +15885,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M329';
- document.title='FIGHT CAMP — Ver.222-M329';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M330';
+ document.title='FIGHT CAMP — Ver.222-M330';
 })();
 </script>
 
