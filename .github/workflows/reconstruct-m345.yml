@@ -1,0 +1,42 @@
+name: Reconstruct tested M345
+on:
+  push:
+    branches: [build/m345-mat-rebase]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 078837ff2d70937d8cb06b9d255e4c2c82c4524f
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = cf0fec3135889b92ce62623e2685130c214b3b01
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='29dc27b29973fd7ebc45929123a4cbf3c7d99214ab905c0e2419cf60e5f94875'
+          s=raw.decode()
+          for a,b in [[" if(!adjacent344||!forward344){q.release129=null;q.release155=null;}\n q.lastPos344=b.pos;"," if(!adjacent344||!forward344){q.release129=null;q.release155=null;}\n // M345: a position swap or phase rewind invalidates the entry pose too.\n // Rebuild it from the current mat roles, not from a previous hold's silhouette.\n // A skipped frame alone must not restart a still-valid entry.\n if(!stop&&q.lastFrame342!=null&&(q.lastPos344!==b.pos||!forward344)){\n   const fresh=settledPair31(fs,b,sc,now);\n   q.base=fresh.map(captureActor);q.mid=(fresh[0].x+fresh[1].x)/2;\n   q.lastPhase155=null;q.lastPhase=null;q.lastFrame342=null;\n   if(scene.release31?.a===m)scene.release31=null;\n   tallyM345.rebases++;\n }\n q.lastPos344=b.pos;"],["const holdsM2=new WeakMap();","const holdsM2=new WeakMap();\nconst tallyM345={rebases:0};\nwindow.ringsideRecoveryM345={diagnostics:()=>({...tallyM345})};"],["logo.textContent='222 M344'","logo.textContent='222 M345'"],["document.title='FIGHT CAMP — Ver.222-M344'","document.title='FIGHT CAMP — Ver.222-M345'"]]:
+              assert s.count(a)==1,a
+              s=s.replace(a,b,1)
+          raw=s.encode()
+          assert len(raw)==9058087 and hashlib.sha256(raw).hexdigest()=='a7e37d0d2959079db670bd5f14baaf61aedfc4f95b1f30caae1134d7738ea231'
+          p.write_bytes(raw)
+          note="# M345 MAT REBASE — 2026-12-30 JST\n\nBase main 078837ff2d70937d8cb06b9d255e4c2c82c4524f / blob cf0fec3135889b92ce62623e2685130c214b3b01 exactly matched mounted M344. In live submission rendering, a detected cached position mismatch or phase reversal now also rebuilds the entry pair and midpoint from the current settled mat roles, clears stale phase and release state, and preserves normal frame-gap behavior and finish choreography. No changes to simulation, AI, save schema or assets; 86/86 long asset runs unchanged, 170 script blocks compile. Candidate 9058087 bytes SHA256 a7e37d0d2959079db670bd5f14baaf61aedfc4f95b1f30caae1134d7738ea231 Git blob 3a577c15d22566a50b3dfc122c603993739ceba1.\n\nChromium mobile emulation, set_content with memory-backed localStorage (navigation blocked), seed44, visible registration/drill/start, forced first choke hit then programmatic 4x AUTO. Exact candidate at 390x844 top: 21s submission win HP95 ST58 hits6/8 mission8/8; at 320x568 bottom: 35s submission win HP90 ST68 hits6/6 mission1/1. Two instrumented copies injected a stale cached position or a higher cached phase during a live hold; each observed one rebase and the same final outcome as corresponding uninstrumented candidate. Normal runs had zero rebases. All four bouts finished without page errors or horizontal overflow; name/week/energy and memory-backed saved name preserved. This tests invalid cached state, not an actual live sweep or measured visual smoothness. Native iPhone, persistent/mature saves, official bouts, weigh-in/injury, armbar and blue receiver unverified.\n\nV242 absent mounted files and current exact-title search; no matching archive/transfer branches. Original bytes/hash unknown, zero parts, no archive/integration. Retrieved pinned transfer helper and instructions; not executed without original. Direct blob upload returned h2 protocol error; use exact-byte reconstruction on separate build branch.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M345-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 3a577c15d22566a50b3dfc122c603993739ceba1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M345-VERIFICATION.md
+          git commit -m "M345 rebase stale submission entry pose"
+          git push origin HEAD:refs/heads/verified/m345-mat-rebase
