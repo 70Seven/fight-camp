@@ -13305,7 +13305,7 @@ function quietBalance208(fs,b,sc,now,tr,live,end,dt){
 }
 // M229: in a stable mount, separate the bottom fighter's free shin from
 // overlapping shins. Never move a planted ankle or change the authored pelvis.
-const tallyM229={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxFoot:0,maxKnee:0};
+const tallyM229={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxFoot:0,maxKnee:0,segmentBefore:0,segmentAfter:0};
 window.ringsideMatLegM229={diagnostics:()=>({...tallyM229})};
 function quietLeg229(fs,b,sc,now,tr,live,end,dt){
  const i=b.pos===1?0:b.pos===-1?1:-1;
@@ -13319,24 +13319,27 @@ function quietLeg229(fs,b,sc,now,tr,live,end,dt){
  const own=[pts(v,0),pts(v,1)],other=[pts(a,0),pts(a,1)],floor=view.h*.916;
  const seg=(p,x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],t=C(((p[0]-x[0])*dx+(p[1]-x[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[x[0]+t*dx,x[1]+t*dy])/sc;};
  const pen=(x,y)=>[P(x[1],x[2],.25),P(x[1],x[2],.7),x[2]].reduce((n,p)=>n+Math.max(0,7-seg(p,y[1],y[2]))**2,0);
- const score=(x,j)=>pen(x,own[1-j])+pen(own[1-j],x)+other.reduce((n,y)=>n+pen(x,y)+pen(y,x),0);
+ // M327: score continuous shin clearance as well as the old sampled cost.
+ const legacy=(x,j)=>pen(x,own[1-j])+pen(own[1-j],x)+other.reduce((n,y)=>n+pen(x,y)+pen(y,x),0);
+ const crossing=(x,j)=>[own[1-j],...other].reduce((n,y)=>n+Math.max(0,7-segmentGap326(x[1],x[2],y[1],y[2])/sc)**2,0);
+ const score=(x,j)=>legacy(x,j)+1.5*crossing(x,j);
  const bend=z=>(z[1][0]-z[0][0])*(z[2][1]-z[1][1])-(z[1][1]-z[0][1])*(z[2][0]-z[1][0]);
  // Choose the freer foot only at the start of a quiet beat, not every frame.
  if(q.j<0){q.j=own[0][2][1]<own[1][2][1]?0:1;}
  const j=q.j,raw=own[j],old=v.p.legs[j];if(!old||raw[2][1]>=floor-5*sc){q.dx=q.dy=0;return;}
- const before=score(raw,j),prior=pts(prev,j);if(!Number.isFinite(before))return;
+ const before=score(raw,j),oldLegacy=legacy(raw,j),oldCross=crossing(raw,j),prior=pts(prev,j);if(!Number.isFinite(before))return;
  const rate=C(dt/16.667,.25,3),maxStep=.65*rate;
  let best=null,value=before,rank=before;
  for(const [x,y] of [[-5,-2],[5,-2],[-3,-4],[3,-4],[0,-4],[0,0],[q.dx,q.dy]]){
    const dx=C(C(x*w,q.dx-maxStep,q.dx+maxStep),-5*w,5*w),dy=C(C(y*w,q.dy-maxStep,q.dy+maxStep),-4*w,0);
    v.p.legs[j]=old;leg(v.p,j,loc(v,b,sc,shift(raw[2],dx*sc,dy*sc)));
    const z=pts(v,j),foot=D(z[2],raw[2])/sc,knee=D(z[1],raw[1])/sc,n=score(z,j);
-   if(!Number.isFinite(n+foot+knee)||foot>6.5*w||knee>5.5*w||bend(z)*bend(raw)<0&&Math.abs(bend(raw))>4*sc*sc||[1,2].some(k=>z[k][1]>Math.max(floor,raw[k][1])+.02*sc||D(z[k],prior[k])>D(raw[k],prior[k])+1.2*sc*rate))continue;
+   if(!Number.isFinite(n+foot+knee)||legacy(z,j)>oldLegacy+.02||crossing(z,j)>oldCross+.02||foot>6.5*w||knee>5.5*w||bend(z)*bend(raw)<0&&Math.abs(bend(raw))>4*sc*sc||[1,2].some(k=>z[k][1]>Math.max(floor,raw[k][1])+.02*sc||D(z[k],prior[k])>D(raw[k],prior[k])+1.2*sc*rate))continue;
    const cost=n+.04*(dx*dx+dy*dy)+.12*((dx-q.dx)**2+(dy-q.dy)**2);
    if(cost<rank-.01){rank=cost;value=n;best={slot:v.p.legs[j],dx,dy,foot,knee};}
  }
  v.p.legs[j]=best?.slot||old;q.dx=best?.dx||0;q.dy=best?.dy||0;
- tallyM229.samples++;tallyM229.before+=before;tallyM229.after+=value;
+ tallyM229.samples++;tallyM229.before+=before;tallyM229.after+=value;tallyM229.segmentBefore+=oldCross;tallyM229.segmentAfter+=crossing(pts(v,j),j);
  if(best){tallyM229.accepted++;tallyM229[v.i?'red':'blue']++;tallyM229.maxFoot=Math.max(tallyM229.maxFoot,best.foot);tallyM229.maxKnee=Math.max(tallyM229.maxKnee,best.knee);}
 }
 function landingContact90(fs,b,sc,now,tr,end){
@@ -15838,8 +15841,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M326';
- document.title='FIGHT CAMP — Ver.222-M326';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M327';
+ document.title='FIGHT CAMP — Ver.222-M327';
 })();
 </script>
 
