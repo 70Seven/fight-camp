@@ -9242,12 +9242,32 @@ function signature321(weights,kind,p,impact,until){
  return recovery.map((v,j)=>v+loads.reduce((sum,a)=>sum+a[j],0));
 }
 window.ringsideRecoveryM321={sample:signature321,recovery:recovery321,diagnostics:()=>({...recovery321Stats,sides:recovery321Stats.sides.slice()})};
+// M322: distinguish a failed attack from a clean hit, on both corners.
+// Only the return arc is changed for a missed or blocked hand strike.
+const reset322Stats={frames:0,sides:[0,0],outcomes:{miss:0,block:0},max:0};
+function reset322(weights,kind,p,until,outcome){
+ const start=until+.075,end=.94,span=end-start;
+ if(!Number.isFinite(p)||!Number.isFinite(until)||span<.12||p<=start||p>=end||!['miss','block'].includes(outcome))return [0,0,0,0];
+ // Retract the trunk over the existing stance, without moving foot targets.
+ // Blocked punches use a smaller recoil than a swing through empty space.
+ const w=gate(p,start,start+span*.30,start+span*.46,end)*(kind==='jab'?.52:kind==='counter'?.78:1)*(outcome==='block'?.58:1);
+ const poses=[[-12,4,-.055,-13],[-8,12,-.035,-7],[-13,7,-.045,-9],[-6,4,-.023,-5]];
+ return [0,1,2,3].map(j=>poses.reduce((v,a,i)=>v+a[j]*weights[i],0)*w);
+}
+window.ringsideResetM322={sample:reset322,diagnostics:()=>({...reset322Stats,sides:reset322Stats.sides.slice(),outcomes:{...reset322Stats.outcomes}})};
 function loadSignature320(q,t,b){
- if(view.rm||view.tr||view.end||view.duel21||b.range>=2||q.leggy||q.feint||q.avoid||q.blocked||!q.hit||!['jab','punch','counter'].includes(q.k))return [0,0,0,0];
- const mix=q.i?null:ownMix298(s?.a),style=q.i?b.o?.style:mix.indexOf(Math.max(...mix)),idx=Number.isInteger(style)&&style>=0&&style<4?style:3;
+ if(view.rm||view.tr||view.end||view.duel21||b.range>=2||q.leggy||q.feint||!['jab','punch','counter'].includes(q.k))return [0,0,0,0];
+ const mix=ownMix298(q.i?b.oa:s?.a),style=q.i?b.o?.style:mix.indexOf(Math.max(...mix)),idx=Number.isInteger(style)&&style>=0&&style<4?style:3;
+ // Keep the opponent's declared school recognizable, but reflect trained abilities too.
+ const weights322=q.i?mix.map((w,j)=>.55*w+.45*(j===idx)):mix;
+ if(q.avoid||q.blocked||!q.hit){
+   const outcome=q.blocked?'block':'miss',out=reset322(weights322,q.k,t.p,t.until,outcome);
+   if(out.some(v=>Math.abs(v)>.01)){reset322Stats.frames++;reset322Stats.sides[q.i]++;reset322Stats.outcomes[outcome]++;reset322Stats.max=Math.max(reset322Stats.max,Math.hypot(out[0],out[1]));}
+   return out;
+ }
  // M321: blend ability profiles continuously, and differentiate the return
  // to stance after the protected contact dwell. No changes to the strike clock.
- const weights=q.i?[0,1,2,3].map(j=>+(j===idx)):mix;
+ const weights=weights322;
  const out=signature321(weights,q.k,t.p,t.t,t.until);
  const recovery=recovery321(weights,q.k,t.p,t.until);
  if(recovery.some(v=>Math.abs(v)>.01)){recovery321Stats.frames++;recovery321Stats.sides[q.i]++;recovery321Stats.max=Math.max(recovery321Stats.max,Math.hypot(recovery[0],recovery[1]));}
@@ -15744,8 +15764,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M321';
- document.title='FIGHT CAMP — Ver.222-M321';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M322';
+ document.title='FIGHT CAMP — Ver.222-M322';
 })();
 </script>
 
