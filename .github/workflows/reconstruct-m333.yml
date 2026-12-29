@@ -1,0 +1,43 @@
+name: Reconstruct tested M333
+on:
+  push:
+    branches: [build/m333-receipt-inspector]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 25de7362333f85b29c09804bc1950ad998eba61e
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = ca181f8640e3feac842ccf4f52af93a10627345b
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='98aca58429ecdeed694dc4a8338c3c400a2cfa3466e718b35ccd3668d91a9d1f'
+          s=raw.decode('utf-8')
+          pairs=json.loads("[[\"222 M332\",\"222 M333\"],[\"Ver.222-M332\",\"Ver.222-M333\"],[\" function renderJournal(){const q=opened;\",\" // M333: a receipt inspector, read-only snapshot of the selected action.\\n function detail333(v){const place=(r,p)=>r===3?({1:'寝技・青上',0:'寝技・五分','-1':'寝技・赤上'}[p]||'寝技'):(ranges[r]||'不明');const fmt=n=>Number.isFinite(n)?Math.round(n*10)/10:'—';const delta=n=>n>0?'+'+fmt(n):n<0?'−'+fmt(-n):'±0';return `<div class=\\\"jDetail333\\\"><div class=\\\"jDhead333\\\"><small>R${v.r} · ${v.t}秒 / ${v.w?'赤・相手AI':v.auto?'青・AUTO':'青・手動'}</small><b>${esc(v.name)}</b><strong>${esc(v.detail)}</strong></div><div class=\\\"jDpos333\\\"><span>${place(v.fromRange,v.fromPos)}</span><i>→</i><span>${place(v.toRange,v.toPos)}</span></div><div class=\\\"jDdelta333\\\">${v.follow?'見切りの追加判定 · ダメージ集計外':`相手HP −${fmt(v.hpRaw)}　行動側ST ${delta(v.st)}`}</div><div class=\\\"jDstats333\\\"><div><small>行動直後・青</small><b>HP ${fmt(v.afterH)} / ST ${fmt(v.afterST)}</b></div><div><small>行動直後・赤</small><b>HP ${fmt(v.afterOH)} / ST ${fmt(v.afterEST)}</b></div></div><button id=\\\"jBack333\\\" type=\\\"button\\\">‹ 攻防一覧へ戻る</button></div>`;}\\n function renderJournal(){const q=opened;\"],[\"const totals=[0,1].map(w=>Math.round(all.filter\",\"const inspected=list.find(v=>v.seq===q.inspect333);const totals=[0,1].map(w=>Math.round(all.filter\"],[\"<div class=\\\"jList166\\\">${list.slice(q.page*rowsPerPage,(q.page+1)*rowsPerPage).map(v=>`<article data-w=\\\"${v.w}\\\"\",\"<div class=\\\"jList166\\\" ${inspected?'data-inspect333=\\\"true\\\"':''}>${inspected?detail333(inspected):list.slice(q.page*rowsPerPage,(q.page+1)*rowsPerPage).map(v=>`<article data-w=\\\"${v.w}\\\"\"],[\"</small></div></article>`).join('')||'<div class=\\\"jEmpty166\\\">\",\"</small></div><button class=\\\"jInspect333\\\" data-receipt333=\\\"${v.seq}\\\" aria-label=\\\"${esc(v.name)}の詳細\\\" type=\\\"button\\\">›</button></article>`).join('')||'<div class=\\\"jEmpty166\\\">\"],[\"q.side=+e.dataset.j166;q.page=0;renderJournal();\",\"q.side=+e.dataset.j166;q.page=0;q.inspect333=null;renderJournal();\"],[\"const set=(id,fn)=>$(id).onclick=()=>{fn();renderJournal();\",\"q.box.querySelectorAll('[data-receipt333]').forEach(e=>e.onclick=()=>{q.inspect333=Number(e.dataset.receipt333);renderJournal();$('jBack333')?.focus();});if(inspected)$('jBack333').onclick=()=>{q.inspect333=null;renderJournal();q.box.querySelector(`[data-receipt333=\\\"${inspected.seq}\\\"]`)?.focus();};const set=(id,fn)=>$(id).onclick=()=>{q.inspect333=null;fn();renderJournal();\"],[\"selected:index>=0?seq:null,trigger\",\"selected:index>=0?seq:null,inspect333:null,trigger\"],[\"/* M332: touch the actual receipt\",\"/* M333: compact inspection of actual receipt, not an inferred replay. */\\n#dialog .jList166 article{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 30px}\\n#dialog .jList166 .jInspect333{min-width:0;width:30px;min-height:34px;padding:0;font-size:20px;color:#e4c581;background:#26384b;border-color:#60778b}\\n#dialog .jDetail333{display:grid;gap:4px;padding:5px 6px;background:#192936;border:1px solid #526c80;border-radius:8px;text-align:center;min-width:0}\\n#dialog .jDhead333{display:grid;gap:2px;line-height:1.16}#dialog .jDhead333 b{font-size:15px;color:#f4e3b8}#dialog .jDhead333 strong{font-size:11px;color:#b6d8dd}\\n#dialog .jDpos333,#dialog .jDstats333{display:grid;grid-template-columns:1fr auto 1fr;gap:4px;align-items:center;font-size:10px}#dialog .jDpos333 span{padding:4px;background:#273b4a;border-radius:4px}#dialog .jDpos333 i{font-style:normal;color:#e4c581}\\n#dialog .jDdelta333{font-size:11px;color:#efc993}#dialog .jDstats333{grid-template-columns:1fr 1fr}#dialog .jDstats333>div{display:grid;gap:2px;padding:3px;border:1px solid #496b82;border-radius:5px;background:#20364b}#dialog .jDstats333>div+div{border-color:#805956;background:#352730}#dialog .jDstats333 b{font-size:11px;white-space:nowrap}#dialog #jBack333{min-height:28px;font-size:11px;padding:2px}\\n@media(max-height:650px){#dialog .jList166 .jInspect333{min-height:28px}#dialog .jDetail333{gap:3px;padding:4px}#dialog .jDhead333 b{font-size:13px}#dialog .jDpos333 span{padding:2px}#dialog .jDstats333 b{font-size:10px}}\\n/* M332: touch the actual receipt\"]]")
+          for a,b in pairs:
+           assert s.count(a)==1,(a,s.count(a))
+           s=s.replace(a,b)
+          raw=s.encode('utf-8')
+          assert len(raw)==9044395 and hashlib.sha256(raw).hexdigest()=='49ea8ffb12fa7adb391aafe7252ffde9ebbe32761351cb127ffc60180c73e58d'
+          p.write_bytes(raw)
+          note="# M333 RECEIPT INSPECTOR — 2026-12-29 JST\n\nBase main 25de7362333f85b29c09804bc1950ad998eba61e, blob ca181f8640e3feac842ccf4f52af93a10627345b, matched mounted M332. Inspect an individual receipt from the journal; actual position before/after, HP decrease and actor ST change, both fighters' post-action HP/ST; follow-up annotations explicitly excluded from damage aggregation. Return to same list and receipt focus. No new pose, AI, simulation or save schema. Long asset runs byte-identical; 170 scripts compile. Candidate 9044395 bytes SHA256 49ea8ffb12fa7adb391aafe7252ffde9ebbe32761351cb127ffc60180c73e58d Git blob cba6b7bec339b3b194f3fa79cffc460ae6d6bf41.\n\nChromium mobile emulation set_content, in-memory localStorage, seeded RNG44, registration via start() then visible fields and submit; sparring122.setup() then visible drill/start controls; AUTO set programmatically. At 390x844 and 320x568 both detail screens matched real receipt seq1 (R1 1s stand-up attempt, unchanged red top, own ST -8, blue HP100 ST92, red HP100 ST100). Clock held 600ms; detail overlay scrollHeight/clientHeight 744/744 and 518/518. 390x844 returned to list, resumed, completed submission victory at 29s, no page errors, career name/week/eight stats unchanged. 320x568 verified detail and pause, then combined test timed out; completion not confirmed. Native navigation blocked by administrator; persistence, mature saves, official bouts, weigh-in, injuries, multi-page and iPhone hardware untested.\n\nV242 original absent mounted files, 216 library HTML entries and matching branches; bytes/hash unknown, 0 parts, no archival/integration. Pinned helper retrieved at expected Git blob SHA, not run without original. Pages URL inaccessible; direct large blob write h2 failure; exact-hash reconstruction branch.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M333-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = cba6b7bec339b3b194f3fa79cffc460ae6d6bf41
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M333-VERIFICATION.md
+          git commit -m "M333 receipt inspector"
+          git push origin HEAD:refs/heads/verified/m333-receipt-inspector
