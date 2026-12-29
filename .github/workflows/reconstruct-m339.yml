@@ -1,0 +1,43 @@
+name: Reconstruct tested M339
+on:
+  push:
+    branches: [build/m339-choke-continuity]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b737919e9d93773942509c712af81d88e4fe649b
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 2443e851d90910da552c513d819eae7fb932ab14
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='0913f3734ac8b71dae1a698a20bfabd3325f602aeaef059ee5c9686de93e1d52'
+          s=raw.decode('utf-8')
+          a=s.index(' let best=null,bestGap=oldGap,foot=0,hip=0,tilt=0;',s.index('function chokeRoll337'))
+          b=s.index('\n tallyM337.tested++',a)
+          s=s[:a]+" // M339: blend feasible roll proposals instead of switching to the largest\n // head-clearance candidate each frame. Fade near the distance boundary.\n const envelope=1-step(oldGap,44,52);\n let best=null,bestGap=oldGap,foot=0,hip=0,tilt=0,total=0,weighted=0;\n function proposal(angle){\n   const q=captureActor(base);q.p.angle+=angle;\n   const n=rot(q.p,R.neck);q.p.dx+=neck[0]-n[0];q.p.dy+=neck[1]-n[1];\n   const h=head(q,b,sc),hp=world(q,b,sc,rot(q.p,R.hip)),ls=[0,1].map(j=>limb(q,j,b,sc,true));\n   const fd=Math.max(...ls.map((l,j)=>D(l.tipWorld,feet[j].tipWorld)/sc)),hd=D(hp,hips)/sc,gap=D(h,peer)/sc;\n   const knee=Math.max(...ls.map((l,j)=>D(l.midWorld,feet[j].midWorld)/sc));\n   if(!Number.isFinite(fd+hd+gap+knee)||fd>.8||hd>9||D(h,face)>6*sc||h[1]>Math.max(face[1],floor-9*sc)+.1*sc||ls.some((l,j)=>D(l.midWorld,feet[j].midWorld)>8*sc||l.midWorld[1]>Math.max(floor-2*sc,feet[j].midWorld[1])+.1*sc))return null;\n   const margin=Math.min(1-step(fd,.55,.8),1-step(hd,6.5,9),1-step(knee,5.5,8),1-step(D(h,face)/sc,4.5,6));\n   return {q,fd,hd,gap,angle,margin};\n }\n for(const sign of [-1,1])for(const gain of [1,.6,.3]){\n   const angle=sign*.13*w*gain*envelope,p=proposal(angle);if(!p)continue;\n   const vote=Math.max(0,p.gap-oldGap-.025)**2*p.margin;\n   total+=vote;weighted+=angle*vote;\n }\n if(total>1e-8){\n   // Soft denominator eases into/out of a marginally useful correction.\n   const angle=weighted/(total+.012);\n   for(const gain of [1,.75,.5,.25]){\n     const p=proposal(angle*gain);if(!p||p.gap<oldGap+.001)continue;\n     best=p.q;bestGap=p.gap;foot=p.fd;hip=p.hd;tilt=Math.abs(p.angle);break;\n   }\n }"+s[b:]
+          s=s.replace('222 M338','222 M339').replace('Ver.222-M338','Ver.222-M339')
+          raw=s.encode('utf-8')
+          assert len(raw)==9055092 and hashlib.sha256(raw).hexdigest()=='22e08f9ed4526eeefceed9c3e6da3ba1d7cdf5faf017be9ec2d7614c27885481'
+          p.write_bytes(raw)
+          note="# M339 CHOKE CONTINUITY — 2026-12-30 JST\n\nBase main b737919e9d93773942509c712af81d88e4fe649b / blob 2443e851d90910da552c513d819eae7fb932ab14 matched mounted M338. Replace the M337 winner-takes-all roll selection with margin-weighted feasible proposals, soft distance envelope and final geometry validation. Neck anchor, ankle and knee limits, release, finish, armbar, reduced motion, simulation, AI and save format preserved. Long asset runs unchanged; 170 scripts compile. Candidate 9055092 bytes SHA256 22e08f9ed4526eeefceed9c3e6da3ba1d7cdf5faf017be9ec2d7614c27885481 Git blob e13765d2aa7b817eec21d7ca2f2cd82f971a01a8.\n\nChromium mobile emulation: file navigation blocked; set_content and memory-backed localStorage. Seed44, visible registration, drill and start controls; force-hit attack(8), then programmatic 4x AUTO. M339 390x844: 22/22 accepted, head-distance sum 768.82 to 778.50 normalized units. 320x568: 20/21 accepted, 737.59 to 745.81. Both maximum ankle drift zero, peak tilt .07743 rad, hip shift 3.352. M338 comparator 390x844 peak tilt .091 rad and hip shift 3.939; 23/24 accepted. All three bouts 28s submission win HP90 ST42 hits6/9 mission8/8; no page errors or horizontal overflow; registration, name/week/eight stats/energy and in-memory saved snapshot preserved. Sample times differ, not a controlled temporal-smoothness or overlap-area measurement. No claim of full-motion naturalness, native iPhone, blue-side, back choke, persistent/mature save, official fight, weigh-in or injury verification.\n\nV242 missing mounted files, exact title search and matching archive/transfer branch. Original bytes/hash unknown, zero parts; no archive/integration. Pinned helper retrieved by blob SHA; not executed. Direct large transfer failed, use hash-checked reconstruction. Pages access failed.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M339-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = e13765d2aa7b817eec21d7ca2f2cd82f971a01a8
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M339-VERIFICATION.md
+          git commit -m "M339 supported choke continuity"
+          git push origin HEAD:refs/heads/verified/m339-choke-continuity
