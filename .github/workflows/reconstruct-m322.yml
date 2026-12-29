@@ -1,0 +1,41 @@
+name: Reconstruct tested M322
+on:
+  push:
+    branches: [build/m322-reset]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ab264aa582e08c5285ea08fad35c229a450cde82
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = cbe8eea9a7492bc0216102eff8570d3388c5a556
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["function loadSignature320(q,t,b){","// M322: distinguish a failed attack from a clean hit, on both corners.\n// Only the return arc is changed for a missed or blocked hand strike.\nconst reset322Stats={frames:0,sides:[0,0],outcomes:{miss:0,block:0},max:0};\nfunction reset322(weights,kind,p,until,outcome){\n const start=until+.075,end=.94,span=end-start;\n if(!Number.isFinite(p)||!Number.isFinite(until)||span<.12||p<=start||p>=end||!['miss','block'].includes(outcome))return [0,0,0,0];\n // Retract the trunk over the existing stance, without moving foot targets.\n // Blocked punches use a smaller recoil than a swing through empty space.\n const w=gate(p,start,start+span*.30,start+span*.46,end)*(kind==='jab'?.52:kind==='counter'?.78:1)*(outcome==='block'?.58:1);\n const poses=[[-12,4,-.055,-13],[-8,12,-.035,-7],[-13,7,-.045,-9],[-6,4,-.023,-5]];\n return [0,1,2,3].map(j=>poses.reduce((v,a,i)=>v+a[j]*weights[i],0)*w);\n}\nwindow.ringsideResetM322={sample:reset322,diagnostics:()=>({...reset322Stats,sides:reset322Stats.sides.slice(),outcomes:{...reset322Stats.outcomes}})};\nfunction loadSignature320(q,t,b){"],[" if(view.rm||view.tr||view.end||view.duel21||b.range>=2||q.leggy||q.feint||q.avoid||q.blocked||!q.hit||!['jab','punch','counter'].includes(q.k))return [0,0,0,0];\n const mix=q.i?null:ownMix298(s?.a),style=q.i?b.o?.style:mix.indexOf(Math.max(...mix)),idx=Number.isInteger(style)&&style>=0&&style<4?style:3;"," if(view.rm||view.tr||view.end||view.duel21||b.range>=2||q.leggy||q.feint||!['jab','punch','counter'].includes(q.k))return [0,0,0,0];\n const mix=ownMix298(q.i?b.oa:s?.a),style=q.i?b.o?.style:mix.indexOf(Math.max(...mix)),idx=Number.isInteger(style)&&style>=0&&style<4?style:3;\n // Keep the opponent's declared school recognizable, but reflect trained abilities too.\n const weights322=q.i?mix.map((w,j)=>.55*w+.45*(j===idx)):mix;\n if(q.avoid||q.blocked||!q.hit){\n   const outcome=q.blocked?'block':'miss',out=reset322(weights322,q.k,t.p,t.until,outcome);\n   if(out.some(v=>Math.abs(v)>.01)){reset322Stats.frames++;reset322Stats.sides[q.i]++;reset322Stats.outcomes[outcome]++;reset322Stats.max=Math.max(reset322Stats.max,Math.hypot(out[0],out[1]));}\n   return out;\n }"],["const weights=q.i?[0,1,2,3].map(j=>+(j===idx)):mix;","const weights=weights322;"],["222 M321","222 M322"],["222-M321","222-M322"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          out=s.encode('utf-8')
+          assert len(out)==9029277
+          assert hashlib.sha256(out).hexdigest()=='1fb7fef2d1f9dbf05577b8af49c86212d0491ca5a7db8f9cdcadd832176c9356'
+          p.write_bytes(out)
+          note=json.loads(r'''"# M322 MISSED STRIKE RESET — 2026-12-29 JST\n\nBase main ab264aa582e08c5285ea08fad35c229a450cde82, blob cbe8eea9a7492bc0216102eff8570d3388c5a556 exactly matched mounted M321. Add ability-weighted post-contact return arcs for blocked and missed standing punches; blend actual opponent ability profile with its declared school (55:45). Protect contact and final idle intervals; preserve foot targets, AI, damage, save schema, progression, and all 86 embedded assets. Candidate 9029277 bytes; SHA-256 1fb7fef2d1f9dbf05577b8af49c86212d0491ca5a7db8f9cdcadd832176c9356; Git blob 8e10f5b58f21177464e5581e306d1775622b13b5. 170 scripts compile.\n\nChromium mobile emulation via set_content, fresh registration, seed44, memory localStorage, native 4x AUTO. M321 and M322 striker 390x844 full result text identical: KO/TKO 26s, HP93 ST70, 7/9 hits. M322 wrestler 320x568 KO/TKO 25s, HP100 ST41, 7/11 hits. Three completed bouts, zero page errors, stored career JSON unchanged, horizontal overflow zero. New reset observed 4 red blocked frames and 24 blue missed frames; max local displacement 13.22. 12120 numerical samples per candidate run, finite and zero outside protected recovery windows. Static screenshot inspected, not full motion quality or foot anchoring proof. Native storage/reload test blocked by browser navigation policy; no claim of persistent save verification. Native iPhone, mature saves, official bouts, weigh-in and injury not tested. No new art.\n\nV242 original absent from mounted files, 216 library HTML entries, and matching archive/transfer branches. Original byte count/hash unknown, zero parts, no transfer/integration. Pinned helper reported expected blob SHA; not run without original.\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          pathlib.Path('M322-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 8e10f5b58f21177464e5581e306d1775622b13b5
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M322-VERIFICATION.md
+          git commit -m "M322 distinguish missed and blocked strike recovery"
+          git push origin HEAD:refs/heads/verified/m322-reset
