@@ -1,0 +1,41 @@
+name: Reconstruct tested M327
+on:
+  push:
+    branches: [build/m327-shin-clearance]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 97d1c1ebca3c75afeac254f8580bf9e396103828
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 3f1becec433e4ed656700ee1c4f4ab716ee90ef6
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["const tallyM229={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxFoot:0,maxKnee:0};","const tallyM229={samples:0,accepted:0,blue:0,red:0,before:0,after:0,maxFoot:0,maxKnee:0,segmentBefore:0,segmentAfter:0};"],["const score=(x,j)=>pen(x,own[1-j])+pen(own[1-j],x)+other.reduce((n,y)=>n+pen(x,y)+pen(y,x),0);","// M327: score continuous shin clearance as well as the old sampled cost.\n const legacy=(x,j)=>pen(x,own[1-j])+pen(own[1-j],x)+other.reduce((n,y)=>n+pen(x,y)+pen(y,x),0);\n const crossing=(x,j)=>[own[1-j],...other].reduce((n,y)=>n+Math.max(0,7-segmentGap326(x[1],x[2],y[1],y[2])/sc)**2,0);\n const score=(x,j)=>legacy(x,j)+1.5*crossing(x,j);"],["const before=score(raw,j),prior=pts(prev,j);if(!Number.isFinite(before))return;","const before=score(raw,j),oldLegacy=legacy(raw,j),oldCross=crossing(raw,j),prior=pts(prev,j);if(!Number.isFinite(before))return;"],["if(!Number.isFinite(n+foot+knee)||foot>6.5*w","if(!Number.isFinite(n+foot+knee)||legacy(z,j)>oldLegacy+.02||crossing(z,j)>oldCross+.02||foot>6.5*w"],["tallyM229.samples++;tallyM229.before+=before;tallyM229.after+=value;","tallyM229.samples++;tallyM229.before+=before;tallyM229.after+=value;tallyM229.segmentBefore+=oldCross;tallyM229.segmentAfter+=crossing(pts(v,j),j);"],["222 M326","222 M327"],["Ver.222-M326","Ver.222-M327"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          out=s.encode('utf-8')
+          assert len(out)==9036006
+          assert hashlib.sha256(out).hexdigest()=='c243f9600ac40df3a567116e33eb0059266ee4d6c427a5d4779d5d52c1fcd631'
+          p.write_bytes(out)
+          note=json.loads(r'''"# M327 MAT SHIN CLEARANCE — 2026-12-29 JST\n\nBase main 97d1c1ebca3c75afeac254f8580bf9e396103828 / blob 3f1becec433e4ed656700ee1c4f4ab716ee90ef6 matched mounted M326. Extend quiet-mount free-shin solver with continuous segment distance and reject regressions in sampled or continuous score. Existing planted-foot exclusion, knee bend, motion and floor bounds retained. Rendering only; gameplay and save schema unchanged; all long assets identical. Candidate 9036006 bytes, SHA-256 c243f9600ac40df3a567116e33eb0059266ee4d6c427a5d4779d5d52c1fcd631, Git blob 691fa5cf6533d6214c5d811a633b901de981322c. 170 scripts compile.\n\nChromium mobile emulation, fresh registration, memory localStorage, seeded random 44. Held tickBattle for 2.3s to sample quiet mount, then restored it, set 4x speed and enabled AUTO programmatically. Three completed bouts: M326/M327 top-control at 390x844 identical result, submission win 30s HP90 ST69 hits5/8 goal8/8; M327 bottom-escape at 320x568 submission win 41s HP77 ST9 hits7/12 goal1/1. All zero page errors, zero horizontal overflow, unchanged stored career JSON. Candidate diagnostics: 343 samples (blue183 red160), segment penalty 6621.85 before / 1049.92 after, 84.1% lower within candidate, not physical overlap or comparison to M326. Static screenshots inspected; torso and leg overlap persists. No new art. Native iPhone, mature and persistent saves, official bouts, weight, injury and full-motion visual quality not verified. Earlier AUTO button lookup failed; reran with programmatic AUTO.\n\nV242 absent in mounted files, 216 library HTML entries, matching branches. Original size/hash unknown, zero parts, no preservation/integration. Pinned helper returned expected Git blob SHA; not executed without original. Direct blob write failed h2 protocol error; exact-hash reconstruction fallback. Pages web access failed before release.\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          pathlib.Path('M327-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 691fa5cf6533d6214c5d811a633b901de981322c
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M327-VERIFICATION.md
+          git commit -m "M327 continuous mat shin clearance"
+          git push origin HEAD:refs/heads/verified/m327-shin-clearance
