@@ -1,3 +1,11 @@
+# M337 CHOKE BODY ROLL — 2026-12-30 JST
+
+Base main 704b9b80a5946fd81f47903fd709a6912a0741aa / blob 72be9eca123a0837afdf61f615e4116a7d55973f matched mounted M336. Live successful non-finishing choke defense gains a neck-anchored torso roll with bounded head, hip, knee and ankle movement; existing grip solve follows the roll. Reduced motion, finish, escape and armbar unchanged. Rendering only; simulation, AI, save format and long asset strings unchanged. 170 scripts compile. Candidate 9051939 bytes SHA256 4743c89c7e4fe004b7153e0c91332d80f15b0f661695af1ea84bb8c678fa8f40, Git blob ff7a35f7958cfe7b193ea8f416be5b3f98d31f11.
+
+Chromium mobile emulation with set_content, memory-backed localStorage, seeded RNG44. New registration, visible drill/start controls; manual choke via attack(8) with forced hit RNG then programmatic 4x AUTO. 390x844 top drill: 21s submission victory HP95 ST58, hits6/8 goal8/8; nine of nine sampled rolls accepted, head-center distance sum 323.1857 to 327.1938 normalized canvas units (not overlap area), maximum ankle drift 0 within proposal, hip shift 3.9389, tilt .091 radians. Red-side front choke only. 320x568 bottom drill: 29s submission victory HP80 ST61 hits6/7 goal1/1; no roll sampled. Both completed with no page errors, no horizontal overflow, name/week/eight stats/energy unchanged. Native iPhone, persistent/mature saves, official bouts, weigh-in/injury, back choke, blue-side roll and full-motion naturalness unverified. No deterministic equivalence claim.
+
+V242 absent mounted files and 216 library HTML entries; no matching archive/transfer branches. Original bytes/hash unknown, 0 parts, no archive/integration. Pinned helper retrieved, not executed without original.
+
 # M336 RECEIVER RETURN — 2026-12-29 JST
 
 Base main 044ee66255a4c9d3db93e5cf592396edbe4481b0 / blob 0c3a4047f3b41599df144ed9f9d2de035d072b2e matched mounted M335. The bottom fighter's rear glove returns on a school-specific arc after the contact interval, preserving the front shield and existing hip/leg targets. Candidate IK rejects excess displacement, elbow travel, reach error and reduced glove clearance. No simulation/AI/save format changes. 170 scripts compile and long asset strings unchanged. Candidate 9050035 bytes SHA256 f0b97fa11a5f1c1d0053ac23f8a17a4e0f5aa68dc714fe29164c627dcc99ef93 Git blob 72be9eca123a0837afdf61f615e4116a7d55973f.
