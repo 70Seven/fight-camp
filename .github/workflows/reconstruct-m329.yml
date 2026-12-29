@@ -1,0 +1,61 @@
+name: Reconstruct tested M329
+on:
+  push:
+    branches: [build/m329-thigh-clearance]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 878756e9f00c3cb2f9a1bf26f3fe305b009d51fb
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 4f28d93d32da6b436341771be4e31d5123d8c8cd
+          python3 - index.html index.html <<'PY'
+          from pathlib import Path
+          import sys,hashlib
+          p=Path(sys.argv[1]); out=Path(sys.argv[2]); s=p.read_bytes().decode('utf-8')
+          assert hashlib.sha256(s.encode()).hexdigest()=='e193f8ee89ae88c376351aa6ed0e9044c01bece43f8c948470bde2edaf8e4405'
+          def one(a,b):
+           global s
+           assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
+          one('function quietLeg229(fs,b,sc,now,tr,live,end,dt){','''// M329: clear a free shin from the rider's thigh, without moving the post or pelvis.
+          // Exclude the hip end of the thigh to preserve intentional mount contact.
+          const thighClear329={samples:0,before:0,after:0,accepted:0,blue:0,red:0};
+          function thighPenalty329(x,other,sc){
+           return other.reduce((n,y)=>n+Math.max(0,23-segmentGap326(x[1],x[2],P(y[0],y[1],.28),y[1])/sc)**2,0);
+          }
+          window.matThighM329={diagnostics:()=>({...thighClear329}),penalty:thighPenalty329};
+          function quietLeg229(fs,b,sc,now,tr,live,end,dt){''')
+          one('const score=(x,j)=>legacy(x,j)+1.5*crossing(x,j)+1.25*chest(x);','''const thigh=x=>thighPenalty329(x,other,sc);
+           const score=(x,j)=>legacy(x,j)+1.5*crossing(x,j)+1.25*chest(x)+1.4*thigh(x);''')
+          one('oldChest=chest(raw),prior=pts(prev,j)','oldChest=chest(raw),oldThigh=thigh(raw),prior=pts(prev,j)')
+          one('chest(z)>oldChest+1e-7||foot>6.5*w','chest(z)>oldChest+1e-7||thigh(z)>oldThigh+1e-7||foot>6.5*w')
+          one('[[-5,-2],[5,-2],[-3,-4],[3,-4],[0,-4],[0,0],[q.dx,q.dy]]','[[-5,-2],[5,-2],[-3,-4],[3,-4],[0,-4],[-5,2],[5,2],[-3,3],[3,3],[0,3],[0,0],[q.dx,q.dy]]')
+          one('dy=C(C(y*w,q.dy-maxStep,q.dy+maxStep),-4*w,0);','dy=C(C(y*w,q.dy-maxStep,q.dy+maxStep),-4*w,Math.min(3*w,Math.max(0,(floor-5*sc-raw[2][1])/sc)));')
+          one('torsoClear328.legSamples++;','''const newThigh=thigh(pts(v,j));
+           thighClear329.samples++;thighClear329.before+=oldThigh;thighClear329.after+=newThigh;
+           if(newThigh<oldThigh-.01){thighClear329.accepted++;thighClear329[v.i?'red':'blue']++;}
+           torsoClear328.legSamples++;''')
+          one("logo.textContent='222 M328'","logo.textContent='222 M329'")
+          one('Ver.222-M328','Ver.222-M329')
+          raw=s.encode('utf-8')
+          assert len(raw)==9038255 and hashlib.sha256(raw).hexdigest()=='2161a8c76773cbdc13be51865a98783bfa311a41179ba32c4f7f3a4d34da3e04'
+          out.write_bytes(raw)
+          note="# M329 MAT THIGH CLEARANCE — 2026-12-29 JST\n\nBase main 878756e9f00c3cb2f9a1bf26f3fe305b009d51fb / blob 4f28d93d32da6b436341771be4e31d5123d8c8cd matched mounted M328. Improve quiet-mount free shin separation from the opponent's distal thigh, excluding hip contact; allow a small downward search only above the protected floor margin. Retain planted ankle, knee bend, previous shin/chest and motion constraints. Rendering only, 86 asset runs unchanged, 170 scripts compile. Candidate 9038255 bytes, SHA-256 2161a8c76773cbdc13be51865a98783bfa311a41179ba32c4f7f3a4d34da3e04, Git blob 1872519374f36cb84c530d0dc948b4689785b894.\n\nChromium mobile emulation set_content, memory localStorage, seed44, fresh BJJ career, native sparring setup, tick held 2.3s, then programmatic AUTO and 4x. M328/M329 top-control 390x844 identical complete result: submission win 14s HP93 ST76 hits5/5 goal8/8. M329 bottom-escape 320x568 submission win 23s HP95 ST68 hits6/6 goal1/1. All three completed, zero page errors and horizontal overflow, stored career JSON unchanged. M329 thigh penalty 1782.48 before / 1478.55 after (17.1% lower, 148 samples, 80 red and 67 blue plus 1 red accepted). This is a screen-space heuristic within M329, not a measured overlap area or a direct M328 comparison. Static screenshot only; no full-motion quality proof. Native navigation blocked, persistent storage, mature saves, official matches, weigh-in and injury not tested. Earlier upward-only attempt did not improve the score; not published.\n\nV242 absent from mounted files, 216 library HTML entries and matching branches. Original bytes and SHA-256 unknown, zero transfer parts, no archival/integration. Pinned helper returned expected Git blob SHA and was inspected; not executed without original. Pages access failed before release. Exact-hash reconstruction from verified base for transfer.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M329-VERIFICATION.md').write_text(note)
+          
+          PY
+          test "$(git hash-object index.html)" = 1872519374f36cb84c530d0dc948b4689785b894
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M329-VERIFICATION.md
+          git commit -m "M329 mat thigh clearance"
+          git push origin HEAD:refs/heads/verified/m329-thigh-clearance
