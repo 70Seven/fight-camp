@@ -1,0 +1,41 @@
+name: Reconstruct tested M324
+on:
+  push:
+    branches: [build/m324-shot]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c89c9a0d628ba90ae7c5240d61326536ba9c3fbd
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = db75906a3719931688802ae8587b8cc98dedcfd7
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["function shotStep267(u,double){","// M324: style-specific level change and penetration step. Scale the existing\n// entry curves, not the shared grip or landing. Fade the difference before\n// the two bodies are locked; preserve the original exit and idle exactly.\nconst shot324={frames:0,sides:[0,0],maxDrop:0,maxStep:0};\nfunction shotAccent324(u,weights){\n const w=gate(u,.015,.145,.245,.375);\n const profiles=[[-.24,-.12,-.32,-.22,-.18],[.32,.22,.44,.31,.26],[-.10,-.22,.18,-.26,-.16],[-.18,-.14,-.16,-.14,-.10]];\n return [0,1,2,3,4].map(j=>1+w*profiles.reduce((n,a,i)=>n+a[j]*weights[i],0));\n}\nwindow.shotAccentM324={sample:shotAccent324,diagnostics:()=>({...shot324,sides:shot324.sides.slice()})};\nfunction shotStep267(u,double){"],["const dbl=tr.double267===true,[lean267,drive267,drop267]=shotLoad267(u,dbl);","const dbl=tr.double267===true,[lean267,drive267,drop267]=shotLoad267(u,dbl);\n const mix324=ownMix298(tr.actor56?b.oa:s?.a),school324=b.o?.style;\n const weights324=tr.actor56&&Number.isInteger(school324)&&school324>=0&&school324<4?mix324.map((w,j)=>.55*w+.45*(j===school324)):mix324;\n const accent324=shotAccent324(u,weights324);"],["a.p.angle+=lean267;a.p.dx+=drive267;a.p.dy+=drop267;","a.p.angle+=lean267*accent324[0];a.p.dx+=drive267*accent324[1];a.p.dy+=drop267*accent324[2];"],["leg(a.p,1,shift(leadSlot,37*lead105+stepX267,-27*gate(u,.07,.19,.24,.37)+stepY267));","leg(a.p,1,shift(leadSlot,37*lead105+stepX267*accent324[3],-27*gate(u,.07,.19,.24,.37)+stepY267*accent324[4]));\n const change324=Math.hypot(stepX267*(accent324[3]-1),stepY267*(accent324[4]-1)),drop324=Math.abs(drop267*(accent324[2]-1));\n if(change324+drop324>.01){shot324.frames++;shot324.sides[tr.actor56]++;shot324.maxStep=Math.max(shot324.maxStep,change324);shot324.maxDrop=Math.max(shot324.maxDrop,drop324);}"],["logo.textContent='222 M323'","logo.textContent='222 M324'"],["document.title='FIGHT CAMP — Ver.222-M323'","document.title='FIGHT CAMP — Ver.222-M324'"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          out=s.encode('utf-8')
+          assert len(out)==9032561
+          assert hashlib.sha256(out).hexdigest()=='fd74837a57f474865e574b77bd5d546291aaa6ad9daaaba12fefea06cb54d59b'
+          p.write_bytes(out)
+          note=json.loads(r'''"# M324 SHOT SIGNATURE — 2026-12-29 JST\n\nBase main c89c9a0d628ba90ae7c5240d61326536ba9c3fbd / blob db75906a3719931688802ae8587b8cc98dedcfd7 exactly matched mounted M323. Scale the existing takedown level change, drive and lead-foot arcs by continuous ability profile (opponent blended with school), fading to original by normalized phase .375; do not modify shared grip, landing, damage, AI, save or art. Candidate 9032561 bytes, SHA-256 fd74837a57f474865e574b77bd5d546291aaa6ad9daaaba12fefea06cb54d59b, Git blob fc9b5d5fab075d7ba22e2251810b1ae0201e7e9a. All long embedded asset runs identical; 170 scripts compile.\n\nChromium mobile emulation, fresh registration, seed44, memory localStorage, native 4x AUTO, wrestling entry drill. M323/M324 at 390x844 identical complete result: KO/TKO 16s, HP90 ST28, 7/8 hits, mission clear; both stored career JSON unchanged, no page errors, horizontal overflow zero. Candidate 13 blue accent frames in AUTO. Separate scripted successful basic tackle (clock stopped, deterministic random) on 390x844 and 320x568 yielded range3 pos1 and 21 blue accent frames each; scripted opponent tackle on 320x568 yielded range3 pos-1 and 19 red frames. No page errors; max red local added drop 8.04, step 3.61. 5005 numeric samples per candidate manual test, bounded and neutral after phase .375. Static screenshot inspected; full motion realism, support foot stability, learned double-leg, iPhone, mature save, native persistent storage/reload, official bouts, weigh-in, injury not verified. No new art.\n\nV242 original absent from mount and 216 library HTML entries; archive and transfer refs return 404. Bytes/hash unknown, zero parts, preservation and integration incomplete. Pinned helper fetched with expected blob SHA; not executed without original. Direct blob write failed h2 protocol error; exact-hash reconstruction fallback.\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          pathlib.Path('M324-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = fc9b5d5fab075d7ba22e2251810b1ae0201e7e9a
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M324-VERIFICATION.md
+          git commit -m "M324 style-sensitive takedown entry"
+          git push origin HEAD:refs/heads/verified/m324-shot
