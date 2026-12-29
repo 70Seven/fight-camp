@@ -1,0 +1,7 @@
+# M341 FRONT CHOKE ESCAPE — 2026-12-30 JST
+
+Base main f6078bb1b633849a3143b5cf63ebe8578d23a7f8, blob 781d230dced62a6d514c6829d2a417eef8132678 exactly matched mounted M340. A failed front choke now hands off the last painted pair to the existing constrained ground recovery, like failed back chokes. No changes to simulation, hit probability, techniques, or successful/finishing holds. Reduced-motion front path unchanged. 86 long asset runs unchanged; 170 scripts compile. Candidate 9056262 bytes, SHA256 db4dfa812f8df3c5db9083d0e4df01784e062a4d8ddeae04f7acf37432ff37c3, Git blob 3e9db241914eb5ec829a69b3243fcaf1166c8fe3.
+
+Chromium mobile emulation via set_content, memory-backed localStorage, seed44; visible new registration/drill/start, forced MISS attack(8), programmatic 4x AUTO after observed handoff. 390x844 top: 1 handoff, 12 frames, 1 settled sample, 30s submission win HP90 ST64 hits5/9 mission8/8. 320x568 bottom: 1 handoff, 6 frames, no settled sample observed, 40s KO win HP88 ST57 hits6/8 mission1/1. Both no page errors or horizontal overflow; stored career snapshot unchanged, in-memory career JSON changed (not investigated). No claim of full save equivalence or measured temporal improvement. Blue-side attacks, reduced-motion, real iPhone, persistent/mature saves, official matches, weight and injury unverified.
+
+V242 absent mounted files, exact title search and 216 library HTML listings; no matching archive/transfer branches. Original bytes/hash unknown, zero parts, no archive/integration. Pinned helper fetched, not executed.

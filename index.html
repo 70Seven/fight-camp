@@ -14050,7 +14050,7 @@ function pairedMat(fs,b,sc,now,tr,live,end){
  // the generic submission pose that the simulation continues to supply until expiry.
  const base=stop?q.stopBase:q.base;
  const release=stop?0:step(t,hit?.653:.443,hit?.93:.836),settled=release>0?settledPair31(fs,b,sc,now):null;
- if(settled){tallyM31.releaseFrames++;if(release>=1)tallyM31.settled++;scene.matReturn=now-120*release;scene.release31={a:m,pos:b.pos,until:m.t+m.d+160,arm130:bar&&!stop,paired155:back&&!hit&&!stop&&!!q.release155};}
+ if(settled){tallyM31.releaseFrames++;if(release>=1)tallyM31.settled++;scene.matReturn=now-120*release;scene.release31={a:m,pos:b.pos,until:m.t+m.d+160,arm130:bar&&!stop,paired155:!bar&&!hit&&!stop&&!!q.release155};}
  // M129: the release owns one complete pair pose. Do not unwind the
  // extension back through the entry pose while also blending to mount.
  // Start with the last actually painted pair, including both grip solves.
@@ -14140,18 +14140,19 @@ function pairedMat(fs,b,sc,now,tr,live,end){
      if(recover>.01)tallyM154.escapeFrames++;
    }
  }
+ // M341: front and back failed choke escapes share the captured-pair handoff.
  // M155: finish a failed choke escape from the last painted pair rather
  // than blending back through the original lock pose. The push phase above
  // remains intact. Subsequent motion is owned by the same bounded pair solver.
- if(back&&!hit&&!stop&&settled&&t>=.60&&scene.last&&q.lastPhase155!=null){
-   if(!q.release155&&t<.836){q.release155={pose:scene.last.map(captureActor),from:q.lastPhase155,load:gate(q.lastPhase155,0,.46,.443,.836)};tallyM155.starts++;}
+ if(!bar&&!hit&&!stop&&settled&&t>=.60&&scene.last&&q.lastPhase155!=null&&(!view.rm||back)){
+   if(!q.release155&&t<.836){q.release155={pose:scene.last.map(captureActor),from:q.lastPhase155,load:gate(q.lastPhase155,0,.46,.443,.836)};tallyM155.starts++;if(!back)tallyM341.frontStarts++;}
    const r=q.release155;
    if(r){
      const u=step(t,Math.max(.57,r.from),.836);
      for(const f of fs){const start=r.pose[f.i];f.x=start.x;f.y=start.y;f.p=clone(start.p);blendActor(f,settled[f.i],u);}
      scene.release31.paired155=true;
      view.pair={w:i,kind,load:r.load*(1-u),layer:r.load*(1-u)>.42,pulse:0,hit,stop,t,release129:true};
-     tallyM155.frames++;if(u>=1)tallyM155.settled++;q.lastPhase155=t;return;
+     tallyM155.frames++;if(u>=1)tallyM155.settled++;if(!back){tallyM341.frontFrames++;if(u>=1)tallyM341.frontSettled++;}q.lastPhase155=t;return;
    }
  }
  q.lastPhase155=t;
@@ -15317,6 +15318,8 @@ window.ringsideMotionM93={diagnostics:()=>({...tallyM93,byKind:{...tallyM93.byKi
 const tallyM126={guardFrames:0,regripSuppressed:0};
 const tallyM157={seams:0};
 window.ringsideMotionM157={diagnostics:()=>({...tallyM157})};
+const tallyM341={frontStarts:0,frontFrames:0,frontSettled:0};
+window.ringsideEscapeM341={diagnostics:()=>({...tallyM341})};
 const tallyM155={starts:0,frames:0,settled:0};
 window.ringsideMotionM155={diagnostics:()=>({...tallyM155})};
 const tallyM154={escapeFrames:0,regripSuppressed:0};
@@ -16051,8 +16054,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M340';
- document.title='FIGHT CAMP — Ver.222-M340';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M341';
+ document.title='FIGHT CAMP — Ver.222-M341';
 })();
 </script>
 
