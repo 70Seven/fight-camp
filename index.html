@@ -13715,6 +13715,8 @@ togglePause=function(){
 // V222-M2. Keep the pair in the same local frame while the camera follows the mat.
 // The game chooses fighter, contact, guard, score and stoppage. These keys only draw them.
 const holdsM2=new WeakMap();
+const tallyM345={rebases:0};
+window.ringsideRecoveryM345={diagnostics:()=>({...tallyM345})};
 const tallyM129={starts:0,frames:0,settled:0};
 window.ringsideMotionM129={diagnostics:()=>({...tallyM129})};
 const tallyM31={releaseFrames:0,settled:0,handoffs:0};
@@ -13976,6 +13978,16 @@ function pairedMat(fs,b,sc,now,tr,live,end){
  const adjacent344=q.lastFrame342===scene.frame342-1&&q.lastPos344===b.pos;
  const forward344=Number.isFinite(q.lastPhase)&&q.lastPhase<=t;
  if(!adjacent344||!forward344){q.release129=null;q.release155=null;}
+ // M345: a position swap or phase rewind invalidates the entry pose too.
+ // Rebuild it from the current mat roles, not from a previous hold's silhouette.
+ // A skipped frame alone must not restart a still-valid entry.
+ if(!stop&&q.lastFrame342!=null&&(q.lastPos344!==b.pos||!forward344)){
+   const fresh=settledPair31(fs,b,sc,now);
+   q.base=fresh.map(captureActor);q.mid=(fresh[0].x+fresh[1].x)/2;
+   q.lastPhase155=null;q.lastPhase=null;q.lastFrame342=null;
+   if(scene.release31?.a===m)scene.release31=null;
+   tallyM345.rebases++;
+ }
  q.lastPos344=b.pos;
  const engage=step(t,0,stop?.19:.46),letGo=stop?step(t,.429,.625):step(t,hit?.653:.443,hit?.99:.836),
    load=engage*(1-letGo),lock=gate(t,stop?.064:.135,stop?.19:.465,stop?.389:hit?.636:.411,stop?.536:hit?.877:.683),
@@ -16072,8 +16084,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M344';
- document.title='FIGHT CAMP — Ver.222-M344';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M345';
+ document.title='FIGHT CAMP — Ver.222-M345';
 })();
 </script>
 
