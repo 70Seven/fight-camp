@@ -13156,6 +13156,18 @@ function segmentGap326(a,b,c,d){
 }
 function armPenalty326(a,b,r,sc){return Math.max(0,r-segmentGap326(a.midWorld,a.tipWorld,b.midWorld,b.tipWorld)/sc)**2;}
 window.matClearM326={gap:segmentGap326,diagnostics:()=>({...clear326})};
+// M328: avoid a free distal limb crossing the other athlete's central chest.
+// The mount itself, supporting limbs, shoulder/hip contacts and active techniques
+// are excluded. This is a screen-space readability measure, not collision physics.
+const torsoClear328={armSamples:0,legSamples:0,armBefore:0,armAfter:0,legBefore:0,legAfter:0};
+function chestRail328(f,b,sc){
+ const n=contact56(f,R.neck,sc,b),h=contact56(f,R.hip,sc,b);
+ return [P(n,h,.20),P(n,h,.64)];
+}
+function chestPenalty328(a,z,rail,sc,r){
+ return Math.max(0,r-segmentGap326(a,z,rail[0],rail[1])/sc)**2;
+}
+window.matTorsoM328={diagnostics:()=>({...torsoClear328})};
 function quietMount207(fs,b,sc,now,tr,live,end,dt){
  const i=b.pos===1?0:b.pos===-1?1:-1;
  const stable=!tr&&!end&&!view.rm&&b.range===3&&i>=0&&view.support66?.top===i&&view.mount61===i&&!view.pair&&!live.some(Boolean)&&!scene.take9&&!scene.ground30?.base&&!scene.settle73&&!scene.attack74&&!scene.recovery76&&!scene.release31&&sc>0&&dt>0&&dt<=100;
@@ -13170,8 +13182,9 @@ function quietMount207(fs,b,sc,now,tr,live,end,dt){
  const pen=(p,z,r)=>Math.max(0,r-dist(p,z.midWorld,z.tipWorld))**2;
  const legacy=z=>[near,...posts].reduce((sum,h,k)=>{const r=k?6:8,weight=k?.7:1;return sum+weight*([z.tipWorld,z.midWorld,P(z.midWorld,z.tipWorld,.5)].reduce((n,p)=>n+pen(p,h,r),0)+pen(h.tipWorld,z,r));},0);
  const crossing=z=>[near,...posts].reduce((sum,h,k)=>sum+(k?.7:1)*armPenalty326(z,h,k?6:8,sc),0);
- const score=z=>legacy(z)+crossing(z)*1.5;
- const before=score(raw),oldLegacy=legacy(raw),oldCross=crossing(raw),floor=view.h*.916,faceGap=D(raw.tipWorld,face),travel=z=>D(z.tipWorld,prev.tipWorld)+D(z.midWorld,prev.midWorld);
+ const rail=chestRail328(a,b,sc),chest=z=>chestPenalty328(z.midWorld,z.tipWorld,rail,sc,23);
+ const score=z=>legacy(z)+crossing(z)*1.5+chest(z)*1.25;
+ const before=score(raw),oldLegacy=legacy(raw),oldCross=crossing(raw),oldChest=chest(raw),floor=view.h*.916,faceGap=D(raw.tipWorld,face),travel=z=>D(z.tipWorld,prev.tipWorld)+D(z.midWorld,prev.midWorld);
  if(!Number.isFinite(before+faceGap)||raw.tipWorld[1]>=floor-3*sc){q.dx=q.dy=0;return;}
  const rate=C(dt/16.667,.25,3),limit=.65*rate;
  let best=null,value=before,rank=Infinity;
@@ -13181,11 +13194,12 @@ function quietMount207(fs,b,sc,now,tr,live,end,dt){
    reach(v,j,shift(raw.tipWorld,dx*sc,dy*sc),b,sc,1);
    v.p.arms[j]={...v.p.arms[j],hint:loc(v,b,sc,shift(raw.midWorld,dx*1.25*sc,dy*.67*sc))};
    const z=limb(v,j,b,sc),n=score(z),wr=D(z.tipWorld,raw.tipWorld)/sc,el=D(z.midWorld,raw.midWorld)/sc;
-   if(!Number.isFinite(n+wr+el)||n>before+.05||legacy(z)>oldLegacy+.02||crossing(z)>oldCross+.02||wr>5.1*w||el>5.5*w||travel(z)>travel(raw)+1.5*sc*rate||D(z.tipWorld,face)>faceGap+3*sc*w||D(z.tipWorld,face)<Math.min(faceGap,4*sc)-.02*sc||z.tipWorld[1]>Math.max(floor,raw.tipWorld[1])+.02*sc||z.midWorld[1]>Math.max(floor,raw.midWorld[1])+.02*sc)continue;
+   if(!Number.isFinite(n+wr+el)||n>before+.05||legacy(z)>oldLegacy+.02||crossing(z)>oldCross+.02||chest(z)>oldChest+1e-7||wr>5.1*w||el>5.5*w||travel(z)>travel(raw)+1.5*sc*rate||D(z.tipWorld,face)>faceGap+3*sc*w||D(z.tipWorld,face)<Math.min(faceGap,4*sc)-.02*sc||z.tipWorld[1]>Math.max(floor,raw.tipWorld[1])+.02*sc||z.midWorld[1]>Math.max(floor,raw.midWorld[1])+.02*sc)continue;
    const cost=n+.05*(dx*dx+dy*dy)+.3*((dx-q.dx)**2+(dy-q.dy)**2);
    if(cost<rank){rank=cost;value=n;best={slot:v.p.arms[j],dx,dy,wr,el};}
  }
  v.p.arms[j]=best?.slot||old;
+ torsoClear328.armSamples++;torsoClear328.armBefore+=oldChest;torsoClear328.armAfter+=chest(limb(v,j,b,sc));
  clear326.bottom++;clear326.before+=oldCross;clear326.after+=crossing(limb(v,j,b,sc));
  tallyM230.samples++;tallyM230.before+=before;tallyM230.after+=value;
  if(best){tallyM230.maxStep=Math.max(tallyM230.maxStep,Math.hypot(best.dx-q.dx,best.dy-q.dy));q.dx=best.dx;q.dy=best.dy;if(value<before-.01){tallyM230.accepted++;tallyM230[v.i?'red':'blue']++;}}
@@ -13241,8 +13255,9 @@ function quietRider231(fs,b,sc,now,tr,live,end,dt){
  const distance=(p,x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],t=C(((p[0]-x[0])*dx+(p[1]-x[1])*dy)/Math.max(1e-6,dx*dx+dy*dy));return D(p,[x[0]+t*dx,x[1]+t*dy])/sc;};
  const legacy=(z)=>{const pts=[z.midWorld,P(z.midWorld,z.tipWorld,.5),z.tipWorld];let n=0;for(const [k,h] of [post,...guard].entries())for(const p of pts)n+=Math.max(0,(k?9:7)-distance(p,h.midWorld,h.tipWorld))**2;return n+1.5*Math.max(0,15-distance(face,z.midWorld,z.tipWorld))**2;};
  const crossing=z=>[post,...guard].reduce((sum,h,k)=>sum+armPenalty326(z,h,k?9:7,sc),0);
- const cost=z=>legacy(z)+1.5*crossing(z);
- const before=cost(raw),oldLegacy=legacy(raw),oldCross=crossing(raw),rate=C(dt/16.667,.25,3),limit=.8*rate;
+ const rail=chestRail328(v,b,sc),chest=z=>chestPenalty328(z.midWorld,z.tipWorld,rail,sc,23);
+ const cost=z=>legacy(z)+1.5*crossing(z)+1.25*chest(z);
+ const before=cost(raw),oldLegacy=legacy(raw),oldCross=crossing(raw),oldChest=chest(raw),rate=C(dt/16.667,.25,3),limit=.8*rate;
  if(!Number.isFinite(before)||raw.tipWorld[1]>=floor-4*sc){q.dx=q.dy=0;return;}
  let best=null,score=Infinity,value=before;
  for(const [x,y] of [[0,-5],[-4,-4],[4,-4],[-4,0],[4,0],[0,0],[q.dx,q.dy]]){
@@ -13250,11 +13265,12 @@ function quietRider231(fs,b,sc,now,tr,live,end,dt){
    a.p.arms[0]=old;reach(a,0,shift(raw.tipWorld,dx*sc,dy*sc),b,sc,1);
    a.p.arms[0]={...a.p.arms[0],hint:loc(a,b,sc,shift(raw.midWorld,dx*.7*sc,dy*.35*sc))};
    const z=limb(a,0,b,sc),n=cost(z),wr=D(z.tipWorld,raw.tipWorld)/sc,el=D(z.midWorld,raw.midWorld)/sc;
-   if(!Number.isFinite(n+wr+el)||n>before+.02||legacy(z)>oldLegacy+.02||crossing(z)>oldCross+.02||wr>6.5*w||el>5*w||D(z.tipWorld,prev.tipWorld)>D(raw.tipWorld,prev.tipWorld)+1.5*sc*rate||D(z.midWorld,prev.midWorld)>D(raw.midWorld,prev.midWorld)+1.5*sc*rate||z.tipWorld[1]>Math.max(floor,raw.tipWorld[1])+.02*sc||z.midWorld[1]>Math.max(floor,raw.midWorld[1])+.02*sc)continue;
+   if(!Number.isFinite(n+wr+el)||n>before+.02||legacy(z)>oldLegacy+.02||crossing(z)>oldCross+.02||chest(z)>oldChest+1e-7||wr>6.5*w||el>5*w||D(z.tipWorld,prev.tipWorld)>D(raw.tipWorld,prev.tipWorld)+1.5*sc*rate||D(z.midWorld,prev.midWorld)>D(raw.midWorld,prev.midWorld)+1.5*sc*rate||z.tipWorld[1]>Math.max(floor,raw.tipWorld[1])+.02*sc||z.midWorld[1]>Math.max(floor,raw.midWorld[1])+.02*sc)continue;
    const rank=n+.06*(dx*dx+dy*dy)+.35*((dx-q.dx)**2+(dy-q.dy)**2);
    if(rank<score){score=rank;value=n;best={slot:a.p.arms[0],dx,dy,wr,el};}
  }
  a.p.arms[0]=best?.slot||old;q.dx=best?.dx||0;q.dy=best?.dy||0;
+ torsoClear328.armSamples++;torsoClear328.armBefore+=oldChest;torsoClear328.armAfter+=chest(limb(a,0,b,sc));
  clear326.top++;clear326.before+=oldCross;clear326.after+=crossing(limb(a,0,b,sc));
  tallyM231.samples++;tallyM231.before+=before;tallyM231.after+=value;
  if(best&&value<before-.01){tallyM231.accepted++;tallyM231[i?'red':'blue']++;tallyM231.maxWrist=Math.max(tallyM231.maxWrist,best.wr);tallyM231.maxElbow=Math.max(tallyM231.maxElbow,best.el);}
@@ -13322,23 +13338,25 @@ function quietLeg229(fs,b,sc,now,tr,live,end,dt){
  // M327: score continuous shin clearance as well as the old sampled cost.
  const legacy=(x,j)=>pen(x,own[1-j])+pen(own[1-j],x)+other.reduce((n,y)=>n+pen(x,y)+pen(y,x),0);
  const crossing=(x,j)=>[own[1-j],...other].reduce((n,y)=>n+Math.max(0,7-segmentGap326(x[1],x[2],y[1],y[2])/sc)**2,0);
- const score=(x,j)=>legacy(x,j)+1.5*crossing(x,j);
+ const rail=chestRail328(a,b,sc),chest=x=>chestPenalty328(x[1],x[2],rail,sc,25);
+ const score=(x,j)=>legacy(x,j)+1.5*crossing(x,j)+1.25*chest(x);
  const bend=z=>(z[1][0]-z[0][0])*(z[2][1]-z[1][1])-(z[1][1]-z[0][1])*(z[2][0]-z[1][0]);
  // Choose the freer foot only at the start of a quiet beat, not every frame.
  if(q.j<0){q.j=own[0][2][1]<own[1][2][1]?0:1;}
  const j=q.j,raw=own[j],old=v.p.legs[j];if(!old||raw[2][1]>=floor-5*sc){q.dx=q.dy=0;return;}
- const before=score(raw,j),oldLegacy=legacy(raw,j),oldCross=crossing(raw,j),prior=pts(prev,j);if(!Number.isFinite(before))return;
+ const before=score(raw,j),oldLegacy=legacy(raw,j),oldCross=crossing(raw,j),oldChest=chest(raw),prior=pts(prev,j);if(!Number.isFinite(before))return;
  const rate=C(dt/16.667,.25,3),maxStep=.65*rate;
  let best=null,value=before,rank=before;
  for(const [x,y] of [[-5,-2],[5,-2],[-3,-4],[3,-4],[0,-4],[0,0],[q.dx,q.dy]]){
    const dx=C(C(x*w,q.dx-maxStep,q.dx+maxStep),-5*w,5*w),dy=C(C(y*w,q.dy-maxStep,q.dy+maxStep),-4*w,0);
    v.p.legs[j]=old;leg(v.p,j,loc(v,b,sc,shift(raw[2],dx*sc,dy*sc)));
    const z=pts(v,j),foot=D(z[2],raw[2])/sc,knee=D(z[1],raw[1])/sc,n=score(z,j);
-   if(!Number.isFinite(n+foot+knee)||legacy(z,j)>oldLegacy+.02||crossing(z,j)>oldCross+.02||foot>6.5*w||knee>5.5*w||bend(z)*bend(raw)<0&&Math.abs(bend(raw))>4*sc*sc||[1,2].some(k=>z[k][1]>Math.max(floor,raw[k][1])+.02*sc||D(z[k],prior[k])>D(raw[k],prior[k])+1.2*sc*rate))continue;
+   if(!Number.isFinite(n+foot+knee)||legacy(z,j)>oldLegacy+.02||crossing(z,j)>oldCross+.02||chest(z)>oldChest+1e-7||foot>6.5*w||knee>5.5*w||bend(z)*bend(raw)<0&&Math.abs(bend(raw))>4*sc*sc||[1,2].some(k=>z[k][1]>Math.max(floor,raw[k][1])+.02*sc||D(z[k],prior[k])>D(raw[k],prior[k])+1.2*sc*rate))continue;
    const cost=n+.04*(dx*dx+dy*dy)+.12*((dx-q.dx)**2+(dy-q.dy)**2);
    if(cost<rank-.01){rank=cost;value=n;best={slot:v.p.legs[j],dx,dy,foot,knee};}
  }
  v.p.legs[j]=best?.slot||old;q.dx=best?.dx||0;q.dy=best?.dy||0;
+ torsoClear328.legSamples++;torsoClear328.legBefore+=oldChest;torsoClear328.legAfter+=chest(pts(v,j));
  tallyM229.samples++;tallyM229.before+=before;tallyM229.after+=value;tallyM229.segmentBefore+=oldCross;tallyM229.segmentAfter+=crossing(pts(v,j),j);
  if(best){tallyM229.accepted++;tallyM229[v.i?'red':'blue']++;tallyM229.maxFoot=Math.max(tallyM229.maxFoot,best.foot);tallyM229.maxKnee=Math.max(tallyM229.maxKnee,best.knee);}
 }
@@ -15841,8 +15859,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M327';
- document.title='FIGHT CAMP — Ver.222-M327';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M328';
+ document.title='FIGHT CAMP — Ver.222-M328';
 })();
 </script>
 
