@@ -13866,14 +13866,32 @@ function chokeRoll337(a,v,b,sc,t,back,blocked){
  const hips=world(base,b,sc,rot(base.p,R.hip)),feet=[0,1].map(j=>limb(base,j,b,sc,true));
  const floor=view.h*.916,oldGap=D(face,peer)/sc;
  if(!Number.isFinite(oldGap)||oldGap>52)return;
- let best=null,bestGap=oldGap,foot=0,hip=0,tilt=0;
- for(const sign of [-1,1])for(const gain of [1,.6,.3]){
-   const q=captureActor(base);q.p.angle+=sign*.13*w*gain;
+ // M339: blend feasible roll proposals instead of switching to the largest
+ // head-clearance candidate each frame. Fade near the distance boundary.
+ const envelope=1-step(oldGap,44,52);
+ let best=null,bestGap=oldGap,foot=0,hip=0,tilt=0,total=0,weighted=0;
+ function proposal(angle){
+   const q=captureActor(base);q.p.angle+=angle;
    const n=rot(q.p,R.neck);q.p.dx+=neck[0]-n[0];q.p.dy+=neck[1]-n[1];
    const h=head(q,b,sc),hp=world(q,b,sc,rot(q.p,R.hip)),ls=[0,1].map(j=>limb(q,j,b,sc,true));
    const fd=Math.max(...ls.map((l,j)=>D(l.tipWorld,feet[j].tipWorld)/sc)),hd=D(hp,hips)/sc,gap=D(h,peer)/sc;
-   if(!Number.isFinite(fd+hd+gap)||fd>.8||hd>9||D(h,face)>6*sc||h[1]>Math.max(face[1],floor-9*sc)+.1*sc||ls.some((l,j)=>D(l.midWorld,feet[j].midWorld)>8*sc||l.midWorld[1]>Math.max(floor-2*sc,feet[j].midWorld[1])+.1*sc))continue;
-   if(gap>bestGap+.025){best=q;bestGap=gap;foot=fd;hip=hd;tilt=Math.abs(q.p.angle-base.p.angle);}
+   const knee=Math.max(...ls.map((l,j)=>D(l.midWorld,feet[j].midWorld)/sc));
+   if(!Number.isFinite(fd+hd+gap+knee)||fd>.8||hd>9||D(h,face)>6*sc||h[1]>Math.max(face[1],floor-9*sc)+.1*sc||ls.some((l,j)=>D(l.midWorld,feet[j].midWorld)>8*sc||l.midWorld[1]>Math.max(floor-2*sc,feet[j].midWorld[1])+.1*sc))return null;
+   const margin=Math.min(1-step(fd,.55,.8),1-step(hd,6.5,9),1-step(knee,5.5,8),1-step(D(h,face)/sc,4.5,6));
+   return {q,fd,hd,gap,angle,margin};
+ }
+ for(const sign of [-1,1])for(const gain of [1,.6,.3]){
+   const angle=sign*.13*w*gain*envelope,p=proposal(angle);if(!p)continue;
+   const vote=Math.max(0,p.gap-oldGap-.025)**2*p.margin;
+   total+=vote;weighted+=angle*vote;
+ }
+ if(total>1e-8){
+   // Soft denominator eases into/out of a marginally useful correction.
+   const angle=weighted/(total+.012);
+   for(const gain of [1,.75,.5,.25]){
+     const p=proposal(angle*gain);if(!p||p.gap<oldGap+.001)continue;
+     best=p.q;bestGap=p.gap;foot=p.fd;hip=p.hd;tilt=Math.abs(p.angle);break;
+   }
  }
  tallyM337.tested++;tallyM337.before+=oldGap;tallyM337.after+=bestGap;
  if(best){v.p=best.p;tallyM337.accepted++;tallyM337[back?'back':'front']++;tallyM337.sides[v.i]++;tallyM337.maxFoot=Math.max(tallyM337.maxFoot,foot);tallyM337.maxHip=Math.max(tallyM337.maxHip,hip);tallyM337.maxTilt=Math.max(tallyM337.maxTilt,tilt);}
@@ -16015,8 +16033,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M338';
- document.title='FIGHT CAMP — Ver.222-M338';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M339';
+ document.title='FIGHT CAMP — Ver.222-M339';
 })();
 </script>
 
