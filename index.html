@@ -15438,13 +15438,18 @@ window.ringsideMatFrameM233={diagnostics:()=>({...tallyM233})};
 // Preserve horizontal framing, zoom, contacts and the existing handoff director.
 const tallyM269={descent:0,settled:0,raised:0,before:0,after:0,maxShift:0,maxOverflow:0};
 window.ringsideDescentM269={diagnostics:()=>({...tallyM269})};
+// M331: retain the low ringside composition through a ground-to-ground reversal.
+// Measure only the extra framing correction; no changes to fighter poses or scoring.
+const tallyM331={reversalFrames:0,raised:0,before:0,after:0,maxOverflow:0};
+window.ringsideReversalM331={diagnostics:()=>({...tallyM331})};
 function matFrame233(cam,b,fs,w,h,sc,dt,rm,end,tr){
  if(rm||end||!(dt>0&&dt<=100)||!(sc>0)){scene.matFrame233=null;return cam;}
  const shot=tr?.kind56==='takedown'&&!tr.kind51&&tr.to===3;
  const phase=shot?C((view.now-tr.t)/Math.max(1,tr.d)):0;
  const settled=b.range===3&&!tr,descent=shot&&phase>.40;
- const weight=settled?1:descent?step(phase,.40,.84):0;
- const active=settled||descent,old=scene.matFrame233||{dy:0};
+ const reversal=!!tr&&!tr.kind51&&tr.from===3&&tr.to===3&&tr.fromPos*tr.toPos===-1&&b.range===3;
+ const weight=settled||reversal?1:descent?step(phase,.40,.84):0;
+ const active=settled||descent||reversal,old=scene.matFrame233||{dy:0};
  if(!active&&Math.abs(old.dy)<.05){scene.matFrame233=null;return cam;}
  const boxes=fs.map(f=>director101.bounds(f,b,sc));
  const t=Math.min(...boxes.map(q=>q.t)),bt=Math.max(...boxes.map(q=>q.b));
@@ -15456,8 +15461,13 @@ function matFrame233(cam,b,fs,w,h,sc,dt,rm,end,tr){
  const target=C(Math.min(0,h*.57-mid)*weight,lo,hi);
  const dy=C(L(old.dy,target,1-Math.exp(-dt/(active?145:125))),lo,hi);
  scene.matFrame233={dy};
+ if(reversal){
+   tallyM331.reversalFrames++;if(dy<-.5)tallyM331.raised++;
+   tallyM331.before+=Math.abs(mid-h*.57);tallyM331.after+=Math.abs(mid+dy-h*.57);
+   tallyM331.maxOverflow=Math.max(tallyM331.maxOverflow,0,-(t*z+y+dy),bt*z+y+dy-h);
+ }
  if(Math.abs(dy)<.05)return cam;
- if(active){tallyM233.samples++;if(dy<-.5)tallyM233.raised++;tallyM233.before+=Math.abs(mid-h*.60);tallyM233.after+=Math.abs(mid+dy-h*.60);
+ if(active&&!reversal){tallyM233.samples++;if(dy<-.5)tallyM233.raised++;tallyM233.before+=Math.abs(mid-h*.60);tallyM233.after+=Math.abs(mid+dy-h*.60);
    tallyM269[descent?'descent':'settled']++;if(dy<-.5)tallyM269.raised++;
    tallyM269.before+=Math.abs(mid-h*.57);tallyM269.after+=Math.abs(mid+dy-h*.57);}
  const overflow=Math.max(0,-(t*z+y+dy),bt*z+y+dy-h);
@@ -15885,8 +15895,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M330';
- document.title='FIGHT CAMP — Ver.222-M330';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M331';
+ document.title='FIGHT CAMP — Ver.222-M331';
 })();
 </script>
 

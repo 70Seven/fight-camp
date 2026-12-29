@@ -1,3 +1,11 @@
+# M331 REVERSAL FRAME — 2026-12-29 JST
+
+Base main 3b45e92a2a83898757e836613918b7a7835815a9 / blob ed3fcea89390f788026609f132ae715ae99c209b matched mounted M330. Preserve existing low-mat framing correction across a ground-to-ground position reversal instead of releasing it mid-transition. No new pose, AI, damage, or save changes. All 86 long asset runs unchanged and 170 script bodies compile. Candidate 9039730 bytes; SHA-256 dd012edf8e242d14654e39bc618bcc55c2f9cf364d5dcc013fa78444b668adab; Git blob 2d0c127cfe37b901ecffdbdb6778d93f63e48151.
+
+Chromium mobile emulation, fresh BJJ career, memory-backed localStorage, seeded random 44, native sparring setup; tick paused to sample mount, sweep invoked with forced successful RNG, then restored tick and enabled 4x AUTO programmatically. M330 390x844 and M331 390x844 and 320x568 all completed: submission win 20s HP95 ST68 hits6/7 mission1/1, zero page errors; career name, week and eight stats unchanged. Candidate 66 reversal frames, mean absolute framing error before/after correction (within candidate, not direct baseline comparison) 23.08/6.10 canvas units, zero measured body overflow in sampled correction. Not proof of full-motion quality. Native navigation blocked, persistent storage, mature saves, official bouts, weigh-in, injuries and iPhone hardware untested.
+
+V242 absent in mounted files, 216 library HTML entries and matching branches. Original size/hash unknown, zero parts, no archival/integration. Pinned helper fetched at expected Git blob SHA, not run without original. Pages access failed before release. Direct blob write failed h2 protocol error; exact-hash reconstruction fallback.
+
 # M330 MAT SOLVER EFFICIENCY — 2026-12-29 JST
 
 Base main ecd869fea28fd01c38c54c1aa9316f6f3b70b0b3 / blob 1872519374f36cb84c530d0dc948b4689785b894 matches mounted M329. Deduplicate identical clamped offset pairs separately within each frame of quiet bottom arm, rider arm and free leg IK searches; candidate scoring, motion constraints, draw order, AI and save format unchanged. 86 long asset runs unchanged, all 170 script bodies compile. Candidate 9039050 bytes; SHA-256 f4e6289fac09a7bd9612316e90d528057035f6d43dbaa92fbd4ed0aff6ea8f1f; Git blob ed3fcea89390f788026609f132ae715ae99c209b.
