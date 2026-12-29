@@ -13879,6 +13879,32 @@ function chokeRoll337(a,v,b,sc,t,back,blocked){
  if(best){v.p=best.p;tallyM337.accepted++;tallyM337[back?'back':'front']++;tallyM337.sides[v.i]++;tallyM337.maxFoot=Math.max(tallyM337.maxFoot,foot);tallyM337.maxHip=Math.max(tallyM337.maxHip,hip);tallyM337.maxTilt=Math.max(tallyM337.maxTilt,tilt);}
 }
 window.chokeRollM337={diagnostics:()=>({...tallyM337,sides:tallyM337.sides.slice()})};
+// M338: receiver shoulder-anchored armbar resistance, before the existing grip solve.
+// The captured shoulder is stationary; the pelvis turns under it while the feet retain their authored targets.
+const tallyM338={tested:0,accepted:0,sides:[0,0],before:0,after:0,maxFoot:0,maxHip:0,maxShoulder:0,maxTilt:0};
+function armbarTurn338(a,v,b,sc,t,blocked){
+ const w=gate(t,.21,.40,.53,.65)*(blocked?1:.8);
+ if(view.rm||!(sc>0)||w<.015)return;
+ const base=captureActor(v),anchor=sh(base.p,1),shoulder=world(base,b,sc,anchor),face=head(base,b,sc),peer=head(a,b,sc);
+ const hips=world(base,b,sc,rot(base.p,R.hip)),feet=[0,1].map(j=>limb(base,j,b,sc,true));
+ const floor=view.h*.916,oldGap=D(face,peer)/sc;
+ if(!Number.isFinite(oldGap))return;
+ // Use the local derivative of head clearance for a continuously weighted turn,
+ // rather than a frame-by-frame hard switch between clockwise and anticlockwise poses.
+ const pose=angle=>{const q=captureActor(base);q.p.angle+=angle;const n=sh(q.p,1);q.p.dx+=anchor[0]-n[0];q.p.dy+=anchor[1]-n[1];return q;};
+ const slope=(D(head(pose(.025),b,sc),peer)-D(head(pose(-.025),b,sc),peer))/(.05*sc);
+ const angle=.17*w*Math.tanh(slope/8);
+ if(!Number.isFinite(angle)||Math.abs(angle)<.002)return;
+ tallyM338.tested++;tallyM338.before+=oldGap;let value=oldGap;
+ for(const k of [1,.75,.5,.25]){
+   const q=pose(angle*k),h=head(q,b,sc),hp=world(q,b,sc,rot(q.p,R.hip)),ls=[0,1].map(j=>limb(q,j,b,sc,true));
+   const fd=Math.max(...ls.map((l,j)=>D(l.tipWorld,feet[j].tipWorld)/sc)),hd=D(hp,hips)/sc,sd=D(world(q,b,sc,sh(q.p,1)),shoulder)/sc,gap=D(h,peer)/sc;
+   if(!Number.isFinite(fd+hd+sd+gap)||fd>1||hd>10||sd>.05||D(h,face)>7*sc||h[1]>Math.max(face[1],floor-9*sc)+.1*sc||ls.some((l,j)=>D(l.midWorld,feet[j].midWorld)>9*sc||l.midWorld[1]>Math.max(floor-2*sc,feet[j].midWorld[1])+.1*sc)||gap<oldGap+.025)continue;
+   v.p=q.p;value=gap;tallyM338.accepted++;tallyM338.sides[v.i]++;tallyM338.maxFoot=Math.max(tallyM338.maxFoot,fd);tallyM338.maxHip=Math.max(tallyM338.maxHip,hd);tallyM338.maxShoulder=Math.max(tallyM338.maxShoulder,sd);tallyM338.maxTilt=Math.max(tallyM338.maxTilt,Math.abs(angle*k));break;
+ }
+ tallyM338.after+=value;
+}
+window.armbarTurnM338={diagnostics:()=>({...tallyM338,sides:tallyM338.sides.slice()})};
 function pairedMat(fs,b,sc,now,tr,live,end){
  if(tr||b.range!==3)return;
  const e=b.cine39,stop=end&&e?.m==='一本'&&!!e.r;
@@ -14028,6 +14054,7 @@ function pairedMat(fs,b,sc,now,tr,live,end){
  }
  if(back&&top)a.p.turnM1=78*lock;
  if(hit&&!stop&&!bar){chokeRoll337(a,v,b,sc,t,back,blocked);chokeReach281(a,v,b,sc,t,back,top,blocked);}
+ if(hit&&!stop&&bar)armbarTurn338(a,v,b,sc,t,blocked);
  const n=world(v,b,sc,rot(v.p,R.neck)),an=world(a,b,sc,rot(a.p,R.neck));
  const offset=(xy,x,y)=>shift(xy,x*d*sc,y*sc);
  const defend=hit?lock:lock*.62;
@@ -15988,8 +16015,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M337';
- document.title='FIGHT CAMP — Ver.222-M337';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M338';
+ document.title='FIGHT CAMP — Ver.222-M338';
 })();
 </script>
 
