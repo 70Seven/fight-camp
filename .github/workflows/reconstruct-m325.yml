@@ -1,0 +1,41 @@
+name: Reconstruct tested M325
+on:
+  push:
+    branches: [build/m325-sprawl]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f0b0c6df0acae39d2f0ffb83deb3ba881120dc54
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = fc9b5d5fab075d7ba22e2251810b1ae0201e7e9a
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          changes=json.loads(r'''[["function shotPose104(f,act,attacker,b,sc,now){","// M325: distinct failed-shot and sprawl recovery, without moving either\n// planted ankle or changing the shared contact window. Render-only.\nconst miss325={frames:[0,0],shooter:0,defender:0,maxShift:0};\nfunction missedAccent325(t,weights,attacker){\n const entry=gate(t,0,.14,.19,.32),exit=gate(t,.65,.77,.85,1);\n const profiles=attacker?[[.025,-5,-8,-3],[-.04,7,12,5],[-.025,2,5,2],[.015,-4,-6,-2]]:[[.025,-5,3,3],[-.04,-9,8,5],[-.02,-4,5,2],[.01,-2,-4,-2]];\n const w=profiles[0].map((_,j)=>profiles.reduce((a,p,k)=>a+p[j]*weights[k],0));\n return [w[0]*(entry+.65*exit),w[1]*(entry+.75*exit),w[2]*(entry+.65*exit),w[3]*(entry+exit)];\n}\nwindow.missedShotM325={sample:missedAccent325,diagnostics:()=>({...miss325,frames:miss325.frames.slice()})};\nfunction shotPose104(f,act,attacker,b,sc,now){"],[" const [tilt,dx,dy,rx,ry,lx,ly]=sampleDrive108(shape,n,t);\n p.angle+=tilt;p.dx+=dx;p.dy+=dy;p.headTurn-=tilt*.52;\n leg(p,0,shift(old[0],rx,-ry));leg(p,1,shift(old[1],lx,-ly));"," const [tilt,dx,dy,rx,ry,lx,ly]=sampleDrive108(shape,n,t);\n const mix325=ownMix298(f.i?b.oa:s?.a),school325=b.o?.style;\n const weights325=f.i&&Number.isInteger(school325)&&school325>=0&&school325<4?mix325.map((v,j)=>.55*v+.45*(j===school325)):mix325;\n const [a325,x325,y325,lift325]=missedAccent325(t,weights325,attacker);\n // A lift accent can only modify an already airborne ankle; never break\n // the original zero-height plateaus or change its horizontal target.\n const rear325=lift325*S(C(ry/18)),lead325=lift325*S(C(ly/18));\n p.angle+=tilt+a325;p.dx+=dx+x325;p.dy+=dy+y325;p.headTurn-=(tilt+a325)*.52;\n leg(p,0,shift(old[0],rx,-Math.max(0,ry+rear325)));leg(p,1,shift(old[1],lx,-Math.max(0,ly+lead325)));\n const move325=Math.hypot(x325,y325,rear325,lead325);\n if(move325>.01){miss325.frames[f.i]++;miss325[attacker?'shooter':'defender']++;miss325.maxShift=Math.max(miss325.maxShift,move325);}"],["logo.textContent='222 M324'","logo.textContent='222 M325'"],["document.title='FIGHT CAMP — Ver.222-M324'","document.title='FIGHT CAMP — Ver.222-M325'"]]''')
+          for a,b in changes:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          out=s.encode('utf-8')
+          assert len(out)==9034029
+          assert hashlib.sha256(out).hexdigest()=='ba0cb0353f59401dd3af6db0bc2965b1c6e6ca2f3380a9c156c897197fc69408'
+          p.write_bytes(out)
+          note=json.loads(r'''"# M325 SPRAWL RECOVERY — 2026-12-29 JST\n\nBase main f0b0c6df0acae39d2f0ffb83deb3ba881120dc54 / blob fc9b5d5fab075d7ba22e2251810b1ae0201e7e9a exactly matched mounted M324. Ability-weighted missed-shot and sprawl entry/recovery accents for both fighters; preserve phase .32–.65, neutral endpoints and existing horizontal ankle targets; only alter lift of already airborne ankles. Rendering only; AI, damage, save schema and 86 embedded asset runs unchanged. Candidate 9034029 bytes; SHA-256 ba0cb0353f59401dd3af6db0bc2965b1c6e6ca2f3380a9c156c897197fc69408; Git blob 3f5b266b898cec562b8f8ec76f12ca9e1912d280. All 170 scripts compile.\n\nChromium mobile emulation with memory localStorage: fresh career, seed44, 4x native AUTO wrestling drill at 390x844 completed KO/TKO 16s, HP90 ST28, 7/8 hits, mission clear, matching prior M324 fresh-career result (not a paired fresh run this time). Nine accent frames for each role; stored career JSON unchanged, zero page errors. Separate scripted missed shots using the actual renderer at 390x844 blue shooter and 320x568 red shooter: 29 and 34 frames per role respectively, no page errors, no horizontal overflow, stored career JSON unchanged. 10010 numeric samples per test finite and neutral in protected phases; max vector 14.77 local units. Newly created M325 test save loaded at second viewport. M324 loaded-save AUTO completed 27s submission; corresponding M325 loaded-save AUTO timed out at outer tool level, so no paired result claimed. Static screenshots inspected: body overlap in contact persists; no claim of full motion naturalness or foot stability. iPhone, persistent native storage/reload, mature saves, official bouts, weight and injury not tested. No new art.\n\nV242 original absent from mounted files and 216 library HTML entries; branch search returned no ver-242 matches. Original bytes/hash unknown, 0 parts; transfer/integration incomplete. Pinned helper fetched with expected blob SHA; not executed without original. Pages URL inaccessible via web lookup.\n"''')
+          c=pathlib.Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          pathlib.Path('M325-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 3f5b266b898cec562b8f8ec76f12ca9e1912d280
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M325-VERIFICATION.md
+          git commit -m "M325 style-sensitive failed-shot and sprawl recovery"
+          git push origin HEAD:refs/heads/verified/m325-sprawl
