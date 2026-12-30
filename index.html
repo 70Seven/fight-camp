@@ -15983,7 +15983,20 @@ function seatedPost363(fs,b,sc,dt){
  const away=Math.sign(hip[0]-contact56(a,R.hip,sc,b)[0])||-f.dir;
  const lo=Math.max(5*sc,Math.min(hip[0]+away*9*sc,hip[0]+away*30*sc)),hi=Math.min(view.w-5*sc,Math.max(hip[0]+away*9*sc,hip[0]+away*30*sc));
  const x=C(raw.tipWorld[0],lo,hi),err=Math.abs(raw.tipWorld[1]-level)/sc;
- if(w<=0||lo>hi||!Number.isFinite(err+x)||err<.05)return;
+ if(w<=0||lo>hi||!Number.isFinite(err+x))return;
+ // M367: an already grounded raw glove still updates the contact latch.
+ // Otherwise the near-zero error shortcut can freeze its old position/time.
+ if(err<.05){
+   const prior=scene.post363?.cine===b.cine39&&scene.post363.phase<=q.t?scene.post363:null;
+   const point=raw.tipWorld,old=prior?.plant365;
+   const valid=old&&old.badMs<90&&old.x>=lo&&old.x<=hi;
+   const within=point[0]>=lo&&point[0]<=hi;
+   const miss=valid&&Math.abs(point[0]-old.x)>3*sc;
+   const next=valid?{x:old.x,badMs:miss?old.badMs+Math.min(dt,50):0}:within&&q.t>=.74?{x:point[0],badMs:0}:null;
+   scene.post363={cine:b.cine39,phase:q.t,tilt:0,drop:0,point365:point,error365:err,plant365:next};
+   tallyM363.naturalContact367=(tallyM363.naturalContact367||0)+1;
+   return;
+ }
  const peer=[head(a,b,sc),contact56(a,R.hip,sc,b),contact56(a,R.neck,sc,b),...([0,1].flatMap(j=>{const z=limb(a,j,b,sc,true);return [z.midWorld,z.tipWorld]}))];
  const clearance=l=>Math.min(...peer.flatMap(p=>[D(p,l.midWorld)/sc,D(p,l.tipWorld)/sc]));
  const faceGap=p=>Math.min(...peer.map(z=>D(z,p)/sc));
@@ -16005,8 +16018,12 @@ function seatedPost363(fs,b,sc,dt){
  for(const f of [1,.75,.5,.25,0])pairs.push([prev.tilt*f,prev.drop*f],[prev.tilt*f,0]);
  // Tilt the upper body toward its own support, preserving planted ankles and bounded hip movement.
  // A fixed glove target alone cannot reach the floor from the old upright seated shoulder.
+ const visited367=new Set();
  for(const [tilt,drop] of pairs){
    if(tilt>.32||drop>6*w+.01)continue;
+   const key367=tilt+':'+drop;
+   if(visited367.has(key367)){tallyM363.skipped367=(tallyM363.skipped367||0)+1;continue;}
+   visited367.add(key367);tallyM363.solved367=(tallyM363.solved367||0)+1;
    f.p=clone(base.p);f.p.angle+=away*f.dir*tilt;f.p.dy+=drop*sc/body(f,b,sc)[1];
    for(let j=0;j<2;j++)leg(f.p,j,loc(f,b,sc,feet[j].tipWorld));
    reach(f,1,free.tipWorld,b,sc,1);
@@ -16376,8 +16393,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M366';
- document.title='FIGHT CAMP — Ver.222-M366';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M367';
+ document.title='FIGHT CAMP — Ver.222-M367';
 })();
 </script>
 

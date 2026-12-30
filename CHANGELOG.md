@@ -1,3 +1,11 @@
+# M367 CONTACT SOLVER — 2026-12-31 JST
+
+Base main beb7508ceda50c0f1d4d11aff2ae27c2849e6be9, blob 84df407458f4c551d1ab08b750b3aeab33063714 matches mounted M366. Update natural-contact shortcut to refresh contact memory, age missed anchor and reacquire with existing contact gates; skip identical tilt/drop solver candidates without changing candidate order. No simulation, AI, career schema or embedded assets changed (86/86 identical). All 170 combined scripts passed Node syntax. Candidate 9085498 bytes; SHA256 5f26bfd2efede6a761363856b2857d8b1197ea478617f5f0a16a71ca4fa85d02; Git blob 8c20b32c6c658a256e94c7b78a882970fd49a3c2.
+
+Chromium set_content, seed44, memory-backed localStorage, new registration and actual drill/start clicks. Test abilities set to 180, easiest difficulty, AUTO/4x programmatically. BJJ escape 390x844 and 320x568 both 23s submission wins (5/5 hits), both result dialogs fit without scroll, career and memory storage unchanged, no page errors. Duplicate solves skipped: 346/3344 (10.35%) and 360/3382 (10.64%), not an FPS benchmark. Contact after solver: 70/88 and 70/89 samples. Natural-contact shortcut not entered in these bouts; extracted actual block tested with mocked context for acquire, misses at 30ms increments, expiry, reacquire, delta cap, recovery and backwards phase. Third KO regression exceeded overall tool deadline; outcome unknown. Persistent storage, official bouts, loss, weigh-in, injury, physical iPhone and FPS untested.
+
+Original V242 not mounted or found by filename among 216 HTML Library entries. Branch search ver-242 empty; original bytes/hash unknown, zero parts, no archive/integration. Pinned transfer helper retrieved, not executed without original. Pages DNS and direct web lookup failed.
+
 # M366 MAT ANCHOR TIMING — 2026-12-31 JST
 
 Base main e538cba877fdcfebbe9c4f4ab411ea625e7b5d0c, index blob 9e6d755e24203032303ccf6210ac3d2f214ab882 matched mounted M364. Incorporate unpublished M365 support glove contact anchor, replace three-frame release with 90 ms accumulated missed-contact threshold, capped delta 50 ms. Keep previous pose safety checks. 86 embedded asset runs identical; 170 combined JS scripts passed Node syntax. Candidate 9084532 bytes, SHA256 9db68a66ec8253956efc047819a8c8ee7d86df69e2b35035c01c73190a213823, Git blob 84df407458f4c551d1ab08b750b3aeab33063714.
