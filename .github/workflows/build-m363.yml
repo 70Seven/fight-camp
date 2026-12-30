@@ -1,0 +1,50 @@
+name: Build exact M363 candidate
+on:
+  push:
+    branches: [build/m363-seated-post]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach 340d921cb3e8209ebd05a19367deb751afb93ca8
+          test "$(git hash-object index.html)" = eb76c14a7e72efc99c8a495f791f16096e297553
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          patches=[["const previous=director101.frame;","// M363: give the seated athlete a grounded support glove during the recovery.\n// Use the rendered shoulder and mat plane, never the other athlete as support.\nconst tallyM363={samples:0,accepted:0,before:0,after:0,contactBefore:0,contactAfter:0,maxMove:0,maxElbow:0};\nfunction seatedPost363(fs,b,sc,dt){\n const q=view.pair;\n if(view.rm||!q?.stop||b.cine39?.m!=='一本'||q.t<.665||!(sc>0)||!(dt>=0&&dt<=100))return;\n const f=fs[1-q.w],a=fs[q.w],w=step(q.t,.665,.84),base=captureActor(f),raw=limb(f,0,b,sc);\n const floor=view.h*.916,level=floor-3.5*sc,hip=contact56(f,R.hip,sc,b),face=head(f,b,sc);\n const feet=[0,1].map(j=>limb(f,j,b,sc,true)),free=limb(f,1,b,sc);\n const away=Math.sign(hip[0]-contact56(a,R.hip,sc,b)[0])||-f.dir;\n const lo=Math.max(5*sc,Math.min(hip[0]+away*9*sc,hip[0]+away*30*sc)),hi=Math.min(view.w-5*sc,Math.max(hip[0]+away*9*sc,hip[0]+away*30*sc));\n const x=C(raw.tipWorld[0],lo,hi),err=Math.abs(raw.tipWorld[1]-level)/sc;\n if(w<=0||lo>hi||!Number.isFinite(err+x)||err<.05)return;\n const peer=[head(a,b,sc),contact56(a,R.hip,sc,b),contact56(a,R.neck,sc,b),...([0,1].flatMap(j=>{const z=limb(a,j,b,sc,true);return [z.midWorld,z.tipWorld]}))];\n const clearance=l=>Math.min(...peer.flatMap(p=>[D(p,l.midWorld)/sc,D(p,l.tipWorld)/sc]));\n const faceGap=p=>Math.min(...peer.map(z=>D(z,p)/sc));\n const baseClear=clearance(raw),baseOwn=D(raw.tipWorld,free.tipWorld)/sc,baseFace=faceGap(face);\n let best=base.p,value=err,travel=0,elbow=0,bestTilt=0,bestDrop=0,cost=err;\n const prev=scene.post363?.cine===b.cine39&&scene.post363.phase<=q.t?scene.post363:{tilt:0,drop:0};\n const rate=1-Math.exp(-dt/90);\n // Tilt the upper body toward its own support, preserving planted ankles and bounded hip movement.\n // A fixed glove target alone cannot reach the floor from the old upright seated shoulder.\n for(const wanted of [0,.14,.24,.36,.48,.60,.68])for(const lower of [0,2,4,6]){\n   const tilt=L(prev.tilt,wanted*w,rate),drop=L(prev.drop,lower*w,rate);\n   f.p=clone(base.p);f.p.angle+=away*f.dir*tilt;f.p.dy+=drop*sc/body(f,b,sc)[1];\n   for(let j=0;j<2;j++)leg(f.p,j,loc(f,b,sc,feet[j].tipWorld));\n   reach(f,1,free.tipWorld,b,sc,1);\n   const now=limb(f,0,b,sc);\n   const support=[C(world(f,b,sc,now.origin)[0],lo,hi),level];\n   reach(f,0,P(now.tipWorld,support,w),b,sc,1);\n   const l=limb(f,0,b,sc),o=limb(f,1,b,sc),h=head(f,b,sc),e=Math.abs(l.tipWorld[1]-level)/sc,d=D(l.tipWorld,raw.tipWorld)/sc,k=D(l.midWorld,raw.midWorld)/sc;\n   const legs=[0,1].map(j=>limb(f,j,b,sc,true));\n   const loss=e+tilt*2+drop*.15+Math.abs(tilt-prev.tilt)*.5;\n   if(!Number.isFinite(e+d+k+loss)||loss>=cost-.015||d>36*w+.1||k>29*w+.3||l.tipWorld[1]>Math.max(raw.tipWorld[1],level)+.1*sc||l.midWorld[1]>Math.max(raw.midWorld[1],floor-2*sc)+.1*sc||clearance(l)<Math.min(12,baseClear)-.1||D(l.tipWorld,o.tipWorld)/sc<Math.min(10,baseOwn)-.1||D(o.tipWorld,free.tipWorld)>4*sc||D(contact56(f,R.hip,sc,b),hip)>6.1*w*sc||contact56(f,R.hip,sc,b)[1]>floor-8*sc||faceGap(h)<Math.min(18,baseFace)-.1||D(h,face)>38*w*sc||legs.some((z,j)=>D(z.tipWorld,feet[j].tipWorld)>.8*sc||D(z.midWorld,feet[j].midWorld)>9*sc))continue;\n   best=clone(f.p);cost=loss;value=e;travel=d;elbow=k;bestTilt=tilt;bestDrop=drop;\n }\n f.p=best;scene.post363={cine:b.cine39,phase:q.t,tilt:bestTilt,drop:bestDrop};tallyM363.maxTiltStep=Math.max(tallyM363.maxTiltStep||0,Math.abs(bestTilt-prev.tilt));tallyM363.samples++;tallyM363.before+=err;tallyM363.after+=value;\n if(err<=2)tallyM363.contactBefore++;if(value<=2)tallyM363.contactAfter++;\n if(best!==base.p){tallyM363.accepted++;tallyM363.maxMove=Math.max(tallyM363.maxMove,travel);tallyM363.maxElbow=Math.max(tallyM363.maxElbow,elbow);tallyM363.maxTilt=Math.max(tallyM363.maxTilt||0,bestTilt);}\n\n}\nwindow.seatedPostM363={diagnostics:()=>({...tallyM363})};\nconst previous=director101.frame;"],["   seatedRecovery362(fs,b,sc,dt);","   seatedRecovery362(fs,b,sc,dt);\n   seatedPost363(fs,b,sc,dt);"],["logo.textContent='222 M362';","logo.textContent='222 M363';"],["document.title='FIGHT CAMP — Ver.222-M362';","document.title='FIGHT CAMP — Ver.222-M363';"]]
+          for a,b in patches:
+              assert s.count(a)==1, a[:100]
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          PY
+          test "$(git hash-object index.html)" = d3304d1161360bdc5908b6fcad1f64c1bafeb62a
+          echo 'd25a3f44b84dcca4fb89fa3ba93e3869ab36203fb18a4c715d79461ccb1e21d8  index.html' | sha256sum -c -
+          cat >M363-VERIFICATION.md <<'REPORT'
+          # M363 SEATED POST — 2026-12-31 JST
+          
+          Base main 340d921cb3e8209ebd05a19367deb751afb93ca8, index blob eb76c14a7e72efc99c8a495f791f16096e297553 matches mounted M362. Improve seated recovery by coupled upper-body lean, bounded hip lowering and outer support glove target near mat. Keep ankle positions within 0.8 normalized units, reject opponent clearance violations, preserve existing free glove and winner choreography. Simulation, AI, save schema, and 86 embedded asset runs unchanged. Combined Node syntax check passed 170 scripts. Candidate 9082861 bytes, SHA256 d25a3f44b84dcca4fb89fa3ba93e3869ab36203fb18a4c715d79461ccb1e21d8, Git blob d3304d1161360bdc5908b6fcad1f64c1bafeb62a.
+          
+          Chromium set_content with memory storage, seed44, registration, drill/start clicks, programmatic setup/AUTO/4x. BJJ escape at 390x844 and 320x568 both ended 29s submission victory 6/7 hits. Within final rendered pose frames, support glove vertical error sum 426.6321 -> 194.2630 and 340.3815 -> 154.3477 (54.5% and 54.7% reduction). Frames within 2 normalized units of target level: 7 -> 35 of 54, and 5 -> 29 of 43. Accepted 51/54 and 41/43. Max tilt change between processed frames .258 and .249 rad (fallback/continuity still needs improvement). Screenshots inspected. KO regression at 390x844 finished 26s KO/TKO win 7/9 hits, zero M363 frames. Three completed bouts, no page errors, memory-backed career JSON unchanged, result dialog no scroll overflow. This measures projected geometry, not exact physical contact or subjective animation quality. Unverified: physical iPhone, real persistent storage, loss, alternate submissions, reduced motion execution, official bouts, weigh-in/injury, replay, device FPS.
+          
+          V242 original absent from mounted files; exact library title search returned V222 only; branch search ver-242 empty. Original bytes/hash unknown, zero parts, not integrated. Pinned helper retrieved with expected Git blob; not executed without original. Direct git DNS failed; Pages direct web lookup inaccessible. Build exact candidate from M362 and verify hashes on isolated branch before non-force main update.
+          REPORT
+          cat M363-VERIFICATION.md >/tmp/m363log
+          printf '\n' >> /tmp/m363log
+          cat CHANGELOG.md >> /tmp/m363log
+          mv /tmp/m363log CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M363-VERIFICATION.md
+          git commit -m 'M363 support seated recovery with grounded glove'
+          git push origin HEAD:refs/heads/candidate/m363-seated-post
+          git rev-parse HEAD
