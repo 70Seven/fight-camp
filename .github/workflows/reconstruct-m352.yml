@@ -1,0 +1,84 @@
+name: Reconstruct tested M352
+on:
+  push:
+    branches: [build/m352-heavy-guard]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 50617a99a93a1bdcee75d7f6074421b484c3c74f
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 67b5fbbf041a479807af3db8aaa9120b3034273e
+          echo 'fb02d53c36869b53fe0ee0f90b36bfd05880b25759fbfb36e197d11b6d28b78f  index.html' | sha256sum -c -
+          cat > /tmp/m352.patch <<'PATCH'
+          --- a/index.html
+          +++ b/index.html
+          @@ -8870,2 +8870,3 @@
+           window.landingM303={sample:landingM303,diagnostics:()=>({...landingStats303,frames:[...landingStats303.frames]})};
+          +// M352: exhausted fighters carry a visibly heavier, asymmetrical guard.
+           // M351: exhausted fighters visibly breathe between exchanges. Keep the
+          @@ -8883,2 +8884,14 @@
+           window.breathM351={sample:breath351,diagnostics:()=>({...breathStats351,frames:breathStats351.frames.slice()})};
+          +// A fatigued guard is a render-only accent: never lower the gloves during an
+          +// explicit guard, a protected attack or a movement. Scale the lead and rear
+          +// independently; keep the existing elbow hints and downstream IK solver.
+          +const guardStats352={frames:[0,0],maxDrop:0,maxSpread:0};
+          +function guard352(breath,hold,near){
+          + const w=near?0:C(breath?.weight||0)*(1-S(C(hold/.18)));
+          + const a=Number.isFinite(breath?.phase)?breath.phase:0;
+          + const lead=.5-.5*Math.cos(a-.65),rear=.5-.5*Math.cos(a+.35);
+          + return [{x:w*(2+5*lead),y:w*(8+15*lead),ex:w*2,ey:w*(3+5*lead)},
+          +         {x:w*(3+6*rear),y:w*(12+19*rear),ex:w*3,ey:w*(4+7*rear)}];
+          +}
+          +window.guardM352={sample:guard352,diagnostics:()=>({...guardStats352,frames:[...guardStats352.frames]})};
+           function base7(f,b,now,live,dt){
+          @@ -8992,2 +9005,14 @@
+              genericStats295.maxFinalOffset=Math.max(genericStats295.maxFinalOffset,Math.hypot(dx,dy));
+          + }
+          + // Apply after both identity and school blends so the fatigue is visible on
+          + // all fighters. Do not alter the simulation or the glove contact targets.
+          + const heavyGuard=guard352(breath,hold,near);
+          + if(heavyGuard[1].y>.02){
+          +   for(let j=0;j<2;j++){
+          +     const a=pose114.slot(p,'arms',j),v=heavyGuard[j];
+          +     p.arms[j]={target:shift(a.target,v.x,v.y),hint:shift(a.hint,v.ex,v.ey)};
+          +     guardStats352.maxDrop=Math.max(guardStats352.maxDrop,v.y);
+          +     guardStats352.maxSpread=Math.max(guardStats352.maxSpread,v.x);
+          +   }
+          +   guardStats352.frames[i]++;
+            }
+          @@ -16143,4 +16168,4 @@
+            window.identityM169={face,ownFace};
+          - const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M351';
+          - document.title='FIGHT CAMP — Ver.222-M351';
+          + const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M352';
+          + document.title='FIGHT CAMP — Ver.222-M352';
+           })();
+          PATCH
+          git apply /tmp/m352.patch
+          test "$(wc -c < index.html)" = 9067631
+          echo '34ddb2ce451462a29ad79cae65762dfdf306957bfc5566c07b859dfa0dc6dee6  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 9aed232f283568330f34d4946c3351fa121efce4
+          cat > M352-VERIFICATION.md <<'NOTE'
+          # M352 HEAVY GUARD — 2026-12-30 JST
+          
+          Base main 50617a99a93a1bdcee75d7f6074421b484c3c74f, index blob 67b5fbbf041a479807af3db8aaa9120b3034273e matches mounted M351. Add an asymmetric, stamina-linked idle guard accent after both identity and school blends. Lead/rear glove and elbow hints move in different phases of breathing, bounded to 31 rig units down and 9 outward; suppress in close range and when guard is raised. Inherits M351's live/retained action, foot movement, transition, reduced-motion and finish exclusions. Existing IK and foot/contact solvers own actual strike poses. Render only; no simulation, balance, data schema or assets changed. Candidate 9067631 bytes SHA256 34ddb2ce451462a29ad79cae65762dfdf306957bfc5566c07b859dfa0dc6dee6 Git blob 9aed232f283568330f34d4946c3351fa121efce4. All 86 long embedded asset runs identical; 170 inline scripts combined Node syntax check passed.
+          
+          Chromium set_content with memory-backed storage, seed44, visible new registration, drill selection and start. Controlled ephemeral stamina setup blue8/red10 (not career), observed blue17/red30 accent frames at 390x844 and blue27/red48 at 320x568, max drop 21.29 and 21.01 rig units respectively. Both bouts completed by programmatic AUTO/4x, 25s KO/TKO victory, HP88 ST12, 7/9 hits. No page errors, document width equals viewport, stored career JSON exactly unchanged. Pure sampler confirmed bounded offsets and zero offsets at full guard, close range or zero fatigue weight. These are controlled tests, not measured realism or natural fatigue frequency. Native navigation blocked (ERR_BLOCKED_BY_ADMINISTRATOR); persistent saves, official bouts, natural fatigue onset, actual reduced-motion mode, weigh-in/injury and iPhone unverified.
+          
+          V242 original absent from mounted files and title search returned V222 only; archive/ver-242 and transfer/ver-242 refs returned 404. Pinned helper retrieved at matching Git blob SHA; not executed because original is missing. Original bytes/hash unknown, zero transferred parts, not integrated. Reconstruct exact tested candidate on isolated branch with input/output hash assertions, then only fast-forward main after remote hash verification.
+          NOTE
+          { cat M352-VERIFICATION.md; printf '\n'; cat CHANGELOG.md; } > /tmp/fc-changelog
+          mv /tmp/fc-changelog CHANGELOG.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M352-VERIFICATION.md
+          git commit -m "M352 stamina-linked asymmetric idle guard"
+          git push origin HEAD:refs/heads/verified/m352-heavy-guard
