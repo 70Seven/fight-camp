@@ -1,0 +1,50 @@
+name: Build exact M360 candidate
+on:
+  push:
+    branches: [build/m360-ko-lens]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach 3e2ea978cc7178cdfbea339fbe16a039856309e5
+          test "$(git hash-object index.html)" = 413f9fb530a8e8720c454a537b9a78d3446b5d37
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          patches=[["const previous=director101.frame;\ndirector101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){","// M360: a close, low ringside two-shot after a confirmed KO contact.\n// Keep both complete solved silhouettes; the existing finish choreography,\n// draw order, hit effects and referee timing remain authoritative.\nconst tallyM360={frames:0,close:0,raised:0,maxExtra:0,maxLift:0,maxOverflow:0};\nfunction koLens360(cam,b,fs,w,h,sc,dt,rm,end,tr){\n const e=b.cine39,hit=scene42.hit;\n if(rm||!end||e?.m!=='KO/TKO'||!hit||hit.t<e.start-80||view.now<hit.t||tr||!(dt>=0&&dt<=100)||!(sc>0)){scene.koLens360=null;return cam;}\n const phase=C((view.now-e.start)/e.duration),weight=gate(phase,.19,.37,.57,.82);\n if(!weight){scene.koLens360=null;return cam;}\n const boxes=fs.map(f=>director101.bounds(f,b,sc));\n const l=Math.min(...boxes.map(q=>q.l)),r=Math.max(...boxes.map(q=>q.r)),t=Math.min(...boxes.map(q=>q.t)),bt=Math.max(...boxes.map(q=>q.b));\n const mx=Math.max(5,w*.045),my=Math.max(5,h*.035),fit=Math.min((w-2*mx)/Math.max(1,r-l),(h-2*my)/Math.max(1,bt-t));\n if(!Number.isFinite(fit)||fit<cam.zoom){scene.koLens360=null;return cam;}\n const old=scene.koLens360?.e===e?scene.koLens360:{e,extra:0,lift:0};\n const amount=Math.min(Math.max(0,fit-cam.zoom),cam.zoom*(h<155?.10:.24)*weight);\n const extra=Math.min(amount,L(old.extra,amount,1-Math.exp(-dt/125))),z=cam.zoom+extra;\n const shake=cam.shake||0,loX=mx-l*z-shake,hiX=w-mx-r*z-shake,loY=my-t*z,hiY=h-my-bt*z;\n if(loX>hiX||loY>hiY){scene.koLens360=null;return cam;}\n const cx=(l+r)*.5,cy=(t+bt)*.5;\n const x0=cam.tx-cx*extra,y0=cam.ty-cy*extra;\n // Move the finish toward the centre, but limit added mat overscan and\n // keep the entire losing athlete visible. Return to the original wide shot.\n const wanted=C(Math.min(0,h*.61-(cy*z+y0)),-h*.16,0)*weight;\n const lift=L(old.lift,wanted,1-Math.exp(-dt/145));\n const tx=C(x0,loX,hiX),ty=C(y0+lift,loY,hiY);\n const overflow=Math.max(0,-(l*z+tx+shake),r*z+tx+shake-w,-(t*z+ty),bt*z+ty-h);\n if(!Number.isFinite(tx+ty+z)||overflow>.05){scene.koLens360=null;return cam;}\n scene.koLens360={e,extra,lift:ty-y0};tallyM360.frames++;\n if(extra>.01)tallyM360.close++;if(ty<y0-.5)tallyM360.raised++;\n tallyM360.maxExtra=Math.max(tallyM360.maxExtra,extra);tallyM360.maxLift=Math.max(tallyM360.maxLift,y0-ty);tallyM360.maxOverflow=Math.max(tallyM360.maxOverflow,overflow);\n return {...cam,zoom:z,tx,ty,koLens360:true};\n}\nwindow.koLensM360={diagnostics:()=>({...tallyM360})};\nconst previous=director101.frame;\ndirector101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){"],["view.cam=shown;return shown;","const finishShot360=koLens360(shown,b,fs,w,h,sc,dt,rm,end,tr);\n view.cam=finishShot360;return finishShot360;"],["222 M359","222 M360"],["Ver.222-M359","Ver.222-M360"]]
+          for a,b in patches:
+              assert s.count(a)==1, a[:100]
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          PY
+          test "$(git hash-object index.html)" = 4e5619d14b2669bc516bd83839b45e694a831351
+          echo '9d1a8d23e967d7ef1f2061107e2b90d1df973347bc423779b7c1939ee656dd78  index.html' | sha256sum -c -
+          cat >M360-VERIFICATION.md <<'REPORT'
+          # M360 KO LENS — 2026-12-30 JST
+          
+          Base main 3e2ea978cc7178cdfbea339fbe16a039856309e5; index blob 413f9fb530a8e8720c454a537b9a78d3446b5d37 exactly matches mounted M359. After confirmed KO contact, blend an additional bounded two-shot zoom and raise the subject pair toward the arena center. Refit the final solved bodies each frame; keep existing finish choreography, referee, contacts, simulation, AI and saved schema. 86 embedded long asset strings unchanged, 170 scripts combined Node syntax check passed. Candidate 9074487 bytes, SHA256 9d1a8d23e967d7ef1f2061107e2b90d1df973347bc423779b7c1939ee656dd78, Git blob 4e5619d14b2669bc516bd83839b45e694a831351.
+          
+          Chromium mobile emulation, seed44, memory-backed storage because browser navigation blocked by administrator. Actual registration, sparring start and speed picker clicks; programmatic setup/AUTO. M359 baseline at 390x844 and M360 at 390x844 and 320x568 all completed 26s KO/TKO victory HP93 ST70, 7/9 hits, no page errors and career JSON unchanged. Mean camera zoom during normalized finish phase .42-.56: 1.000 (M359) vs 1.222 (M360, 390x844), 1.209 (M360, 320x568); mean pair center moves from 72.2% to 60.9% of arena height at 390x844. Max measured full-body bounds overflow zero in all three bouts. M360 measured max extra zoom .2374/.2329 and additional lift 49.2/24.9px respectively. Screenshots captured and inspected at 390x844. Result dialog scrollHeight equals clientHeight at both sizes. No claim of changed limb movement, simulation balance, or new career content. Other finishes, losses, replay navigation, reduced-motion mode, official bouts, weigh-in/injury, persistent storage, and iPhone hardware not verified.
+          
+          V242 original not mounted; library 216 HTML entries checked by filename, no match; branch search ver-242 no matches. Original bytes/hash unknown, zero parts transferred, not integrated. Transfer script retrieved but not executed without source. Pages URL not accessible via web tool. Build candidate in isolation, verify exact output blob and SHA256, then fast-forward only if main still equals base.
+          REPORT
+          cat M360-VERIFICATION.md >/tmp/m360log
+          printf '\n' >> /tmp/m360log
+          cat CHANGELOG.md >> /tmp/m360log
+          mv /tmp/m360log CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M360-VERIFICATION.md
+          git commit -m 'M360 center KO finish with a fitted ringside lens'
+          git push origin HEAD:refs/heads/candidate/m360-ko-lens
+          git rev-parse HEAD
