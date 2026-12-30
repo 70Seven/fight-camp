@@ -1,0 +1,101 @@
+name: Reconstruct tested M350
+on:
+  push:
+    branches: [build/m350-ringside-clarity]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ad689acd87ab216ae186f4c68cc47dae0a2b7450
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = fdf7b69811dadba34b50f44120a0ffde1e8a6298
+          echo '56b3301987af877a4cddeddf7f1bea49697f3f062d4e99325dba7cd4b534564a  index.html' | sha256sum -c -
+          cat > /tmp/m350.patch <<'PATCH'
+          --- index.html
+          +++ index.html
+          @@ -16121,2 +16121,2 @@
+          - const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M349';
+          - document.title='FIGHT CAMP — Ver.222-M349';
+          + const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M350';
+          + document.title='FIGHT CAMP — Ver.222-M350';
+          @@ -16132 +16132 @@
+          -#modal #dialog .tv170 .arena.animated35>:not(.motion35,.return175),
+          +#modal #dialog .tv170 .arena.animated35>:not(.motion35,.return175,.tvPhase349),
+          @@ -16166,7 +16166,7 @@
+          -/* M349: compact, color + text range indicator without adding a HUD row. */
+          -.tvPhase349{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:1px 3px 0;min-width:0;color:#a7b4c4}
+          -.tvPhase349[hidden]{display:none}
+          -.tvPhase349 span{font:700 9px/12px system-ui,sans-serif;border-radius:2px;background:#ffffff0c;text-align:center;min-width:0}
+          -.tvPhase349 span[data-active349=true]{background:#e8ca91;color:#10151e;box-shadow:0 0 5px #e8ca9133}
+          -.tvPhase349[data-corner349=blue] span[data-active349=true]{background:#81d5ff;color:#102337}
+          -.tvPhase349[data-corner349=red] span[data-active349=true]{background:#ffa4a0;color:#391b26}
+          +/* M350: ringside phase panel occupies empty upper-right arena space, not clock width. */
+          +#dialog .tv170 .arena .tvPhase349{position:absolute;top:8px;right:8px;z-index:4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;width:clamp(144px,44%,220px);padding:5px;box-sizing:border-box;background:#09131de8;border:1px solid #74869b66;border-radius:7px;box-shadow:0 3px 12px #0008;pointer-events:none;color:#bac9d7}
+          +#dialog .tv170 .arena .tvPhase349[hidden]{display:none!important}
+          +.tvPhase349 span{font:750 10px/1.35 system-ui,sans-serif;border-radius:3px;background:#ffffff0c;text-align:center;min-width:0;white-space:nowrap;padding:4px 0;border-bottom:2px solid transparent}
+          +.tvPhase349 span[data-active349=true]{background:#e8ca91;color:#10151e;border-color:#fff1cc;box-shadow:0 0 5px #e8ca9133}
+          +.tvPhase349[data-corner349=blue] span[data-active349=true]{background:#81d5ff;color:#102337;border-color:#d6f4ff}
+          +.tvPhase349[data-corner349=red] span[data-active349=true]{background:#ffa4a0;color:#391b26;border-color:#ffe1df}
+          @@ -16174 +16174,13 @@
+          -@media(max-height:480px) and (orientation:landscape){.tvPhase349{display:none}}
+          +#dialog .tv170 .tvClock{margin-inline:2px;gap:3px}
+          +#dialog .tv170 .tvTime{font-size:clamp(21px,6vw,32px);font-variant-numeric:tabular-nums}
+          +#dialog .tv170 .tvValue{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:clamp(9px,2.45vw,12px)}
+          +#dialog .tv170 .side1 .tvValue{justify-content:flex-end}
+          +.tvValue .hp350,.tvValue .st350{white-space:nowrap}
+          +.tvValue .vsep350{color:#7e91a5}
+          +.tvValue .hp350[data-danger350=true]{color:#ffb8ad;font-weight:900}
+          +.tvValue .st350[data-danger350=true]{color:#ffe1a0;font-weight:900}
+          +.tvTrack.hp170[data-danger350=true]{outline:1px solid #ffad9b;outline-offset:1px}
+          +.tvTrack.st170[data-danger350=true]{outline:1px solid #efcf95;outline-offset:1px}
+          +.tvClock[data-late350=true] .tvTime{color:#ffcf92}
+          +@media(max-width:350px){#dialog .tv170 .tvValue{gap:2px;font-size:9px}.tvPhase349 span{font-size:9px;padding:3px 0}#dialog .tv170 .arena .tvPhase349{right:6px;top:6px;padding:4px}}
+          +@media(max-height:480px) and (orientation:landscape){#dialog .tv170 .arena .tvPhase349{display:none!important}#dialog .tv170 .tvTime{font-size:17px}}
+          @@ -16434 +16446,2 @@
+          -   return {hp,trail,st,value};
+          +   const hpText=element('span','hp350',value),separator=element('span','vsep350',value,'•'),stText=element('span','st350',value);separator.setAttribute('aria-hidden','true');
+          +   return {hp,trail,st,value,hpTrack,stTrack:st.parentElement,hpText,stText};
+          @@ -16448,3 +16461,3 @@
+          -   // M349: four-state positional rail, in the existing clock cell.
+          -   const phaseRail=element('div','tvPhase349',center);phaseRail.setAttribute('role','img');
+          -   const phaseCells=['遠','打','組','寝'].map(label=>element('span','',phaseRail,label));
+          +   // M350: move the four-state rail out of the tiny clock cell into the arena's upper margin.
+          +   const phaseRail=element('div','tvPhase349',arena);phaseRail.setAttribute('role','img');
+          +   const phaseCells=['遠距離','打撃','組み','寝技'].map(label=>element('span','',phaseRail,label));
+          @@ -16514,0 +16528 @@
+          +   g.clock.parentElement.dataset.late350=String(!e&&sec<=10);
+          @@ -16529 +16543,5 @@
+          -     write(side.value,'HP '+hp+'  •  ST '+st);
+          +     // Numeric values are authoritative; low-resource cues are informational only.
+          +     write(side.hpText,'HP '+hp);write(side.stText,'ST '+st);
+          +     const hpLow=String(hp<=25),stLow=String(st<=20);
+          +     if(side.hpText.dataset.danger350!==hpLow){side.hpText.dataset.danger350=hpLow;side.hpTrack.dataset.danger350=hpLow;}
+          +     if(side.stText.dataset.danger350!==stLow){side.stText.dataset.danger350=stLow;side.stTrack.dataset.danger350=stLow;}
+          PATCH
+          git apply --unidiff-zero -p0 /tmp/m350.patch
+          test "$(wc -c < index.html)" = 9064704
+          echo '6ae555a462a5b7ecdc4d879f0f196c8a20d08ef31ad9d096879f697f04ad28c3  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 9a4aac302066f8dcd46bcc7babe8cac699996c01
+          cat > M350-VERIFICATION.md <<'NOTE'
+          # M350 RINGSIDE CLARITY — 2026-12-30 JST
+          
+          Base main ad689acd87ab216ae186f4c68cc47dae0a2b7450; mounted M349 byte-for-byte Git blob fdf7b69811dadba34b50f44120a0ffde1e8a6298, SHA256 56b3301987af877a4cddeddf7f1bea49697f3f062d4e99325dba7cd4b534564a. Move tiny clock phase rail into a noninteractive upper-right arena panel, full Japanese range names, keep prior receipt synchronization and ground role colors. Larger clock; HP <=25 and ST <=20 numeric/bar highlights; last 10 seconds clock tint. No simulation, motion solver, balance, save schema or asset changes. Candidate 9064704 bytes, SHA256 6ae555a462a5b7ecdc4d879f0f196c8a20d08ef31ad9d096879f697f04ad28c3, Git blob 9a4aac302066f8dcd46bcc7babe8cac699996c01. 86 embedded long asset runs identical. 170 inline scripts combined Node syntax check passed.
+          
+          Chromium set_content with memory-backed storage, fixed seed44, visible new registration and drill selection, programmatic setup/AUTO/4x. Four new bouts complete: top 390x844 30s submission HP90 ST69 mission8/8 (also independently ran M349 same exact result); bottom 320x568 41s submission HP77 ST9 mission1/1; free 320x568 26s KO/TKO HP93 ST70; clinch 390x844 16s KO/TKO HP90 ST28 mission1/1. All match M349 documented results, all four phase labels and both ground roles observed. HP/ST low and late-clock cues observed. No runtime errors, sampled horizontal/dialog/number overflow or rail boundary violations. Career storage JSON unchanged for all four. Local file navigation blocked by administrator; native persistence, official bouts, weight/injury, landscape and iPhone not tested. One multi-bout test process timed out after completing the old/new top comparison; other bouts then completed in independent browser runs. No claim of fighter motion improvement.
+          
+          V242 original not present in mounted files; Library title search found only V222, no matching GitHub archive/transfer branch. Bytes/hash unknown, zero parts, not integrated. Reconstruct candidate from verified base on separate branch with strict patch and hash checks. Only fast-forward main after remote blob verification.
+          NOTE
+          { cat M350-VERIFICATION.md; printf '\n'; cat CHANGELOG.md; } > /tmp/fc-changelog
+          mv /tmp/fc-changelog CHANGELOG.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M350-VERIFICATION.md
+          git commit -m "M350 improve ringside phase and resource readability"
+          git push origin HEAD:refs/heads/verified/m350-ringside-clarity
