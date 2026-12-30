@@ -15986,17 +15986,20 @@ function seatedPost363(fs,b,sc,dt){
  if(w<=0||lo>hi||!Number.isFinite(err+x))return;
  // M367: an already grounded raw glove still updates the contact latch.
  // Otherwise the near-zero error shortcut can freeze its old position/time.
- if(err<.05){
-   const prior=scene.post363?.cine===b.cine39&&scene.post363.phase<=q.t?scene.post363:null;
-   const point=raw.tipWorld,old=prior?.plant365;
-   const valid=old&&old.badMs<90&&old.x>=lo&&old.x<=hi;
-   const within=point[0]>=lo&&point[0]<=hi;
-   const miss=valid&&Math.abs(point[0]-old.x)>3*sc;
-   const next=valid?{x:old.x,badMs:miss?old.badMs+Math.min(dt,50):0}:within&&q.t>=.74?{x:point[0],badMs:0}:null;
+ const prior=scene.post363?.cine===b.cine39&&scene.post363.phase<=q.t?scene.post363:null;
+ // M368: a grounded glove can still be sliding sideways. Keep the solver
+ // active when a live support anchor disagrees with the raw pose.
+ const liveAnchor=prior?.plant365,validAnchor=liveAnchor&&liveAnchor.badMs<90&&liveAnchor.x>=lo&&liveAnchor.x<=hi;
+ const within=raw.tipWorld[0]>=lo&&raw.tipWorld[0]<=hi;
+ const sliding=validAnchor&&Math.abs(raw.tipWorld[0]-liveAnchor.x)>3*sc;
+ if(err<.05&&!sliding&&(!prior||Math.abs(prior.tilt)<.025&&Math.abs(prior.drop)<.25)){
+   const point=raw.tipWorld;
+   const next=validAnchor?{x:liveAnchor.x,badMs:0}:within&&q.t>=.74?{x:point[0],badMs:0}:null;
    scene.post363={cine:b.cine39,phase:q.t,tilt:0,drop:0,point365:point,error365:err,plant365:next};
    tallyM363.naturalContact367=(tallyM363.naturalContact367||0)+1;
    return;
  }
+ if(err<.05&&sliding)tallyM363.slideSolve368=(tallyM363.slideSolve368||0)+1;
  const peer=[head(a,b,sc),contact56(a,R.hip,sc,b),contact56(a,R.neck,sc,b),...([0,1].flatMap(j=>{const z=limb(a,j,b,sc,true);return [z.midWorld,z.tipWorld]}))];
  const clearance=l=>Math.min(...peer.flatMap(p=>[D(p,l.midWorld)/sc,D(p,l.tipWorld)/sc]));
  const faceGap=p=>Math.min(...peer.map(z=>D(z,p)/sc));
@@ -16038,7 +16041,9 @@ function seatedPost363(fs,b,sc,dt){
  }
  f.p=best;const actual365=limb(f,0,b,sc).tipWorld,prior365=scene.post363?.cine===b.cine39?scene.post363:null;
  if(prior365?.point365&&prior365.phase<=q.t&&value<=2&&prior365.error365<=2){const slip=Math.abs(actual365[0]-prior365.point365[0])/sc;tallyM363.plantFrames365=(tallyM363.plantFrames365||0)+1;tallyM363.slip365=(tallyM363.slip365||0)+slip;tallyM363.peakSlip365=Math.max(tallyM363.peakSlip365||0,slip);}
-const plant365=planted?{x:anchor,badMs:value<=2&&slide(actual365)<=3?0:memory.badMs+Math.min(dt,50)}:value<=2&&q.t>=.74?{x:actual365[0],badMs:0}:null;
+const inside368=actual365[0]>=lo&&actual365[0]<=hi;
+ const bad368=planted?(value<=2&&slide(actual365)<=3&&inside368?0:memory.badMs+Math.min(dt,50)):90;
+ const plant365=planted&&bad368<90?{x:anchor,badMs:bad368}:value<=2&&inside368&&q.t>=.74?{x:actual365[0],badMs:0}:null;
  if(planted)tallyM363.lockFrames365=(tallyM363.lockFrames365||0)+1;
  scene.post363={cine:b.cine39,phase:q.t,tilt:bestTilt,drop:bestDrop,point365:actual365,error365:value,plant365};tallyM363.maxTiltStep=Math.max(tallyM363.maxTiltStep||0,Math.abs(bestTilt-prev.tilt));tallyM363.samples++;tallyM363.before+=err;tallyM363.after+=value;
  if(err<=2)tallyM363.contactBefore++;if(value<=2)tallyM363.contactAfter++;
@@ -16393,8 +16398,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M367';
- document.title='FIGHT CAMP — Ver.222-M367';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M368';
+ document.title='FIGHT CAMP — Ver.222-M368';
 })();
 </script>
 
