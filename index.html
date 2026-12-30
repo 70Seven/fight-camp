@@ -14830,8 +14830,20 @@ function reversalClear50(fs,b,sc,now,tr,live,end){
  tallyM50.frames++;tallyM50.before+=raw;tallyM50.after+=bestScore;
  if(best){tallyM50.accepted++;tallyM50.maxHipLift=Math.max(tallyM50.maxHipLift,best.lift);tallyM50.maxFootShift=Math.max(tallyM50.maxFootShift,best.foot);tallyM50.maxKneeShift=Math.max(tallyM50.maxKneeShift,best.knee);}else tallyM50.rejected++;
 }
+// M348: if the last painted submission expires before its release is sampled,
+// retain the actual painted pair for a bounded idle handoff. This is render-only.
+const tallyM348={expired:0,handoffs:0,settled:0,peakStep:0};
+window.ringsideExitM348={diagnostics:()=>({...tallyM348})};
+function recoverExpired348(fs,b,now,tr,live,end,dt){
+ const prev=scene.lastPair348;
+ if(!prev||scene.release31||tr||end||b.range!==3||live.some(Boolean)||!(dt>0&&dt<=100))return;
+ if(now<prev.action.t+prev.action.d||now-prev.at>240||!priorMat346(fs,b))return;
+ scene.release31={a:prev.action,pos:b.pos,until:now+220,arm130:true,paired155:true,expired348:true};
+ tallyM348.expired++;
+}
 function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
- const q=scene.release31;
+  recoverExpired348(fs,b,now,tr,live,end,dt);
+  const q=scene.release31;
  if(!q)return;
  if(tr||end||b.range!==3||b.pos!==q.pos||now>q.until||!(dt>0&&dt<=100)||(!view.pair?.release129&&live.some(a=>a&&a!==q.a))){scene.release31=null;return;}
  if(!q.arm130&&!q.paired155){
@@ -14858,12 +14870,12 @@ function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
  const prior=scene.last.map(points),dest=fs.map(captureActor);
  const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
  const d=delta();if(!Number.isFinite(d))return;
- if(d<=limit){if(!active)scene.release31=null;return;}
+ if(d<=limit){if(!active){if(q.expired348)tallyM348.settled++;scene.release31=null;}return;}
  const apply=u=>{for(const f of fs){const z=dest[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);blendActor(f,scene.last[f.i],1-u);}};
  // Search the common interpolation fraction; the IK geometry is nonlinear.
  // Starting from the previous painted pair guarantees a feasible fallback.
  let lo=0,hi=1;for(let k=0;k<9;k++){const u=(lo+hi)/2;apply(u);if(delta()<=limit)lo=u;else hi=u;}
- apply(lo);tallyM31.handoffs++;
+ apply(lo);tallyM31.handoffs++;if(q.expired348){tallyM348.handoffs++;tallyM348.peakStep=Math.max(tallyM348.peakStep,delta()/sc);}
 }
 function softenFinishM4(fs,b,sc,dt){
  if(!view.pair?.stop||!scene.last||!(dt>0&&dt<=100))return;
@@ -15868,6 +15880,8 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    sweepFlow276(fs,b,sc,now,tr,live,end,dt);
    scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;
    scene.lastMatReady347=b.range===3&&!tr&&!end&&!scene.inStand7;
+    const pair348=view.pair,action348=pair348&&live[pair348.w];
+    scene.lastPair348=scene.lastMatReady347&&pair348&&!pair348.stop&&action348?.k==='submission'?{action:action348,at:now}:null;
    stats.frames++;
  }
  seamFlow68(now,dt);
@@ -16104,8 +16118,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M347';
- document.title='FIGHT CAMP — Ver.222-M347';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M348';
+ document.title='FIGHT CAMP — Ver.222-M348';
 })();
 </script>
 
