@@ -1,0 +1,50 @@
+name: Build exact M358 candidate
+on:
+  push:
+    branches: [build/m358-replay-clock]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach b8f242d50c6b3d6c0e8a51097827628d5d8da20f
+          test "$(git hash-object index.html)" = f6afaf7a3da3843a05837212a0acbde4c5b29d30
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          patches=[[" function capture(now,c,b){if(reduced()||paused"," // M357: one visual gate for live HUD and recorded frame metadata.\n function visualGate357(b,now,hit){const end=b.cine39,wait=!!(end&&end.duration>300&&now<end.start+end.duration*(end.m==='一本'?.245:end.m==='判定'?.48:.18));return {wait,pending:!!(!end&&hit&&now<hit.t&&hit.t-now<900)};}\n window.visualGateM357=visualGate357;\n function capture(now,c,b){if(reduced()||paused"],[" const prior305=J.frames.at(-1),pending305=scene42.hit&&now<scene42.hit.t&&scene42.hit.t-now<900;\n f.receipts305=pending305?(prior305?.round===b.r?prior305.receipts305||[]:[]):(window.exchange165?.snapshot(b)||[]).filter(v=>v&&v.r===b.r).map(v=>({w:v.w,name:String(v.name||'攻防'),type:v.type,detail:String(v.detail||''),seq:v.seq}));\n f.snapshot222={hp:[Math.ceil(clamp(b.h)),Math.ceil(clamp(b.oh))],st:[Math.ceil(clamp(b.st)),Math.ceil(clamp(b.est))],range:b.range,pos:b.pos};J.frames.push(f);window.highlightM221?.capture(b,f);}"," const prior305=J.frames.at(-1),gate357=visualGate357(b,now,J.hit),blocked357=gate357.wait||gate357.pending,previous357=prior305?.round===b.r?prior305:null;\n // Keep a real earlier snapshot, or no data if recording started mid-action.\n f.receipts305=blocked357?(previous357?.receipts305||[]):(window.exchange165?.snapshot(b)||[]).filter(v=>v&&v.r===b.r).map(v=>({w:v.w,name:String(v.name||'攻防'),type:v.type,detail:String(v.detail||''),seq:v.seq}));\n f.snapshot222=blocked357?(previous357?.snapshot222||null):{hp:[Math.ceil(clamp(b.h)),Math.ceil(clamp(b.oh))],st:[Math.ceil(clamp(b.st)),Math.ceil(clamp(b.est))],range:b.range,pos:b.pos};\n f.decision357=!!(b.cine39&&!gate357.wait);J.frames.push(f);window.highlightM221?.capture(b,f);}"],["   const wait=!!(finish&&finish.duration>300&&now<finish.start+finish.duration*(finish.m==='一本'?.245:finish.m==='判定'?.48:.18));","   const visualNow356=paused?(scene35.lastTime||now):now;\n   const {wait,pending:pending356}=window.visualGateM357(b,finish?now:visualNow356,hit);"],["   const visualNow356=paused?(scene35.lastTime||now):now;\n   const pending356=!!(!finish&&hit&&visualNow356<hit.t&&hit.t-visualNow356<900);\n",""],["const decision=data.method!=='判定'&&anchor!==null?f.findIndex(v=>v.t>anchor):-1;","const decision=data.method!=='判定'?f.findIndex(v=>v.decision357===true):-1;"],["jump.textContent='決着へ';jump.setAttribute('aria-label','決着後の最初の収録フレームへ');","jump.textContent='決着表示へ';jump.setAttribute('aria-label','決着表示が始まる最初の収録フレームへ');"],["anchor!==null&&shot.t>anchor&&data.method!=='判定'","shot.decision357&&data.method!=='判定'"],["const after=anchor!==null&&shot.t>anchor;","const after=shot.decision357===true;"],["logo.textContent='222 M356';","logo.textContent='222 M358';"],["document.title='FIGHT CAMP — Ver.222-M356';","document.title='FIGHT CAMP — Ver.222-M358';"],["J.prevWall=null;J.highlight221=null;","J.prevWall=null;J.captureTime358=null;J.highlight221=null;"],["f.t=J.frames.length?J.frames[J.frames.length-1].t+Math.min(110,Math.max(1,now-(J.prevWall??now-55))):0;J.prevWall=now;","// M358: retain a monotonic clip clock even if the rolling frame buffer is cleared after a rendering gap.\n f.t=J.captureTime358==null?0:J.captureTime358+Math.min(110,Math.max(1,now-(J.prevWall??now-55)));J.captureTime358=f.t;J.prevWall=now;"]]
+          for a,b in patches:
+              assert s.count(a)==1, a[:100]
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          PY
+          test "$(git hash-object index.html)" = 8e3a7a5798fba4fa52419f33841446c265916353
+          echo 'cb18c12402c65213f6a65e5de7daec6d2ddd11e1b0430fb62598f7eacd400890  index.html' | sha256sum -c -
+          cat >M358-VERIFICATION.md <<'REPORT'
+          # M358 REPLAY CLOCK — 2026-12-30 JST
+          
+          Base main b8f242d50c6b3d6c0e8a51097827628d5d8da20f, Git blob f6afaf7a3da3843a05837212a0acbde4c5b29d30 equals mounted M356. Incorporates previously unpushed M357 shared visual gate for replay HUD and decision navigation (mounted M357 SHA256 a5b46faf879200ab1d854e23767d781a4f0c723711a3cd841c0be5c93d7ddad0). M358 preserves the monotonic capture clock across a rolling frame buffer reset following a >1s rendering gap; reset it per bout. No AI, simulation, save schema or character animation redesign. All 86 long embedded asset strings unchanged. 170 scripts combined Node syntax check passed. Candidate 9071770 bytes SHA256 cb18c12402c65213f6a65e5de7daec6d2ddd11e1b0430fb62598f7eacd400890 Git blob 8e3a7a5798fba4fa52419f33841446c265916353.
+          
+          Chromium set_content, 390x844 mobile emulation, memory storage, seeded random 44, registration/start clicks and programmatic sparring setup/AUTO/4x. Controlled >1.2s gap simulated by adjusting capture timestamps early in the bout: previous capture 910ms, subsequent 1120.1ms, buffer shrank to 3 frames, retained monotonic clock. Match completed 26s KO/TKO victory HP93 ST70, 7/9 hits; replay opened with 41 frames, 3.4s duration and decision jump visible; returned to result. No page errors; document width 390, career JSON byte-identical. Initial 1x attempt timed out after successful gap check; not counted as a completed bout. Actual background tab throttling, a forced gap during the finish itself, small-screen complete match in this run, persistent save, official fight, weight/injury and iPhone not verified. No claim of perceived motion improvement.
+          
+          V242 original absent from mounted files and all 216 library HTML entries; GitHub branch search ver-242 returned no matches. Original bytes/hash unknown, zero parts, not integrated. Direct Git network DNS and full blob transfer HTTP/2 errors; reconstruct from verified base and verify output hashes on isolated candidate branch. Publish only if main unchanged.
+          REPORT
+          cat M358-VERIFICATION.md > /tmp/m358log
+          printf '\n' >> /tmp/m358log
+          cat CHANGELOG.md >> /tmp/m358log
+          mv /tmp/m358log CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M358-VERIFICATION.md
+          git commit -m 'M358 replay synchronization and monotonic capture clock'
+          git push origin HEAD:refs/heads/candidate/m358-replay-clock
+          git rev-parse HEAD
