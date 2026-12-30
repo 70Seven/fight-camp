@@ -16118,8 +16118,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M349';
- document.title='FIGHT CAMP — Ver.222-M349';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M350';
+ document.title='FIGHT CAMP — Ver.222-M350';
 })();
 </script>
 
@@ -16129,7 +16129,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 #modal #dialog:has(.fight16.tv170){width:min(690px,calc(100vw - 14px))!important;max-width:none!important;height:auto!important;max-height:calc(100dvh - 14px)!important;padding:0!important;overflow:auto;background:#0b121d;border:1px solid #384453;border-radius:14px;box-shadow:0 21px 90px #000b}
 #modal #dialog .fight16.tv170{display:flex!important;flex-direction:column;gap:0!important;width:100%;min-width:0;height:auto!important;padding:0;margin:0;color:#f2f6fb;line-height:1.25;font-variant-numeric:tabular-nums;position:relative;isolation:isolate;--ice:#70cdff;--fire:#ff7d7e;--sand:#efcf95}
 #modal #dialog .fight16.tv170>:not(.tvStrip,.tvHead,.tvFeed,.tvStats,.arena,.fighttools,.deskOverlay107,.rangeOverlay94),
-#modal #dialog .tv170 .arena.animated35>:not(.motion35,.return175),
+#modal #dialog .tv170 .arena.animated35>:not(.motion35,.return175,.tvPhase349),
 #modal #dialog .fight16.tv170 .arena.animated35:before,#modal #dialog .fight16.tv170 .arena.animated35:after,
 #modal #dialog .tv170 .fighttools>:not(#speed34,#soundToggle,#pauseToggle,#sp122quit,.tvLog){display:none!important}
 #modal #dialog .tv170 .arena.animated35{order:3;flex:0 0 auto!important;position:relative;aspect-ratio:auto!important;width:100%!important;height:clamp(172px,min(110vw,calc(100dvh - 276px)),480px)!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0;background:#0b121c;overflow:hidden}
@@ -16163,15 +16163,27 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 .tvClock{text-align:center;background:linear-gradient(135deg,#101822,#060910);border-inline:1px solid #ffffff1c;display:grid;align-content:center;gap:2px;margin-inline:5px}
 .tvRound{color:var(--sand);font-size:11px;font-weight:900}
 .tvTime{letter-spacing:-.05em;font:900 clamp(19px,5.4vw,28px)/1.08 Arial,sans-serif}
-/* M349: compact, color + text range indicator without adding a HUD row. */
-.tvPhase349{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:1px 3px 0;min-width:0;color:#a7b4c4}
-.tvPhase349[hidden]{display:none}
-.tvPhase349 span{font:700 9px/12px system-ui,sans-serif;border-radius:2px;background:#ffffff0c;text-align:center;min-width:0}
-.tvPhase349 span[data-active349=true]{background:#e8ca91;color:#10151e;box-shadow:0 0 5px #e8ca9133}
-.tvPhase349[data-corner349=blue] span[data-active349=true]{background:#81d5ff;color:#102337}
-.tvPhase349[data-corner349=red] span[data-active349=true]{background:#ffa4a0;color:#391b26}
+/* M350: ringside phase panel occupies empty upper-right arena space, not clock width. */
+#dialog .tv170 .arena .tvPhase349{position:absolute;top:8px;right:8px;z-index:4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;width:clamp(144px,44%,220px);padding:5px;box-sizing:border-box;background:#09131de8;border:1px solid #74869b66;border-radius:7px;box-shadow:0 3px 12px #0008;pointer-events:none;color:#bac9d7}
+#dialog .tv170 .arena .tvPhase349[hidden]{display:none!important}
+.tvPhase349 span{font:750 10px/1.35 system-ui,sans-serif;border-radius:3px;background:#ffffff0c;text-align:center;min-width:0;white-space:nowrap;padding:4px 0;border-bottom:2px solid transparent}
+.tvPhase349 span[data-active349=true]{background:#e8ca91;color:#10151e;border-color:#fff1cc;box-shadow:0 0 5px #e8ca9133}
+.tvPhase349[data-corner349=blue] span[data-active349=true]{background:#81d5ff;color:#102337;border-color:#d6f4ff}
+.tvPhase349[data-corner349=red] span[data-active349=true]{background:#ffa4a0;color:#391b26;border-color:#ffe1df}
 .tvPosition[data-corner349=blue]{color:#9bdcff}.tvPosition[data-corner349=red]{color:#ffb4b0}
-@media(max-height:480px) and (orientation:landscape){.tvPhase349{display:none}}
+#dialog .tv170 .tvClock{margin-inline:2px;gap:3px}
+#dialog .tv170 .tvTime{font-size:clamp(21px,6vw,32px);font-variant-numeric:tabular-nums}
+#dialog .tv170 .tvValue{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:clamp(9px,2.45vw,12px)}
+#dialog .tv170 .side1 .tvValue{justify-content:flex-end}
+.tvValue .hp350,.tvValue .st350{white-space:nowrap}
+.tvValue .vsep350{color:#7e91a5}
+.tvValue .hp350[data-danger350=true]{color:#ffb8ad;font-weight:900}
+.tvValue .st350[data-danger350=true]{color:#ffe1a0;font-weight:900}
+.tvTrack.hp170[data-danger350=true]{outline:1px solid #ffad9b;outline-offset:1px}
+.tvTrack.st170[data-danger350=true]{outline:1px solid #efcf95;outline-offset:1px}
+.tvClock[data-late350=true] .tvTime{color:#ffcf92}
+@media(max-width:350px){#dialog .tv170 .tvValue{gap:2px;font-size:9px}.tvPhase349 span{font-size:9px;padding:3px 0}#dialog .tv170 .arena .tvPhase349{right:6px;top:6px;padding:4px}}
+@media(max-height:480px) and (orientation:landscape){#dialog .tv170 .arena .tvPhase349{display:none!important}#dialog .tv170 .tvTime{font-size:17px}}
 .tvFeed{display:grid;grid-template-columns:1fr 1fr;order:4;background:linear-gradient(100deg,#142a40,#0e1622 45%,#141620 55%,#351b26)}
 .tvFeed .tvAction{padding:9px 12px;min-width:0;display:grid;gap:3px;box-shadow:inset 3px 0 var(--end)}
 .tvFeed .tvAction.side1{box-shadow:inset -3px 0 var(--end)}
@@ -16431,7 +16443,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const name=element('div','tvName',info,i?b.o.name:s.name);name.title=name.textContent;name.setAttribute('aria-label',name.textContent);
    const fill=type=>element('i','',element('div','tvTrack '+type,info));
    const hpTrack=element('div','tvTrack hp170',info),trail=element('i','hpTrail248',hpTrack),hp=element('i','hpLive248',hpTrack),st=fill('st170'),value=element('div','tvValue',info);
-   return {hp,trail,st,value};
+   const hpText=element('span','hp350',value),separator=element('span','vsep350',value,'•'),stText=element('span','st350',value);separator.setAttribute('aria-hidden','true');
+   return {hp,trail,st,value,hpTrack,stTrack:st.parentElement,hpText,stText};
  }
  function mount(){
    const root=$('dialog')?.querySelector('.fight16'),b=bout;
@@ -16445,9 +16458,9 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const head=element('div','tvHead',root),left=corner(head,0,b),center=element('div','tvClock',head);
    element('div','tvRound',center,'R'+b.r+' / '+roundMax16());
    const clock=element('div','tvTime',center);
-   // M349: four-state positional rail, in the existing clock cell.
-   const phaseRail=element('div','tvPhase349',center);phaseRail.setAttribute('role','img');
-   const phaseCells=['遠','打','組','寝'].map(label=>element('span','',phaseRail,label));
+   // M350: move the four-state rail out of the tiny clock cell into the arena's upper margin.
+   const phaseRail=element('div','tvPhase349',arena);phaseRail.setAttribute('role','img');
+   const phaseCells=['遠距離','打撃','組み','寝技'].map(label=>element('span','',phaseRail,label));
    const right=corner(head,1,b);
    const feed=element('div','tvFeed',root);
    const actions=[0,1].map(i=>{
@@ -16512,6 +16525,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
      write(g.situation,e?e.m:situation);
    }
    const sec=Math.max(0,Math.ceil(b.time));write(g.clock,Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
+   g.clock.parentElement.dataset.late350=String(!e&&sec<=10);
    g.dirty=wait||!!(!finish&&!paused&&hit&&now<hit.t&&hit.t-now<900);
    if(g.dirty)return;
     const receipts=journal166.history(b),events=exchange165.snapshot(b),chains=chain283(receipts,b.r,b.turn);
@@ -16526,7 +16540,11 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
        side.trail.style.transform=scale;side.hp.style.transform=scale;side.h=hp;
      }
      if(side.s!==st){side.st.style.transform='scaleX('+st/100+')';side.s=st;}
-     write(side.value,'HP '+hp+'  •  ST '+st);
+     // Numeric values are authoritative; low-resource cues are informational only.
+     write(side.hpText,'HP '+hp);write(side.stText,'ST '+st);
+     const hpLow=String(hp<=25),stLow=String(st<=20);
+     if(side.hpText.dataset.danger350!==hpLow){side.hpText.dataset.danger350=hpLow;side.hpTrack.dataset.danger350=hpLow;}
+     if(side.stText.dataset.danger350!==stLow){side.stText.dataset.danger350=stLow;side.stTrack.dataset.danger350=stLow;}
       const a=g.actions[i],v=events[i],{count,varied,damage,sequence,last}=chains[i];
       a.chain.hidden=!!e||count<2;
       if(!a.chain.hidden){
