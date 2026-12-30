@@ -8873,13 +8873,21 @@ window.landingM303={sample:landingM303,diagnostics:()=>({...landingStats303,fram
 // phase continuous as stamina changes; the existing feet, sit and IK solve
 // remain in charge. No effect on active, retained, transitional or finish poses.
 const breathStats351={frames:[0,0],maxDrop:0,maxLean:0};
+// M353: separate the breathing clock from the visible idle envelope. Active
+// exchanges suppress the accent, not the respiratory phase. Recover with a
+// smooth re-entry, while stamina recovery has its own slower settling time.
 function breath351(q,st,dt,eligible,phase){
- if(!eligible||!Number.isFinite(st)||!(dt>0&&dt<=100))return {phase,weight:0,drop:0,lean:0};
- const target=S(C((35-st)/25));
- const weight=L(q?.weight||0,target,1-Math.exp(-dt/260));
- const a=(q?.phase??phase)+dt*.001*(3.1+2.9*weight);
+ const prior=Number.isFinite(q?.phase)?q.phase:phase;
+ if(!Number.isFinite(st)||!(dt>0&&dt<=100))return {phase:prior,weight:0,load:0,exposure:0,drop:0,lean:0,turn:0,sway:0};
+ const target=S(C((35-st)/25)),last=C(q?.load??q?.weight??0);
+ const load=L(last,target,1-Math.exp(-dt/(target>last?240:480)));
+ const a=(prior+dt*.001*(3.1+2.9*load))%(2*pi);
+ const exposure=eligible?L(C(q?.exposure||0),1,1-Math.exp(-dt/190)):0;
+ const weight=load*S(exposure);
  const inhale=.5-.5*Math.cos(a),exhale=.5-.5*Math.cos(a-.75);
- return {phase:a,weight,drop:weight*(4+13*exhale),lean:weight*(.012+.038*inhale)};
+ // Small alternating chest/shoulder rotation; keep head compensation and feet
+ // under the existing stance/IK solver, never move contact targets directly.
+ return {phase:a,weight,load,exposure,drop:weight*(4+13*exhale),lean:weight*(.012+.038*inhale),turn:weight*5*Math.sin(a-.45),sway:weight*3*Math.sin(a-.95)};
 }
 window.breathM351={sample:breath351,diagnostics:()=>({...breathStats351,frames:breathStats351.frames.slice()})};
 // A fatigued guard is a render-only accent: never lower the gloves during an
@@ -8945,10 +8953,10 @@ function base7(f,b,now,live,dt){
  const cache351=scene.breath351??=[null,null];
  const breath=cache351[i]=breath351(cache351[i],i?b.est:b.st,dt,eligible351,i*2.2);
  if(breath.weight>.002){
-   p.dy+=breath.drop;p.angle+=breath.lean;p.headTurn-=breath.lean*.68;
+   p.dy+=breath.drop;p.angle+=breath.lean;p.headTurn-=breath.lean*.68;p.dx+=breath.sway;
    breathStats351.frames[i]++;breathStats351.maxDrop=Math.max(breathStats351.maxDrop,breath.drop);breathStats351.maxLean=Math.max(breathStats351.maxLean,breath.lean);
  }
- p.root=0;p.plantM1=1;p.turnM1=-7*probe+5*sway+(p.supportTurn302||0);p.toeM1=0;
+ p.root=0;p.plantM1=1;p.turnM1=-7*probe+5*sway+(p.supportTurn302||0)+breath.turn;p.toeM1=0;
  const styleRhythm299=own298||generic295;
  if(styleRhythm299){
    const z=styleRhythm299.rhythm;
@@ -16166,8 +16174,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M352';
- document.title='FIGHT CAMP — Ver.222-M352';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M353';
+ document.title='FIGHT CAMP — Ver.222-M353';
 })();
 </script>
 
