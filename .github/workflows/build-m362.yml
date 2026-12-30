@@ -1,0 +1,51 @@
+name: Build exact M362 candidate
+on:
+  push:
+    branches: [build/m362-seated-recovery]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach ccfebc2b99d52edefc8fe93e033a379a335ef21b
+          test "$(git hash-object index.html)" = 3156b7dcf584f87d26ab6930ea45fb4752e898d4
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          patches=[["const previous=director101.frame;\ndirector101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){","// M362: seated recovery after a confirmed tap. The defeated athlete\n// rests the free glove against their own thigh and lowers their gaze;\n// preserve the posting hand, feet, pelvis, winner and referee choreography.\nconst tallyM362={samples:0,accepted:0,headFrames:0,before:0,after:0,maxHand:0,maxHead:0};\nfunction seatedRecovery362(fs,b,sc,dt){\n const q=view.pair,e=b.cine39;\n if(view.rm||!q?.stop||e?.m!=='一本'||q.t<.665||!(sc>0)||!(dt>=0&&dt<=100))return;\n const f=fs[1-q.w],other=fs[q.w],weight=step(q.t,.665,.84);\n if(weight<=0)return;\n const raw=limb(f,1,b,sc),leg1=limb(f,1,b,sc,true),hip=world(f,b,sc,leg1.origin);\n const goal=shift(P(hip,leg1.midWorld,.78),0,-5*sc),old=f.p.arms[1];\n const error=D(raw.tipWorld,goal)/sc,baseHead=head(f,b,sc),nearHead=head(other,b,sc);\n if(!Number.isFinite(error))return;\n const otherPoints=[head(other,b,sc),contact56(other,R.hip,sc,b),contact56(other,R.neck,sc,b),...([0,1].flatMap(j=>{const z=limb(other,j,b,sc,true);return [z.midWorld,z.tipWorld]}))];\n const clearance=p=>Math.min(...otherPoints.map(z=>D(p,z)/sc));\n const free=l=>Math.min(clearance(l.midWorld),clearance(l.tipWorld));\n const floor=view.h*.916,initial=free(raw),post=limb(f,0,b,sc).tipWorld;\n let best=old,value=error,move=0;\n for(const k of [1,.6,.3]){\n   f.p.arms[1]=old;\n   reach(f,1,P(raw.tipWorld,goal,Math.min(.9,weight*15/Math.max(.1,error))*k),b,sc,1);\n   const l=limb(f,1,b,sc),err=D(l.tipWorld,goal)/sc,delta=D(l.tipWorld,raw.tipWorld)/sc;\n   if(!Number.isFinite(err+delta)||err>=value-.01||delta>15.01||l.tipWorld[1]>Math.max(raw.tipWorld[1],floor)+.3*sc||l.midWorld[1]>Math.max(raw.midWorld[1],floor)+.3*sc||free(l)<Math.min(12,initial)-.1||D(l.tipWorld,post)<Math.min(10*sc,D(raw.tipWorld,post))-.1*sc)continue;\n   best=f.p.arms[1];value=err;move=delta;\n }\n f.p.arms[1]=best;tallyM362.samples++;tallyM362.before+=error;tallyM362.after+=value;\n if(best!==old){tallyM362.accepted++;tallyM362.maxHand=Math.max(tallyM362.maxHand,move);}\n // A small downcast recovery nod with a smooth breath, keyed to the\n // cinematic clock, not wall time (so paused and replayed poses agree).\n const prior=f.p.headTurn,breath=.022*Math.sin((view.now-e.start)*.008);\n f.p.headTurn=prior+weight*(.11+breath);\n const h=head(f,b,sc),delta=D(h,baseHead)/sc;\n if(!Number.isFinite(delta)||delta>6||D(h,nearHead)<Math.min(27*sc,D(baseHead,nearHead))-.1*sc)f.p.headTurn=prior;\n else {tallyM362.headFrames++;tallyM362.maxHead=Math.max(tallyM362.maxHead,delta);}\n}\nwindow.seatedRecoveryM362={diagnostics:()=>({...tallyM362})};\nconst previous=director101.frame;\ndirector101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){"],["   sweepFlow276(fs,b,sc,now,tr,live,end,dt);\n   scene.last=fs.map(captureActor);","   sweepFlow276(fs,b,sc,now,tr,live,end,dt);\n   seatedRecovery362(fs,b,sc,dt);\n   scene.last=fs.map(captureActor);"],["222 M361","222 M362"],["Ver.222-M361","Ver.222-M362"]]
+          for a,b in patches:
+              assert s.count(a)==1, a[:100]
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          PY
+          git hash-object index.html; sha256sum index.html
+          test "$(git hash-object index.html)" = eb76c14a7e72efc99c8a495f791f16096e297553
+          echo 'e20cc27ce3b98e72b3c4ed0301a3709af4161f5e013dd5624fb6703bcafef3b9  index.html' | sha256sum -c -
+          cat >M362-VERIFICATION.md <<'REPORT'
+          # M362 SEATED RECOVERY — 2026-12-31 JST
+          
+          Base main ccfebc2b99d52edefc8fe93e033a379a335ef21b, index blob 3156b7dcf584f87d26ab6930ea45fb4752e898d4 matches mounted M361. After confirmed submission and seated release, solve the defeated athlete's free glove toward their own thigh and add a small downward recovery nod driven by the cinematic clock. Keep posting hand, feet, pelvis, winner, referee, simulation, contact during the lock and career schema unchanged. Reject corrections that worsen opponent clearance or exceed movement/mat bounds. 86 embedded long asset runs identical; 170 scripts combined Node syntax check passed. Candidate 9079071 bytes SHA256 e20cc27ce3b98e72b3c4ed0301a3709af4161f5e013dd5624fb6703bcafef3b9, Git blob eb76c14a7e72efc99c8a495f791f16096e297553.
+          
+          Chromium mobile emulation, set_content with memory-backed storage, seeded RNG 44, visible registration/start/speed selection and programmatic sparring setup/AUTO. At 390x844 and 320x568, BJJ ground escape both ended 29s submission victory HP80 ST61, hits6/7. 37/37 and 71/71 hand corrections accepted; aggregate normalized glove-to-thigh target error 46.1962 -> 8.6213 and 84.9365 -> 21.6463 respectively (81.3% and 74.5% decrease during affected frames). Head accent applied 37 and 71 frames, max movement 1.0822 normalized units. M361 tap camera max extra .22, measured camera bounds overflow zero. KO regression 390x844 ended 26s KO/TKO victory HP93 ST70 hits7/9, no new recovery frames, existing KO camera active. Three completed bouts, no page errors, stored career JSON unchanged, result dialog scrollHeight equals clientHeight. 390x844 recovery screenshot inspected. A separate KO test attempt timed out, not counted. Persistent storage, armbar/back-choke, loss with player defeated, reduced motion execution, official bouts, weigh-in/injury, actual iPhone, replay navigation and full-body motion redesign unverified. These are geometric and functional metrics, not subjective proof of realism.
+          
+          V242 original not mounted; exact library title search returned V222 only; ver-242 branch search empty. Original bytes/hash unknown, zero parts, not integrated. Pinned delta helper retrieved (Git blob matches) but not executed because no original. Direct network DNS failed; Pages URL inaccessible via web tool. Reconstruct from exact M361 on isolated branch, verify output blob and unchanged main before fast-forward.
+          REPORT
+          cat M362-VERIFICATION.md >/tmp/m362log
+          printf '\n' >> /tmp/m362log
+          cat CHANGELOG.md >> /tmp/m362log
+          mv /tmp/m362log CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M362-VERIFICATION.md
+          git commit -m 'M362 improve seated recovery after submission'
+          git push origin HEAD:refs/heads/candidate/m362-seated-recovery
+          git rev-parse HEAD
