@@ -15994,7 +15994,13 @@ function seatedPost363(fs,b,sc,dt){
  // M364: allow nearby, partially decayed support corrections as safe alternatives
  // when the regular target grid would force a hard reset. Penalize a visual
  // discontinuity, but never accept an unsafe or materially worse support pose.
- let cost=err+4*Math.abs(prev.tilt)+.15*Math.abs(prev.drop);
+ // M365: once the support glove touches the mat, keep its horizontal
+ // contact coordinate fixed instead of chasing the moving shoulder. Release
+ // M366: release after 90 ms of missed contact, not a frame count.
+ // Cap each delta to avoid dropping support due to one slow frame.
+ const memory=prev.plant365,anchor=memory&&memory.badMs<90&&memory.x>=lo&&memory.x<=hi?memory.x:null;
+ const planted=anchor!==null,slide=p=>planted?Math.abs(p[0]-anchor)/sc:0;
+ let cost=err+4*Math.abs(prev.tilt)+.15*Math.abs(prev.drop)+.7*slide(raw.tipWorld);
  const pairs=[0,.14,.24,.36,.48,.60,.68].flatMap(wanted=>[0,2,4,6].map(lower=>[L(prev.tilt,wanted*w,rate),L(prev.drop,lower*w,rate)]));
  for(const f of [1,.75,.5,.25,0])pairs.push([prev.tilt*f,prev.drop*f],[prev.tilt*f,0]);
  // Tilt the upper body toward its own support, preserving planted ankles and bounded hip movement.
@@ -16005,15 +16011,19 @@ function seatedPost363(fs,b,sc,dt){
    for(let j=0;j<2;j++)leg(f.p,j,loc(f,b,sc,feet[j].tipWorld));
    reach(f,1,free.tipWorld,b,sc,1);
    const now=limb(f,0,b,sc);
-   const support=[C(world(f,b,sc,now.origin)[0],lo,hi),level];
+   const support=[planted?anchor:C(world(f,b,sc,now.origin)[0],lo,hi),level];
    reach(f,0,P(now.tipWorld,support,w),b,sc,1);
    const l=limb(f,0,b,sc),o=limb(f,1,b,sc),h=head(f,b,sc),e=Math.abs(l.tipWorld[1]-level)/sc,d=D(l.tipWorld,raw.tipWorld)/sc,k=D(l.midWorld,raw.midWorld)/sc;
    const legs=[0,1].map(j=>limb(f,j,b,sc,true));
-   const loss=e+tilt*2+drop*.15+4*Math.abs(tilt-prev.tilt)+.15*Math.abs(drop-prev.drop);
+   const loss=e+tilt*2+drop*.15+4*Math.abs(tilt-prev.tilt)+.15*Math.abs(drop-prev.drop)+.7*slide(l.tipWorld);
    if(!Number.isFinite(e+d+k+loss)||loss>=cost-.015||e>err+.25||d>36*w+.1||k>29*w+.3||l.tipWorld[1]>Math.max(raw.tipWorld[1],level)+.1*sc||l.midWorld[1]>Math.max(raw.midWorld[1],floor-2*sc)+.1*sc||clearance(l)<Math.min(12,baseClear)-.1||D(l.tipWorld,o.tipWorld)/sc<Math.min(10,baseOwn)-.1||D(o.tipWorld,free.tipWorld)>4*sc||D(contact56(f,R.hip,sc,b),hip)>6.1*w*sc||contact56(f,R.hip,sc,b)[1]>floor-8*sc||faceGap(h)<Math.min(18,baseFace)-.1||D(h,face)>38*w*sc||legs.some((z,j)=>D(z.tipWorld,feet[j].tipWorld)>.8*sc||D(z.midWorld,feet[j].midWorld)>9*sc))continue;
    best=clone(f.p);cost=loss;value=e;travel=d;elbow=k;bestTilt=tilt;bestDrop=drop;
  }
- f.p=best;scene.post363={cine:b.cine39,phase:q.t,tilt:bestTilt,drop:bestDrop};tallyM363.maxTiltStep=Math.max(tallyM363.maxTiltStep||0,Math.abs(bestTilt-prev.tilt));tallyM363.samples++;tallyM363.before+=err;tallyM363.after+=value;
+ f.p=best;const actual365=limb(f,0,b,sc).tipWorld,prior365=scene.post363?.cine===b.cine39?scene.post363:null;
+ if(prior365?.point365&&prior365.phase<=q.t&&value<=2&&prior365.error365<=2){const slip=Math.abs(actual365[0]-prior365.point365[0])/sc;tallyM363.plantFrames365=(tallyM363.plantFrames365||0)+1;tallyM363.slip365=(tallyM363.slip365||0)+slip;tallyM363.peakSlip365=Math.max(tallyM363.peakSlip365||0,slip);}
+const plant365=planted?{x:anchor,badMs:value<=2&&slide(actual365)<=3?0:memory.badMs+Math.min(dt,50)}:value<=2&&q.t>=.74?{x:actual365[0],badMs:0}:null;
+ if(planted)tallyM363.lockFrames365=(tallyM363.lockFrames365||0)+1;
+ scene.post363={cine:b.cine39,phase:q.t,tilt:bestTilt,drop:bestDrop,point365:actual365,error365:value,plant365};tallyM363.maxTiltStep=Math.max(tallyM363.maxTiltStep||0,Math.abs(bestTilt-prev.tilt));tallyM363.samples++;tallyM363.before+=err;tallyM363.after+=value;
  if(err<=2)tallyM363.contactBefore++;if(value<=2)tallyM363.contactAfter++;
  if(best!==base.p){tallyM363.accepted++;tallyM363.maxMove=Math.max(tallyM363.maxMove,travel);tallyM363.maxElbow=Math.max(tallyM363.maxElbow,elbow);tallyM363.maxTilt=Math.max(tallyM363.maxTilt||0,bestTilt);}
 
@@ -16366,8 +16376,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M364';
- document.title='FIGHT CAMP — Ver.222-M364';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M366';
+ document.title='FIGHT CAMP — Ver.222-M366';
 })();
 </script>
 
