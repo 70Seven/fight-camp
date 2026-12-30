@@ -15875,6 +15875,39 @@ function stabilize249(cam,b,fs,w,h,sc,dt,rm,end,tr){
  scene.stabilizer249={family,raw:cam,shown:next,hold};return next;
 }
 
+// M360: a close, low ringside two-shot after a confirmed KO contact.
+// Keep both complete solved silhouettes; the existing finish choreography,
+// draw order, hit effects and referee timing remain authoritative.
+const tallyM360={frames:0,close:0,raised:0,maxExtra:0,maxLift:0,maxOverflow:0};
+function koLens360(cam,b,fs,w,h,sc,dt,rm,end,tr){
+ const e=b.cine39,hit=scene42.hit;
+ if(rm||!end||e?.m!=='KO/TKO'||!hit||hit.t<e.start-80||view.now<hit.t||tr||!(dt>=0&&dt<=100)||!(sc>0)){scene.koLens360=null;return cam;}
+ const phase=C((view.now-e.start)/e.duration),weight=gate(phase,.19,.37,.57,.82);
+ if(!weight){scene.koLens360=null;return cam;}
+ const boxes=fs.map(f=>director101.bounds(f,b,sc));
+ const l=Math.min(...boxes.map(q=>q.l)),r=Math.max(...boxes.map(q=>q.r)),t=Math.min(...boxes.map(q=>q.t)),bt=Math.max(...boxes.map(q=>q.b));
+ const mx=Math.max(5,w*.045),my=Math.max(5,h*.035),fit=Math.min((w-2*mx)/Math.max(1,r-l),(h-2*my)/Math.max(1,bt-t));
+ if(!Number.isFinite(fit)||fit<cam.zoom){scene.koLens360=null;return cam;}
+ const old=scene.koLens360?.e===e?scene.koLens360:{e,extra:0,lift:0};
+ const amount=Math.min(Math.max(0,fit-cam.zoom),cam.zoom*(h<155?.10:.24)*weight);
+ const extra=Math.min(amount,L(old.extra,amount,1-Math.exp(-dt/125))),z=cam.zoom+extra;
+ const shake=cam.shake||0,loX=mx-l*z-shake,hiX=w-mx-r*z-shake,loY=my-t*z,hiY=h-my-bt*z;
+ if(loX>hiX||loY>hiY){scene.koLens360=null;return cam;}
+ const cx=(l+r)*.5,cy=(t+bt)*.5;
+ const x0=cam.tx-cx*extra,y0=cam.ty-cy*extra;
+ // Move the finish toward the centre, but limit added mat overscan and
+ // keep the entire losing athlete visible. Return to the original wide shot.
+ const wanted=C(Math.min(0,h*.61-(cy*z+y0)),-h*.16,0)*weight;
+ const lift=L(old.lift,wanted,1-Math.exp(-dt/145));
+ const tx=C(x0,loX,hiX),ty=C(y0+lift,loY,hiY);
+ const overflow=Math.max(0,-(l*z+tx+shake),r*z+tx+shake-w,-(t*z+ty),bt*z+ty-h);
+ if(!Number.isFinite(tx+ty+z)||overflow>.05){scene.koLens360=null;return cam;}
+ scene.koLens360={e,extra,lift:ty-y0};tallyM360.frames++;
+ if(extra>.01)tallyM360.close++;if(ty<y0-.5)tallyM360.raised++;
+ tallyM360.maxExtra=Math.max(tallyM360.maxExtra,extra);tallyM360.maxLift=Math.max(tallyM360.maxLift,y0-ty);tallyM360.maxOverflow=Math.max(tallyM360.maxOverflow,overflow);
+ return {...cam,zoom:z,tx,ty,koLens360:true};
+}
+window.koLensM360={diagnostics:()=>({...tallyM360})};
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -15989,7 +16022,8 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const cam=standingCamera195(baseCam,b,fs,w,h,sc,dt,rm,end,tr);
  const framed=matFrame233(cam,b,fs,w,h,sc,dt,rm,end,tr);
  const shown=stabilize249(shotHandoff232(framed,b,fs,w,h,sc,dt,rm,end,tr),b,fs,w,h,sc,dt,rm,end,tr);
- view.cam=shown;return shown;
+ const finishShot360=koLens360(shown,b,fs,w,h,sc,dt,rm,end,tr);
+ view.cam=finishShot360;return finishShot360;
 };
 // M24: keep a coherent actor-depth order during continuous upright exchanges.
 // The visual action list also includes strikes retained through a recoil event.
@@ -16218,8 +16252,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M359';
- document.title='FIGHT CAMP — Ver.222-M359';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M360';
+ document.title='FIGHT CAMP — Ver.222-M360';
 })();
 </script>
 
