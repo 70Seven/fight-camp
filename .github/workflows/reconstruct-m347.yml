@@ -1,0 +1,42 @@
+name: Reconstruct tested M347
+on:
+  push:
+    branches: [build/m347-mat-provenance]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c73fd7515ed3643fc16a8e0bd0f8881738539d21
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = d6b273c5e400f12ff9488363677cf71d2bd372ab
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='a4d298e2164d4f329948b45e89aaecdbaab71467177a37e4b157950cc8489f1c'
+          s=raw.decode()
+          for a,b in [["const tallyM346={fresh:0,carried:0,interrupted:0,roleReset:0};","const tallyM346={fresh:0,carried:0,interrupted:0,roleReset:0};\n// M347: a painted frame can have the new ground role before its transition has landed.\nconst tallyM347={rejectedTransition:0,acceptedStable:0};\nwindow.ringsideEntryM347={diagnostics:()=>({...tallyM347})};"],[" return scene.lastPos===b.pos&&scene.last?.length===2&&fs.every(f=>{\n   const old=scene.last[f.i];return old&&old.dir===f.dir&&old.top===f.top&&Number.isFinite(old.x)&&Number.isFinite(old.y);\n });"," const compatible=scene.lastPos===b.pos&&scene.last?.length===2&&fs.every(f=>{\n   const old=scene.last[f.i];return old&&old.dir===f.dir&&old.top===f.top&&Number.isFinite(old.x)&&Number.isFinite(old.y);\n });\n if(!compatible)return false;\n // Never carry a partially landed takedown/sweep/rise into a submission.\n if(!scene.lastMatReady347){tallyM347.rejectedTransition++;return false;}\n tallyM347.acceptedStable++;return true;"],["scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;","scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;\n   scene.lastMatReady347=b.range===3&&!tr&&!end&&!scene.inStand7;"],["logo.textContent='222 M346';","logo.textContent='222 M347';"],["document.title='FIGHT CAMP — Ver.222-M346';","document.title='FIGHT CAMP — Ver.222-M347';"]]:
+              assert s.count(a)==1,a
+              s=s.replace(a,b,1)
+          raw=s.encode()
+          assert len(raw)==9059312 and hashlib.sha256(raw).hexdigest()=='5af2482638768be233a9807a665626a4b7c8e923ec26e406df9b8bc6956966f2'
+          p.write_bytes(raw)
+          note="# M347 MAT PROVENANCE — 2026-12-30 JST\n\nBase main c73fd7515ed3643fc16a8e0bd0f8881738539d21, index blob d6b273c5e400f12ff9488363677cf71d2bd372ab matches the mounted M346. Require the preceding painted pair to be from settled ground (not transition, finish, or standing) in addition to M346 role/position compatibility before inheriting entry pose. Keep finishing path and all simulation, AI, save schema and long embedded asset runs unchanged. 170 scripts compiled. Candidate 9059312 bytes SHA256 5af2482638768be233a9807a665626a4b7c8e923ec26e406df9b8bc6956966f2 blob b1e6ef11ee27b259824bcff608586d7faf9003f3.\n\nChromium mobile emulation (set_content, memory storage, navigation blocked), seeded randomness, first available choke forced to hit, AUTO plus visible 4x speed selector: exact candidate 390x844 top 28s submission victory HP90 ST42 hits6/9 mission8/8; 320x568 bottom 38s submission victory HP88 ST69 hits6/6 mission1/1. Instrumented copy marked prior same-role frame as transition at first entry: fresh=1, carried=0 during entry, completed 28s with same results. All three finished without page errors or horizontal overflow, name/week/eight stats/energy unchanged. RejectedTransition diagnostic counts predicate calls including finish, not unique actual resets. Controlled test, not a natural takedown/sweep video or measured visual improvement. Native iPhone, official bouts, weigh-in/injury, mature/persistent saves and blue receiver unverified.\n\nV242 original absent from mounted files and exact title search (only V222 match); no matching archive/transfer branches. Original size/hash unknown, zero parts, no integration. Pages URL blocked. Direct create_blob transfer failed with HTTP/2 body error. Reconstruct exact tested bytes on a separate build branch.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M347-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = b1e6ef11ee27b259824bcff608586d7faf9003f3
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M347-VERIFICATION.md
+          git commit -m "M347 reject transition pose during submission entry"
+          git push origin HEAD:refs/heads/verified/m347-mat-provenance
