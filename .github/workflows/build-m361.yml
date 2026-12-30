@@ -16,6 +16,7 @@ jobs:
         run: |
           set -euo pipefail
           git checkout --detach dd6ba5697a743c3cee675cbff41d5a0c2cc9847e
+          git hash-object index.html; sha256sum index.html
           test "$(git hash-object index.html)" = 4e5619d14b2669bc516bd83839b45e694a831351
           python3 - <<'PY'
           from pathlib import Path
@@ -27,6 +28,7 @@ jobs:
               s=s.replace(a,b,1)
           p.write_bytes(s.encode('utf-8'))
           PY
+          git hash-object index.html; sha256sum index.html
           test "$(git hash-object index.html)" = 3156b7dcf584f87d26ab6930ea45fb4752e898d4
           echo '820bc6d971e41d0c6d2169e224a07da4cfffde8cb70d6134727349d1bcbcfe0e  index.html' | sha256sum -c -
           cat >M361-VERIFICATION.md <<'REPORT'
