@@ -1,0 +1,45 @@
+name: Build exact M368 candidate
+on:
+  push:
+    branches: [build/m368-ground-slide]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach ded8bf9df0c072ef64bc6dfa7401f0e01a5f5256
+          test "$(git hash-object index.html)" = 8c20b32c6c658a256e94c7b78a882970fd49a3c2
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          patches=json.loads("[[\" if(err<.05){\\n   const prior=scene.post363?.cine===b.cine39&&scene.post363.phase<=q.t?scene.post363:null;\\n   const point=raw.tipWorld,old=prior?.plant365;\\n   const valid=old&&old.badMs<90&&old.x>=lo&&old.x<=hi;\\n   const within=point[0]>=lo&&point[0]<=hi;\\n   const miss=valid&&Math.abs(point[0]-old.x)>3*sc;\\n   const next=valid?{x:old.x,badMs:miss?old.badMs+Math.min(dt,50):0}:within&&q.t>=.74?{x:point[0],badMs:0}:null;\\n   scene.post363={cine:b.cine39,phase:q.t,tilt:0,drop:0,point365:point,error365:err,plant365:next};\\n   tallyM363.naturalContact367=(tallyM363.naturalContact367||0)+1;\\n   return;\\n }\",\" const prior=scene.post363?.cine===b.cine39&&scene.post363.phase<=q.t?scene.post363:null;\\n // M368: a grounded glove can still be sliding sideways. Keep the solver\\n // active when a live support anchor disagrees with the raw pose.\\n const liveAnchor=prior?.plant365,validAnchor=liveAnchor&&liveAnchor.badMs<90&&liveAnchor.x>=lo&&liveAnchor.x<=hi;\\n const within=raw.tipWorld[0]>=lo&&raw.tipWorld[0]<=hi;\\n const sliding=validAnchor&&Math.abs(raw.tipWorld[0]-liveAnchor.x)>3*sc;\\n if(err<.05&&!sliding&&(!prior||Math.abs(prior.tilt)<.025&&Math.abs(prior.drop)<.25)){\\n   const point=raw.tipWorld;\\n   const next=validAnchor?{x:liveAnchor.x,badMs:0}:within&&q.t>=.74?{x:point[0],badMs:0}:null;\\n   scene.post363={cine:b.cine39,phase:q.t,tilt:0,drop:0,point365:point,error365:err,plant365:next};\\n   tallyM363.naturalContact367=(tallyM363.naturalContact367||0)+1;\\n   return;\\n }\\n if(err<.05&&sliding)tallyM363.slideSolve368=(tallyM363.slideSolve368||0)+1;\"],[\"const plant365=planted?{x:anchor,badMs:value<=2&&slide(actual365)<=3?0:memory.badMs+Math.min(dt,50)}:value<=2&&q.t>=.74?{x:actual365[0],badMs:0}:null;\",\"const inside368=actual365[0]>=lo&&actual365[0]<=hi;\\n const bad368=planted?(value<=2&&slide(actual365)<=3&&inside368?0:memory.badMs+Math.min(dt,50)):90;\\n const plant365=planted&&bad368<90?{x:anchor,badMs:bad368}:value<=2&&inside368&&q.t>=.74?{x:actual365[0],badMs:0}:null;\"],[\"222 M367\",\"222 M368\"],[\"Ver.222-M367\",\"Ver.222-M368\"]]")
+          for a,b in patches:
+              assert s.count(a)==1,a[:100]
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          PY
+          test "$(git hash-object index.html)" = 87ab277ee227a9de35c12763c2895589a2db9d6a
+          echo 'b6f55944ba98c5418f509d035268b475b6f57c9f309b7d84b91c014992b00166  index.html' | sha256sum -c -
+          cat >M368-VERIFICATION.md <<'REPORT'
+          # M368 GROUND SLIDE — 2026-12-31 JST
+          Base main ded8bf9df0c072ef64bc6dfa7401f0e01a5f5256, blob 8c20b32c6c658a256e94c7b78a882970fd49a3c2. Preserve solver on naturally grounded but laterally sliding glove or substantial preceding correction; require corridor for reacquisition, expire missed latch in same frame. Unchanged image data and career schema. Candidate 9085962 bytes, SHA256 b6f55944ba98c5418f509d035268b475b6f57c9f309b7d84b91c014992b00166, blob 87ab277ee227a9de35c12763c2895589a2db9d6a.
+          Chromium set_content with memory-backed storage, seeded random, new registration, actual drill and start clicks, ability 180 and AUTO/4x set programmatically. 390x844 and 320x568: both 23s submission wins (5/5 hits), no page errors, result fits, career save string unchanged. 170 scripts combined syntax passed. Target near-zero sliding shortcut not entered in these two bouts. Local HTTP and test origin blocked; real persistent storage, official bouts, injury, weigh-in, KO and physical phone unverified.
+          V242 original not mounted, title search returned only V222, archive/transfer branch search empty. Bytes/hash unknown, no parts or integration. Pinned transfer helper blob ID matched but not executed. Direct large-blob write failed HTTP/2.
+          REPORT
+          { cat M368-VERIFICATION.md; printf '\n'; cat CHANGELOG.md; } >/tmp/m368log
+          mv /tmp/m368log CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M368-VERIFICATION.md
+          git commit -m 'M368 grounded glove continuity and latch expiry'
+          git push origin HEAD:refs/heads/candidate/m368-ground-slide
