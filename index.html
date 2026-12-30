@@ -16209,8 +16209,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M355';
- document.title='FIGHT CAMP — Ver.222-M355';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M356';
+ document.title='FIGHT CAMP — Ver.222-M356';
 })();
 </script>
 
@@ -16583,22 +16583,30 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const wait=!!(finish&&finish.duration>300&&now<finish.start+finish.duration*(finish.m==='一本'?.245:finish.m==='判定'?.48:.18));
    const e=wait?null:finish,mission=g.arena.dataset.mission123||'';
    const state=e?'final':paused?'pause':'live';
-   if(g.root.dataset.tvState!==state)g.root.dataset.tvState=state;
+   if(g.root.dataset.tvState!==state){
+     g.root.dataset.tvState=state;
+     // Freeze existing HUD-only animations. On resume, continue only the
+     // animations we paused; do not restart completed or cancelled effects.
+     if(paused&&!e){g.frozen356=[...g.root.querySelectorAll('.tvPosition,.tvAction,.tvChain283')].flatMap(el=>el.getAnimations?.()||[]).filter(a=>a.playState==='running'||a.pending);for(const a of g.frozen356)a.pause();}
+     else{for(const a of g.frozen356||[])if(a.playState==='paused')a.play();g.frozen356=[];}
+   }
    write(g.status,e?'FINAL':paused?'PAUSED':b.speed34===.5?'SLOW ½':b.speed34>1?'LIVE ×'+b.speed34:'LIVE');
    g.root.dataset.playback319=String(b.speed34||1);
    // Use the existing authoritative practice receipt; reserve the strip for
    // match context. The goal remains readable even on narrow phones.
    const objective=mission.match(/^(.*?)\s+(\d+)\/(\d+)(?:\s*✓)?$/),hasGoal=!!objective&&Number(objective[3])>0;
    g.mission.hidden=!hasGoal;g.root.dataset.mission253=String(hasGoal);
-   if(hasGoal){const goal=Number(objective[3]),count=Math.min(goal,Number(objective[2])),clear=count>=goal;
-     write(g.missionName,'課題：'+objective[1]);write(g.missionCount,count+' / '+goal+(clear?' CLEAR':''));
-     g.mission.dataset.clear=String(clear);g.missionBar.style.transform='scaleX('+count/goal+')';
-   }
+
    write(g.channel,hasGoal?'スパーリング':mission.startsWith('RIVAL')?'模擬戦':mission.startsWith('SPARRING')?'スパーリング':mission||((s.v14?.cup?.active?'GRAND PRIX':'FIGHT CAMP')+'  /  '+tactics16[b.t].n));
    const situation=['遠距離','打撃の間合い','接近戦',b.pos===1?'青が上をキープ':b.pos===-1?'赤が上をキープ':'グラウンド'][b.range];
    // Position follows the same visual receipt gate as the attack feed.
    // Hold the previous range while its hit is waiting to be painted.
-   const phaseBlocked=wait||!!(!finish&&!paused&&hit&&now<hit.t&&hit.t-now<900);
+   // M356: the simulation resolves damage before the contact animation. A
+   // paused viewer must still see the pre-contact HUD, even after wall time
+   // passes the original contact deadline. Resume shifts the action clocks.
+   const visualNow356=paused?(scene35.lastTime||now):now;
+   const pending356=!!(!finish&&hit&&visualNow356<hit.t&&hit.t-visualNow356<900);
+   const phaseBlocked=wait||pending356;
    if(e||!phaseBlocked||g.phaseKey===undefined){
      const range=Number.isInteger(b.range)&&b.range>=0&&b.range<=3?b.range:-1;
      const role=range===3?(b.pos===1?'blue':b.pos===-1?'red':'neutral'):'neutral';
@@ -16617,8 +16625,12 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    }
    const sec=Math.max(0,Math.ceil(b.time));write(g.clock,Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
    g.clock.parentElement.dataset.late350=String(!e&&sec<=10);
-   g.dirty=wait||!!(!finish&&!paused&&hit&&now<hit.t&&hit.t-now<900);
+   g.dirty=phaseBlocked;
    if(g.dirty)return;
+   if(hasGoal){const goal=Number(objective[3]),count=Math.min(goal,Number(objective[2])),clear=count>=goal;
+     write(g.missionName,'課題：'+objective[1]);write(g.missionCount,count+' / '+goal+(clear?' CLEAR':''));
+     g.mission.dataset.clear=String(clear);g.missionBar.style.transform='scaleX('+count/goal+')';
+   }
     const receipts=journal166.history(b),events=exchange165.snapshot(b),chains=chain283(receipts,b.r,b.turn);
     paintFilm304(g,receipts,b);
     for(let i=0;i<2;i++){
