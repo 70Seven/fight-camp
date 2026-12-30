@@ -15908,6 +15908,33 @@ function koLens360(cam,b,fs,w,h,sc,dt,rm,end,tr){
  return {...cam,zoom:z,tx,ty,koLens360:true};
 }
 window.koLensM360={diagnostics:()=>({...tallyM360})};
+// M361: hold/tap close-up, then clear the lens before the full-body rise.
+// Use the real paired submission choreography and confirmed contact only.
+const tallyM361={frames:0,close:0,release:0,maxExtra:0,maxLift:0,maxOverflow:0,byKind:{arm:0,back:0,choke:0}};
+function tapLens361(cam,b,fs,w,h,sc,dt,rm,end,tr){
+ const e=b.cine39,q=view.pair,hit=scene42.hit;
+ if(rm||!end||tr||e?.m!=='一本'||!q?.stop||!hit||hit.k!=='submission'||hit.w!==q.w||hit.t<e.start-100||view.now<hit.t||!(sc>0)||!(dt>=0&&dt<=100))return cam;
+ const ct=submissionPhase102(view.now-e.start,e.duration),weight=gate(ct,.12,.24,.345,.51);
+ if(weight<=0)return cam;
+ const boxes=fs.map(f=>director101.bounds(f,b,sc));
+ const l=Math.min(...boxes.map(x=>x.l)),r=Math.max(...boxes.map(x=>x.r)),t=Math.min(...boxes.map(x=>x.t)),bt=Math.max(...boxes.map(x=>x.b));
+ const mx=Math.max(5,w*.04),my=Math.max(5,h*.04),shake=cam.shake||0;
+ const fit=Math.min((w-2*mx)/Math.max(1,r-l),(h-2*my)/Math.max(1,bt-t));
+ if(!Number.isFinite(fit)||fit<cam.zoom)return cam;
+ const extra=Math.min(fit-cam.zoom,cam.zoom*(h<155?.10:.22)*weight),z=cam.zoom+extra;
+ const cx=(l+r)/2,cy=(t+bt)/2,x0=cam.tx-cx*extra,y0=cam.ty-cy*extra;
+ const loX=mx-l*z-shake,hiX=w-mx-r*z-shake,loY=my-t*z,hiY=h-my-bt*z;
+ if(loX>hiX||loY>hiY)return cam;
+ const lift=C(h*.63-(cy*z+y0),-h*.12,0)*weight;
+ const tx=C(x0,loX,hiX),ty=C(y0+lift,loY,hiY);
+ const overflow=Math.max(0,-(l*z+tx+shake),r*z+tx+shake-w,-(t*z+ty),bt*z+ty-h);
+ if(!Number.isFinite(z+tx+ty)||overflow>.05)return cam;
+ tallyM361.frames++;if(extra>.01)tallyM361.close++;if(ct>.424)tallyM361.release++;
+ if(q.kind in tallyM361.byKind)tallyM361.byKind[q.kind]++;
+ tallyM361.maxExtra=Math.max(tallyM361.maxExtra,extra);tallyM361.maxLift=Math.max(tallyM361.maxLift,y0-ty);tallyM361.maxOverflow=Math.max(tallyM361.maxOverflow,overflow);
+ return {...cam,zoom:z,tx,ty,tapLens361:true};
+}
+window.tapLensM361={diagnostics:()=>({...tallyM361,byKind:{...tallyM361.byKind}})};
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -16023,7 +16050,8 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const framed=matFrame233(cam,b,fs,w,h,sc,dt,rm,end,tr);
  const shown=stabilize249(shotHandoff232(framed,b,fs,w,h,sc,dt,rm,end,tr),b,fs,w,h,sc,dt,rm,end,tr);
  const finishShot360=koLens360(shown,b,fs,w,h,sc,dt,rm,end,tr);
- view.cam=finishShot360;return finishShot360;
+ const tapShot361=tapLens361(finishShot360,b,fs,w,h,sc,dt,rm,end,tr);
+ view.cam=tapShot361;return tapShot361;
 };
 // M24: keep a coherent actor-depth order during continuous upright exchanges.
 // The visual action list also includes strikes retained through a recoil event.
@@ -16252,8 +16280,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M360';
- document.title='FIGHT CAMP — Ver.222-M360';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M361';
+ document.title='FIGHT CAMP — Ver.222-M361';
 })();
 </script>
 
