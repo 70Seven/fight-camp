@@ -1,0 +1,42 @@
+name: Reconstruct tested M346
+on:
+  push:
+    branches: [build/m346-mat-entry]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4a13446d59a4c6f0cfbb891d663f6dd72d2784a3
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 3a577c15d22566a50b3dfc122c603993739ceba1
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='a7e37d0d2959079db670bd5f14baaf61aedfc4f95b1f30caae1134d7738ea231'
+          s=raw.decode()
+          for a,b in [["const tallyM345={rebases:0};","const tallyM345={rebases:0};\n// M346: distinguish a rendered ground frame from an unrelated standing/role frame.\nconst tallyM346={fresh:0,carried:0,interrupted:0,roleReset:0};\nwindow.ringsideEntryM346={diagnostics:()=>({...tallyM346})};\nfunction priorMat346(fs,b){\n return scene.lastPos===b.pos&&scene.last?.length===2&&fs.every(f=>{\n   const old=scene.last[f.i];return old&&old.dir===f.dir&&old.top===f.top&&Number.isFinite(old.x)&&Number.isFinite(old.y);\n });\n}"],["   const prev=scene.last||fs;\n   q={scene,kind,base:prev.map(captureActor),mid:(prev[0].x+prev[1].x)/2};\n   holdsM2.set(m,q);","   const sameMat=priorMat346(fs,b);\n   const prev=stop?(scene.last||fs):sameMat?scene.last:settledPair31(fs,b,sc,now);\n   if(!stop)tallyM346[sameMat?'carried':'fresh']++;\n   q={scene,kind,base:prev.map(captureActor),mid:(prev[0].x+prev[1].x)/2};\n   holdsM2.set(m,q);"],[" // M345: a position swap or phase rewind invalidates the entry pose too.\n // Rebuild it from the current mat roles, not from a previous hold's silhouette.\n // A skipped frame alone must not restart a still-valid entry.\n if(!stop&&q.lastFrame342!=null&&(q.lastPos344!==b.pos||!forward344)){\n   const fresh=settledPair31(fs,b,sc,now);"," // M345/M346: a role change or phase rewind invalidates the entry pose.\n // A real intervening render (e.g. a protected counter) also invalidates it;\n // a wall-clock frame skip alone does not change the render serial.\n const roleReset346=q.lastPos344!==b.pos||!forward344||!priorMat346(fs,b);\n if(!stop&&q.lastFrame342!=null&&(roleReset346||!adjacent344)){\n   const fresh=roleReset346?settledPair31(fs,b,sc,now):scene.last;\n   tallyM346[roleReset346?'roleReset':'interrupted']++;"],["logo.textContent='222 M345'","logo.textContent='222 M346'"],["document.title='FIGHT CAMP — Ver.222-M345'","document.title='FIGHT CAMP — Ver.222-M346'"]]:
+              assert s.count(a)==1,a
+              s=s.replace(a,b,1)
+          raw=s.encode()
+          assert len(raw)==9058811 and hashlib.sha256(raw).hexdigest()=='a4d298e2164d4f329948b45e89aaecdbaab71467177a37e4b157950cc8489f1c'
+          p.write_bytes(raw)
+          note="# M346 MAT ENTRY — 2026-12-30 JST\n\nBase main 4a13446d59a4c6f0cfbb891d663f6dd72d2784a3, blob 3a577c15d22566a50b3dfc122c603993739ceba1 matched mounted M345. Reject unrelated previous painted ground roles on submission entry, reconstruct settled pair instead. An intervening render serial gap invalidates entry cache even if role is unchanged, using the last compatible painted pair; actual wall-clock skips without intervening draws do not reset it. Keep M345 phase/role rebase and finishing paths. Simulation, AI, save schema and all 86 long asset runs unchanged. 170 scripts compiled. Candidate 9058811 bytes SHA256 a4d298e2164d4f329948b45e89aaecdbaab71467177a37e4b157950cc8489f1c, blob d6b273c5e400f12ff9488363677cf71d2bd372ab.\n\nChromium mobile emulation via set_content and memory-backed storage (navigation blocked), seed44; visible registration/drill/start, forced first choke hit, then programmatic 4x AUTO. Exact candidate top 390x844: 28s submission victory HP90 ST42 hits6/9 mission8/8; bottom 320x568: 38s submission victory HP88 ST69 hits6/6 mission1/1. Two instrumented test copies: stale preceding mat role at top first entry -> fresh=1; injected render serial gap during bottom hold -> interrupted=1. Both matched corresponding normal match outcomes. All four completed without page errors or horizontal overflow; name, week, eight stats, energy, saved name preserved. This tests controlled cache discontinuity, not measured visual smoothness or actual sweep. Native iPhone, persistent/mature saves, official bouts, weigh-in/injury, armbar and blue receiver unverified.\n\nV242 absent mounted files and 216 library HTML entries; no matching archive/transfer branches. Original bytes/hash unknown, zero parts, no archive/integration. Pinned helper and TRANSFER.md retrieved, expected helper Git blob matched; not executed without original. Pages URL not accessible in web or container. Reconstruct exact tested bytes on a separate build branch.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M346-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = d6b273c5e400f12ff9488363677cf71d2bd372ab
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M346-VERIFICATION.md
+          git commit -m "M346 rebuild submission entry after incompatible mat frame"
+          git push origin HEAD:refs/heads/verified/m346-mat-entry
