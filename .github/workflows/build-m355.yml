@@ -1,0 +1,98 @@
+name: Build exact M355 candidate
+on:
+  push:
+    branches: [build/m355-respiratory]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach 0ed2e667b6f9334a67e027124e8bad48522b34e1
+          test "$(git hash-object index.html)" = 509a90c1dfbab9f0d187c1ee196e582b3efac2b5
+          cat >/tmp/m355.patch <<'PATCH'
+          --- a/index.html
+          +++ b/index.html
+          @@ -8882,5 +8882,8 @@
+           }
+          -function breath351(q,st,dt,eligible,phase){
+          +// M355: use the motion clock for respiratory cadence, including hidden
+          +// ground phases. Zero-delta frames must not reset the physiological state.
+          +function breath351(q,st,dt,eligible,phase,rate=1){
+            const prior=Number.isFinite(q?.phase)?q.phase:phase;
+          - if(!Number.isFinite(st)||!(dt>0&&dt<=100))return {phase:prior,weight:0,load:0,exposure:0,drop:0,lean:0,turn:0,sway:0};
+          + if(!Number.isFinite(st)||!Number.isFinite(dt)||dt<0||dt>100)return {phase:prior,weight:0,load:C(q?.load||0),exposure:0,drop:0,lean:0,turn:0,sway:0};
+          + dt*=C(Number.isFinite(rate)?rate:1,.5,2);
+            const target=S(C((35-st)/25)),last=C(q?.load??q?.weight??0);
+          @@ -8897,3 +8900,8 @@
+           }
+          +const respiratoryStats355={groundFrames:0,zeroDelta:0,settledFrames:[0,0],maxDamp:0};
+          +function breathGround355(q,b,dt,rate){
+          + return [0,1].map(i=>breath351(q?.[i],i?b.est:b.st,dt,0,i*2.2,rate));
+          +}
+           window.breathM351={sample:breath351,visibility:breathVisibility354,diagnostics:()=>({...breathStats351,frames:breathStats351.frames.slice()})};
+          +window.respiratoryM355={ground:breathGround355,diagnostics:()=>({...respiratoryStats355,settledFrames:respiratoryStats355.settledFrames.slice()})};
+           // A fatigued guard is a render-only accent: never lower the gloves during an
+          @@ -8964,3 +8972,15 @@
+             const exposure354=breathVisibility354(eligible351,guard,hold,m.stride);
+          -  const breath=cache351[i]=breath351(last351,i?b.est:b.st,dt,exposure354,i*2.2);
+          +  const breath=cache351[i]=breath351(last351,i?b.est:b.st,dt,exposure354,i*2.2,motionRate318(b));
+          + if(dt===0)respiratoryStats355.zeroDelta++;
+          + // Exhaustion replaces part of the rapid bouncing stance with a slower
+          + // respiratory silhouette; never change the planted feet or strike targets.
+          + const damp=.60*breath.weight;
+          + if(damp>.002){
+          +   p.dy-=damp*(5.7*deep+4.2*pulse+4*rolling);
+          +   p.angle-=damp*(rolling*.019+.016*sway);
+          +   p.headTurn+=damp*(rolling*.019+.016*sway)*.68;
+          +   p.dx-=damp*(11*rolling-5*sway);
+          +   respiratoryStats355.settledFrames[i]++;
+          +   respiratoryStats355.maxDamp=Math.max(respiratoryStats355.maxDamp,damp);
+          + }
+            if(breath.weight>.002){
+          @@ -15873,3 +15893,6 @@
+                scene.rise48=tr?.kind87==='rise'&&tr.from===3&&tr.to!==3&&!end?tr:null;
+          -     if(scene.inStand7&&scene.breath351)scene.breath351=scene.breath351.map(q=>q?{...q,weight:0,exposure:0,drop:0,lean:0,turn:0,sway:0}:null);
+          +     // M355: advance the latent breath clock during grappling, without
+          +     // applying any upright pose offsets to pairedMat or the contact solver.
+          +     scene.breath351=breathGround355(scene.breath351,b,dt,motionRate318(b));
+          +     respiratoryStats355.groundFrames++;
+                scene.inStand7=false;scene.arm255=null;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;scene.shot42=null;scene.shotExit202=null;scene.mixedExit203=null;scene.riseReply49=null;scene.sprawl144=null;
+          @@ -16188,4 +16211,4 @@
+            window.identityM169={face,ownFace};
+          - const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M354';
+          - document.title='FIGHT CAMP — Ver.222-M354';
+          + const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M355';
+          + document.title='FIGHT CAMP — Ver.222-M355';
+           })();
+          PATCH
+          git apply --check /tmp/m355.patch
+          git apply /tmp/m355.patch
+          test "$(git hash-object index.html)" = ba8c5e33324fcd210bd5b7a1246b64cec7c18a6f
+          echo '60f72923bf3acfbb1313c77f692f254686d0d282ed0d25dfc06ae2c9a7f6294a  index.html' | sha256sum -c -
+          cat >M355-VERIFICATION.md <<'REPORT'
+          # M355 BREATHING CONTINUITY — 2026-12-30 JST
+          
+          Base main 0ed2e667b6f9334a67e027124e8bad48522b34e1, index blob 509a90c1dfbab9f0d187c1ee196e582b3efac2b5 matches mounted M354. Preserve latent respiratory phase/load during mat exchanges without applying upright pose corrections, preserve phase and weight at zero delta, use existing motion speed scale, damp competing upright bounce during safe exhausted idle (up to 60%). Simulation, AI, save schema, pairedMat and contact solvers unchanged. Candidate 9070462 bytes SHA256 60f72923bf3acfbb1313c77f692f254686d0d282ed0d25dfc06ae2c9a7f6294a Git blob ba8c5e33324fcd210bd5b7a1246b64cec7c18a6f; 86 long embedded asset runs unchanged; 170 scripts combined Node syntax check passed.
+          
+          Chromium set_content, seed44, memory-backed storage, registration and drill/start clicks; setup and AUTO/4x programmatic. 390x844 ground escape drill with blue8/red10 stamina: 42s submission victory, objective 1/1, HP93 ST12, 6/10 hits, 619 latent ground frames. 320x568 normal open sparring: 26s KO/TKO, HP93 ST70, 7/9 hits. 390x844 low stamina standing: 25s KO/TKO, HP88 ST12, 7/9 hits; 53/26 damped frames, max damp .5537. Three bouts finished, zero page errors, result document width equals viewport, stored career JSON unchanged per bout. Model test zero-delta weight/phase retained, hidden ground weight zero and phase advances, fast/slow phase increment ratio 4.00023, first eligible ground exit weight .01849. Not a measured realism assessment; actual pause interaction, actual 0.5x playback, persistent storage, official fights, weigh-in, injury, iPhone unverified.
+          
+          V242 original not mounted; 216 HTML library entries had no matching filename; no archive/ver-242 or transfer/ver-242 branch found. Original size/hash unknown, zero parts, not integrated. Direct git network failed DNS, full blob creation failed h2 protocol error. Build exact tested file on separate branch and only fast-forward main after hash and base verification.
+          REPORT
+          cat M355-VERIFICATION.md > /tmp/m355log
+          printf '\n' >> /tmp/m355log
+          cat CHANGELOG.md >> /tmp/m355log
+          mv /tmp/m355log CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M355-VERIFICATION.md
+          git commit -m 'M355 respiratory and ground continuity'
+          git push origin HEAD:refs/heads/candidate/m355-respiratory
+          git rev-parse HEAD
