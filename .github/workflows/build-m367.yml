@@ -1,0 +1,48 @@
+name: Build exact M367 candidate
+on:
+  push:
+    branches: [build/m367-contact-solver]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach beb7508ceda50c0f1d4d11aff2ae27c2849e6be9
+          test "$(git hash-object index.html)" = 84df407458f4c551d1ab08b750b3aeab33063714
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          patches=json.loads("[[\"if(w<=0||lo>hi||!Number.isFinite(err+x)||err<.05)return;\",\"if(w<=0||lo>hi||!Number.isFinite(err+x))return;\\n // M367: an already grounded raw glove still updates the contact latch.\\n // Otherwise the near-zero error shortcut can freeze its old position/time.\\n if(err<.05){\\n   const prior=scene.post363?.cine===b.cine39&&scene.post363.phase<=q.t?scene.post363:null;\\n   const point=raw.tipWorld,old=prior?.plant365;\\n   const valid=old&&old.badMs<90&&old.x>=lo&&old.x<=hi;\\n   const within=point[0]>=lo&&point[0]<=hi;\\n   const miss=valid&&Math.abs(point[0]-old.x)>3*sc;\\n   const next=valid?{x:old.x,badMs:miss?old.badMs+Math.min(dt,50):0}:within&&q.t>=.74?{x:point[0],badMs:0}:null;\\n   scene.post363={cine:b.cine39,phase:q.t,tilt:0,drop:0,point365:point,error365:err,plant365:next};\\n   tallyM363.naturalContact367=(tallyM363.naturalContact367||0)+1;\\n   return;\\n }\"],[\"for(const [tilt,drop] of pairs){\\n   if(tilt>.32||drop>6*w+.01)continue;\",\"const visited367=new Set();\\n for(const [tilt,drop] of pairs){\\n   if(tilt>.32||drop>6*w+.01)continue;\\n   const key367=tilt+':'+drop;\\n   if(visited367.has(key367)){tallyM363.skipped367=(tallyM363.skipped367||0)+1;continue;}\\n   visited367.add(key367);tallyM363.solved367=(tallyM363.solved367||0)+1;\"],[\"logo.textContent='222 M366'\",\"logo.textContent='222 M367'\"],[\"document.title='FIGHT CAMP — Ver.222-M366'\",\"document.title='FIGHT CAMP — Ver.222-M367'\"]]")
+          for a,b in patches:
+              assert s.count(a)==1,a[:100]
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          PY
+          test "$(git hash-object index.html)" = 8c20b32c6c658a256e94c7b78a882970fd49a3c2
+          echo '5f26bfd2efede6a761363856b2857d8b1197ea478617f5f0a16a71ca4fa85d02  index.html' | sha256sum -c -
+          cat >M367-VERIFICATION.md <<'REPORT'
+          # M367 CONTACT SOLVER — 2026-12-31 JST
+          
+          Base main beb7508ceda50c0f1d4d11aff2ae27c2849e6be9, blob 84df407458f4c551d1ab08b750b3aeab33063714 matches mounted M366. Update natural-contact shortcut to refresh contact memory, age missed anchor and reacquire with existing contact gates; skip identical tilt/drop solver candidates without changing candidate order. No simulation, AI, career schema or embedded assets changed (86/86 identical). All 170 combined scripts passed Node syntax. Candidate 9085498 bytes; SHA256 5f26bfd2efede6a761363856b2857d8b1197ea478617f5f0a16a71ca4fa85d02; Git blob 8c20b32c6c658a256e94c7b78a882970fd49a3c2.
+          
+          Chromium set_content, seed44, memory-backed localStorage, new registration and actual drill/start clicks. Test abilities set to 180, easiest difficulty, AUTO/4x programmatically. BJJ escape 390x844 and 320x568 both 23s submission wins (5/5 hits), both result dialogs fit without scroll, career and memory storage unchanged, no page errors. Duplicate solves skipped: 346/3344 (10.35%) and 360/3382 (10.64%), not an FPS benchmark. Contact after solver: 70/88 and 70/89 samples. Natural-contact shortcut not entered in these bouts; extracted actual block tested with mocked context for acquire, misses at 30ms increments, expiry, reacquire, delta cap, recovery and backwards phase. Third KO regression exceeded overall tool deadline; outcome unknown. Persistent storage, official bouts, loss, weigh-in, injury, physical iPhone and FPS untested.
+          
+          Original V242 not mounted or found by filename among 216 HTML Library entries. Branch search ver-242 empty; original bytes/hash unknown, zero parts, no archive/integration. Pinned transfer helper retrieved, not executed without original. Pages DNS and direct web lookup failed.
+          REPORT
+          { cat M367-VERIFICATION.md; printf '\n'; cat CHANGELOG.md; } >/tmp/m367log
+          mv /tmp/m367log CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M367-VERIFICATION.md
+          git commit -m 'M367 contact solver stability and deduplication'
+          git push origin HEAD:refs/heads/candidate/m367-contact-solver
