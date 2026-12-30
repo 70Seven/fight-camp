@@ -8876,20 +8876,26 @@ const breathStats351={frames:[0,0],maxDrop:0,maxLean:0};
 // M353: separate the breathing clock from the visible idle envelope. Active
 // exchanges suppress the accent, not the respiratory phase. Recover with a
 // smooth re-entry, while stamina recovery has its own slower settling time.
+function breathVisibility354(eligible,guard,hold,stride){
+ if(!eligible||guard||!Number.isFinite(hold)||!Number.isFinite(stride))return 0;
+ return (1-S(C(hold/.12)))*(1-S(C((stride-.04)/.11)));
+}
 function breath351(q,st,dt,eligible,phase){
  const prior=Number.isFinite(q?.phase)?q.phase:phase;
  if(!Number.isFinite(st)||!(dt>0&&dt<=100))return {phase:prior,weight:0,load:0,exposure:0,drop:0,lean:0,turn:0,sway:0};
  const target=S(C((35-st)/25)),last=C(q?.load??q?.weight??0);
  const load=L(last,target,1-Math.exp(-dt/(target>last?240:480)));
  const a=(prior+dt*.001*(3.1+2.9*load))%(2*pi);
- const exposure=eligible?L(C(q?.exposure||0),1,1-Math.exp(-dt/190)):0;
- const weight=load*S(exposure);
+ const visible=typeof eligible==='number'?C(eligible):+!!eligible;
+  // Fade-in is slow; safety reductions take effect in the current frame.
+  const exposure=visible?Math.min(visible,L(C(q?.exposure||0),visible,1-Math.exp(-dt/190))):0;
+  const weight=load*S(exposure);
  const inhale=.5-.5*Math.cos(a),exhale=.5-.5*Math.cos(a-.75);
  // Small alternating chest/shoulder rotation; keep head compensation and feet
  // under the existing stance/IK solver, never move contact targets directly.
  return {phase:a,weight,load,exposure,drop:weight*(4+13*exhale),lean:weight*(.012+.038*inhale),turn:weight*5*Math.sin(a-.45),sway:weight*3*Math.sin(a-.95)};
 }
-window.breathM351={sample:breath351,diagnostics:()=>({...breathStats351,frames:breathStats351.frames.slice()})};
+window.breathM351={sample:breath351,visibility:breathVisibility354,diagnostics:()=>({...breathStats351,frames:breathStats351.frames.slice()})};
 // A fatigued guard is a render-only accent: never lower the gloves during an
 // explicit guard, a protected attack or a movement. Scale the lead and rear
 // independently; keep the existing elbow hints and downstream IK solver.
@@ -8951,7 +8957,12 @@ function base7(f,b,now,live,dt){
  const retained351=(scene.current7||[]).some(x=>x?.act&&now<x.act.t+x.act.d);
  const eligible351=!view.rm&&!view.tr&&!view.end&&!near&&!live.some(Boolean)&&!retained351&&m.stride<.15;
  const cache351=scene.breath351??=[null,null];
- const breath=cache351[i]=breath351(cache351[i],i?b.est:b.st,dt,eligible351,i*2.2);
+  const last351=cache351[i];
+  // M354: stand-up, explicit defensive guard and fast foot transfers own the
+  // silhouette. Use a separate bounded visibility factor inside the safe idle
+  // window, so small foot shifts do not abruptly snap the exhausted shoulders.
+  const exposure354=breathVisibility354(eligible351,guard,hold,m.stride);
+  const breath=cache351[i]=breath351(last351,i?b.est:b.st,dt,exposure354,i*2.2);
  if(breath.weight>.002){
    p.dy+=breath.drop;p.angle+=breath.lean;p.headTurn-=breath.lean*.68;p.dx+=breath.sway;
    breathStats351.frames[i]++;breathStats351.maxDrop=Math.max(breathStats351.maxDrop,breath.drop);breathStats351.maxLean=Math.max(breathStats351.maxLean,breath.lean);
@@ -15860,6 +15871,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    }else{
      if(scene.inStand7&&tr&&scene.last)scene.bridge7={at:tr.t,pose:scene.last,d:Math.min(162,.24*tr.d)};
      scene.rise48=tr?.kind87==='rise'&&tr.from===3&&tr.to!==3&&!end?tr:null;
+     if(scene.inStand7&&scene.breath351)scene.breath351=scene.breath351.map(q=>q?{...q,weight:0,exposure:0,drop:0,lean:0,turn:0,sway:0}:null);
      scene.inStand7=false;scene.arm255=null;scene.base7=null;scene.current7=null;scene.walk7=null;scene.link7=null;scene.depth24=null;scene.shot42=null;scene.shotExit202=null;scene.mixedExit203=null;scene.riseReply49=null;scene.sprawl144=null;
      choreograph(fs,live,b,sc,now,tr,end);
      pairedMat(fs,b,sc,now,tr,live,end);
@@ -16174,8 +16186,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M353';
- document.title='FIGHT CAMP — Ver.222-M353';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M354';
+ document.title='FIGHT CAMP — Ver.222-M354';
 })();
 </script>
 
