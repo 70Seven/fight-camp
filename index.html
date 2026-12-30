@@ -15988,13 +15988,19 @@ function seatedPost363(fs,b,sc,dt){
  const clearance=l=>Math.min(...peer.flatMap(p=>[D(p,l.midWorld)/sc,D(p,l.tipWorld)/sc]));
  const faceGap=p=>Math.min(...peer.map(z=>D(z,p)/sc));
  const baseClear=clearance(raw),baseOwn=D(raw.tipWorld,free.tipWorld)/sc,baseFace=faceGap(face);
- let best=base.p,value=err,travel=0,elbow=0,bestTilt=0,bestDrop=0,cost=err;
+ let best=base.p,value=err,travel=0,elbow=0,bestTilt=0,bestDrop=0;
  const prev=scene.post363?.cine===b.cine39&&scene.post363.phase<=q.t?scene.post363:{tilt:0,drop:0};
- const rate=1-Math.exp(-dt/90);
+ const rate=1-Math.exp(-Math.min(dt,50)/90);
+ // M364: allow nearby, partially decayed support corrections as safe alternatives
+ // when the regular target grid would force a hard reset. Penalize a visual
+ // discontinuity, but never accept an unsafe or materially worse support pose.
+ let cost=err+4*Math.abs(prev.tilt)+.15*Math.abs(prev.drop);
+ const pairs=[0,.14,.24,.36,.48,.60,.68].flatMap(wanted=>[0,2,4,6].map(lower=>[L(prev.tilt,wanted*w,rate),L(prev.drop,lower*w,rate)]));
+ for(const f of [1,.75,.5,.25,0])pairs.push([prev.tilt*f,prev.drop*f],[prev.tilt*f,0]);
  // Tilt the upper body toward its own support, preserving planted ankles and bounded hip movement.
  // A fixed glove target alone cannot reach the floor from the old upright seated shoulder.
- for(const wanted of [0,.14,.24,.36,.48,.60,.68])for(const lower of [0,2,4,6]){
-   const tilt=L(prev.tilt,wanted*w,rate),drop=L(prev.drop,lower*w,rate);
+ for(const [tilt,drop] of pairs){
+   if(tilt>.32||drop>6*w+.01)continue;
    f.p=clone(base.p);f.p.angle+=away*f.dir*tilt;f.p.dy+=drop*sc/body(f,b,sc)[1];
    for(let j=0;j<2;j++)leg(f.p,j,loc(f,b,sc,feet[j].tipWorld));
    reach(f,1,free.tipWorld,b,sc,1);
@@ -16003,8 +16009,8 @@ function seatedPost363(fs,b,sc,dt){
    reach(f,0,P(now.tipWorld,support,w),b,sc,1);
    const l=limb(f,0,b,sc),o=limb(f,1,b,sc),h=head(f,b,sc),e=Math.abs(l.tipWorld[1]-level)/sc,d=D(l.tipWorld,raw.tipWorld)/sc,k=D(l.midWorld,raw.midWorld)/sc;
    const legs=[0,1].map(j=>limb(f,j,b,sc,true));
-   const loss=e+tilt*2+drop*.15+Math.abs(tilt-prev.tilt)*.5;
-   if(!Number.isFinite(e+d+k+loss)||loss>=cost-.015||d>36*w+.1||k>29*w+.3||l.tipWorld[1]>Math.max(raw.tipWorld[1],level)+.1*sc||l.midWorld[1]>Math.max(raw.midWorld[1],floor-2*sc)+.1*sc||clearance(l)<Math.min(12,baseClear)-.1||D(l.tipWorld,o.tipWorld)/sc<Math.min(10,baseOwn)-.1||D(o.tipWorld,free.tipWorld)>4*sc||D(contact56(f,R.hip,sc,b),hip)>6.1*w*sc||contact56(f,R.hip,sc,b)[1]>floor-8*sc||faceGap(h)<Math.min(18,baseFace)-.1||D(h,face)>38*w*sc||legs.some((z,j)=>D(z.tipWorld,feet[j].tipWorld)>.8*sc||D(z.midWorld,feet[j].midWorld)>9*sc))continue;
+   const loss=e+tilt*2+drop*.15+4*Math.abs(tilt-prev.tilt)+.15*Math.abs(drop-prev.drop);
+   if(!Number.isFinite(e+d+k+loss)||loss>=cost-.015||e>err+.25||d>36*w+.1||k>29*w+.3||l.tipWorld[1]>Math.max(raw.tipWorld[1],level)+.1*sc||l.midWorld[1]>Math.max(raw.midWorld[1],floor-2*sc)+.1*sc||clearance(l)<Math.min(12,baseClear)-.1||D(l.tipWorld,o.tipWorld)/sc<Math.min(10,baseOwn)-.1||D(o.tipWorld,free.tipWorld)>4*sc||D(contact56(f,R.hip,sc,b),hip)>6.1*w*sc||contact56(f,R.hip,sc,b)[1]>floor-8*sc||faceGap(h)<Math.min(18,baseFace)-.1||D(h,face)>38*w*sc||legs.some((z,j)=>D(z.tipWorld,feet[j].tipWorld)>.8*sc||D(z.midWorld,feet[j].midWorld)>9*sc))continue;
    best=clone(f.p);cost=loss;value=e;travel=d;elbow=k;bestTilt=tilt;bestDrop=drop;
  }
  f.p=best;scene.post363={cine:b.cine39,phase:q.t,tilt:bestTilt,drop:bestDrop};tallyM363.maxTiltStep=Math.max(tallyM363.maxTiltStep||0,Math.abs(bestTilt-prev.tilt));tallyM363.samples++;tallyM363.before+=err;tallyM363.after+=value;
@@ -16360,8 +16366,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M363';
- document.title='FIGHT CAMP — Ver.222-M363';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M364';
+ document.title='FIGHT CAMP — Ver.222-M364';
 })();
 </script>
 
