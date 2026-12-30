@@ -1,0 +1,43 @@
+name: Reconstruct tested M349
+on:
+  push:
+    branches: [build/m349-phase-rail]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 330eee8cb98f0eb7a08d44ada3ba3df34fd0bfc3
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 1bdc9e188947d037ef538eae5c5ce3280b90a8a3
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='17dfff72cc0ae4f9fb67c16e2dea6a52db2eebc205c62c21492b6611245ad171'
+          s=raw.decode()
+          changes=json.loads("[[\"const clock=element('div','tvTime',center);\",\"const clock=element('div','tvTime',center);\\n   // M349: four-state positional rail, in the existing clock cell.\\n   const phaseRail=element('div','tvPhase349',center);phaseRail.setAttribute('role','img');\\n   const phaseCells=['遠','打','組','寝'].map(label=>element('span','',phaseRail,label));\"],[\"hud={b,root,arena,status,channel,situation,clock,sides:\",\"hud={b,root,arena,status,channel,situation,clock,phaseRail,phaseCells,sides:\"],[\"   write(g.situation,e?e.m:situation);\",\"   // Position follows the same visual receipt gate as the attack feed.\\n   // Hold the previous range while its hit is waiting to be painted.\\n   const phaseBlocked=wait||!!(!finish&&!paused&&hit&&now<hit.t&&hit.t-now<900);\\n   if(e||!phaseBlocked||g.phaseKey===undefined){\\n     const range=Number.isInteger(b.range)&&b.range>=0&&b.range<=3?b.range:-1;\\n     const role=range===3?(b.pos===1?'blue':b.pos===-1?'red':'neutral'):'neutral';\\n     const key=e?'final':range+':'+role;\\n     if(g.phaseKey!==key){\\n       const old=g.phaseKey;g.phaseKey=key;g.phaseRail.hidden=!!e;\\n       g.situation.dataset.corner349=e?'neutral':role;\\n       g.phaseRail.dataset.corner349=role;\\n       g.phaseRail.setAttribute('aria-label',situation||'距離不明');\\n       g.phaseCells.forEach((cell,i)=>{cell.dataset.active349=String(i===range);});\\n       if(old!==undefined&&!e&&!matchMedia('(prefers-reduced-motion: reduce)').matches){\\n         g.phaseAnim349?.cancel();g.phaseAnim349=g.situation.animate?.([{opacity:.55,transform:'translateY(2px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'ease-out'});\\n       }\\n     }\\n     write(g.situation,e?e.m:situation);\\n   }\"],[\".tvTime{letter-spacing:-.05em;font:900 clamp(19px,5.4vw,28px)/1.08 Arial,sans-serif}\",\".tvTime{letter-spacing:-.05em;font:900 clamp(19px,5.4vw,28px)/1.08 Arial,sans-serif}\\n/* M349: compact, color + text range indicator without adding a HUD row. */\\n.tvPhase349{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:1px 3px 0;min-width:0;color:#a7b4c4}\\n.tvPhase349[hidden]{display:none}\\n.tvPhase349 span{font:700 9px/12px system-ui,sans-serif;border-radius:2px;background:#ffffff0c;text-align:center;min-width:0}\\n.tvPhase349 span[data-active349=true]{background:#e8ca91;color:#10151e;box-shadow:0 0 5px #e8ca9133}\\n.tvPhase349[data-corner349=blue] span[data-active349=true]{background:#81d5ff;color:#102337}\\n.tvPhase349[data-corner349=red] span[data-active349=true]{background:#ffa4a0;color:#391b26}\\n.tvPosition[data-corner349=blue]{color:#9bdcff}.tvPosition[data-corner349=red]{color:#ffb4b0}\\n@media(max-height:480px) and (orientation:landscape){.tvPhase349{display:none}}\"],[\"222 M348\",\"222 M349\"],[\"Ver.222-M348\",\"Ver.222-M349\"]]")
+          for a,b in changes:
+           assert s.count(a)==1,(a,s.count(a))
+           s=s.replace(a,b)
+          raw=s.encode()
+          assert len(raw)==9062574 and hashlib.sha256(raw).hexdigest()=='56b3301987af877a4cddeddf7f1bea49697f3f062d4e99325dba7cd4b534564a'
+          p.write_bytes(raw)
+          note="# M349 PHASE RAIL — 2026-12-30 JST\n\nBase main 330eee8cb98f0eb7a08d44ada3ba3df34fd0bfc3; index blob 1bdc9e188947d037ef538eae5c5ce3280b90a8a3 matches mounted M348. New four-state distance rail in the existing clock cell, blue/red ground control indicator, short position change animation (disabled by reduced-motion preference), and position label synchronized with the existing hit receipt gate. No fighter animation solver, AI, balance, stats, save schema or assets changed. 86 long embedded asset runs identical; all 170 inline scripts checked as a combined Node script. Candidate 9062574 bytes, SHA256 56b3301987af877a4cddeddf7f1bea49697f3f062d4e99325dba7cd4b534564a, Git blob fdf7b69811dadba34b50f44120a0ffde1e8a6298.\n\nChromium set_content with memory storage, seed 44, visible registration and drill selection, programmatic AUTO/4x. 390x844 top 30s submission, HP90 ST69, mission8/8; 320x568 bottom 41s submission HP77 ST9 mission1/1; 390x844 clinch drill 16s KO/TKO HP90 ST28 mission1/1. Rail observed both blue/red control and clinch-to-ground change. No page errors, document widths matched viewports, dialog overflow zero on sampled battle frames, full career storage JSON identical before/after each bout. Top/bottom outcomes match prior M348 test records. Network navigation blocked, no real persistent storage or native iPhone tests; official bouts, weight/injury, all distance transitions and receipt-gate timing not independently tested. No claim of improved fighter motion.\n\nV242 original absent in mounted files, 216 Library HTML entries, no matching archive/transfer branch. Bytes/hash unknown, zero parts, not integrated. Direct create_blob attempt failed with h2 protocol error. Reconstruct exact tested HTML on separate branch with input/output hash assertions; main only fast-forward after verification.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M349-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = fdf7b69811dadba34b50f44120a0ffde1e8a6298
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M349-VERIFICATION.md
+          git commit -m "M349 show synchronized fight range and ground control"
+          git push origin HEAD:refs/heads/verified/m349-phase-rail
