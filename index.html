@@ -15971,6 +15971,48 @@ function seatedRecovery362(fs,b,sc,dt){
  else {tallyM362.headFrames++;tallyM362.maxHead=Math.max(tallyM362.maxHead,delta);}
 }
 window.seatedRecoveryM362={diagnostics:()=>({...tallyM362})};
+// M363: give the seated athlete a grounded support glove during the recovery.
+// Use the rendered shoulder and mat plane, never the other athlete as support.
+const tallyM363={samples:0,accepted:0,before:0,after:0,contactBefore:0,contactAfter:0,maxMove:0,maxElbow:0};
+function seatedPost363(fs,b,sc,dt){
+ const q=view.pair;
+ if(view.rm||!q?.stop||b.cine39?.m!=='一本'||q.t<.665||!(sc>0)||!(dt>=0&&dt<=100))return;
+ const f=fs[1-q.w],a=fs[q.w],w=step(q.t,.665,.84),base=captureActor(f),raw=limb(f,0,b,sc);
+ const floor=view.h*.916,level=floor-3.5*sc,hip=contact56(f,R.hip,sc,b),face=head(f,b,sc);
+ const feet=[0,1].map(j=>limb(f,j,b,sc,true)),free=limb(f,1,b,sc);
+ const away=Math.sign(hip[0]-contact56(a,R.hip,sc,b)[0])||-f.dir;
+ const lo=Math.max(5*sc,Math.min(hip[0]+away*9*sc,hip[0]+away*30*sc)),hi=Math.min(view.w-5*sc,Math.max(hip[0]+away*9*sc,hip[0]+away*30*sc));
+ const x=C(raw.tipWorld[0],lo,hi),err=Math.abs(raw.tipWorld[1]-level)/sc;
+ if(w<=0||lo>hi||!Number.isFinite(err+x)||err<.05)return;
+ const peer=[head(a,b,sc),contact56(a,R.hip,sc,b),contact56(a,R.neck,sc,b),...([0,1].flatMap(j=>{const z=limb(a,j,b,sc,true);return [z.midWorld,z.tipWorld]}))];
+ const clearance=l=>Math.min(...peer.flatMap(p=>[D(p,l.midWorld)/sc,D(p,l.tipWorld)/sc]));
+ const faceGap=p=>Math.min(...peer.map(z=>D(z,p)/sc));
+ const baseClear=clearance(raw),baseOwn=D(raw.tipWorld,free.tipWorld)/sc,baseFace=faceGap(face);
+ let best=base.p,value=err,travel=0,elbow=0,bestTilt=0,bestDrop=0,cost=err;
+ const prev=scene.post363?.cine===b.cine39&&scene.post363.phase<=q.t?scene.post363:{tilt:0,drop:0};
+ const rate=1-Math.exp(-dt/90);
+ // Tilt the upper body toward its own support, preserving planted ankles and bounded hip movement.
+ // A fixed glove target alone cannot reach the floor from the old upright seated shoulder.
+ for(const wanted of [0,.14,.24,.36,.48,.60,.68])for(const lower of [0,2,4,6]){
+   const tilt=L(prev.tilt,wanted*w,rate),drop=L(prev.drop,lower*w,rate);
+   f.p=clone(base.p);f.p.angle+=away*f.dir*tilt;f.p.dy+=drop*sc/body(f,b,sc)[1];
+   for(let j=0;j<2;j++)leg(f.p,j,loc(f,b,sc,feet[j].tipWorld));
+   reach(f,1,free.tipWorld,b,sc,1);
+   const now=limb(f,0,b,sc);
+   const support=[C(world(f,b,sc,now.origin)[0],lo,hi),level];
+   reach(f,0,P(now.tipWorld,support,w),b,sc,1);
+   const l=limb(f,0,b,sc),o=limb(f,1,b,sc),h=head(f,b,sc),e=Math.abs(l.tipWorld[1]-level)/sc,d=D(l.tipWorld,raw.tipWorld)/sc,k=D(l.midWorld,raw.midWorld)/sc;
+   const legs=[0,1].map(j=>limb(f,j,b,sc,true));
+   const loss=e+tilt*2+drop*.15+Math.abs(tilt-prev.tilt)*.5;
+   if(!Number.isFinite(e+d+k+loss)||loss>=cost-.015||d>36*w+.1||k>29*w+.3||l.tipWorld[1]>Math.max(raw.tipWorld[1],level)+.1*sc||l.midWorld[1]>Math.max(raw.midWorld[1],floor-2*sc)+.1*sc||clearance(l)<Math.min(12,baseClear)-.1||D(l.tipWorld,o.tipWorld)/sc<Math.min(10,baseOwn)-.1||D(o.tipWorld,free.tipWorld)>4*sc||D(contact56(f,R.hip,sc,b),hip)>6.1*w*sc||contact56(f,R.hip,sc,b)[1]>floor-8*sc||faceGap(h)<Math.min(18,baseFace)-.1||D(h,face)>38*w*sc||legs.some((z,j)=>D(z.tipWorld,feet[j].tipWorld)>.8*sc||D(z.midWorld,feet[j].midWorld)>9*sc))continue;
+   best=clone(f.p);cost=loss;value=e;travel=d;elbow=k;bestTilt=tilt;bestDrop=drop;
+ }
+ f.p=best;scene.post363={cine:b.cine39,phase:q.t,tilt:bestTilt,drop:bestDrop};tallyM363.maxTiltStep=Math.max(tallyM363.maxTiltStep||0,Math.abs(bestTilt-prev.tilt));tallyM363.samples++;tallyM363.before+=err;tallyM363.after+=value;
+ if(err<=2)tallyM363.contactBefore++;if(value<=2)tallyM363.contactAfter++;
+ if(best!==base.p){tallyM363.accepted++;tallyM363.maxMove=Math.max(tallyM363.maxMove,travel);tallyM363.maxElbow=Math.max(tallyM363.maxElbow,elbow);tallyM363.maxTilt=Math.max(tallyM363.maxTilt||0,bestTilt);}
+
+}
+window.seatedPostM363={diagnostics:()=>({...tallyM363})};
 const previous=director101.frame;
 director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
  const now=scene35.lastTime,tr=scene42.transition;
@@ -16075,6 +16117,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    for(const {q,t} of view.struck)sampleStrikeM5(fs[q.i],q,t,b,sc);
    sweepFlow276(fs,b,sc,now,tr,live,end,dt);
    seatedRecovery362(fs,b,sc,dt);
+   seatedPost363(fs,b,sc,dt);
    scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;
    scene.lastMatReady347=b.range===3&&!tr&&!end&&!scene.inStand7;
     const pair348=view.pair,action348=pair348&&live[pair348.w];
@@ -16317,8 +16360,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M362';
- document.title='FIGHT CAMP — Ver.222-M362';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M363';
+ document.title='FIGHT CAMP — Ver.222-M363';
 })();
 </script>
 
