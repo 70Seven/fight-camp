@@ -8868,6 +8868,7 @@ function landingM303(u,stride,adv,tired){
   tilt:(first*(adv?.024:-.018)-second*(adv?.012:-.009))*w};
 }
 window.landingM303={sample:landingM303,diagnostics:()=>({...landingStats303,frames:[...landingStats303.frames]})};
+// M352: exhausted fighters carry a visibly heavier, asymmetrical guard.
 // M351: exhausted fighters visibly breathe between exchanges. Keep the
 // phase continuous as stamina changes; the existing feet, sit and IK solve
 // remain in charge. No effect on active, retained, transitional or finish poses.
@@ -8881,6 +8882,18 @@ function breath351(q,st,dt,eligible,phase){
  return {phase:a,weight,drop:weight*(4+13*exhale),lean:weight*(.012+.038*inhale)};
 }
 window.breathM351={sample:breath351,diagnostics:()=>({...breathStats351,frames:breathStats351.frames.slice()})};
+// A fatigued guard is a render-only accent: never lower the gloves during an
+// explicit guard, a protected attack or a movement. Scale the lead and rear
+// independently; keep the existing elbow hints and downstream IK solver.
+const guardStats352={frames:[0,0],maxDrop:0,maxSpread:0};
+function guard352(breath,hold,near){
+ const w=near?0:C(breath?.weight||0)*(1-S(C(hold/.18)));
+ const a=Number.isFinite(breath?.phase)?breath.phase:0;
+ const lead=.5-.5*Math.cos(a-.65),rear=.5-.5*Math.cos(a+.35);
+ return [{x:w*(2+5*lead),y:w*(8+15*lead),ex:w*2,ey:w*(3+5*lead)},
+         {x:w*(3+6*rear),y:w*(12+19*rear),ex:w*3,ey:w*(4+7*rear)}];
+}
+window.guardM352={sample:guard352,diagnostics:()=>({...guardStats352,frames:[...guardStats352.frames]})};
 function base7(f,b,now,live,dt){
  const i=f.i,p=f.p=neutral(i,now),m=f.walk7,near=b.range===2,
   identity=i?window.stance82?.profile(b.o):null,tired=C((46-(i?b.est:b.st))/46),style=i?b.o?.style:0,
@@ -8990,6 +9003,18 @@ function base7(f,b,now,live,dt){
    genericStats295.maxElbowOffset=Math.max(genericStats295.maxElbowOffset,Math.hypot(ex,ey));
    genericStats295.finalGuardFrames++;
    genericStats295.maxFinalOffset=Math.max(genericStats295.maxFinalOffset,Math.hypot(dx,dy));
+ }
+ // Apply after both identity and school blends so the fatigue is visible on
+ // all fighters. Do not alter the simulation or the glove contact targets.
+ const heavyGuard=guard352(breath,hold,near);
+ if(heavyGuard[1].y>.02){
+   for(let j=0;j<2;j++){
+     const a=pose114.slot(p,'arms',j),v=heavyGuard[j];
+     p.arms[j]={target:shift(a.target,v.x,v.y),hint:shift(a.hint,v.ex,v.ey)};
+     guardStats352.maxDrop=Math.max(guardStats352.maxDrop,v.y);
+     guardStats352.maxSpread=Math.max(guardStats352.maxSpread,v.x);
+   }
+   guardStats352.frames[i]++;
  }
 }
 // The receiver braces before a block. A hit moves the head first and the torso
@@ -16141,8 +16166,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M351';
- document.title='FIGHT CAMP — Ver.222-M351';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M352';
+ document.title='FIGHT CAMP — Ver.222-M352';
 })();
 </script>
 
