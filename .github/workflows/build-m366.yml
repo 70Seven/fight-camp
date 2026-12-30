@@ -1,0 +1,47 @@
+name: Build exact M366 candidate
+on:
+  push:
+    branches: [build/m366-mat-anchor]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach e538cba877fdcfebbe9c4f4ab411ea625e7b5d0c
+          test "$(git hash-object index.html)" = 9e6d755e24203032303ccf6210ac3d2f214ab882
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes().decode('utf-8')
+          patches=[[" let cost=err+4*Math.abs(prev.tilt)+.15*Math.abs(prev.drop);\n"," // M365: once the support glove touches the mat, keep its horizontal\n // contact coordinate fixed instead of chasing the moving shoulder. Release\n // M366: release after 90 ms of missed contact, not a frame count.\n // Cap each delta to avoid dropping support due to one slow frame.\n const memory=prev.plant365,anchor=memory&&memory.badMs<90&&memory.x>=lo&&memory.x<=hi?memory.x:null;\n const planted=anchor!==null,slide=p=>planted?Math.abs(p[0]-anchor)/sc:0;\n let cost=err+4*Math.abs(prev.tilt)+.15*Math.abs(prev.drop)+.7*slide(raw.tipWorld);\n"],["   const support=[C(world(f,b,sc,now.origin)[0],lo,hi),level];\n","   const support=[planted?anchor:C(world(f,b,sc,now.origin)[0],lo,hi),level];\n"],["   const loss=e+tilt*2+drop*.15+4*Math.abs(tilt-prev.tilt)+.15*Math.abs(drop-prev.drop);\n","   const loss=e+tilt*2+drop*.15+4*Math.abs(tilt-prev.tilt)+.15*Math.abs(drop-prev.drop)+.7*slide(l.tipWorld);\n"],[" f.p=best;scene.post363={cine:b.cine39,phase:q.t,tilt:bestTilt,drop:bestDrop};tallyM363.maxTiltStep=Math.max(tallyM363.maxTiltStep||0,Math.abs(bestTilt-prev.tilt));tallyM363.samples++;tallyM363.before+=err;tallyM363.after+=value;\n"," f.p=best;const actual365=limb(f,0,b,sc).tipWorld,prior365=scene.post363?.cine===b.cine39?scene.post363:null;\n if(prior365?.point365&&prior365.phase<=q.t&&value<=2&&prior365.error365<=2){const slip=Math.abs(actual365[0]-prior365.point365[0])/sc;tallyM363.plantFrames365=(tallyM363.plantFrames365||0)+1;tallyM363.slip365=(tallyM363.slip365||0)+slip;tallyM363.peakSlip365=Math.max(tallyM363.peakSlip365||0,slip);}\nconst plant365=planted?{x:anchor,badMs:value<=2&&slide(actual365)<=3?0:memory.badMs+Math.min(dt,50)}:value<=2&&q.t>=.74?{x:actual365[0],badMs:0}:null;\n if(planted)tallyM363.lockFrames365=(tallyM363.lockFrames365||0)+1;\n scene.post363={cine:b.cine39,phase:q.t,tilt:bestTilt,drop:bestDrop,point365:actual365,error365:value,plant365};tallyM363.maxTiltStep=Math.max(tallyM363.maxTiltStep||0,Math.abs(bestTilt-prev.tilt));tallyM363.samples++;tallyM363.before+=err;tallyM363.after+=value;\n"],[" const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M364';\n document.title='FIGHT CAMP — Ver.222-M364';\n"," const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M366';\n document.title='FIGHT CAMP — Ver.222-M366';\n"]]
+          for a,b in patches:
+              assert s.count(a)==1,a[:100]
+              s=s.replace(a,b,1)
+          p.write_bytes(s.encode('utf-8'))
+          PY
+          test "$(git hash-object index.html)" = 84df407458f4c551d1ab08b750b3aeab33063714
+          echo '9db68a66ec8253956efc047819a8c8ee7d86df69e2b35035c01c73190a213823  index.html' | sha256sum -c -
+          cat >M366-VERIFICATION.md <<'REPORT'
+          # M366 MAT ANCHOR TIMING — 2026-12-31 JST
+          
+          Base main e538cba877fdcfebbe9c4f4ab411ea625e7b5d0c, index blob 9e6d755e24203032303ccf6210ac3d2f214ab882 matched mounted M364. Incorporate unpublished M365 support glove contact anchor, replace three-frame release with 90 ms accumulated missed-contact threshold, capped delta 50 ms. Keep previous pose safety checks. 86 embedded asset runs identical; 170 combined JS scripts passed Node syntax. Candidate 9084532 bytes, SHA256 9db68a66ec8253956efc047819a8c8ee7d86df69e2b35035c01c73190a213823, Git blob 84df407458f4c551d1ab08b750b3aeab33063714.
+          
+          Chromium set_content, memory-backed localStorage, seed44, registration and drill/start clicks, programmatic setup and AUTO/4x. 390x844 and 320x568 BJJ escape both 29s submission wins, respectively 56/74 and 59/77 within vertical contact tolerance; peak horizontal slip .079709 and .004896 normalized units during consecutive contact frames. 390x844 KO regression 26s KO/TKO win, no seated correction frames. 3 completed bouts, no page errors, career JSON and memory-backed storage identical before/after each fight, result dialog no scroll overflow. Browser navigation to intercepted test origin blocked by administrator; actual persistent storage/reload, physical iPhone, FPS, official bouts, weigh-in, injury, loss and replay untested. Timed release path not separately forced; no claim of matched-frame improvement relative to M365.
+          
+          V242 not in mounted files; exact title search returned only V222, branch search empty. Original bytes/hash unknown; zero transfer parts; archive and integration not done. Pinned helper not executed absent original. Build exact candidate from pinned base on isolated branch before non-force main update.
+          REPORT
+          { cat M366-VERIFICATION.md; printf '\n'; cat CHANGELOG.md; } >/tmp/m366log
+          mv /tmp/m366log CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M366-VERIFICATION.md
+          git commit -m 'M366 timed mat support anchor'
+          git push origin HEAD:refs/heads/candidate/m366-mat-anchor
