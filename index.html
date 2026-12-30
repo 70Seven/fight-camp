@@ -13718,11 +13718,18 @@ const holdsM2=new WeakMap();
 const tallyM345={rebases:0};
 // M346: distinguish a rendered ground frame from an unrelated standing/role frame.
 const tallyM346={fresh:0,carried:0,interrupted:0,roleReset:0};
+// M347: a painted frame can have the new ground role before its transition has landed.
+const tallyM347={rejectedTransition:0,acceptedStable:0};
+window.ringsideEntryM347={diagnostics:()=>({...tallyM347})};
 window.ringsideEntryM346={diagnostics:()=>({...tallyM346})};
 function priorMat346(fs,b){
- return scene.lastPos===b.pos&&scene.last?.length===2&&fs.every(f=>{
+ const compatible=scene.lastPos===b.pos&&scene.last?.length===2&&fs.every(f=>{
    const old=scene.last[f.i];return old&&old.dir===f.dir&&old.top===f.top&&Number.isFinite(old.x)&&Number.isFinite(old.y);
  });
+ if(!compatible)return false;
+ // Never carry a partially landed takedown/sweep/rise into a submission.
+ if(!scene.lastMatReady347){tallyM347.rejectedTransition++;return false;}
+ tallyM347.acceptedStable++;return true;
 }
 window.ringsideRecoveryM345={diagnostics:()=>({...tallyM345})};
 const tallyM129={starts:0,frames:0,settled:0};
@@ -15860,6 +15867,7 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
    for(const {q,t} of view.struck)sampleStrikeM5(fs[q.i],q,t,b,sc);
    sweepFlow276(fs,b,sc,now,tr,live,end,dt);
    scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;
+   scene.lastMatReady347=b.range===3&&!tr&&!end&&!scene.inStand7;
    stats.frames++;
  }
  seamFlow68(now,dt);
@@ -16096,8 +16104,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M346';
- document.title='FIGHT CAMP — Ver.222-M346';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M347';
+ document.title='FIGHT CAMP — Ver.222-M347';
 })();
 </script>
 
