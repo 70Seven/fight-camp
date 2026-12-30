@@ -1,0 +1,101 @@
+name: Build exact M356 candidate
+on:
+  push:
+    branches: [build/m356-contact-clock]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach 2cad3a0ae28540773307602dec4dceec60f4bb87
+          test "$(git hash-object index.html)" = ba8c5e33324fcd210bd5b7a1246b64cec7c18a6f
+          cat >/tmp/m356.patch <<'PATCH'
+          --- a/index.html
+          +++ b/index.html
+          @@ -16210,6 +16210,6 @@
+            };
+            window.identityM169={face,ownFace};
+          - const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M355';
+          - document.title='FIGHT CAMP — Ver.222-M355';
+          + const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M356';
+          + document.title='FIGHT CAMP — Ver.222-M356';
+           })();
+           </script>
+          @@ -16584,5 +16584,11 @@
+              const e=wait?null:finish,mission=g.arena.dataset.mission123||'';
+              const state=e?'final':paused?'pause':'live';
+          -   if(g.root.dataset.tvState!==state)g.root.dataset.tvState=state;
+          +   if(g.root.dataset.tvState!==state){
+          +     g.root.dataset.tvState=state;
+          +     // Freeze existing HUD-only animations. On resume, continue only the
+          +     // animations we paused; do not restart completed or cancelled effects.
+          +     if(paused&&!e){g.frozen356=[...g.root.querySelectorAll('.tvPosition,.tvAction,.tvChain283')].flatMap(el=>el.getAnimations?.()||[]).filter(a=>a.playState==='running'||a.pending);for(const a of g.frozen356)a.pause();}
+          +     else{for(const a of g.frozen356||[])if(a.playState==='paused')a.play();g.frozen356=[];}
+          +   }
+              write(g.status,e?'FINAL':paused?'PAUSED':b.speed34===.5?'SLOW ½':b.speed34>1?'LIVE ×'+b.speed34:'LIVE');
+              g.root.dataset.playback319=String(b.speed34||1);
+          @@ -16591,13 +16597,15 @@
+              const objective=mission.match(/^(.*?)\s+(\d+)\/(\d+)(?:\s*✓)?$/),hasGoal=!!objective&&Number(objective[3])>0;
+              g.mission.hidden=!hasGoal;g.root.dataset.mission253=String(hasGoal);
+          -   if(hasGoal){const goal=Number(objective[3]),count=Math.min(goal,Number(objective[2])),clear=count>=goal;
+          -     write(g.missionName,'課題：'+objective[1]);write(g.missionCount,count+' / '+goal+(clear?' CLEAR':''));
+          -     g.mission.dataset.clear=String(clear);g.missionBar.style.transform='scaleX('+count/goal+')';
+          -   }
+          +
+              write(g.channel,hasGoal?'スパーリング':mission.startsWith('RIVAL')?'模擬戦':mission.startsWith('SPARRING')?'スパーリング':mission||((s.v14?.cup?.active?'GRAND PRIX':'FIGHT CAMP')+'  /  '+tactics16[b.t].n));
+              const situation=['遠距離','打撃の間合い','接近戦',b.pos===1?'青が上をキープ':b.pos===-1?'赤が上をキープ':'グラウンド'][b.range];
+              // Position follows the same visual receipt gate as the attack feed.
+              // Hold the previous range while its hit is waiting to be painted.
+          -   const phaseBlocked=wait||!!(!finish&&!paused&&hit&&now<hit.t&&hit.t-now<900);
+          +   // M356: the simulation resolves damage before the contact animation. A
+          +   // paused viewer must still see the pre-contact HUD, even after wall time
+          +   // passes the original contact deadline. Resume shifts the action clocks.
+          +   const visualNow356=paused?(scene35.lastTime||now):now;
+          +   const pending356=!!(!finish&&hit&&visualNow356<hit.t&&hit.t-visualNow356<900);
+          +   const phaseBlocked=wait||pending356;
+              if(e||!phaseBlocked||g.phaseKey===undefined){
+                const range=Number.isInteger(b.range)&&b.range>=0&&b.range<=3?b.range:-1;
+          @@ -16618,6 +16626,10 @@
+              const sec=Math.max(0,Math.ceil(b.time));write(g.clock,Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
+              g.clock.parentElement.dataset.late350=String(!e&&sec<=10);
+          -   g.dirty=wait||!!(!finish&&!paused&&hit&&now<hit.t&&hit.t-now<900);
+          +   g.dirty=phaseBlocked;
+              if(g.dirty)return;
+          +   if(hasGoal){const goal=Number(objective[3]),count=Math.min(goal,Number(objective[2])),clear=count>=goal;
+          +     write(g.missionName,'課題：'+objective[1]);write(g.missionCount,count+' / '+goal+(clear?' CLEAR':''));
+          +     g.mission.dataset.clear=String(clear);g.missionBar.style.transform='scaleX('+count/goal+')';
+          +   }
+               const receipts=journal166.history(b),events=exchange165.snapshot(b),chains=chain283(receipts,b.r,b.turn);
+               paintFilm304(g,receipts,b);
+          PATCH
+          git apply --check /tmp/m356.patch
+          git apply /tmp/m356.patch
+          test "$(git hash-object index.html)" = f6afaf7a3da3843a05837212a0acbde4c5b29d30
+          echo '44a3596f4c27e61456b68c5beee024ae882fc49d4940fb051e7a9952cabed145  index.html' | sha256sum -c -
+          cat >M356-VERIFICATION.md <<'REPORT'
+          # M356 CONTACT CLOCK — 2026-12-30 JST
+          
+          Base main 2cad3a0ae28540773307602dec4dceec60f4bb87, index blob ba8c5e33324fcd210bd5b7a1246b64cec7c18a6f matches mounted M355. Fix reproduced premature HUD damage and move receipts on pause before contact. Use frozen canvas clock for pending contact gate, share gate with mission progress, suspend existing HUD receipt animations on pause. No simulation, AI, contact solver or save schema changes. Candidate 9071223 bytes SHA256 44a3596f4c27e61456b68c5beee024ae882fc49d4940fb051e7a9952cabed145 Git blob f6afaf7a3da3843a05837212a0acbde4c5b29d30. 86 embedded long asset strings unchanged; 170 scripts combined Node syntax check passed.
+          
+          Chromium set_content, seed44, memory storage. Actual registration, drill/start, speed picker 0.5x and 4x clicks; sparring setup programmatic, precise pre-contact pause via DOM click. M355 regression at 390x844: before contact red HP100, pause immediately revealed HP78 and attack receipt, before visual impact. M356 390x844 same encounter: 411ms before contact, pause retains HP100 and preceding receipt for 1.3s, turn/time and clock phase held; selecting 4x while manually paused preserves pause, resume reveals HP78, completes 26s KO/TKO victory, zero page errors and career storage identical. Baseline also completes 26s KO/TKO. 320x568 ground drill pre-contact 448ms: HP85/100 and receipt/position/mission unchanged through 1.3s pause, resumes to HP85/81; full bout timed out, not claimed complete. HUD animation freeze and mission count change not independently measured. Persistent storage, official fights, weight/injury and iPhone unverified. Not a fighter motion redesign.
+          
+          V242 absent from mounted files, library title search returned V222 only, branch search returned release/verify m242-support-step (not original). Original bytes/hash unknown, zero parts, not integrated. Direct git network DNS failed. Build exact candidate on isolated branch, verify output hashes and base before fast-forward.
+          REPORT
+          cat M356-VERIFICATION.md > /tmp/m356log
+          printf '\n' >> /tmp/m356log
+          cat CHANGELOG.md >> /tmp/m356log
+          mv /tmp/m356log CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M356-VERIFICATION.md
+          git commit -m 'M356 pause-safe contact HUD'
+          git push origin HEAD:refs/heads/candidate/m356-contact-clock
+          git rev-parse HEAD
