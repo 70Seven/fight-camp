@@ -1177,7 +1177,7 @@ const pause39=togglePause;togglePause=function(){if(!bout?.cine39)pause39()};
  const attacks=new Set(['jab','punch','counter','kick','highkick','knee','takedown','ground','submission']);
  const J={b:null,transition:null,hit:null,frames:[],lastCapture:-1,lastFrame:0,latest:null,replay:null,lastRange:1,lastPos:0};
  window.scene42=J;
- function reset(b){if(J.b!==b)J.latest=null;J.b=b;J.transition=null;J.hit=null;J.frames=[];J.lastCapture=-1;J.lastFrame=0;J.lastRange=b.range;J.lastPos=b.pos;J.prevWall=null;J.highlight221=null;}
+ function reset(b){if(J.b!==b)J.latest=null;J.b=b;J.transition=null;J.hit=null;J.frames=[];J.lastCapture=-1;J.lastFrame=0;J.lastRange=b.range;J.lastPos=b.pos;J.prevWall=null;J.captureTime358=null;J.highlight221=null;}
  function ensure(b){if(J.b!==b)reset(b)}
  function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
  // The game still resolves HP immediately; animation times contact and reaction to the extension of the strike.
@@ -1222,10 +1222,16 @@ const pause39=togglePause;togglePause=function(){if(!bout?.cine39)pause39()};
    if(heavy&&age<115){let glow=ctx.createRadialGradient(0,0,0,0,0,20*sc);glow.addColorStop(0,`rgba(255,231,189,${.35*(1-age/115)})`);glow.addColorStop(1,'#ffffff00');ctx.fillStyle=glow;ctx.fillRect(-20*sc,-20*sc,40*sc,40*sc);} for(let i=0;i<rays;i++){let a=i*2.399,r=(5+17*t+((i*13)%9))*sc*.75;ctx.strokeStyle=window.contact85?.guarded(hit)?`rgba(153,213,255,${.7*(1-t)})`:`rgba(255,${217+i%4*8},${155+i%3*20},${.7*(1-t)})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);ctx.lineTo(Math.cos(a)*(r+5*(1-t)),Math.sin(a)*(r+5*(1-t)));ctx.stroke();}ctx.restore();}
    if(hit.damage>0){const a=Math.min(1,age/60,(720-age)/210);ctx.save();ctx.globalAlpha=Math.max(0,a);ctx.textAlign='center';ctx.font=`800 ${hit.damage>=20?18:14}px system-ui`;ctx.lineWidth=3;ctx.strokeStyle='#12151c';ctx.fillStyle=hit.damage>=20?'#ffcc9b':'#f7e5bf';ctx.strokeText('−'+hit.damage,x,y-15-age*.031);ctx.fillText('−'+hit.damage,x,y-15-age*.031);ctx.restore();}
  }
- function capture(now,c,b){if(reduced()||paused||now-J.lastCapture<44)return;if(J.lastCapture>=0&&now-J.lastCapture>1000)J.frames=[];J.lastCapture=now;let f;if(J.frames.length>=84){f=J.frames.shift();if(J.highlight221?.frames.includes(f)||J.highlight221?.resultFrames240?.includes(f)||J.highlight221?.last240===f)f=null;}if(!f)f={canvas:document.createElement('canvas')};const max=Math.min(448,Math.floor(Math.sqrt(141000*c.width/c.height))),w=Math.min(max,c.width),h=Math.max(1,Math.round(w*c.height/c.width));if(f.canvas.width!==w||f.canvas.height!==h){f.canvas.width=w;f.canvas.height=h;}f.canvas.getContext('2d').drawImage(c,0,0,w,h);f.t=J.frames.length?J.frames[J.frames.length-1].t+Math.min(110,Math.max(1,now-(J.prevWall??now-55))):0;J.prevWall=now;f.round=b.r;f.time=b.time;// M305: freeze the authoritative receipt labels with the actual captured frame. No recomputation at replay time.
- const prior305=J.frames.at(-1),pending305=scene42.hit&&now<scene42.hit.t&&scene42.hit.t-now<900;
- f.receipts305=pending305?(prior305?.round===b.r?prior305.receipts305||[]:[]):(window.exchange165?.snapshot(b)||[]).filter(v=>v&&v.r===b.r).map(v=>({w:v.w,name:String(v.name||'攻防'),type:v.type,detail:String(v.detail||''),seq:v.seq}));
- f.snapshot222={hp:[Math.ceil(clamp(b.h)),Math.ceil(clamp(b.oh))],st:[Math.ceil(clamp(b.st)),Math.ceil(clamp(b.est))],range:b.range,pos:b.pos};J.frames.push(f);window.highlightM221?.capture(b,f);}
+ // M357: one visual gate for live HUD and recorded frame metadata.
+ function visualGate357(b,now,hit){const end=b.cine39,wait=!!(end&&end.duration>300&&now<end.start+end.duration*(end.m==='一本'?.245:end.m==='判定'?.48:.18));return {wait,pending:!!(!end&&hit&&now<hit.t&&hit.t-now<900)};}
+ window.visualGateM357=visualGate357;
+ function capture(now,c,b){if(reduced()||paused||now-J.lastCapture<44)return;if(J.lastCapture>=0&&now-J.lastCapture>1000)J.frames=[];J.lastCapture=now;let f;if(J.frames.length>=84){f=J.frames.shift();if(J.highlight221?.frames.includes(f)||J.highlight221?.resultFrames240?.includes(f)||J.highlight221?.last240===f)f=null;}if(!f)f={canvas:document.createElement('canvas')};const max=Math.min(448,Math.floor(Math.sqrt(141000*c.width/c.height))),w=Math.min(max,c.width),h=Math.max(1,Math.round(w*c.height/c.width));if(f.canvas.width!==w||f.canvas.height!==h){f.canvas.width=w;f.canvas.height=h;}f.canvas.getContext('2d').drawImage(c,0,0,w,h);// M358: retain a monotonic clip clock even if the rolling frame buffer is cleared after a rendering gap.
+ f.t=J.captureTime358==null?0:J.captureTime358+Math.min(110,Math.max(1,now-(J.prevWall??now-55)));J.captureTime358=f.t;J.prevWall=now;f.round=b.r;f.time=b.time;// M305: freeze the authoritative receipt labels with the actual captured frame. No recomputation at replay time.
+ const prior305=J.frames.at(-1),gate357=visualGate357(b,now,J.hit),blocked357=gate357.wait||gate357.pending,previous357=prior305?.round===b.r?prior305:null;
+ // Keep a real earlier snapshot, or no data if recording started mid-action.
+ f.receipts305=blocked357?(previous357?.receipts305||[]):(window.exchange165?.snapshot(b)||[]).filter(v=>v&&v.r===b.r).map(v=>({w:v.w,name:String(v.name||'攻防'),type:v.type,detail:String(v.detail||''),seq:v.seq}));
+ f.snapshot222=blocked357?(previous357?.snapshot222||null):{hp:[Math.ceil(clamp(b.h)),Math.ceil(clamp(b.oh))],st:[Math.ceil(clamp(b.st)),Math.ceil(clamp(b.est))],range:b.range,pos:b.pos};
+ f.decision357=!!(b.cine39&&!gate357.wait);J.frames.push(f);window.highlightM221?.capture(b,f);}
  frame35=function(now){scene35.raf=0;const b=bout,c=scene35.canvas;if(!b||!c?.isConnected||b.intermission)return;ensure(b);const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,2);window.ringside117?.resize(b,w,h);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){window.contact85?.clear?.();window.pose114?.invalidate(c);c.width=Math.round(w*d);c.height=Math.round(h*d)}if(paused&&window.pose114?.frozen(c,b)) {scene35.raf=requestAnimationFrame(frame35);return;} const ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);const rm=reduced(),elapsed=paused?scene35.lastTime||now:now;scene35.lastTime=elapsed;
    const end=b.cine39,ct=end?clip35((now-end.start)/end.duration):0;if(end?.repeat&&now-end.start>=end.duration&&broadcast170.replay(ctx,b,w,h,now)){scene35.raf=requestAnimationFrame(frame35);return;}let tr=J.transition,blendT=tr?rm?1:smooth((elapsed-tr.t)/tr.d):1;
    // M219: the paired sweep spline already eases its individual beats.
@@ -16209,8 +16215,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M356';
- document.title='FIGHT CAMP — Ver.222-M356';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M358';
+ document.title='FIGHT CAMP — Ver.222-M358';
 })();
 </script>
 
@@ -16580,7 +16586,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
  function paint(now=performance.now()){
    const b=bout,g=hud;if(!b||g?.b!==b||!g.root.isConnected||b.intermission)return;
    const finish=b.cine39,hit=scene42.b===b?scene42.hit:null;
-   const wait=!!(finish&&finish.duration>300&&now<finish.start+finish.duration*(finish.m==='一本'?.245:finish.m==='判定'?.48:.18));
+   const visualNow356=paused?(scene35.lastTime||now):now;
+   const {wait,pending:pending356}=window.visualGateM357(b,finish?now:visualNow356,hit);
    const e=wait?null:finish,mission=g.arena.dataset.mission123||'';
    const state=e?'final':paused?'pause':'live';
    if(g.root.dataset.tvState!==state){
@@ -16604,8 +16611,6 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    // M356: the simulation resolves damage before the contact animation. A
    // paused viewer must still see the pre-contact HUD, even after wall time
    // passes the original contact deadline. Resume shifts the action clocks.
-   const visualNow356=paused?(scene35.lastTime||now):now;
-   const pending356=!!(!finish&&hit&&visualNow356<hit.t&&hit.t-visualNow356<900);
    const phaseBlocked=wait||pending356;
    if(e||!phaseBlocked||g.phaseKey===undefined){
      const range=Number.isInteger(b.range)&&b.range>=0&&b.range<=3?b.range:-1;
@@ -16776,8 +16781,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const film=root.querySelector('.m235film'),stepButtons=film.querySelectorAll('button'),counter=film.querySelector('output'),phase=counter.querySelector('strong'),number=counter.querySelector('span');
    const anchor=Number.isFinite(data.anchor)?data.anchor:null;
    // M291: seek to an actual recorded frame, never fabricate an impact frame.
-   const decision=data.method!=='判定'&&anchor!==null?f.findIndex(v=>v.t>anchor):-1;
-   const jump=document.createElement('button');jump.type='button';jump.className='m291jump';jump.textContent='決着へ';jump.setAttribute('aria-label','決着後の最初の収録フレームへ');
+   const decision=data.method!=='判定'?f.findIndex(v=>v.decision357===true):-1;
+   const jump=document.createElement('button');jump.type='button';jump.className='m291jump';jump.textContent='決着表示へ';jump.setAttribute('aria-label','決着表示が始まる最初の収録フレームへ');
    if(decision>=0){root.querySelector('.m221controls').append(jump);root.classList.add('m291decision');const mark=document.createElement('i');mark.className='m291mark';mark.setAttribute('aria-hidden','true');mark.style.left=(100*(f[decision].t-base)/total)+'%';const track=document.createElement('div');track.className='m291track';input.before(track);track.append(input,mark);}
    else if(data.method==='判定'){jump.textContent='最終コマ';jump.setAttribute('aria-label','最後の収録フレームへ');root.querySelector('.m221controls').append(jump);root.classList.add('m291decision');}
    jump.onclick=()=>{if(viewer!==q||!root.isConnected)return;const index=decision>=0?decision:f.length-1;q.t=f[index].t-base;q.play=false;schedule();};
@@ -16790,7 +16795,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const target306=(index,next)=>next?chapters306.find(i=>i>index):chapters306.findLast(i=>i<index);
    nav306.forEach((button,i)=>button.onclick=()=>{if(viewer!==q||!root.isConnected)return;const target=target306(f.indexOf(q.shown),i===1);if(target===undefined)return;q.t=f[target].t-base;q.play=false;schedule();});
    const hud=root.querySelector('.m222hud'),sides=[...hud.querySelectorAll('.m222side')],center=hud.querySelector('.m222center');
-   function draw(){const shot=f.findLast(v=>v.t-base<=q.t+1e-6)||f[0];if(q.shown!==shot){const a=shot.snapshot222;hud.hidden=!a;if(a){for(let i=0;i<2;i++){sides[i].querySelector('span').textContent='HP '+a.hp[i]+' · ST '+a.st[i];sides[i].querySelector('em').style.width=a.hp[i]+'%';}const sec=Math.max(0,Math.ceil(shot.time));center.querySelector('strong').textContent=shot.round+'R '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');center.querySelector('small').textContent=anchor!==null&&shot.t>anchor&&data.method!=='判定'?(data.method==='一本'?'一本決着':'KO/TKO 決着'):['遠距離','打撃','接近戦',a.pos===1?'青が上':a.pos===-1?'赤が上':'寝技'][a.range]||'試合';}ctx.clearRect(0,0,c.width,c.height);const k=Math.min(c.width/shot.canvas.width,c.height/shot.canvas.height),w=shot.canvas.width*k,h=shot.canvas.height*k;ctx.fillStyle='#080d16';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(shot.canvas,(c.width-w)/2,(c.height-h)/2,w,h);q.shown=shot;}for(const cell of root.querySelectorAll('.m305receipt')){const v=shot.receipts305?.find(v=>v.w===Number(cell.dataset.side));const label=v?.name||'記録なし',detail=v?.detail||'—';if(cell.dataset.seq!==String(v?.seq??-1)){cell.dataset.seq=String(v?.seq??-1);cell.dataset.type=v?.type||'';cell.querySelector('b').textContent=label;cell.querySelector('small').textContent=detail;cell.title=label+' / '+detail;}}const index=f.indexOf(shot);number.textContent=(index+1)+' / '+f.length+' FRAME';const after=anchor!==null&&shot.t>anchor;counter.dataset.after=String(after);phase.textContent=data.method==='判定'?'FINAL ROUND':anchor===null?'FIGHT FILM':after?'決着後':'決着前';stepButtons[0].disabled=index===0;stepButtons[1].disabled=index===f.length-1;nav306.forEach((b,i)=>b.disabled=target306(index,i===1)===undefined);input.value=q.t;sp[0].textContent=(q.t/1000).toFixed(1)+'s';buttons[0].textContent=q.play?'停止 Ⅱ':'再生 ▶';}
+   function draw(){const shot=f.findLast(v=>v.t-base<=q.t+1e-6)||f[0];if(q.shown!==shot){const a=shot.snapshot222;hud.hidden=!a;if(a){for(let i=0;i<2;i++){sides[i].querySelector('span').textContent='HP '+a.hp[i]+' · ST '+a.st[i];sides[i].querySelector('em').style.width=a.hp[i]+'%';}const sec=Math.max(0,Math.ceil(shot.time));center.querySelector('strong').textContent=shot.round+'R '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');center.querySelector('small').textContent=shot.decision357&&data.method!=='判定'?(data.method==='一本'?'一本決着':'KO/TKO 決着'):['遠距離','打撃','接近戦',a.pos===1?'青が上':a.pos===-1?'赤が上':'寝技'][a.range]||'試合';}ctx.clearRect(0,0,c.width,c.height);const k=Math.min(c.width/shot.canvas.width,c.height/shot.canvas.height),w=shot.canvas.width*k,h=shot.canvas.height*k;ctx.fillStyle='#080d16';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(shot.canvas,(c.width-w)/2,(c.height-h)/2,w,h);q.shown=shot;}for(const cell of root.querySelectorAll('.m305receipt')){const v=shot.receipts305?.find(v=>v.w===Number(cell.dataset.side));const label=v?.name||'記録なし',detail=v?.detail||'—';if(cell.dataset.seq!==String(v?.seq??-1)){cell.dataset.seq=String(v?.seq??-1);cell.dataset.type=v?.type||'';cell.querySelector('b').textContent=label;cell.querySelector('small').textContent=detail;cell.title=label+' / '+detail;}}const index=f.indexOf(shot);number.textContent=(index+1)+' / '+f.length+' FRAME';const after=shot.decision357===true;counter.dataset.after=String(after);phase.textContent=data.method==='判定'?'FINAL ROUND':anchor===null?'FIGHT FILM':after?'決着後':'決着前';stepButtons[0].disabled=index===0;stepButtons[1].disabled=index===f.length-1;nav306.forEach((b,i)=>b.disabled=target306(index,i===1)===undefined);input.value=q.t;sp[0].textContent=(q.t/1000).toFixed(1)+'s';buttons[0].textContent=q.play?'停止 Ⅱ':'再生 ▶';}
    function frame(n){q.raf=0;if(viewer!==q||!root.isConnected){if(viewer===q)stop();return;}if(!q.play)return;if(q.last)q.t=Math.min(total,q.t+Math.min(100,n-q.last)*q.speed);q.last=n;if(q.t>=total)q.play=false;draw();if(q.play)q.raf=requestAnimationFrame(frame);}
    function schedule(){q.last=0;if(q.raf)cancelAnimationFrame(q.raf);q.raf=0;if(q.play)q.raf=requestAnimationFrame(frame);draw();}
    buttons[0].onclick=()=>{if(q.t>=total){q.t=0;q.play=true;}else q.play=!q.play;schedule();};buttons[1].onclick=()=>{q.speed=q.speed===.5?.25:q.speed===.25?1:.5;buttons[1].textContent='速度 ×'+q.speed;schedule();};buttons[2].onclick=()=>{q.t=0;schedule();};input.oninput=()=>{q.t=+input.value;q.play=false;schedule();};
