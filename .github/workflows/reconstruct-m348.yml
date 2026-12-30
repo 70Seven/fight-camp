@@ -1,0 +1,63 @@
+name: Reconstruct tested M348
+on:
+  push:
+    branches: [build/m348-expired-release]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 793691a9cd3842386e3910ab1714101d8ad7f007
+      - name: Reconstruct exact tested candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = b1e6ef11ee27b259824bcff608586d7faf9003f3
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='5af2482638768be233a9807a665626a4b7c8e923ec26e406df9b8bc6956966f2'
+          s=raw.decode()
+          def replace(a,b):
+           global s
+           assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
+          replace('function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){\n const q=scene.release31;', '''// M348: if the last painted submission expires before its release is sampled,
+          // retain the actual painted pair for a bounded idle handoff. This is render-only.
+          const tallyM348={expired:0,handoffs:0,settled:0,peakStep:0};
+          window.ringsideExitM348={diagnostics:()=>({...tallyM348})};
+          function recoverExpired348(fs,b,now,tr,live,end,dt){
+           const prev=scene.lastPair348;
+           if(!prev||scene.release31||tr||end||b.range!==3||live.some(Boolean)||!(dt>0&&dt<=100))return;
+           if(now<prev.action.t+prev.action.d||now-prev.at>240||!priorMat346(fs,b))return;
+           scene.release31={a:prev.action,pos:b.pos,until:now+220,arm130:true,paired155:true,expired348:true};
+           tallyM348.expired++;
+          }
+          function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
+            recoverExpired348(fs,b,now,tr,live,end,dt);
+            const q=scene.release31;''')
+          replace('if(d<=limit){if(!active)scene.release31=null;return;}','if(d<=limit){if(!active){if(q.expired348)tallyM348.settled++;scene.release31=null;}return;}')
+          replace('apply(lo);tallyM31.handoffs++;','apply(lo);tallyM31.handoffs++;if(q.expired348){tallyM348.handoffs++;tallyM348.peakStep=Math.max(tallyM348.peakStep,delta()/sc);}')
+          replace('scene.lastMatReady347=b.range===3&&!tr&&!end&&!scene.inStand7;','''scene.lastMatReady347=b.range===3&&!tr&&!end&&!scene.inStand7;
+              const pair348=view.pair,action348=pair348&&live[pair348.w];
+              scene.lastPair348=scene.lastMatReady347&&pair348&&!pair348.stop&&action348?.k==='submission'?{action:action348,at:now}:null;''')
+          replace("logo.textContent='222 M347'","logo.textContent='222 M348'")
+          replace("document.title='FIGHT CAMP — Ver.222-M347'","document.title='FIGHT CAMP — Ver.222-M348'")
+          raw=s.encode()
+          assert len(raw)==9060356 and hashlib.sha256(raw).hexdigest()=='17dfff72cc0ae4f9fb67c16e2dea6a52db2eebc205c62c21492b6611245ad171'
+          p.write_bytes(raw)
+          note="# M348 EXPIRED RELEASE — 2026-12-30 JST\n\nBase main 793691a9cd3842386e3910ab1714101d8ad7f007, index blob b1e6ef11ee27b259824bcff608586d7faf9003f3 matches mounted M347. If the last painted live submission expires before its authored release is sampled, recover from the last compatible settled pair using the existing bounded release handoff solver. Do not initiate on a new live move, transition, finish, role mismatch or long render gap. Render only; no AI, scoring, stats or save schema changes. 86 long embedded asset runs identical, 170 scripts compile. Candidate 9060356 bytes SHA256 17dfff72cc0ae4f9fb67c16e2dea6a52db2eebc205c62c21492b6611245ad171, Git blob 1bdc9e188947d037ef538eae5c5ce3280b90a8a3.\n\nChromium set_content, memory-backed storage, deterministic seed44, visible registration and top drill selection, programmatic AUTO/4x: 390x844 top session finished 30s submission victory HP90 ST69 hits5/8 goal8/8, no page errors, document width390, saved name QA M348. Natural match did not exercise the new path. 320x568 bottom drill started and screenshot captured, but entire test command timed out before result, so completion not verified. Separate instrumented copy forced first choke to miss and shortened only its visual action after a painted frame; new fallback activated once, two bounded handoff frames, settled once, no page errors. This is a controlled visual interruption, not measured real-device visual improvement. No persistent storage, mature saves, official fights, weigh-in/injury or native iPhone validation. Local file navigation and public Pages web lookup blocked.\n\nV242 original absent from mounted files and exact title search (returned V222 only), no matching archive/transfer branch. Bytes/hash unknown, zero parts, no integration. Publish by reconstructing the exact tested candidate on separate branch and verifying blob, then fast-forward main only if unchanged.\n"
+          c=Path('CHANGELOG.md')
+          c.write_text(note+'\n'+c.read_text())
+          Path('M348-VERIFICATION.md').write_text(note)
+          PY
+          test "$(git hash-object index.html)" = 1bdc9e188947d037ef538eae5c5ce3280b90a8a3
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html CHANGELOG.md M348-VERIFICATION.md
+          git commit -m "M348 preserve release when submission animation expires"
+          git push origin HEAD:refs/heads/verified/m348-expired-release
