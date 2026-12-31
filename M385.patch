@@ -1,0 +1,50 @@
+--- a/index.html
++++ b/index.html
+@@ -14979,6 +14979,8 @@
+  // M384: preserve a verified idle release against later competing corrections.
+  const tallyM384={checked:0,lateOver:0,restored:0,baseOver:0,peak:0};
+  window.releaseFinalM384={diagnostics:()=>({...tallyM384})};
++ const tallyM385={partial:0,probes:0,retained:0};
++ window.releasePartialM385={diagnostics:()=>({...tallyM385})};
+  function rememberReleaseM384(fs,b,sc,limit,idle){
+   if(!idle||!scene.last||!(limit>0))return;
+   const prior=scene.last.map(f=>releaseLandmarksM383(f,b,sc));
+@@ -14992,8 +14994,25 @@
+   const d=q.travel();tallyM384.checked++;
+   if(Number.isFinite(d)){tallyM384.peak=Math.max(tallyM384.peak,d/q.limit);if(d<=q.limit*(1+1e-8))return;}
+   tallyM384.lateOver++;
+-  for(const f of fs){const z=q.pose[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);}
+-  tallyM384.restored++;
++  // M385: retain as much of a finite late clearance correction as the
++  // measured travel budget allows; do not discard the entire correction.
++  // Each probe starts from the same late pose, never accumulates blending.
++  const late=fs.map(captureActor);
++  const restore=()=>{for(const f of fs){const z=q.pose[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);}};
++  if(Number.isFinite(d)){
++   const apply=u=>{restore();if(u>0)for(const f of fs)blendActor(f,late[f.i],u);};
++   let lo=0,hi=1;
++   for(let n=0;n<8;n++){
++    const u=(lo+hi)/2;apply(u);const t=q.travel();tallyM385.probes++;
++    if(Number.isFinite(t)&&t<=q.limit)lo=u;else hi=u;
++   }
++   if(lo>0){apply(lo);const t=q.travel();
++    if(Number.isFinite(t)&&t<=q.limit*(1+1e-8)){
++     tallyM385.partial++;tallyM385.retained+=lo;return;
++    }
++   }
++  }
++  restore();tallyM384.restored++;
+  }
+  function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
+   recoverExpired348(fs,b,now,tr,live,end,dt);
+@@ -16569,8 +16588,8 @@
+    return out;
+  };
+  window.identityM169={face,ownFace};
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M384';
+- document.title='FIGHT CAMP — Ver.222-M384';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M385';
++ document.title='FIGHT CAMP — Ver.222-M385';
+ })();
+ </script>
+ 
