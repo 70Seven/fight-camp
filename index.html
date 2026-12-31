@@ -15016,22 +15016,31 @@ function solveReleaseM380(apply,delta,d,limit,paired){
  }
  // M386: bound the return to ordinary idle motion for a short tail after
  // the release settles. The previous *painted* pose is the reference.
- const tallyM386={started:0,checked:0,limited:0,settled:0,interrupted:0,expired:0,invalid:0};
+ const tallyM386={started:0,checked:0,limited:0,settled:0,interrupted:0,expired:0,invalid:0,extended387:0,hardExpired387:0,safeAfterDeadline387:0};
  window.releaseTailM386={diagnostics:()=>({...tallyM386})};
  function releaseTailM386(fs,b,sc,now,tr,live,end,dt){
   const valid=!tr&&!end&&b.range===3&&!scene.inStand7&&!live.some(Boolean)&&scene.lastMatReady347&&scene.last?.length===2&&scene.lastPos===b.pos&&fs.every(f=>{const p=scene.last[f.i];return p&&p.dir===f.dir&&p.top===f.top;});
-  if(scene.releaseSettledM383===scene.frame342&&valid){scene.releaseTailM386={until:now+180,pos:b.pos,good:0};tallyM386.started++;return;}
+  if(scene.releaseSettledM383===scene.frame342&&valid){scene.releaseTailM386={until:now+180,hardUntil387:now+420,pos:b.pos,good:0,goodMs387:0,limited387:false,extended387:false};tallyM386.started++;return;}
   const q=scene.releaseTailM386;if(!q)return;
   if(!valid||q.pos!==b.pos||scene.release31||!(dt>=0&&dt<=100)){scene.releaseTailM386=null;tallyM386.interrupted++;return;}
-  if(now>q.until){scene.releaseTailM386=null;tallyM386.expired++;return;}
+  // M387: do not abruptly retire an idle recovery that is still visibly
+  // converging. Allow a short conditional extension, never across a new action.
+  if(now>q.hardUntil387){scene.releaseTailM386=null;tallyM386.hardExpired387++;return;}
+  if(now>q.until&&!q.limited387&&!q.extended387){scene.releaseTailM386=null;tallyM386.expired++;return;}
   if(dt===0)return;
   const limit=6.8*sc*C(dt/16.667,.25,3)*Math.sqrt(motionRate318(b));
   const points=f=>releaseLandmarksM383(f,b,sc),prior=scene.last.map(points),dest=fs.map(captureActor);
   const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
   const d=delta();if(!Number.isFinite(d)||!(limit>0)){scene.releaseTailM386=null;tallyM386.invalid++;return;}
   tallyM386.checked++;
-  if(d<=limit){if(++q.good>=2){scene.releaseTailM386=null;tallyM386.settled++;}return;}
-  q.good=0;
+  if(now>q.until&&q.limited387&&!q.extended387){q.extended387=true;tallyM386.extended387++;}
+  if(d<=limit){
+   q.limited387=false;q.good++;q.goodMs387+=dt;
+   // A pair of very fast repaint callbacks is not evidence of stable recovery.
+   if(q.good>=2&&q.goodMs387>=45){scene.releaseTailM386=null;tallyM386.settled++;if(now>q.until)tallyM386.safeAfterDeadline387++;}
+   return;
+  }
+  q.good=0;q.goodMs387=0;q.limited387=true;
   const apply=u=>{for(const f of fs){const z=dest[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);blendActor(f,scene.last[f.i],1-u);}};
   solveReleaseM380(apply,delta,d,limit,false);tallyM386.limited++;
  }
@@ -16610,8 +16619,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M386';
- document.title='FIGHT CAMP — Ver.222-M386';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M387';
+ document.title='FIGHT CAMP — Ver.222-M387';
 })();
 </script>
 
