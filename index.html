@@ -16454,8 +16454,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M371';
- document.title='FIGHT CAMP — Ver.222-M371';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M372';
+ document.title='FIGHT CAMP — Ver.222-M372';
 })();
 </script>
 
@@ -16943,6 +16943,16 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 <!-- M221 DECISIVE MOMENT — preserve the real decisive action before the ceremony; replay in sparring and official results. -->
 <style>
 #dialog .replayM221{display:grid;gap:8px;text-align:left;color:#e9eef6}
+/* M372: cinema-first replay; analysis is available without shrinking the film by default. */
+#dialog .replayM221 .m372mode{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+#dialog .replayM221 .m372mode small{font-size:10px;color:#c7d5e4;font-variant-numeric:tabular-nums}
+#dialog .replayM221 .m372mode button{min-height:32px;padding:4px 9px;border-color:#637992;color:#d6e8fa;background:#172a3d;font-size:11px;font-weight:700}
+#dialog .replayM221:has(.m306chapters)[data-analysis372="false"] .m305receipts,#dialog .replayM221:has(.m306chapters)[data-analysis372="false"] .m306chapters{display:none}
+#dialog .replayM221:has(.m306chapters)[data-analysis372="false"] canvas{max-height:46dvh}
+#dialog .replayM221:has(.m306chapters)[data-analysis372="true"] canvas{max-height:35dvh}
+@media(max-height:620px){#dialog .replayM221:has(.m306chapters)[data-analysis372="false"] canvas{max-height:34dvh}#dialog .replayM221:has(.m306chapters)[data-analysis372="true"] canvas{max-height:20dvh}}
+#dialog .replayM221 .m372mode button:focus-visible{outline:2px solid #f4d59c;outline-offset:2px}
+
 #dialog .replayM221 h2{font-size:20px;margin:0;color:#f1ddaf}#dialog .replayM221 p{font-size:11px;margin:0;color:#aabbd0}
 #dialog .replayM221 canvas{width:100%;height:auto;max-height:45dvh;object-fit:contain;display:block;background:#080d16;border:1px solid #45566c;border-radius:8px}
 #dialog .replayM221 .m305receipts{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0}
@@ -17005,7 +17015,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
  // Spend more of the replay on the action just after the decision, without interpolating or inventing frames.
  function time(f,anchor,x){const a=f[0].t,z=f.at(-1).t,c=Math.max(a,Math.min(z,anchor)),d=Math.max(c,Math.min(z,anchor+650));
    if(x<.25)return a+(c-a)*x/.25;if(x<.72)return c+(d-c)*(x-.25)/.47;return d+(z-d)*(x-.72)/.28;}
- function stop(){if(viewer?.raf)cancelAnimationFrame(viewer.raf);viewer=null;}
+ function stop(){if(viewer?.raf)cancelAnimationFrame(viewer.raf);if(viewer?.visibility372)document.removeEventListener('visibilitychange',viewer.visibility372);if(viewer?.pagehide372)window.removeEventListener('pagehide',viewer.pagehide372);viewer=null;}
  function open(data){
    if(bout||viewer||!data?.frames?.length)return;
    const dlg=$('dialog'),old=[...dlg.childNodes],scroll=dlg.scrollTop;
@@ -17016,7 +17026,17 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    dlg.replaceChildren(root);dlg.scrollTop=0;
    const f=data.frames,base=f[0].t,total=Math.max(1,f.at(-1).t-base),c=root.querySelector('canvas'),ctx=c.getContext('2d');c.width=f[0].canvas.width;c.height=f[0].canvas.height;
    const input=root.querySelector('input'),sp=root.querySelectorAll('.m221bar span'),buttons=root.querySelectorAll('.m221controls button');input.step="any";input.max=total;sp[1].textContent=(total/1000).toFixed(1)+'s';
-   const q=viewer={root,raf:0,t:0,speed:.5,play:!rm(),last:0,shown:null};stats.opened++;
+   const q=viewer={root,raf:0,t:0,speed:.5,play:!rm()&&!document.hidden,last:0,shown:null};stats.opened++;
+   // M372: keep the actual replay frame large; switch to analysis on demand.
+   const mode372=document.createElement('div');mode372.className='m372mode';
+   mode372.innerHTML='<small>収録映像 · 補間なし</small><button type="button" aria-expanded="false">攻防分析 ›</button>';
+   const switch372=mode372.querySelector('button');root.dataset.analysis372='false';
+   root.querySelector('.m305receipts').before(mode372);
+   switch372.onclick=()=>{if(viewer!==q||!root.isConnected)return;const show=root.dataset.analysis372!=='true';root.dataset.analysis372=String(show);switch372.setAttribute('aria-expanded',String(show));switch372.textContent=show?'分析を閉じる':'攻防分析 ›';};
+   // A hidden tab must not consume replay time or restart by itself.
+   q.visibility372=()=>{if(viewer===q&&document.hidden){q.play=false;schedule();}};
+   document.addEventListener('visibilitychange',q.visibility372);
+   q.pagehide372=()=>{if(viewer===q){q.play=false;schedule();}};window.addEventListener('pagehide',q.pagehide372);
    const film=root.querySelector('.m235film'),stepButtons=film.querySelectorAll('button'),counter=film.querySelector('output'),phase=counter.querySelector('strong'),number=counter.querySelector('span');
    const anchor=Number.isFinite(data.anchor)?data.anchor:null;
    // M291: seek to an actual recorded frame, never fabricate an impact frame.
@@ -17034,8 +17054,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const target306=(index,next)=>next?chapters306.find(i=>i>index):chapters306.findLast(i=>i<index);
    nav306.forEach((button,i)=>button.onclick=()=>{if(viewer!==q||!root.isConnected)return;const target=target306(f.indexOf(q.shown),i===1);if(target===undefined)return;q.t=f[target].t-base;q.play=false;schedule();});
    const hud=root.querySelector('.m222hud'),sides=[...hud.querySelectorAll('.m222side')],center=hud.querySelector('.m222center');
-   function draw(){const shot=f.findLast(v=>v.t-base<=q.t+1e-6)||f[0];if(q.shown!==shot){const a=shot.snapshot222;hud.hidden=!a;if(a){for(let i=0;i<2;i++){sides[i].querySelector('span').textContent='HP '+a.hp[i]+' · ST '+a.st[i];sides[i].querySelector('em').style.width=a.hp[i]+'%';}const sec=Math.max(0,Math.ceil(shot.time));center.querySelector('strong').textContent=shot.round+'R '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');center.querySelector('small').textContent=shot.decision357&&data.method!=='判定'?(data.method==='一本'?'一本決着':'KO/TKO 決着'):['遠距離','打撃','接近戦',a.pos===1?'青が上':a.pos===-1?'赤が上':'寝技'][a.range]||'試合';}ctx.clearRect(0,0,c.width,c.height);const k=Math.min(c.width/shot.canvas.width,c.height/shot.canvas.height),w=shot.canvas.width*k,h=shot.canvas.height*k;ctx.fillStyle='#080d16';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(shot.canvas,(c.width-w)/2,(c.height-h)/2,w,h);q.shown=shot;}for(const cell of root.querySelectorAll('.m305receipt')){const v=shot.receipts305?.find(v=>v.w===Number(cell.dataset.side));const label=v?.name||'記録なし',detail=v?.detail||'—';if(cell.dataset.seq!==String(v?.seq??-1)){cell.dataset.seq=String(v?.seq??-1);cell.dataset.type=v?.type||'';cell.querySelector('b').textContent=label;cell.querySelector('small').textContent=detail;cell.title=label+' / '+detail;}}const index=f.indexOf(shot);number.textContent=(index+1)+' / '+f.length+' FRAME';const after=shot.decision357===true;counter.dataset.after=String(after);phase.textContent=data.method==='判定'?'FINAL ROUND':anchor===null?'FIGHT FILM':after?'決着後':'決着前';stepButtons[0].disabled=index===0;stepButtons[1].disabled=index===f.length-1;nav306.forEach((b,i)=>b.disabled=target306(index,i===1)===undefined);input.value=q.t;sp[0].textContent=(q.t/1000).toFixed(1)+'s';buttons[0].textContent=q.play?'停止 Ⅱ':'再生 ▶';}
-   function frame(n){q.raf=0;if(viewer!==q||!root.isConnected){if(viewer===q)stop();return;}if(!q.play)return;if(q.last)q.t=Math.min(total,q.t+Math.min(100,n-q.last)*q.speed);q.last=n;if(q.t>=total)q.play=false;draw();if(q.play)q.raf=requestAnimationFrame(frame);}
+   function draw(){const shot=f.findLast(v=>v.t-base<=q.t+1e-6)||f[0];if(q.shown!==shot){const a=shot.snapshot222;hud.hidden=!a;if(a){for(let i=0;i<2;i++){sides[i].querySelector('span').textContent='HP '+a.hp[i]+' · ST '+a.st[i];sides[i].querySelector('em').style.width=a.hp[i]+'%';}const sec=Math.max(0,Math.ceil(shot.time));center.querySelector('strong').textContent=shot.round+'R '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');center.querySelector('small').textContent=shot.decision357&&data.method!=='判定'?(data.method==='一本'?'一本決着':'KO/TKO 決着'):['遠距離','打撃','接近戦',a.pos===1?'青が上':a.pos===-1?'赤が上':'寝技'][a.range]||'試合';}ctx.clearRect(0,0,c.width,c.height);const k=Math.min(c.width/shot.canvas.width,c.height/shot.canvas.height),w=shot.canvas.width*k,h=shot.canvas.height*k;ctx.fillStyle='#080d16';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(shot.canvas,(c.width-w)/2,(c.height-h)/2,w,h);q.shown=shot;}for(const cell of root.querySelectorAll('.m305receipt')){const v=shot.receipts305?.find(v=>v.w===Number(cell.dataset.side));const label=v?.name||'記録なし',detail=v?.detail||'—';if(cell.dataset.seq!==String(v?.seq??-1)){cell.dataset.seq=String(v?.seq??-1);cell.dataset.type=v?.type||'';cell.querySelector('b').textContent=label;cell.querySelector('small').textContent=detail;cell.title=label+' / '+detail;}}const index=f.indexOf(shot);number.textContent=(index+1)+' / '+f.length+' FRAME';mode372.querySelector('small').textContent='収録 '+((shot.t-base)/1000).toFixed(2)+'s · 補間なし';const after=shot.decision357===true;counter.dataset.after=String(after);phase.textContent=data.method==='判定'?'FINAL ROUND':anchor===null?'FIGHT FILM':after?'決着後':'決着前';stepButtons[0].disabled=index===0;stepButtons[1].disabled=index===f.length-1;nav306.forEach((b,i)=>b.disabled=target306(index,i===1)===undefined);input.value=q.t;sp[0].textContent=(q.t/1000).toFixed(1)+'s';buttons[0].textContent=q.play?'停止 Ⅱ':'再生 ▶';}
+   function frame(n){q.raf=0;if(viewer!==q||!root.isConnected){if(viewer===q)stop();return;}if(!q.play)return;if(document.hidden){q.play=false;draw();return;}if(q.last)q.t=Math.min(total,q.t+Math.min(100,n-q.last)*q.speed);q.last=n;if(q.t>=total)q.play=false;draw();if(q.play)q.raf=requestAnimationFrame(frame);}
    function schedule(){q.last=0;if(q.raf)cancelAnimationFrame(q.raf);q.raf=0;if(q.play)q.raf=requestAnimationFrame(frame);draw();}
    buttons[0].onclick=()=>{if(q.t>=total){q.t=0;q.play=true;}else q.play=!q.play;schedule();};buttons[1].onclick=()=>{q.speed=q.speed===.5?.25:q.speed===.25?1:.5;buttons[1].textContent='速度 ×'+q.speed;schedule();};buttons[2].onclick=()=>{q.t=0;schedule();};input.oninput=()=>{q.t=+input.value;q.play=false;schedule();};
    stepButtons.forEach((button,i)=>button.onclick=()=>{if(viewer!==q||!root.isConnected||button.disabled)return;const index=f.indexOf(q.shown),target=f[index+(i?1:-1)];if(!target)return;q.t=target.t-base;q.play=false;schedule();});

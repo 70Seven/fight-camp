@@ -1,3 +1,10 @@
+# M372 REPLAY REVIEW — 2026-12-31 JST
+Base main a839a2020cd98044aaa108f58c59ddb8165ebbe9, blob eb611c33cd1375cf8189a6a80f76871012da96f4 matched mounted M371. Candidate 9091923 bytes; SHA256 c459b83a4459d35ea5333c4146803f8b361c2febbf420b055de792f193adeb32; blob 40199f3b38b6921322f1f434f9b0b4339f3ef3a4.
+Replay cinema-first toggle with attack analysis, actual frame timestamps, pagehide pause and listener cleanup. Embedded long asset runs unchanged, all 170 combined JS scripts passed Node syntax. No combat math or career schema changes.
+Chromium set_content, memory-backed storage, seed44, NEW GAME/registration/drill/start clicks; ability 180 and AUTO/4x set programmatically. 390x844 KO/TKO victory 15s, 39 recorded frames; 320x568 submission victory 23s, 51 recorded frames. Cinema/analysis canvas heights 380/295 and 193/114 CSS px respectively; both modes zero dialog scroll overflow at both sizes. Decision seek, previous frame, analysis toggle, simulated pagehide pause and return to result verified; zero page errors; career and career save string unchanged. Screenshots inspected. Actual device background/resume, persistent storage, official fights, weigh-in, injury, defeat, animation changes and iPhone unverified.
+V242 absent in mounted files and 216 HTML library entries, branch search empty. Bytes/hash unknown, zero parts, no integration. Pinned helper path returned 404 on this run; not executed. Direct Pages DNS lookup failed; direct blob write returned HTTP/2 error.
+
+
 # M371 STABLE PIVOT — 2026-12-31 JST
 Base main f4b8dd9fac28c1e30ba206640beceadf49fef69d, blob 9f3eff79491cd7592d4ae22358c2a585c9003cba matched mounted M370. Candidate 9089421 bytes; SHA256 b4e6073c1781f4d63a11ebd6de4736da44fa86582bb3cf80089a4e05afca9c53; blob eb611c33cd1375cf8189a6a80f76871012da96f4.
 Time-based bounded zoom pivot for KO and submission. Current silhouette bounds remain authoritative. 86 embedded assets unchanged; all 170 combined scripts passed syntax. No combat math or career schema edits.
