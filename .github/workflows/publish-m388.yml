@@ -1,0 +1,34 @@
+name: Publish verified M388
+on:
+  push:
+    branches: ['transfer/m388']
+    paths: ['.github/workflows/publish-m388.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp build_m388.py M388-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "d381ac025f590f616db0c4b4545a4cf2bcf562c8"
+          git checkout --detach origin/main
+          test "$(git hash-object index.html)" = "f8b0fdf152efad375aa284ffe4e891991e6911ed"
+          python3 /tmp/build_m388.py
+          test "$(git hash-object index.html)" = "15a376589e04448e27b3b2652f0b97a7362bca94"
+          echo "d66db427719ca6db0cf460f0a63b9d710e5a8ef0c40221d9be305f287ab4a189  index.html" | sha256sum -c -
+          cp /tmp/M388-VERIFICATION.md .
+          (cat M388-VERIFICATION.md; echo; cat CHANGELOG.md) > /tmp/m388-changelog
+          mv /tmp/m388-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M388-VERIFICATION.md
+          git commit -m 'M388: measure current frame before release expiry'
+          git push origin HEAD:refs/heads/main
