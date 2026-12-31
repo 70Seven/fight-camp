@@ -1,3 +1,10 @@
+# M371 STABLE PIVOT — 2026-12-31 JST
+Base main f4b8dd9fac28c1e30ba206640beceadf49fef69d, blob 9f3eff79491cd7592d4ae22358c2a585c9003cba matched mounted M370. Candidate 9089421 bytes; SHA256 b4e6073c1781f4d63a11ebd6de4736da44fa86582bb3cf80089a4e05afca9c53; blob eb611c33cd1375cf8189a6a80f76871012da96f4.
+Time-based bounded zoom pivot for KO and submission. Current silhouette bounds remain authoritative. 86 embedded assets unchanged; all 170 combined scripts passed syntax. No combat math or career schema edits.
+Chromium set_content, memory-backed storage (file navigation blocked), seed44, registration and actual drill/start clicks; ability 180 and AUTO/4x set programmatically. 390x844 KO/TKO 15s victory: 50 lens frames, raw pivot travel 76.904, filtered 51.343 (33.2% less). 320x568 submission 23s victory: 67 lens frames, raw 31.738, filtered 22.294 (29.8% less). These compare raw and filtered centers in the same run, not complete camera shake or old/new visual quality. Both zero lens overflow, zero result scroll, zero page errors; career and saved career string unchanged. Official bouts, persistent storage, injury, weigh-in, loss, iPhone and replay unverified.
+V242 absent from mounted files and 216 HTML library entries; ver-242 branch search empty. Original bytes/hash unknown, zero parts; no archive or integration. Pinned helper blob matched, not executed. Pages lookup inaccessible.
+
+
 # M370 FINISH PAN — 2026-12-31 JST
 Base main 3b120317fceb673f523455db21923b35d297bf73, blob 0993d292feda70b1700e4a06c6987b611fba8ec0 matched mounted M369. Candidate 9088420 bytes; SHA256 67d63761d68d026ce9d92a39ffe3a14a20aec050f4c1b96f07096b628a44bda0; blob 9f3eff79491cd7592d4ae22358c2a585c9003cba.
 Bounded time-based horizontal centering for KO and tap lens, keep both silhouettes in frame, store actual clamped offsets, fade extra shift with phase. No career, combat math or embedded assets changed. 170 scripts combined syntax passed; 600 sets of synthetic assertions for four frame intervals, two widths, three centers and release.

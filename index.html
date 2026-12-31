@@ -15892,6 +15892,19 @@ function finishPan370(old,base,cx,z,w,weight,dt,lo,hi,kind){
  return {tx,pan:applied};
 }
 window.finishPanM370={diagnostics:()=>({...tallyM370})};
+// M371: stabilize the zoom pivot independently of the pose solver.
+// Bounds use the actual current silhouettes, so a smoothed pivot cannot clip them.
+const tallyM371={frames:0,rawTravel:0,anchorTravel:0,maxLag:0,ko:0,tap:0};
+function finishAnchor371(old,cx,cy,w,h,zoom,dt,kind){
+ const prev=old.anchor371, alpha=1-Math.exp(-dt/135);
+ const ax=prev?C(L(prev.x,cx,alpha),cx-w*.065/zoom,cx+w*.065/zoom):cx;
+ const ay=prev?C(L(prev.y,cy,alpha),cy-h*.065/zoom,cy+h*.065/zoom):cy;
+ if(prev){tallyM371.rawTravel+=Math.hypot(cx-prev.rawX,cy-prev.rawY);tallyM371.anchorTravel+=Math.hypot(ax-prev.x,ay-prev.y);}
+ tallyM371.frames++;tallyM371[kind]++;
+ tallyM371.maxLag=Math.max(tallyM371.maxLag,Math.hypot((ax-cx)*zoom,(ay-cy)*zoom));
+ return {x:ax,y:ay,rawX:cx,rawY:cy};
+}
+window.finishAnchorM371={diagnostics:()=>({...tallyM371})};
 const tallyM360={frames:0,close:0,raised:0,maxExtra:0,maxLift:0,maxOverflow:0};
 function koLens360(cam,b,fs,w,h,sc,dt,rm,end,tr){
  const e=b.cine39,hit=scene42.hit;
@@ -15908,7 +15921,8 @@ function koLens360(cam,b,fs,w,h,sc,dt,rm,end,tr){
  const shake=cam.shake||0,loX=mx-l*z-shake,hiX=w-mx-r*z-shake,loY=my-t*z,hiY=h-my-bt*z;
  if(loX>hiX||loY>hiY){scene.koLens360=null;return cam;}
  const cx=(l+r)*.5,cy=(t+bt)*.5;
- const x0=cam.tx-cx*extra,y0=cam.ty-cy*extra;
+ const anchor371=finishAnchor371(old,cx,cy,w,h,z,dt,"ko");
+ const x0=cam.tx-anchor371.x*extra,y0=cam.ty-anchor371.y*extra;
  // Move the finish toward the centre, but limit added mat overscan and
  // keep the entire losing athlete visible. Return to the original wide shot.
  const wanted=C(Math.min(0,h*.61-(cy*z+y0)),-h*.16,0)*weight;
@@ -15916,7 +15930,7 @@ function koLens360(cam,b,fs,w,h,sc,dt,rm,end,tr){
  const {tx,pan}=finishPan370(old,x0,cx,z,w,weight,dt,loX,hiX,"ko"),ty=C(y0+lift,loY,hiY);
  const overflow=Math.max(0,-(l*z+tx+shake),r*z+tx+shake-w,-(t*z+ty),bt*z+ty-h);
  if(!Number.isFinite(tx+ty+z)||overflow>.05){scene.koLens360=null;return cam;}
- scene.koLens360={e,extra,lift:C(ty-y0,-h*.16*weight,0),pan};
+ scene.koLens360={e,extra,lift:C(ty-y0,-h*.16*weight,0),pan,anchor371};
  tallyM370.maxOverflow=Math.max(tallyM370.maxOverflow,overflow);tallyM360.frames++;
  if(extra>.01)tallyM360.close++;if(ty<y0-.5)tallyM360.raised++;
  tallyM360.maxExtra=Math.max(tallyM360.maxExtra,extra);tallyM360.maxLift=Math.max(tallyM360.maxLift,y0-ty);tallyM360.maxOverflow=Math.max(tallyM360.maxOverflow,overflow);
@@ -15941,7 +15955,8 @@ function tapLens361(cam,b,fs,w,h,sc,dt,rm,end,tr){
  const old=scene.tapLens369?.e===e?scene.tapLens369:{e,extra:0,lift:0};
  const target=Math.min(fit-cam.zoom,cam.zoom*(h<155?.10:.22)*weight);
  const extra=Math.min(target,L(old.extra,target,1-Math.exp(-dt/100))),z=cam.zoom+extra;
- const cx=(l+r)/2,cy=(t+bt)/2,x0=cam.tx-cx*extra,y0=cam.ty-cy*extra;
+ const cx=(l+r)/2,cy=(t+bt)/2,anchor371=finishAnchor371(old,cx,cy,w,h,z,dt,"tap");
+ const x0=cam.tx-anchor371.x*extra,y0=cam.ty-anchor371.y*extra;
  const loX=mx-l*z-shake,hiX=w-mx-r*z-shake,loY=my-t*z,hiY=h-my-bt*z;
  if(loX>hiX||loY>hiY){scene.tapLens369=null;return cam;}
  const wanted=C(h*.63-(cy*z+y0),-h*.12,0)*weight;
@@ -15949,7 +15964,7 @@ function tapLens361(cam,b,fs,w,h,sc,dt,rm,end,tr){
  const {tx,pan}=finishPan370(old,x0,cx,z,w,weight,dt,loX,hiX,"tap"),ty=C(y0+lift,loY,hiY);
  const overflow=Math.max(0,-(l*z+tx+shake),r*z+tx+shake-w,-(t*z+ty),bt*z+ty-h);
  if(!Number.isFinite(z+tx+ty)||overflow>.05){scene.tapLens369=null;return cam;}
- scene.tapLens369={e,extra,lift:C(ty-y0,-h*.12*weight,0),pan};
+ scene.tapLens369={e,extra,lift:C(ty-y0,-h*.12*weight,0),pan,anchor371};
  tallyM370.maxOverflow=Math.max(tallyM370.maxOverflow,overflow);
  tallyM361.frames++;if(extra>.01)tallyM361.close++;if(ct>.424)tallyM361.release++;
  if(q.kind in tallyM361.byKind)tallyM361.byKind[q.kind]++;
@@ -16439,8 +16454,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M370';
- document.title='FIGHT CAMP — Ver.222-M370';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M371';
+ document.title='FIGHT CAMP — Ver.222-M371';
 })();
 </script>
 
