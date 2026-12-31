@@ -1,0 +1,33 @@
+name: Publish verified M379
+on:
+  push:
+    branches: ['transfer/m379']
+    paths: ['.github/workflows/publish-m379.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp m379_apply.py M379-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "c61cf9a0e6fe8fab5fa4f6aad56be9c44d9b4c9d"
+          git checkout --detach origin/main
+          python3 /tmp/m379_apply.py
+          test "$(git hash-object index.html)" = "13d10c65ae6200a93210936bed4a37f268418b4a"
+          echo "3a81563f6bbbac4a682e052c6d495a46cac007f26dc44cddab0248d4ead9acbc  index.html" | sha256sum -c -
+          cp /tmp/M379-VERIFICATION.md .
+          cat M379-VERIFICATION.md CHANGELOG.md > /tmp/m379-changelog
+          mv /tmp/m379-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M379-VERIFICATION.md
+          git commit -m 'M379: reduce nonlinear finish solver search work'
+          git push origin HEAD:refs/heads/main
