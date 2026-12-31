@@ -16454,8 +16454,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M375';
- document.title='FIGHT CAMP — Ver.222-M375';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M376';
+ document.title='FIGHT CAMP — Ver.222-M376';
 })();
 </script>
 
@@ -16951,6 +16951,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 #dialog .replayM221:has(.m306chapters)[data-analysis372="false"] canvas{max-height:46dvh}
 #dialog .replayM221:has(.m306chapters)[data-analysis372="true"] canvas{max-height:35dvh}
 @media(max-height:620px){#dialog .replayM221:has(.m306chapters)[data-analysis372="false"] canvas{max-height:34dvh}#dialog .replayM221:has(.m306chapters)[data-analysis372="true"] canvas{max-height:20dvh}}
+/* M376: muted lead-up strip, separate from the gold loop region. */
+#dialog .replayM221 .m376prelude{position:absolute;left:0;bottom:3px;height:3px;border-radius:2px;background:#7db4de80;pointer-events:none;z-index:1}
 /* M373: repeat the actual decision sequence without duplicating recorded canvases. */
 #dialog .replayM221 .m373loop{white-space:nowrap;flex-shrink:0}
 #dialog .replayM221 .m373loop[aria-pressed="true"]{color:#ffe2a2;border-color:#b68d49;background:#443422}
@@ -17007,7 +17009,13 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    if(rm()||J.b!==b||!['KO/TKO','一本','判定'].includes(m)||J.frames.length<5)return;
    const anchor=J.frames.at(-1).t,frames=J.frames.filter(f=>f.round===b.r&&f.t>=anchor-(m==='判定'?2700:750));
    if(frames.length<5)return;
-   J.highlight221={b,r,m,anchor,frames,resultFrames240:frames.slice(),last240:null};stats.starts++;
+   // M376: retain the lead-up for result review without lengthening the live broadcast repeat.
+   // Downsample older context, keep the near-decision frames at full capture cadence.
+   const lead=m==='一本'?2400:m==='KO/TKO'?1800:2700;
+   const earlier=J.frames.filter(f=>f.round===b.r&&f.t>=anchor-lead&&f.t<frames[0].t);
+   const context=[];for(const f of earlier){if(!context.length||f.t-context.at(-1).t>=100)context.push(f);}
+   const resultFrames240=[...context,...frames];
+   J.highlight221={b,r,m,anchor,frames,resultFrames240,last240:null};stats.starts++;stats.context376=(stats.context376||0)+context.length;
  }
  function capture(b,f){const q=J.highlight221;if(q?.b!==b||q.m==='判定'||f.round!==b.r||f.t<=q.anchor)return;
    if(f.t<=q.anchor+1550&&q.frames.length<56){q.frames.push(f);stats.captured++;}
@@ -17015,7 +17023,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    // from the short live broadcast clip. Never retain the automatic replay itself.
    const e=b.cine39;if(!e||performance.now()-e.start>e.duration+20)return;
    const rows=q.resultFrames240;if(f.t<=rows.at(-1).t)return;
-   q.last240=f;if(rows.length<72&&f.t-rows.at(-1).t>=72)rows.push(f);
+   q.last240=f;if(rows.length<88&&f.t-rows.at(-1).t>=72)rows.push(f);
  }
  function frames(b){const q=J.highlight221;return q?.b===b&&q.frames.length>=5?q.frames:null;}
  // Spend more of the replay on the action just after the decision, without interpolating or inventing frames.
@@ -17028,7 +17036,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const root=document.createElement('section');root.className='replayM221';
    root.innerHTML='<span class="tag">FIGHT CAMP / INSTANT REPLAY</span><h2 class="m222title">決着の瞬間</h2><p class="m221caption"></p><canvas aria-label="実際の試合映像"></canvas><div class="m222hud" aria-label="収録時点の試合情報"><div class="m222side" data-side="blue"><b>BLUE</b><span></span><i><em></em></i></div><div class="m222center"><strong></strong><small></small></div><div class="m222side" data-side="red"><b>RED</b><span></span><i><em></em></i></div></div><div class="m221bar"><span>0.0s</span><input type="range" min="0" step="1" value="0" aria-label="再生位置"><span></span></div><div class="m221controls"><button type="button">停止 Ⅱ</button><button type="button">速度 ×0.5</button><button type="button">最初から</button></div><div class="m235film"><button type="button" aria-label="前の収録フレーム">‹ 1コマ</button><output aria-label="収録コマ番号"><strong></strong><span></span></output><button type="button" aria-label="次の収録フレーム">1コマ ›</button></div><div class="m305receipts" aria-label="収録時の直近攻防"><div class="m305receipt" data-side="0"><b></b><small></small></div><div class="m305receipt" data-side="1"><b></b><small></small></div></div><div class="m306chapters"><button type="button" aria-label="前の攻防記録へ">‹ 前の攻防</button><small>記録の切替点<br>命中時刻とは異なる</small><button type="button" aria-label="次の攻防記録へ">次の攻防 ›</button></div><button type="button" class="primary m221back">結果へ戻る</button>';
    root.querySelector('.m221caption').textContent=data.name+' vs '+data.opponent+' / '+data.method;
-   if(data.method==='判定')root.querySelector('.m222title').textContent='最終ラウンドの攻防';else if(data.frames.at(-1).t-data.anchor>1550)root.querySelector('.m222title').textContent='決着からフィニッシュ演出まで';
+   if(data.method==='判定')root.querySelector('.m222title').textContent='最終ラウンドの攻防';else if(data.frames.at(-1).t-data.anchor>1550)root.querySelector('.m222title').textContent='決着前の攻防とフィニッシュ';
    dlg.replaceChildren(root);dlg.scrollTop=0;
    const f=data.frames,base=f[0].t,total=Math.max(1,f.at(-1).t-base),c=root.querySelector('canvas'),ctx=c.getContext('2d');c.width=f[0].canvas.width;c.height=f[0].canvas.height;
    const input=root.querySelector('input'),sp=root.querySelectorAll('.m221bar span'),buttons=root.querySelectorAll('.m221controls button');input.step="any";input.max=total;sp[1].textContent=(total/1000).toFixed(1)+'s';
@@ -17065,6 +17073,10 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const chapters306=f.map((v,i)=>i>0&&key306(v)!==key306(f[i-1])?i:-1).filter(i=>i>=0);
    const nav306=[...root.querySelectorAll('.m306chapters button')];
    let track306=input.parentElement;if(!track306.classList.contains('m291track')){track306=document.createElement('div');track306.className='m291track';input.before(track306);track306.append(input);}
+   if(data.method!=='判定'&&anchor!==null&&anchor-base>750){
+     const prelude=document.createElement('i');prelude.className='m376prelude';prelude.setAttribute('aria-hidden','true');prelude.style.width=(100*(anchor-base)/total)+'%';track306.prepend(prelude);
+     const info=root.querySelector('.m221caption');info.textContent+=' / 決着直前 '+((anchor-base)/1000).toFixed(1)+'秒の攻防を収録';
+   }
    const range373=document.createElement('i');range373.className='m373range';range373.setAttribute('aria-hidden','true');range373.style.left=(100*loopStart/total)+'%';range373.style.width=(100*(loopEnd-loopStart)/total)+'%';range373.hidden=true;track306.prepend(range373);
    for(const i of chapters306){const mark=document.createElement('i');mark.className='m306mark';mark.setAttribute('aria-hidden','true');mark.style.left=(100*(f[i].t-base)/total)+'%';track306.append(mark);}
    const target306=(index,next)=>next?chapters306.find(i=>i>index):chapters306.findLast(i=>i<index);
