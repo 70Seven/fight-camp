@@ -14963,7 +14963,7 @@ function solveReleaseM380(apply,delta,d,limit,paired){
 }
  // M381: do not discard a still-converging idle release at its nominal deadline.
  // Carry only within the same stable mat roles; 400ms is a diagnostic threshold.
- const tallyM381={extended:0,settled:0,expired:0,incompatible:0,interrupted:0,foreign382:0,unstable382:0,bridge390:0,bridgeFrames390:0,bridgeSettled390:0,sameInstant391:0};
+ const tallyM381={extended:0,settled:0,expired:0,incompatible:0,interrupted:0,foreign382:0,unstable382:0,bridge390:0,bridgeFrames390:0,bridgeSettled390:0,sameInstant391:0,activeRepaint392:0};
  window.releaseWindowM381={diagnostics:()=>({...tallyM381})};
  // M382: a live counter belongs to its own animation, not the previous hold.
  // Only a stable, actually painted idle mat pair may extend the handoff.
@@ -14971,7 +14971,9 @@ function solveReleaseM380(apply,delta,d,limit,paired){
   if(interrupted||!(dt>=0&&dt<=100))return 'interrupt';
   if(foreign)return 'foreign382';
   if(!compatible)return 'incompatible';
-  if(dt===0)return idle&&stable?'repaint391':'interrupt';
+  // M392: repainting an unchanged live release must not cancel it either.
+  // An expired live action may not be held; foreign actions are rejected above.
+  if(dt===0)return stable&&(idle||now<=q.until)?'repaint391':'interrupt';
   if(now<=q.until)return 'normal';
   if(!stable)return 'unstable382';
   // M390: the initial handoff can also be unsettled after its deadline.
@@ -15079,9 +15081,11 @@ function solveReleaseM380(apply,delta,d,limit,paired){
   const foreign=live.some(a=>a&&a!==q.a);
   const window381=releaseWindowM381(q,now,dt,compatible,tr||end||b.range!==3||b.pos!==q.pos,idle,scene.lastMatReady347,foreign);
   if(window381==='repaint391'){
-   // Freeze only compatible idle mat frames. The final writer below repeats
-   // the painted pair after all competing contact corrections have run.
-   scene.releaseRepaint391=scene.frame342;tallyM381.sameInstant391++;return;
+   // Freeze compatible stable mat frames (idle or the same active release).
+   // The final writer repeats the painted pair after competing corrections.
+   scene.releaseRepaint391=scene.frame342;tallyM381.sameInstant391++;
+   if(!idle)tallyM381.activeRepaint392++;
+   return;
   }
   if(window381!=='normal'&&window381!=='extended'){
    tallyM381[window381==='interrupt'?'interrupted':window381]++;scene.release31=null;return;
@@ -16656,8 +16660,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M391';
- document.title='FIGHT CAMP — Ver.222-M391';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M392';
+ document.title='FIGHT CAMP — Ver.222-M392';
 })();
 </script>
 
