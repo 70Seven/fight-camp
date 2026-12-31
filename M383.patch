@@ -1,0 +1,56 @@
+--- a/index.html
++++ b/index.html
+@@ -14974,2 +14974,6 @@
+  }
++ // M383: both release modes use the same head/torso/limb envelope.
++ const tallyM383={quietDeferred:0};
++ window.releaseEnvelopeM383={diagnostics:()=>({...tallyM383})};
++ function releaseLandmarksM383(f,b,sc){return [head(f,b,sc),contact56(f,R.hip,sc,b),contact56(f,R.neck,sc,b),...[false,true].flatMap(lower=>[0,1].flatMap(j=>{const l=limb(f,j,b,sc,lower);return [l.midWorld,l.tipWorld]}))];}
+  function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
+@@ -14990,6 +14994,6 @@
+  const limit=6.8*sc*C(dt/16.667,.25,3)*Math.sqrt(motionRate318(b));
+- const points=f=>[head(f,b,sc),...[false,true].flatMap(lower=>[0,1].flatMap(j=>{const l=limb(f,j,b,sc,lower);return [l.midWorld,l.tipWorld]}))];
++ const points=f=>releaseLandmarksM383(f,b,sc);
+  const prior=scene.last.map(points),dest=fs.map(captureActor);
+  const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
+- const d=delta();if(!Number.isFinite(d)||!(limit>0))return;if(d<=limit){if(window381==='extended')tallyM381.settled++;scene.release31=null;return;}
++ const d=delta();if(!Number.isFinite(d)||!(limit>0)){scene.release31=null;return;}if(d<=limit){if(window381==='extended')tallyM381.settled++;scene.releaseSettledM383=scene.frame342;scene.release31=null;return;}
+  const apply=u=>{for(const f of fs){const z=dest[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);blendActor(f,scene.last[f.i],1-u);}};
+@@ -15004,7 +15008,7 @@
+  const limit=(active||q.arm130||q.paired155?5.4:6.8)*sc*C(dt/16.667,.25,3)*Math.sqrt(motionRate318(b));
+- const points=f=>[head(f,b,sc),contact56(f,R.hip,sc,b),contact56(f,R.neck,sc,b),...[false,true].flatMap(lower=>[0,1].flatMap(j=>{const l=limb(f,j,b,sc,lower);return [l.midWorld,l.tipWorld]}))];
++ const points=f=>releaseLandmarksM383(f,b,sc);
+  const prior=scene.last.map(points),dest=fs.map(captureActor);
+  const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
+- const d=delta();if(!Number.isFinite(d))return;
+- if(d<=limit){if(!active){if(window381==='extended')tallyM381.settled++;if(q.expired348)tallyM348.settled++;scene.release31=null;}return;}
++ const d=delta();if(!Number.isFinite(d)||!(limit>0)){scene.release31=null;return;}
++ if(d<=limit){if(!active){if(window381==='extended')tallyM381.settled++;if(q.expired348)tallyM348.settled++;scene.releaseSettledM383=scene.frame342;scene.release31=null;}return;}
+  const apply=u=>{for(const f of fs){const z=dest[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);blendActor(f,scene.last[f.i],1-u);}};
+@@ -16273,7 +16277,14 @@
+    landingLeg206(fs,b,sc,now,tr,end,dt);
+-   quietBalance208(fs,b,sc,now,tr,live,end,dt);
+-   quietMount207(fs,b,sc,now,tr,live,end,dt);
+-   quietLeg229(fs,b,sc,now,tr,live,end,dt);
+-   quietRider231(fs,b,sc,now,tr,live,end,dt);
+-   quietGaze234(fs,b,sc,now,tr,live,end,dt);
++   // Keep the settled release pose for this frame; idle-only polish starts
++   // on the following painted frame instead of competing with the handoff.
++   if(scene.releaseSettledM383===scene.frame342){
++     tallyM383.quietDeferred++;
++     scene.quiet207=null;scene.balance208=null;scene.leg229=null;scene.rider231=null;scene.gaze234=null;
++   }else{
++     quietBalance208(fs,b,sc,now,tr,live,end,dt);
++     quietMount207(fs,b,sc,now,tr,live,end,dt);
++     quietLeg229(fs,b,sc,now,tr,live,end,dt);
++     quietRider231(fs,b,sc,now,tr,live,end,dt);
++     quietGaze234(fs,b,sc,now,tr,live,end,dt);
++   }
+    releaseClear236(fs,b,sc,dt);
+@@ -16538,4 +16549,4 @@
+  window.identityM169={face,ownFace};
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M382';
+- document.title='FIGHT CAMP — Ver.222-M382';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M383';
++ document.title='FIGHT CAMP — Ver.222-M383';
+ })();
