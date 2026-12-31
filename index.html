@@ -15878,6 +15878,20 @@ function stabilize249(cam,b,fs,w,h,sc,dt,rm,end,tr){
 // M360: a close, low ringside two-shot after a confirmed KO contact.
 // Keep both complete solved silhouettes; the existing finish choreography,
 // draw order, hit effects and referee timing remain authoritative.
+// M370: track the centre of the solved two-shot with bounded, time-based pan.
+// Store the applied correction, not an unreachable requested position.
+const tallyM370={frames:0,panFrames:0,maxPan:0,maxOverflow:0,ko:0,tap:0};
+function finishPan370(old,base,cx,z,w,weight,dt,lo,hi,kind){
+ const limit=w*.075*weight;
+ const target=C(w*.5-(cx*z+base),-limit,limit);
+ const pan=C(L(old.pan||0,target,1-Math.exp(-dt/155)),-limit,limit);
+ const tx=C(base+pan,lo,hi),applied=tx-C(base,lo,hi);
+ tallyM370.frames++;tallyM370[kind]++;
+ if(Math.abs(applied)>.5)tallyM370.panFrames++;
+ tallyM370.maxPan=Math.max(tallyM370.maxPan,Math.abs(applied));
+ return {tx,pan:applied};
+}
+window.finishPanM370={diagnostics:()=>({...tallyM370})};
 const tallyM360={frames:0,close:0,raised:0,maxExtra:0,maxLift:0,maxOverflow:0};
 function koLens360(cam,b,fs,w,h,sc,dt,rm,end,tr){
  const e=b.cine39,hit=scene42.hit;
@@ -15898,11 +15912,12 @@ function koLens360(cam,b,fs,w,h,sc,dt,rm,end,tr){
  // Move the finish toward the centre, but limit added mat overscan and
  // keep the entire losing athlete visible. Return to the original wide shot.
  const wanted=C(Math.min(0,h*.61-(cy*z+y0)),-h*.16,0)*weight;
- const lift=L(old.lift,wanted,1-Math.exp(-dt/145));
- const tx=C(x0,loX,hiX),ty=C(y0+lift,loY,hiY);
+ const lift=C(L(old.lift,wanted,1-Math.exp(-dt/145)),-h*.16*weight,0);
+ const {tx,pan}=finishPan370(old,x0,cx,z,w,weight,dt,loX,hiX,"ko"),ty=C(y0+lift,loY,hiY);
  const overflow=Math.max(0,-(l*z+tx+shake),r*z+tx+shake-w,-(t*z+ty),bt*z+ty-h);
  if(!Number.isFinite(tx+ty+z)||overflow>.05){scene.koLens360=null;return cam;}
- scene.koLens360={e,extra,lift:ty-y0};tallyM360.frames++;
+ scene.koLens360={e,extra,lift:C(ty-y0,-h*.16*weight,0),pan};
+ tallyM370.maxOverflow=Math.max(tallyM370.maxOverflow,overflow);tallyM360.frames++;
  if(extra>.01)tallyM360.close++;if(ty<y0-.5)tallyM360.raised++;
  tallyM360.maxExtra=Math.max(tallyM360.maxExtra,extra);tallyM360.maxLift=Math.max(tallyM360.maxLift,y0-ty);tallyM360.maxOverflow=Math.max(tallyM360.maxOverflow,overflow);
  return {...cam,zoom:z,tx,ty,koLens360:true};
@@ -15931,10 +15946,11 @@ function tapLens361(cam,b,fs,w,h,sc,dt,rm,end,tr){
  if(loX>hiX||loY>hiY){scene.tapLens369=null;return cam;}
  const wanted=C(h*.63-(cy*z+y0),-h*.12,0)*weight;
  const lift=C(L(old.lift,wanted,1-Math.exp(-dt/120)),-h*.12*weight,0);
- const tx=C(x0,loX,hiX),ty=C(y0+lift,loY,hiY);
+ const {tx,pan}=finishPan370(old,x0,cx,z,w,weight,dt,loX,hiX,"tap"),ty=C(y0+lift,loY,hiY);
  const overflow=Math.max(0,-(l*z+tx+shake),r*z+tx+shake-w,-(t*z+ty),bt*z+ty-h);
  if(!Number.isFinite(z+tx+ty)||overflow>.05){scene.tapLens369=null;return cam;}
- scene.tapLens369={e,extra,lift};
+ scene.tapLens369={e,extra,lift:C(ty-y0,-h*.12*weight,0),pan};
+ tallyM370.maxOverflow=Math.max(tallyM370.maxOverflow,overflow);
  tallyM361.frames++;if(extra>.01)tallyM361.close++;if(ct>.424)tallyM361.release++;
  if(q.kind in tallyM361.byKind)tallyM361.byKind[q.kind]++;
  tallyM361.maxExtra=Math.max(tallyM361.maxExtra,extra);tallyM361.maxLift=Math.max(tallyM361.maxLift,y0-ty);tallyM361.maxOverflow=Math.max(tallyM361.maxOverflow,overflow);
@@ -16423,8 +16439,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M369';
- document.title='FIGHT CAMP — Ver.222-M369';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M370';
+ document.title='FIGHT CAMP — Ver.222-M370';
 })();
 </script>
 

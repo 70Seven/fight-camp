@@ -1,3 +1,10 @@
+# M370 FINISH PAN — 2026-12-31 JST
+Base main 3b120317fceb673f523455db21923b35d297bf73, blob 0993d292feda70b1700e4a06c6987b611fba8ec0 matched mounted M369. Candidate 9088420 bytes; SHA256 67d63761d68d026ce9d92a39ffe3a14a20aec050f4c1b96f07096b628a44bda0; blob 9f3eff79491cd7592d4ae22358c2a585c9003cba.
+Bounded time-based horizontal centering for KO and tap lens, keep both silhouettes in frame, store actual clamped offsets, fade extra shift with phase. No career, combat math or embedded assets changed. 170 scripts combined syntax passed; 600 sets of synthetic assertions for four frame intervals, two widths, three centers and release.
+Chromium set_content, memory-backed localStorage, seed 44, real registration and drill/start clicks, abilities 180 and AUTO/4x set via evaluation. 390x844 KO/TKO 15s victory; 67 lens frames, 39 panned, max pan 24.87 px. 320x568 submission 23s victory; 65 lens frames, 60 panned, max pan 16.47 px. Both lens overflow 0, result scroll 0, no page errors, career and career-save string unchanged. No direct old/new visual comparison, actual persistent storage, official bouts, weigh-in, injury, loss, physical iPhone unverified.
+V242 absent in mounted files; exact-title search returned V222 only; ver-242 branch search empty; original bytes/hash unknown, zero parts, not integrated. Pages direct lookup inaccessible.
+
+
 # M369 CONTACT LENS — 2026-12-31 JST
 Base main 764ecb0efaf3bb38dfc223a5ba6a6bff37efe83b; blob 87ab277ee227a9de35c12763c2895589a2db9d6a matched local M368. Candidate 9087411 bytes; SHA256 9065e03a5262b0274ac2e6d98b2f9a74f8c813fcb624b77028f8e1f618b6ff77; blob 0993d292feda70b1700e4a06c6987b611fba8ec0.
 Support latch requires 65ms stable contact before acquisition; 90ms missed-contact release without instant replant. Time-normalized tap lens follows the silhouette bounds. No combat math, asset or career schema edits. Unit test covers acquisition, jitter, expiry, drift, corridor, phase and 4 frame intervals. 170 scripts combined syntax passed.
