@@ -1,0 +1,66 @@
+--- index.html
++++ index.html
+@@ -14958,18 +14958,40 @@
+  if(!Number.isFinite(final)||final>limit*(1+1e-8))tallyM380.over++;
+  if(Number.isFinite(final))tallyM380.peak=Math.max(tallyM380.peak,final/limit);
+ }
+-function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
++ // M381: do not discard a still-converging idle release at its nominal deadline.
++ // Carry only within the same stable mat roles, for at most 400ms beyond it.
++ const tallyM381={extended:0,settled:0,expired:0,incompatible:0,interrupted:0,foreign382:0,unstable382:0};
++ window.releaseWindowM381={diagnostics:()=>({...tallyM381})};
++ // M382: a live counter belongs to its own animation, not the previous hold.
++ // Only a stable, actually painted idle mat pair may extend the handoff.
++ function releaseWindowM381(q,now,dt,compatible,interrupted,idle,stable,foreign){
++  if(interrupted||!(dt>0&&dt<=100))return 'interrupt';
++  if(foreign)return 'foreign382';
++  if(!compatible)return 'incompatible';
++  if(now<=q.until)return 'normal';
++  if(!stable)return 'unstable382';
++  return idle&&now<=q.until+400?'extended':'expired';
++ }
++ function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
+   recoverExpired348(fs,b,now,tr,live,end,dt);
+   const q=scene.release31;
+  if(!q)return;
+- if(tr||end||b.range!==3||b.pos!==q.pos||now>q.until||!(dt>0&&dt<=100)||(!view.pair?.release129&&live.some(a=>a&&a!==q.a))){scene.release31=null;return;}
++  const idle=!live.some(Boolean),compatible=scene.lastPos===b.pos&&scene.last?.length===2&&fs.every(f=>{
++   const p=scene.last[f.i];return p&&p.dir===f.dir&&p.top===f.top&&Number.isFinite(p.x)&&Number.isFinite(p.y);
++  });
++  const foreign=live.some(a=>a&&a!==q.a);
++  const window381=releaseWindowM381(q,now,dt,compatible,tr||end||b.range!==3||b.pos!==q.pos,idle,scene.lastMatReady347,foreign);
++  if(window381!=='normal'&&window381!=='extended'){
++   tallyM381[window381==='interrupt'?'interrupted':window381]++;scene.release31=null;return;
++  }
++  if(window381==='extended')tallyM381.extended++;
+  if(!q.arm130&&!q.paired155){
+  if(live.some(Boolean)||!scene.last)return;
+  const limit=6.8*sc*C(dt/16.667,.25,3)*Math.sqrt(motionRate318(b));
+  const points=f=>[head(f,b,sc),...[false,true].flatMap(lower=>[0,1].flatMap(j=>{const l=limb(f,j,b,sc,lower);return [l.midWorld,l.tipWorld]}))];
+  const prior=scene.last.map(points),dest=fs.map(captureActor);
+  const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
+- const d=delta();if(!Number.isFinite(d)||!(limit>0))return;if(d<=limit){scene.release31=null;return;}
++ const d=delta();if(!Number.isFinite(d)||!(limit>0))return;if(d<=limit){if(window381==='extended')tallyM381.settled++;scene.release31=null;return;}
+  const apply=u=>{for(const f of fs){const z=dest[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);blendActor(f,scene.last[f.i],1-u);}};
+  solveReleaseM380(apply,delta,d,limit,false);
+  tallyM31.handoffs++;
+@@ -14984,7 +15006,7 @@
+  const prior=scene.last.map(points),dest=fs.map(captureActor);
+  const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
+  const d=delta();if(!Number.isFinite(d))return;
+- if(d<=limit){if(!active){if(q.expired348)tallyM348.settled++;scene.release31=null;}return;}
++ if(d<=limit){if(!active){if(window381==='extended')tallyM381.settled++;if(q.expired348)tallyM348.settled++;scene.release31=null;}return;}
+  const apply=u=>{for(const f of fs){const z=dest[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);blendActor(f,scene.last[f.i],1-u);}};
+  solveReleaseM380(apply,delta,d,limit,true);
+  tallyM31.handoffs++;if(q.expired348){tallyM348.handoffs++;tallyM348.peakStep=Math.max(tallyM348.peakStep,delta()/sc);}
+@@ -16514,8 +16536,8 @@
+    return out;
+  };
+  window.identityM169={face,ownFace};
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M380';
+- document.title='FIGHT CAMP — Ver.222-M380';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M382';
++ document.title='FIGHT CAMP — Ver.222-M382';
+ })();
+ </script>
+ 
