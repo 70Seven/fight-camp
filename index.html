@@ -16454,8 +16454,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M372';
- document.title='FIGHT CAMP — Ver.222-M372';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M373';
+ document.title='FIGHT CAMP — Ver.222-M373';
 })();
 </script>
 
@@ -16951,6 +16951,10 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 #dialog .replayM221:has(.m306chapters)[data-analysis372="false"] canvas{max-height:46dvh}
 #dialog .replayM221:has(.m306chapters)[data-analysis372="true"] canvas{max-height:35dvh}
 @media(max-height:620px){#dialog .replayM221:has(.m306chapters)[data-analysis372="false"] canvas{max-height:34dvh}#dialog .replayM221:has(.m306chapters)[data-analysis372="true"] canvas{max-height:20dvh}}
+/* M373: repeat the actual decision sequence without duplicating recorded canvases. */
+#dialog .replayM221 .m373loop{white-space:nowrap;flex-shrink:0}
+#dialog .replayM221 .m373loop[aria-pressed="true"]{color:#ffe2a2;border-color:#b68d49;background:#443422}
+#dialog .replayM221 .m373range{position:absolute;height:4px;bottom:0;background:#d5a754aa;border-radius:3px;pointer-events:none;z-index:0}
 #dialog .replayM221 .m372mode button:focus-visible{outline:2px solid #f4d59c;outline-offset:2px}
 
 #dialog .replayM221 h2{font-size:20px;margin:0;color:#f1ddaf}#dialog .replayM221 p{font-size:11px;margin:0;color:#aabbd0}
@@ -17015,7 +17019,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
  // Spend more of the replay on the action just after the decision, without interpolating or inventing frames.
  function time(f,anchor,x){const a=f[0].t,z=f.at(-1).t,c=Math.max(a,Math.min(z,anchor)),d=Math.max(c,Math.min(z,anchor+650));
    if(x<.25)return a+(c-a)*x/.25;if(x<.72)return c+(d-c)*(x-.25)/.47;return d+(z-d)*(x-.72)/.28;}
- function stop(){if(viewer?.raf)cancelAnimationFrame(viewer.raf);if(viewer?.visibility372)document.removeEventListener('visibilitychange',viewer.visibility372);if(viewer?.pagehide372)window.removeEventListener('pagehide',viewer.pagehide372);viewer=null;}
+ function stop(){if(viewer?.raf)cancelAnimationFrame(viewer.raf);if(viewer?.visibility372)document.removeEventListener('visibilitychange',viewer.visibility372);if(viewer?.pagehide372)window.removeEventListener('pagehide',viewer.pagehide372);viewer?.observer373?.disconnect();viewer=null;}
  function open(data){
    if(bout||viewer||!data?.frames?.length)return;
    const dlg=$('dialog'),old=[...dlg.childNodes],scroll=dlg.scrollTop;
@@ -17035,6 +17039,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    switch372.onclick=()=>{if(viewer!==q||!root.isConnected)return;const show=root.dataset.analysis372!=='true';root.dataset.analysis372=String(show);switch372.setAttribute('aria-expanded',String(show));switch372.textContent=show?'分析を閉じる':'攻防分析 ›';};
    // A hidden tab must not consume replay time or restart by itself.
    q.visibility372=()=>{if(viewer===q&&document.hidden){q.play=false;schedule();}};
+   q.observer373=new MutationObserver(()=>{if(viewer===q&&!root.isConnected)stop();});q.observer373.observe(dlg,{childList:true});
    document.addEventListener('visibilitychange',q.visibility372);
    q.pagehide372=()=>{if(viewer===q){q.play=false;schedule();}};window.addEventListener('pagehide',q.pagehide372);
    const film=root.querySelector('.m235film'),stepButtons=film.querySelectorAll('button'),counter=film.querySelector('output'),phase=counter.querySelector('strong'),number=counter.querySelector('span');
@@ -17044,21 +17049,30 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const jump=document.createElement('button');jump.type='button';jump.className='m291jump';jump.textContent='決着表示へ';jump.setAttribute('aria-label','決着表示が始まる最初の収録フレームへ');
    if(decision>=0){root.querySelector('.m221controls').append(jump);root.classList.add('m291decision');const mark=document.createElement('i');mark.className='m291mark';mark.setAttribute('aria-hidden','true');mark.style.left=(100*(f[decision].t-base)/total)+'%';const track=document.createElement('div');track.className='m291track';input.before(track);track.append(input,mark);}
    else if(data.method==='判定'){jump.textContent='最終コマ';jump.setAttribute('aria-label','最後の収録フレームへ');root.querySelector('.m221controls').append(jump);root.classList.add('m291decision');}
+   // M373: decision-centred looping uses original timestamps, including the finish cinematic.
+   const loopStart=decision>=0?Math.max(0,f[decision].t-base-650):0;
+   const loopEnd=total;
+   let looping=false;
+   const loopButton=document.createElement('button');loopButton.type='button';loopButton.className='m373loop';loopButton.textContent='↻ 反復';loopButton.setAttribute('aria-pressed','false');loopButton.setAttribute('aria-label',decision>=0?'決着区間を繰り返す':'収録映像を繰り返す');
+   mode372.insertBefore(loopButton,switch372);
+   const setLoop=on=>{looping=on;loopButton.setAttribute('aria-pressed',String(on));loopButton.textContent=on?'↻ 反復中':'↻ 反復';range373.hidden=!on;};
+   loopButton.onclick=()=>{if(viewer!==q||!root.isConnected)return;setLoop(!looping);if(looping){q.t=loopStart;q.play=!document.hidden;}schedule();};
    jump.onclick=()=>{if(viewer!==q||!root.isConnected)return;const index=decision>=0?decision:f.length-1;q.t=f[index].t-base;q.play=false;schedule();};
    // M306: chapters are changes of actual recorded receipts, not predicted impact times.
    const key306=v=>[0,1].map(w=>{const a=v.receipts305?.find(z=>z.w===w);return a?String(a.seq)+'/'+a.name+'/'+a.type:'';}).join('|');
    const chapters306=f.map((v,i)=>i>0&&key306(v)!==key306(f[i-1])?i:-1).filter(i=>i>=0);
    const nav306=[...root.querySelectorAll('.m306chapters button')];
    let track306=input.parentElement;if(!track306.classList.contains('m291track')){track306=document.createElement('div');track306.className='m291track';input.before(track306);track306.append(input);}
+   const range373=document.createElement('i');range373.className='m373range';range373.setAttribute('aria-hidden','true');range373.style.left=(100*loopStart/total)+'%';range373.style.width=(100*(loopEnd-loopStart)/total)+'%';range373.hidden=true;track306.prepend(range373);
    for(const i of chapters306){const mark=document.createElement('i');mark.className='m306mark';mark.setAttribute('aria-hidden','true');mark.style.left=(100*(f[i].t-base)/total)+'%';track306.append(mark);}
    const target306=(index,next)=>next?chapters306.find(i=>i>index):chapters306.findLast(i=>i<index);
-   nav306.forEach((button,i)=>button.onclick=()=>{if(viewer!==q||!root.isConnected)return;const target=target306(f.indexOf(q.shown),i===1);if(target===undefined)return;q.t=f[target].t-base;q.play=false;schedule();});
+   nav306.forEach((button,i)=>button.onclick=()=>{if(viewer!==q||!root.isConnected)return;const target=target306(f.indexOf(q.shown),i===1);if(target===undefined)return;q.t=f[target].t-base;if(looping&&q.t<loopStart)setLoop(false);q.play=false;schedule();});
    const hud=root.querySelector('.m222hud'),sides=[...hud.querySelectorAll('.m222side')],center=hud.querySelector('.m222center');
    function draw(){const shot=f.findLast(v=>v.t-base<=q.t+1e-6)||f[0];if(q.shown!==shot){const a=shot.snapshot222;hud.hidden=!a;if(a){for(let i=0;i<2;i++){sides[i].querySelector('span').textContent='HP '+a.hp[i]+' · ST '+a.st[i];sides[i].querySelector('em').style.width=a.hp[i]+'%';}const sec=Math.max(0,Math.ceil(shot.time));center.querySelector('strong').textContent=shot.round+'R '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');center.querySelector('small').textContent=shot.decision357&&data.method!=='判定'?(data.method==='一本'?'一本決着':'KO/TKO 決着'):['遠距離','打撃','接近戦',a.pos===1?'青が上':a.pos===-1?'赤が上':'寝技'][a.range]||'試合';}ctx.clearRect(0,0,c.width,c.height);const k=Math.min(c.width/shot.canvas.width,c.height/shot.canvas.height),w=shot.canvas.width*k,h=shot.canvas.height*k;ctx.fillStyle='#080d16';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(shot.canvas,(c.width-w)/2,(c.height-h)/2,w,h);q.shown=shot;}for(const cell of root.querySelectorAll('.m305receipt')){const v=shot.receipts305?.find(v=>v.w===Number(cell.dataset.side));const label=v?.name||'記録なし',detail=v?.detail||'—';if(cell.dataset.seq!==String(v?.seq??-1)){cell.dataset.seq=String(v?.seq??-1);cell.dataset.type=v?.type||'';cell.querySelector('b').textContent=label;cell.querySelector('small').textContent=detail;cell.title=label+' / '+detail;}}const index=f.indexOf(shot);number.textContent=(index+1)+' / '+f.length+' FRAME';mode372.querySelector('small').textContent='収録 '+((shot.t-base)/1000).toFixed(2)+'s · 補間なし';const after=shot.decision357===true;counter.dataset.after=String(after);phase.textContent=data.method==='判定'?'FINAL ROUND':anchor===null?'FIGHT FILM':after?'決着後':'決着前';stepButtons[0].disabled=index===0;stepButtons[1].disabled=index===f.length-1;nav306.forEach((b,i)=>b.disabled=target306(index,i===1)===undefined);input.value=q.t;sp[0].textContent=(q.t/1000).toFixed(1)+'s';buttons[0].textContent=q.play?'停止 Ⅱ':'再生 ▶';}
-   function frame(n){q.raf=0;if(viewer!==q||!root.isConnected){if(viewer===q)stop();return;}if(!q.play)return;if(document.hidden){q.play=false;draw();return;}if(q.last)q.t=Math.min(total,q.t+Math.min(100,n-q.last)*q.speed);q.last=n;if(q.t>=total)q.play=false;draw();if(q.play)q.raf=requestAnimationFrame(frame);}
-   function schedule(){q.last=0;if(q.raf)cancelAnimationFrame(q.raf);q.raf=0;if(q.play)q.raf=requestAnimationFrame(frame);draw();}
-   buttons[0].onclick=()=>{if(q.t>=total){q.t=0;q.play=true;}else q.play=!q.play;schedule();};buttons[1].onclick=()=>{q.speed=q.speed===.5?.25:q.speed===.25?1:.5;buttons[1].textContent='速度 ×'+q.speed;schedule();};buttons[2].onclick=()=>{q.t=0;schedule();};input.oninput=()=>{q.t=+input.value;q.play=false;schedule();};
-   stepButtons.forEach((button,i)=>button.onclick=()=>{if(viewer!==q||!root.isConnected||button.disabled)return;const index=f.indexOf(q.shown),target=f[index+(i?1:-1)];if(!target)return;q.t=target.t-base;q.play=false;schedule();});
+   function frame(n){q.raf=0;if(viewer!==q||!root.isConnected){if(viewer===q)stop();return;}if(!q.play)return;if(document.hidden){q.play=false;draw();return;}if(q.last)q.t=Math.min(total,q.t+Math.min(100,n-q.last)*q.speed);q.last=n;if(q.t>=total){if(looping){q.end373??=n;if(n-q.end373>=220){q.t=loopStart;q.end373=null;}}else q.play=false;}else q.end373=null;draw();if(q.play)q.raf=requestAnimationFrame(frame);}
+   function schedule(){q.last=0;q.end373=null;if(q.raf)cancelAnimationFrame(q.raf);q.raf=0;if(q.play)q.raf=requestAnimationFrame(frame);draw();}
+   buttons[0].onclick=()=>{if(q.t>=total||(!q.play&&looping&&q.t<loopStart)){q.t=looping?loopStart:0;q.play=true;}else q.play=!q.play;schedule();};buttons[1].onclick=()=>{q.speed=q.speed===.5?.25:q.speed===.25?1:.5;buttons[1].textContent='速度 ×'+q.speed;schedule();};buttons[2].onclick=()=>{q.t=looping?loopStart:0;schedule();};input.oninput=()=>{q.t=+input.value;if(looping&&q.t<loopStart)setLoop(false);q.play=false;schedule();};
+   stepButtons.forEach((button,i)=>button.onclick=()=>{if(viewer!==q||!root.isConnected||button.disabled)return;const index=f.indexOf(q.shown),target=f[index+(i?1:-1)];if(!target)return;q.t=target.t-base;if(looping&&q.t<loopStart)setLoop(false);q.play=false;schedule();});
    root.querySelector('.m221back').onclick=()=>{if(viewer!==q)return;stop();dlg.replaceChildren(...old);dlg.scrollTop=scroll;stats.returned++;};schedule();
  }
  function mount(data,practice){const dlg=$('dialog');if(!dlg||bout||!data?.frames?.length)return;const result=practice?dlg.querySelector('.sp122result'):dlg;if(!result)return;const existing=dlg.querySelector('.replayOpen42');if(existing){existing.textContent=data.method==='判定'?'▶ 最終ラウンドの攻防':'▶ 決着の瞬間';existing.onclick=()=>open(data);stats.official++;return;}
