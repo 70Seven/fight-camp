@@ -1,0 +1,46 @@
+name: Build exact M371 candidate
+on:
+  push:
+    branches: [build/m371-stable-pivot]
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach f4b8dd9fac28c1e30ba206640beceadf49fef69d
+          test "$(git hash-object index.html)" = 9f3eff79491cd7592d4ae22358c2a585c9003cba
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('index.html')
+          s=p.read_bytes().decode()
+          changes=json.loads("[[\"const tallyM360={frames:\",\"// M371: stabilize the zoom pivot independently of the pose solver.\\n// Bounds use the actual current silhouettes, so a smoothed pivot cannot clip them.\\nconst tallyM371={frames:0,rawTravel:0,anchorTravel:0,maxLag:0,ko:0,tap:0};\\nfunction finishAnchor371(old,cx,cy,w,h,zoom,dt,kind){\\n const prev=old.anchor371, alpha=1-Math.exp(-dt/135);\\n const ax=prev?C(L(prev.x,cx,alpha),cx-w*.065/zoom,cx+w*.065/zoom):cx;\\n const ay=prev?C(L(prev.y,cy,alpha),cy-h*.065/zoom,cy+h*.065/zoom):cy;\\n if(prev){tallyM371.rawTravel+=Math.hypot(cx-prev.rawX,cy-prev.rawY);tallyM371.anchorTravel+=Math.hypot(ax-prev.x,ay-prev.y);}\\n tallyM371.frames++;tallyM371[kind]++;\\n tallyM371.maxLag=Math.max(tallyM371.maxLag,Math.hypot((ax-cx)*zoom,(ay-cy)*zoom));\\n return {x:ax,y:ay,rawX:cx,rawY:cy};\\n}\\nwindow.finishAnchorM371={diagnostics:()=>({...tallyM371})};\\nconst tallyM360={frames:\"],[\"const x0=cam.tx-cx*extra,y0=cam.ty-cy*extra;\",\"const anchor371=finishAnchor371(old,cx,cy,w,h,z,dt,\\\"ko\\\");\\n const x0=cam.tx-anchor371.x*extra,y0=cam.ty-anchor371.y*extra;\"],[\"scene.koLens360={e,extra,lift:C(ty-y0,-h*.16*weight,0),pan};\",\"scene.koLens360={e,extra,lift:C(ty-y0,-h*.16*weight,0),pan,anchor371};\"],[\"const cx=(l+r)/2,cy=(t+bt)/2,x0=cam.tx-cx*extra,y0=cam.ty-cy*extra;\",\"const cx=(l+r)/2,cy=(t+bt)/2,anchor371=finishAnchor371(old,cx,cy,w,h,z,dt,\\\"tap\\\");\\n const x0=cam.tx-anchor371.x*extra,y0=cam.ty-anchor371.y*extra;\"],[\"scene.tapLens369={e,extra,lift:C(ty-y0,-h*.12*weight,0),pan};\",\"scene.tapLens369={e,extra,lift:C(ty-y0,-h*.12*weight,0),pan,anchor371};\"],[\"222 M370'\",\"222 M371'\"],[\"Ver.222-M370'\",\"Ver.222-M371'\"]]")
+          for a,b in changes:
+              assert s.count(a)==1, (a,s.count(a))
+              s=s.replace(a,b)
+          p.write_bytes(s.encode())
+          PY
+          test "$(git hash-object index.html)" = eb611c33cd1375cf8189a6a80f76871012da96f4
+          echo 'b4e6073c1781f4d63a11ebd6de4736da44fa86582bb3cf80089a4e05afca9c53  index.html' | sha256sum -c -
+          cat >M371-VERIFICATION.md <<'REPORT'
+          # M371 STABLE PIVOT — 2026-12-31 JST
+          Base main f4b8dd9fac28c1e30ba206640beceadf49fef69d, blob 9f3eff79491cd7592d4ae22358c2a585c9003cba matched mounted M370. Candidate 9089421 bytes; SHA256 b4e6073c1781f4d63a11ebd6de4736da44fa86582bb3cf80089a4e05afca9c53; blob eb611c33cd1375cf8189a6a80f76871012da96f4.
+          Time-based bounded zoom pivot for KO and submission. Current silhouette bounds remain authoritative. 86 embedded assets unchanged; all 170 combined scripts passed syntax. No combat math or career schema edits.
+          Chromium set_content, memory-backed storage (file navigation blocked), seed44, registration and actual drill/start clicks; ability 180 and AUTO/4x set programmatically. 390x844 KO/TKO 15s victory: 50 lens frames, raw pivot travel 76.904, filtered 51.343 (33.2% less). 320x568 submission 23s victory: 67 lens frames, raw 31.738, filtered 22.294 (29.8% less). These compare raw and filtered centers in the same run, not complete camera shake or old/new visual quality. Both zero lens overflow, zero result scroll, zero page errors; career and saved career string unchanged. Official bouts, persistent storage, injury, weigh-in, loss, iPhone and replay unverified.
+          V242 absent from mounted files and 216 HTML library entries; ver-242 branch search empty. Original bytes/hash unknown, zero parts; no archive or integration. Pinned helper blob matched, not executed. Pages lookup inaccessible.
+          REPORT
+          { cat M371-VERIFICATION.md; printf '\n\n'; cat CHANGELOG.md; } >/tmp/m371log
+          mv /tmp/m371log CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M371-VERIFICATION.md
+          git commit -m 'M371 stable cinematic zoom pivot'
+          git push origin HEAD:refs/heads/candidate/m371-stable-pivot
