@@ -16049,7 +16049,9 @@ function seatedPost363(fs,b,sc,dt){
  // M368: a grounded glove can still be sliding sideways. Keep the solver
  // active when a live support anchor disagrees with the raw pose.
  const liveAnchor=prior?.plant365,validAnchor=liveAnchor&&liveAnchor.badMs<90&&liveAnchor.x>=lo&&liveAnchor.x<=hi;
- const sliding=validAnchor&&Math.abs(raw.tipWorld[0]-liveAnchor.x)>3*sc;
+ // M377: use a sub-body-unit dead zone for a planted support glove.
+ // The old three-unit early-out admitted visible sliding even at floor height.
+ const sliding=validAnchor&&Math.abs(raw.tipWorld[0]-liveAnchor.x)>.85*sc;
  if(err<.05&&!sliding&&(!prior||Math.abs(prior.tilt)<.025&&Math.abs(prior.drop)<.25)){
    const point=raw.tipWorld;
    const latch=supportLatch369(prior,point,err,lo,hi,sc,dt,q.t);
@@ -16074,12 +16076,14 @@ function seatedPost363(fs,b,sc,dt){
  // Cap each delta to avoid dropping support due to one slow frame.
  const memory=prev.plant365,anchor=memory&&memory.badMs<90&&memory.x>=lo&&memory.x<=hi?memory.x:null;
  const planted=anchor!==null,slide=p=>planted?Math.abs(p[0]-anchor)/sc:0;
- let cost=err+4*Math.abs(prev.tilt)+.15*Math.abs(prev.drop)+.7*slide(raw.tipWorld);
+ const anchorWeight=planted?1.6:0;
+ let cost=err+4*Math.abs(prev.tilt)+.15*Math.abs(prev.drop)+anchorWeight*slide(raw.tipWorld);
  const pairs=[0,.14,.24,.36,.48,.60,.68].flatMap(wanted=>[0,2,4,6].map(lower=>[L(prev.tilt,wanted*w,rate),L(prev.drop,lower*w,rate)]));
  for(const f of [1,.75,.5,.25,0])pairs.push([prev.tilt*f,prev.drop*f],[prev.tilt*f,0]);
  // Tilt the upper body toward its own support, preserving planted ankles and bounded hip movement.
  // A fixed glove target alone cannot reach the floor from the old upright seated shoulder.
  const visited367=new Set();
+ if(planted)pairs.unshift([prev.tilt,prev.drop]);
  for(const [tilt,drop] of pairs){
    if(tilt>.32||drop>6*w+.01)continue;
    const key367=tilt+':'+drop;
@@ -16093,14 +16097,25 @@ function seatedPost363(fs,b,sc,dt){
    reach(f,0,P(now.tipWorld,support,w),b,sc,1);
    const l=limb(f,0,b,sc),o=limb(f,1,b,sc),h=head(f,b,sc),e=Math.abs(l.tipWorld[1]-level)/sc,d=D(l.tipWorld,raw.tipWorld)/sc,k=D(l.midWorld,raw.midWorld)/sc;
    const legs=[0,1].map(j=>limb(f,j,b,sc,true));
-   const loss=e+tilt*2+drop*.15+4*Math.abs(tilt-prev.tilt)+.15*Math.abs(drop-prev.drop)+.7*slide(l.tipWorld);
+   const loss=e+tilt*2+drop*.15+4*Math.abs(tilt-prev.tilt)+.15*Math.abs(drop-prev.drop)+anchorWeight*slide(l.tipWorld);
    if(!Number.isFinite(e+d+k+loss)||loss>=cost-.015||e>err+.25||d>36*w+.1||k>29*w+.3||l.tipWorld[1]>Math.max(raw.tipWorld[1],level)+.1*sc||l.midWorld[1]>Math.max(raw.midWorld[1],floor-2*sc)+.1*sc||clearance(l)<Math.min(12,baseClear)-.1||D(l.tipWorld,o.tipWorld)/sc<Math.min(10,baseOwn)-.1||D(o.tipWorld,free.tipWorld)>4*sc||D(contact56(f,R.hip,sc,b),hip)>6.1*w*sc||contact56(f,R.hip,sc,b)[1]>floor-8*sc||faceGap(h)<Math.min(18,baseFace)-.1||D(h,face)>38*w*sc||legs.some((z,j)=>D(z.tipWorld,feet[j].tipWorld)>.8*sc||D(z.midWorld,feet[j].midWorld)>9*sc))continue;
    best=clone(f.p);cost=loss;value=e;travel=d;elbow=k;bestTilt=tilt;bestDrop=drop;
+   // M377: if the carried pose still rests on its exact anchor and passed
+   // every existing safety gate, avoid dozens of alternate IK solves.
+   // Do not skip the search on a moving or newly acquired contact.
+   if(planted&&visited367.size===1&&e<=.10&&slide(l.tipWorld)<=.10&&Math.abs(tilt-prev.tilt)<.0001&&Math.abs(drop-prev.drop)<.0001){
+     tallyM363.reused377=(tallyM363.reused377||0)+1;break;
+   }
  }
  f.p=best;const actual365=limb(f,0,b,sc).tipWorld,prior365=scene.post363?.cine===b.cine39?scene.post363:null;
  if(prior365?.point365&&prior365.phase<=q.t&&value<=2&&prior365.error365<=2){const slip=Math.abs(actual365[0]-prior365.point365[0])/sc;tallyM363.plantFrames365=(tallyM363.plantFrames365||0)+1;tallyM363.slip365=(tallyM363.slip365||0)+slip;tallyM363.peakSlip365=Math.max(tallyM363.peakSlip365||0,slip);}
  const latch369=supportLatch369(prior,actual365,value,lo,hi,sc,dt,q.t);
- if(planted)tallyM363.lockFrames365=(tallyM363.lockFrames365||0)+1;
+ if(planted){tallyM363.lockFrames365=(tallyM363.lockFrames365||0)+1;
+   tallyM363.anchorSamples377=(tallyM363.anchorSamples377||0)+1;
+   tallyM363.anchorRaw377=(tallyM363.anchorRaw377||0)+slide(raw.tipWorld);
+   tallyM363.anchorShown377=(tallyM363.anchorShown377||0)+slide(actual365);
+   tallyM363.anchorPeak377=Math.max(tallyM363.anchorPeak377||0,slide(actual365));
+ }
  scene.post363={cine:b.cine39,phase:q.t,tilt:bestTilt,drop:bestDrop,point365:actual365,error365:value,plant365:latch369.plant,settle369:latch369.settle};tallyM363.maxTiltStep=Math.max(tallyM363.maxTiltStep||0,Math.abs(bestTilt-prev.tilt));tallyM363.samples++;tallyM363.before+=err;tallyM363.after+=value;
  if(err<=2)tallyM363.contactBefore++;if(value<=2)tallyM363.contactAfter++;
  if(best!==base.p){tallyM363.accepted++;tallyM363.maxMove=Math.max(tallyM363.maxMove,travel);tallyM363.maxElbow=Math.max(tallyM363.maxElbow,elbow);tallyM363.maxTilt=Math.max(tallyM363.maxTilt||0,bestTilt);}
@@ -16454,8 +16469,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M376';
- document.title='FIGHT CAMP — Ver.222-M376';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M377';
+ document.title='FIGHT CAMP — Ver.222-M377';
 })();
 </script>
 
