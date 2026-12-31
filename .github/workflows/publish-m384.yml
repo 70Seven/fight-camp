@@ -1,0 +1,35 @@
+name: Publish verified M384
+on:
+  push:
+    branches: ['transfer/m384']
+    paths: ['.github/workflows/publish-m384.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp M384.patch M384-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "ced18e115ac161941e9b7f021386c95db0023c96"
+          git checkout --detach origin/main
+          test "$(git hash-object index.html)" = "e0b2a770093da205fb0afe3450d474fe96504048"
+          git apply --check /tmp/M384.patch
+          git apply /tmp/M384.patch
+          test "$(git hash-object index.html)" = "65e4d2841af1b95d377cc93fad43b6504912878d"
+          echo "b404a3d28781cf29c20c2c400cd1e9df400d514f707c8de31b63991e2809b0df  index.html" | sha256sum -c -
+          cp /tmp/M384-VERIFICATION.md .
+          cat M384-VERIFICATION.md CHANGELOG.md > /tmp/m384-changelog
+          mv /tmp/m384-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M384-VERIFICATION.md
+          git commit -m 'M384: guard final idle release pose against late corrections'
+          git push origin HEAD:refs/heads/main
