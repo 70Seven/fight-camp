@@ -1,0 +1,32 @@
+name: Publish verified M376
+on:
+  push:
+    branches: ['transfer/m376']
+    paths: ['.github/workflows/publish-m376.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp m376_apply.py M376-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "aed7eaa8d9c46caaf1e77f0d081eb73c2a46be90"
+          git checkout --detach origin/main
+          python3 /tmp/m376_apply.py
+          test "$(git hash-object index.html)" = "238ab20434e0baa15cbea9dbdeb444e509d232c4"
+          cp /tmp/M376-VERIFICATION.md .
+          cat M376-VERIFICATION.md CHANGELOG.md > /tmp/m376-changelog
+          mv /tmp/m376-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M376-VERIFICATION.md
+          git commit -m 'M376: retain actual lead-up footage for fight result review'
+          git push origin HEAD:refs/heads/main
