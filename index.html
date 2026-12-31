@@ -14977,7 +14977,7 @@ function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
 // landmarks. Joint IK is nonlinear: a fraction derived from endpoint distance
 // alone can overshoot after interpolation. Preserve the authored pair, and
 // leave the later planted-foot, tap and rise contact solvers authoritative.
-const tallyM378={frames:0,limited:0,refined:0,rawPeak:0,firstPeak:0,finalPeak:0,firstOver:0,finalOver:0,maxPasses:0};
+const tallyM378={frames:0,limited:0,refined:0,rawPeak:0,firstPeak:0,finalPeak:0,firstOver:0,finalOver:0,maxPasses:0,searchPasses:0,earlyAccepts:0};
 window.finishContinuityM378={diagnostics:()=>({...tallyM378})};
 function softenFinishM4(fs,b,sc,dt){
  if(!view.pair?.stop||!scene.last||!(dt>0&&dt<=100)||!(sc>0))return;
@@ -14995,9 +14995,23 @@ function softenFinishM4(fs,b,sc,dt){
  // Preserve the fast path where the previous linear estimate is already safe.
  if(Number.isFinite(first)&&first<=1.0001){tallyM378.finalPeak=Math.max(tallyM378.finalPeak,first);return;}
  tallyM378.firstOver++;tallyM378.refined++;
- let lo=0,hi=k,passes=0;
- for(let i=0;i<9;i++){const u=(lo+hi)/2;apply(u);const v=ratio();passes++;if(Number.isFinite(v)&&v<=1)lo=u;else hi=u;}
- apply(lo);let final=ratio();
+ // M379: try a conservative measured correction before bisecting. A pose
+ // within 0.5% of the travel budget needs no further search; every accepted
+ // pose is still evaluated against the actual nonlinear landmarks.
+ let lo=0,hi=k,passes=0,accepted=false;
+ if(Number.isFinite(first)&&first>1){
+   const u=k*.998/first;apply(u);const v=ratio();passes++;
+   if(Number.isFinite(v)&&v<=1){lo=u;if(v>=.995){accepted=true;tallyM378.earlyAccepts++;}}
+   else hi=u;
+ }
+ if(!accepted){
+   for(let i=passes;i<9;i++){const u=(lo+hi)/2;apply(u);const v=ratio();passes++;
+     if(Number.isFinite(v)&&v<=1){lo=u;if(v>=.995){accepted=true;tallyM378.earlyAccepts++;break;}}else hi=u;
+   }
+   if(!accepted)apply(lo);
+ }
+ tallyM378.searchPasses+=passes;
+ let final=ratio();
  if(!Number.isFinite(final)||final>1.0001){apply(0);final=ratio();}
  tallyM378.finalPeak=Math.max(tallyM378.finalPeak,final);if(final>1.0001||!Number.isFinite(final))tallyM378.finalOver++;
  tallyM378.maxPasses=Math.max(tallyM378.maxPasses,passes);
@@ -16484,8 +16498,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M378';
- document.title='FIGHT CAMP — Ver.222-M378';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M379';
+ document.title='FIGHT CAMP — Ver.222-M379';
 })();
 </script>
 
