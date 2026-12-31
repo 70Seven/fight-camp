@@ -16454,8 +16454,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M374';
- document.title='FIGHT CAMP — Ver.222-M374';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M375';
+ document.title='FIGHT CAMP — Ver.222-M375';
 })();
 </script>
 
@@ -16973,7 +16973,9 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
 #dialog .replayM221.m291decision .m221controls button{font-size:11px;white-space:nowrap;padding:5px 2px;min-width:0}
 #dialog .replayM221 .m291jump{color:#ffe0a0;border-color:#967746;background:linear-gradient(145deg,#423322,#202535);font-weight:800}
 #dialog .replayM221 .m291track{position:relative;display:flex;flex:1;min-width:0;align-items:center}
-#dialog .replayM221 .m291track input{width:100%;position:relative;z-index:1;background:transparent}
+#dialog .replayM221 .m291track input{width:100%;position:relative;z-index:1;background:transparent;min-height:30px;touch-action:pan-y;cursor:pointer}
+#dialog .replayM221 .m291track input:focus-visible{outline:2px solid #f4d59c;outline-offset:2px;border-radius:5px}
+#dialog .replayM221 .m221back:focus-visible{outline:2px solid #f4d59c;outline-offset:2px}
 #dialog .replayM221:has(.m306chapters) canvas{max-height:41dvh}
 @media(max-height:620px){#dialog .replayM221:has(.m306chapters) canvas{max-height:20dvh}}
 #dialog .replayM221 .m306chapters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;align-items:center}
@@ -17022,7 +17024,7 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
  function stop(){if(viewer?.raf)cancelAnimationFrame(viewer.raf);if(viewer?.visibility372)document.removeEventListener('visibilitychange',viewer.visibility372);if(viewer?.pagehide372)window.removeEventListener('pagehide',viewer.pagehide372);viewer?.observer373?.disconnect();viewer=null;}
  function open(data){
    if(bout||viewer||!data?.frames?.length)return;
-   const dlg=$('dialog'),old=[...dlg.childNodes],scroll=dlg.scrollTop;
+   const dlg=$('dialog'),old=[...dlg.childNodes],scroll=dlg.scrollTop,opener=document.activeElement;
    const root=document.createElement('section');root.className='replayM221';
    root.innerHTML='<span class="tag">FIGHT CAMP / INSTANT REPLAY</span><h2 class="m222title">決着の瞬間</h2><p class="m221caption"></p><canvas aria-label="実際の試合映像"></canvas><div class="m222hud" aria-label="収録時点の試合情報"><div class="m222side" data-side="blue"><b>BLUE</b><span></span><i><em></em></i></div><div class="m222center"><strong></strong><small></small></div><div class="m222side" data-side="red"><b>RED</b><span></span><i><em></em></i></div></div><div class="m221bar"><span>0.0s</span><input type="range" min="0" step="1" value="0" aria-label="再生位置"><span></span></div><div class="m221controls"><button type="button">停止 Ⅱ</button><button type="button">速度 ×0.5</button><button type="button">最初から</button></div><div class="m235film"><button type="button" aria-label="前の収録フレーム">‹ 1コマ</button><output aria-label="収録コマ番号"><strong></strong><span></span></output><button type="button" aria-label="次の収録フレーム">1コマ ›</button></div><div class="m305receipts" aria-label="収録時の直近攻防"><div class="m305receipt" data-side="0"><b></b><small></small></div><div class="m305receipt" data-side="1"><b></b><small></small></div></div><div class="m306chapters"><button type="button" aria-label="前の攻防記録へ">‹ 前の攻防</button><small>記録の切替点<br>命中時刻とは異なる</small><button type="button" aria-label="次の攻防記録へ">次の攻防 ›</button></div><button type="button" class="primary m221back">結果へ戻る</button>';
    root.querySelector('.m221caption').textContent=data.name+' vs '+data.opponent+' / '+data.method;
@@ -17070,13 +17072,16 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const hud=root.querySelector('.m222hud'),sides=[...hud.querySelectorAll('.m222side')],center=hud.querySelector('.m222center');
    // M374: update frame-dependent DOM only when the recorded frame changes.
    function draw(){const shot=f.findLast(v=>v.t-base<=q.t+1e-6)||f[0];if(q.shown!==shot){const a=shot.snapshot222;hud.hidden=!a;if(a){for(let i=0;i<2;i++){sides[i].querySelector('span').textContent='HP '+a.hp[i]+' · ST '+a.st[i];sides[i].querySelector('em').style.width=a.hp[i]+'%';}const sec=Math.max(0,Math.ceil(shot.time));center.querySelector('strong').textContent=shot.round+'R '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');center.querySelector('small').textContent=shot.decision357&&data.method!=='判定'?(data.method==='一本'?'一本決着':'KO/TKO 決着'):['遠距離','打撃','接近戦',a.pos===1?'青が上':a.pos===-1?'赤が上':'寝技'][a.range]||'試合';}ctx.clearRect(0,0,c.width,c.height);const k=Math.min(c.width/shot.canvas.width,c.height/shot.canvas.height),w=shot.canvas.width*k,h=shot.canvas.height*k;ctx.fillStyle='#080d16';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(shot.canvas,(c.width-w)/2,(c.height-h)/2,w,h);q.shown=shot;for(const cell of root.querySelectorAll('.m305receipt')){const v=shot.receipts305?.find(v=>v.w===Number(cell.dataset.side));const label=v?.name||'記録なし',detail=v?.detail||'—';if(cell.dataset.seq!==String(v?.seq??-1)){cell.dataset.seq=String(v?.seq??-1);cell.dataset.type=v?.type||'';cell.querySelector('b').textContent=label;cell.querySelector('small').textContent=detail;cell.title=label+' / '+detail;}}const index=f.indexOf(shot);number.textContent=(index+1)+' / '+f.length+' FRAME';mode372.querySelector('small').textContent='収録 '+((shot.t-base)/1000).toFixed(2)+'s · 補間なし';const after=shot.decision357===true;counter.dataset.after=String(after);phase.textContent=data.method==='判定'?'FINAL ROUND':anchor===null?'FIGHT FILM':after?'決着後':'決着前';stepButtons[0].disabled=index===0;stepButtons[1].disabled=index===f.length-1;nav306.forEach((b,i)=>b.disabled=target306(index,i===1)===undefined);}
-     input.value=q.t;const stamp=(q.t/1000).toFixed(1)+'s';if(sp[0].textContent!==stamp)sp[0].textContent=stamp;const label=q.play?'停止 Ⅱ':'再生 ▶';if(buttons[0].textContent!==label)buttons[0].textContent=label;}
+     input.value=q.t;const stamp=(q.t/1000).toFixed(1)+'s';input.setAttribute('aria-valuetext',stamp+' / '+(total/1000).toFixed(1)+'s');if(sp[0].textContent!==stamp)sp[0].textContent=stamp;const label=q.play?'停止 Ⅱ':'再生 ▶';if(buttons[0].textContent!==label)buttons[0].textContent=label;}
    function frame(n){q.raf=0;if(viewer!==q||!root.isConnected){if(viewer===q)stop();return;}if(!q.play)return;if(document.hidden){q.play=false;draw();return;}if(q.last)q.t=Math.min(total,q.t+Math.min(100,n-q.last)*q.speed);q.last=n;if(q.t>=total){if(looping){q.end373??=n;if(n-q.end373>=220){q.t=loopStart;q.end373=null;}}else q.play=false;}else q.end373=null;draw();if(q.play)q.raf=requestAnimationFrame(frame);}
    function schedule(){q.last=0;q.end373=null;if(q.raf)cancelAnimationFrame(q.raf);q.raf=0;if(q.play)q.raf=requestAnimationFrame(frame);draw();}
+   // M375: freeze the replay at the instant a finger touches the seek bar. Native input can fire later or not at all.
+   input.addEventListener('pointerdown',()=>{if(viewer!==q||!root.isConnected)return;if(q.play){q.play=false;schedule();}});
+   input.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))return;if(viewer!==q||!root.isConnected)return;if(q.play){q.play=false;schedule();}});
    // M374: pause always wins, including the held final frame of a loop.
    buttons[0].onclick=()=>{if(q.play){q.play=false;}else{if(q.t>=total||(looping&&q.t<loopStart))q.t=looping?loopStart:0;q.play=!document.hidden;}schedule();};buttons[1].onclick=()=>{q.speed=q.speed===.5?.25:q.speed===.25?1:.5;buttons[1].textContent='速度 ×'+q.speed;schedule();};buttons[2].onclick=()=>{q.t=looping?loopStart:0;schedule();};input.oninput=()=>{q.t=+input.value;if(looping&&q.t<loopStart)setLoop(false);q.play=false;schedule();};
    stepButtons.forEach((button,i)=>button.onclick=()=>{if(viewer!==q||!root.isConnected||button.disabled)return;const index=f.indexOf(q.shown),target=f[index+(i?1:-1)];if(!target)return;q.t=target.t-base;if(looping&&q.t<loopStart)setLoop(false);q.play=false;schedule();});
-   root.querySelector('.m221back').onclick=()=>{if(viewer!==q)return;stop();dlg.replaceChildren(...old);dlg.scrollTop=scroll;stats.returned++;};schedule();
+   root.querySelector('.m221back').onclick=()=>{if(viewer!==q)return;stop();dlg.replaceChildren(...old);dlg.scrollTop=scroll;stats.returned++;if(opener?.isConnected)opener.focus({preventScroll:true});};schedule();
  }
  function mount(data,practice){const dlg=$('dialog');if(!dlg||bout||!data?.frames?.length)return;const result=practice?dlg.querySelector('.sp122result'):dlg;if(!result)return;const existing=dlg.querySelector('.replayOpen42');if(existing){existing.textContent=data.method==='判定'?'▶ 最終ラウンドの攻防':'▶ 決着の瞬間';existing.onclick=()=>open(data);stats.official++;return;}
    const anchor=result.querySelector('.sp122nav');if(!anchor)return;const button=document.createElement('button');button.type='button';button.className='m221open';button.textContent=data.method==='判定'?'▶ 最終ラウンドの攻防を見返す':'▶ 決着の瞬間を見返す';button.onclick=()=>open(data);anchor.before(button);stats.practice++;
