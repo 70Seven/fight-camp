@@ -1,0 +1,34 @@
+name: Publish verified M386
+on:
+  push:
+    branches: ['transfer/m386']
+    paths: ['.github/workflows/publish-m386.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp build_m386.py M386-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "43857fe7a50b57bd25a8e05576ae01224661f89a"
+          git checkout --detach origin/main
+          test "$(git hash-object index.html)" = "586696e2804ff869a6ca38a2293ba6177a9c0ddd"
+          python3 /tmp/build_m386.py
+          test "$(git hash-object index.html)" = "943b14f6d0d5f44ce7c6b884ecd2f9b2bd6c49f6"
+          echo "3caf16cfc50f5be100ec14ae1fd1b36d73ecfab42f4f12e4ca4ebceed128e083  index.html" | sha256sum -c -
+          cp /tmp/M386-VERIFICATION.md .
+          (cat M386-VERIFICATION.md; echo; cat CHANGELOG.md) > /tmp/m386-changelog
+          mv /tmp/m386-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M386-VERIFICATION.md
+          git commit -m 'M386: bound the post-release idle handoff'
+          git push origin HEAD:refs/heads/main
