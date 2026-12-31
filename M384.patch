@@ -1,0 +1,51 @@
+--- a/index.html
++++ b/index.html
+@@ -14978,2 +14978,21 @@
+  function releaseLandmarksM383(f,b,sc){return [head(f,b,sc),contact56(f,R.hip,sc,b),contact56(f,R.neck,sc,b),...[false,true].flatMap(lower=>[0,1].flatMap(j=>{const l=limb(f,j,b,sc,lower);return [l.midWorld,l.tipWorld]}))];}
++ // M384: preserve a verified idle release against later competing corrections.
++ const tallyM384={checked:0,lateOver:0,restored:0,baseOver:0,peak:0};
++ window.releaseFinalM384={diagnostics:()=>({...tallyM384})};
++ function rememberReleaseM384(fs,b,sc,limit,idle){
++  if(!idle||!scene.last||!(limit>0))return;
++  const prior=scene.last.map(f=>releaseLandmarksM383(f,b,sc));
++  const travel=()=>Math.max(...fs.flatMap(f=>releaseLandmarksM383(f,b,sc).map((p,j)=>D(p,prior[f.i][j]))));
++  const base=travel();if(!Number.isFinite(base)||base>limit*(1+1e-8)){tallyM384.baseOver++;return;}
++  scene.releaseAuditM384={frame:scene.frame342,limit,travel,pose:fs.map(captureActor)};
++ }
++ function finalizeReleaseM384(fs){
++  const q=scene.releaseAuditM384;scene.releaseAuditM384=null;
++  if(!q||q.frame!==scene.frame342)return;
++  const d=q.travel();tallyM384.checked++;
++  if(Number.isFinite(d)){tallyM384.peak=Math.max(tallyM384.peak,d/q.limit);if(d<=q.limit*(1+1e-8))return;}
++  tallyM384.lateOver++;
++  for(const f of fs){const z=q.pose[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);}
++  tallyM384.restored++;
++ }
+  function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
+@@ -14997,5 +15016,6 @@
+  const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
+- const d=delta();if(!Number.isFinite(d)||!(limit>0)){scene.release31=null;return;}if(d<=limit){if(window381==='extended')tallyM381.settled++;scene.releaseSettledM383=scene.frame342;scene.release31=null;return;}
++ const d=delta();if(!Number.isFinite(d)||!(limit>0)){scene.release31=null;return;}if(d<=limit){if(window381==='extended')tallyM381.settled++;scene.releaseSettledM383=scene.frame342;rememberReleaseM384(fs,b,sc,limit,idle);scene.release31=null;return;}
+  const apply=u=>{for(const f of fs){const z=dest[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);blendActor(f,scene.last[f.i],1-u);}};
+  solveReleaseM380(apply,delta,d,limit,false);
++ rememberReleaseM384(fs,b,sc,limit,idle);
+  tallyM31.handoffs++;
+@@ -15012,5 +15032,6 @@
+  const d=delta();if(!Number.isFinite(d)||!(limit>0)){scene.release31=null;return;}
+- if(d<=limit){if(!active){if(window381==='extended')tallyM381.settled++;if(q.expired348)tallyM348.settled++;scene.releaseSettledM383=scene.frame342;scene.release31=null;}return;}
++ if(d<=limit){if(!active){if(window381==='extended')tallyM381.settled++;if(q.expired348)tallyM348.settled++;scene.releaseSettledM383=scene.frame342;rememberReleaseM384(fs,b,sc,limit,idle);scene.release31=null;}return;}
+  const apply=u=>{for(const f of fs){const z=dest[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);blendActor(f,scene.last[f.i],1-u);}};
+  solveReleaseM380(apply,delta,d,limit,true);
++ rememberReleaseM384(fs,b,sc,limit,idle&&!active);
+  tallyM31.handoffs++;if(q.expired348){tallyM348.handoffs++;tallyM348.peakStep=Math.max(tallyM348.peakStep,delta()/sc);}
+@@ -16307,2 +16328,3 @@
+    seatedPost363(fs,b,sc,dt);
++   finalizeReleaseM384(fs);
+    scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;
+@@ -16549,4 +16571,4 @@
+  window.identityM169={face,ownFace};
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M383';
+- document.title='FIGHT CAMP — Ver.222-M383';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M384';
++ document.title='FIGHT CAMP — Ver.222-M384';
+ })();
