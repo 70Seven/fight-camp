@@ -1,0 +1,33 @@
+name: Publish verified M380
+on:
+  push:
+    branches: ['transfer/m380']
+    paths: ['.github/workflows/publish-m380.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp m380_apply.py M380-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "e99baedeceb91b8f4154240cfea02953df6aa200"
+          git checkout --detach origin/main
+          python3 /tmp/m380_apply.py
+          test "$(git hash-object index.html)" = "54a8533291849523370cb12973211085efcba2fc"
+          echo "d3de4856ee86726c42b3c2e1c55fe2b38f4864d7301b11b744d1fd4f8a18a70a  index.html" | sha256sum -c -
+          cp /tmp/M380-VERIFICATION.md .
+          cat M380-VERIFICATION.md CHANGELOG.md > /tmp/m380-changelog
+          mv /tmp/m380-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M380-VERIFICATION.md
+          git commit -m 'M380: bound full-body release handoff'
+          git push origin HEAD:refs/heads/main
