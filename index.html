@@ -14937,6 +14937,27 @@ function recoverExpired348(fs,b,now,tr,live,end,dt){
  scene.release31={a:prev.action,pos:b.pos,until:now+220,arm130:true,paired155:true,expired348:true};
  tallyM348.expired++;
 }
+// M380: a release cannot leave an over-budget pose after the retry limit.
+// Use the measured full-body landmarks, with a bounded fallback to the last
+// painted pair. Never change the underlying technique or combat state.
+const tallyM380={solves:0,paired:0,ordinary:0,passes:0,early:0,fallback:0,over:0,peak:0};
+window.releaseContinuityM380={diagnostics:()=>({...tallyM380})};
+function solveReleaseM380(apply,delta,d,limit,paired){
+ if(!Number.isFinite(d)||!(limit>0)||d<=limit)return;
+ tallyM380.solves++;tallyM380[paired?'paired':'ordinary']++;
+ let lo=0,hi=1,passes=0,accepted=false;
+ const probe=u=>{apply(u);passes++;return delta();};
+ const accept=(u,v)=>{if(Number.isFinite(v)&&v<=limit){lo=u;if(v>=limit*.995){accepted=true;tallyM380.early++;}}else hi=u;};
+ const u=Math.min(1,limit/d);let v=probe(u);accept(u,v);
+ if(!accepted&&Number.isFinite(v)&&v>limit){const n=u*.998*limit/v;accept(n,probe(n));}
+ for(;!accepted&&passes<9;){const n=(lo+hi)/2;accept(n,probe(n));}
+ if(!accepted)apply(lo);
+ let final=delta();
+ if(!Number.isFinite(final)||final>limit*(1+1e-8)){tallyM380.fallback++;apply(0);final=delta();}
+ tallyM380.passes+=passes;
+ if(!Number.isFinite(final)||final>limit*(1+1e-8))tallyM380.over++;
+ if(Number.isFinite(final))tallyM380.peak=Math.max(tallyM380.peak,final/limit);
+}
 function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
   recoverExpired348(fs,b,now,tr,live,end,dt);
   const q=scene.release31;
@@ -14948,12 +14969,9 @@ function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
  const points=f=>[head(f,b,sc),...[false,true].flatMap(lower=>[0,1].flatMap(j=>{const l=limb(f,j,b,sc,lower);return [l.midWorld,l.tipWorld]}))];
  const prior=scene.last.map(points),dest=fs.map(captureActor);
  const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
- const d=delta();if(d<=limit){scene.release31=null;return;}
- let u=C(limit/d);
- for(let k=0;k<6;k++){
-   for(const f of fs){f.x=dest[f.i].x;f.y=dest[f.i].y;f.p=clone(dest[f.i].p);blendActor(f,scene.last[f.i],1-u);}
-   if(delta()<=limit)break;u*=.7;
- }
+ const d=delta();if(!Number.isFinite(d)||!(limit>0))return;if(d<=limit){scene.release31=null;return;}
+ const apply=u=>{for(const f of fs){const z=dest[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);blendActor(f,scene.last[f.i],1-u);}};
+ solveReleaseM380(apply,delta,d,limit,false);
  tallyM31.handoffs++;
    return;
  }
@@ -14968,10 +14986,8 @@ function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
  const d=delta();if(!Number.isFinite(d))return;
  if(d<=limit){if(!active){if(q.expired348)tallyM348.settled++;scene.release31=null;}return;}
  const apply=u=>{for(const f of fs){const z=dest[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);blendActor(f,scene.last[f.i],1-u);}};
- // Search the common interpolation fraction; the IK geometry is nonlinear.
- // Starting from the previous painted pair guarantees a feasible fallback.
- let lo=0,hi=1;for(let k=0;k<9;k++){const u=(lo+hi)/2;apply(u);if(delta()<=limit)lo=u;else hi=u;}
- apply(lo);tallyM31.handoffs++;if(q.expired348){tallyM348.handoffs++;tallyM348.peakStep=Math.max(tallyM348.peakStep,delta()/sc);}
+ solveReleaseM380(apply,delta,d,limit,true);
+ tallyM31.handoffs++;if(q.expired348){tallyM348.handoffs++;tallyM348.peakStep=Math.max(tallyM348.peakStep,delta()/sc);}
 }
 // M378: solve the shared finish-pose handoff against the actual rendered
 // landmarks. Joint IK is nonlinear: a fraction derived from endpoint distance
@@ -16498,8 +16514,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M379';
- document.title='FIGHT CAMP — Ver.222-M379';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M380';
+ document.title='FIGHT CAMP — Ver.222-M380';
 })();
 </script>
 
