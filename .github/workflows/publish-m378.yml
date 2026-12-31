@@ -1,0 +1,33 @@
+name: Publish verified M378
+on:
+  push:
+    branches: ['transfer/m378']
+    paths: ['.github/workflows/publish-m378.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp m378_apply.py M378-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "9e345b2e58fac43c45f47fc1c13902d808ccb9dc"
+          git checkout --detach origin/main
+          python3 /tmp/m378_apply.py
+          test "$(git hash-object index.html)" = "d9fcfd751190bfd7bb509ccd56dd953f35a6c452"
+          echo "c6c69bf94126abfce994ee064ba587c3e9b53c8cc4932e2df87db308db19aac2  index.html" | sha256sum -c -
+          cp /tmp/M378-VERIFICATION.md .
+          cat M378-VERIFICATION.md CHANGELOG.md > /tmp/m378-changelog
+          mv /tmp/m378-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M378-VERIFICATION.md
+          git commit -m 'M378: constrain nonlinear submission handoff against rendered landmarks'
+          git push origin HEAD:refs/heads/main
