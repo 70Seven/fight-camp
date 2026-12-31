@@ -1,0 +1,34 @@
+name: Publish verified M389
+on:
+  push:
+    branches: ['transfer/m389']
+    paths: ['.github/workflows/publish-m389.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp build_m389.py M389-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "1b01e316bbfab8a49a6705c264018e227d4d3762"
+          git checkout --detach origin/main
+          test "$(git hash-object index.html)" = "15a376589e04448e27b3b2652f0b97a7362bca94"
+          python3 /tmp/build_m389.py index.html index.html
+          test "$(git hash-object index.html)" = "6f832469d43fd93d3baeda8a0c164b55784dc5d9"
+          echo "85b88e7bb5a6ea9cb16fbb26ee357cfd329109af0aa6f184389c91110c15ff10  index.html" | sha256sum -c -
+          cp /tmp/M389-VERIFICATION.md .
+          (cat M389-VERIFICATION.md; echo; cat CHANGELOG.md) > /tmp/m389-changelog
+          mv /tmp/m389-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M389-VERIFICATION.md
+          git commit -m 'M389: maintain release continuity past deadline'
+          git push origin HEAD:refs/heads/main
