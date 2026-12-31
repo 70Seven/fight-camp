@@ -14959,8 +14959,8 @@ function solveReleaseM380(apply,delta,d,limit,paired){
  if(Number.isFinite(final))tallyM380.peak=Math.max(tallyM380.peak,final/limit);
 }
  // M381: do not discard a still-converging idle release at its nominal deadline.
- // Carry only within the same stable mat roles, for at most 400ms beyond it.
- const tallyM381={extended:0,settled:0,expired:0,incompatible:0,interrupted:0,foreign382:0,unstable382:0};
+ // Carry only within the same stable mat roles; 400ms is a diagnostic threshold.
+ const tallyM381={extended:0,settled:0,expired:0,incompatible:0,interrupted:0,foreign382:0,unstable382:0,bridge390:0,bridgeFrames390:0,bridgeSettled390:0};
  window.releaseWindowM381={diagnostics:()=>({...tallyM381})};
  // M382: a live counter belongs to its own animation, not the previous hold.
  // Only a stable, actually painted idle mat pair may extend the handoff.
@@ -14970,7 +14970,10 @@ function solveReleaseM380(apply,delta,d,limit,paired){
   if(!compatible)return 'incompatible';
   if(now<=q.until)return 'normal';
   if(!stable)return 'unstable382';
-  return idle&&now<=q.until+400?'extended':'expired';
+  // M390: the initial handoff can also be unsettled after its deadline.
+  // Continue only while idle, compatible and in the same painted mat role.
+  // Active actions still expire; the final idle tail takes over on settlement.
+  return idle?'extended':'expired';
  }
  // M383: both release modes use the same head/torso/limb envelope.
  const tallyM383={quietDeferred:0};
@@ -15016,7 +15019,7 @@ function solveReleaseM380(apply,delta,d,limit,paired){
  }
  // M386: bound the return to ordinary idle motion for a short tail after
  // the release settles. The previous *painted* pose is the reference.
- const tallyM386={started:0,checked:0,limited:0,settled:0,interrupted:0,expired:0,invalid:0,extended387:0,hardExpired387:0,safeAfterDeadline387:0,lateMotion388:0,hardTravel388:0,bridge389:0,bridgeFrames389:0,bridgeSettled389:0,peakTravel389:0};
+ const tallyM386={started:0,checked:0,limited:0,settled:0,interrupted:0,expired:0,invalid:0,extended387:0,hardExpired387:0,safeAfterDeadline387:0,lateMotion388:0,hardTravel388:0,bridge389:0,bridgeFrames389:0,bridgeSettled389:0,peakTravel389:0,sameInstant390:0};
  window.releaseTailM386={diagnostics:()=>({...tallyM386})};
  function releaseTailM386(fs,b,sc,now,tr,live,end,dt){
   const valid=!tr&&!end&&b.range===3&&!scene.inStand7&&!live.some(Boolean)&&scene.lastMatReady347&&scene.last?.length===2&&scene.lastPos===b.pos&&fs.every(f=>{const p=scene.last[f.i];return p&&p.dir===f.dir&&p.top===f.top;});
@@ -15025,7 +15028,12 @@ function solveReleaseM380(apply,delta,d,limit,paired){
   if(!valid||q.pos!==b.pos||scene.release31||!(dt>=0&&dt<=100)){scene.releaseTailM386=null;tallyM386.interrupted++;return;}
   // M387: do not abruptly retire an idle recovery that is still visibly
   // converging. Allow a short conditional extension, never across a new action.
-  if(dt===0)return;
+  if(dt===0){
+   // Repaint of the same instant: do not advance the visual recovery or
+   // replace its reference with an unbounded idle pose.
+   for(const f of fs){const p=scene.last[f.i];f.x=p.x;f.y=p.y;f.p=clone(p.p);}
+   tallyM386.sameInstant390++;return;
+  }
   // M388: check the current painted-frame travel before retiring the tail.
   // The preceding frame can be safe while the next idle correction jumps.
   const pastBridge=now>q.hardUntil387;
@@ -15069,14 +15077,17 @@ function solveReleaseM380(apply,delta,d,limit,paired){
   if(window381!=='normal'&&window381!=='extended'){
    tallyM381[window381==='interrupt'?'interrupted':window381]++;scene.release31=null;return;
   }
-  if(window381==='extended')tallyM381.extended++;
+  if(window381==='extended'){
+   tallyM381.extended++;
+   if(now>q.until+400){if(!q.bridge390){q.bridge390=true;tallyM381.bridge390++;}tallyM381.bridgeFrames390++;}
+  }
  if(!q.arm130&&!q.paired155){
  if(live.some(Boolean)||!scene.last)return;
  const limit=6.8*sc*C(dt/16.667,.25,3)*Math.sqrt(motionRate318(b));
  const points=f=>releaseLandmarksM383(f,b,sc);
  const prior=scene.last.map(points),dest=fs.map(captureActor);
  const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
- const d=delta();if(!Number.isFinite(d)||!(limit>0)){scene.release31=null;return;}if(d<=limit){if(window381==='extended')tallyM381.settled++;scene.releaseSettledM383=scene.frame342;rememberReleaseM384(fs,b,sc,limit,idle);scene.release31=null;return;}
+ const d=delta();if(!Number.isFinite(d)||!(limit>0)){scene.release31=null;return;}if(d<=limit){if(window381==='extended')tallyM381.settled++;if(q.bridge390)tallyM381.bridgeSettled390++;scene.releaseSettledM383=scene.frame342;rememberReleaseM384(fs,b,sc,limit,idle);scene.release31=null;return;}
  const apply=u=>{for(const f of fs){const z=dest[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);blendActor(f,scene.last[f.i],1-u);}};
  solveReleaseM380(apply,delta,d,limit,false);
  rememberReleaseM384(fs,b,sc,limit,idle);
@@ -15092,7 +15103,7 @@ function solveReleaseM380(apply,delta,d,limit,paired){
  const prior=scene.last.map(points),dest=fs.map(captureActor);
  const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
  const d=delta();if(!Number.isFinite(d)||!(limit>0)){scene.release31=null;return;}
- if(d<=limit){if(!active){if(window381==='extended')tallyM381.settled++;if(q.expired348)tallyM348.settled++;scene.releaseSettledM383=scene.frame342;rememberReleaseM384(fs,b,sc,limit,idle);scene.release31=null;}return;}
+ if(d<=limit){if(!active){if(window381==='extended')tallyM381.settled++;if(q.bridge390)tallyM381.bridgeSettled390++;if(q.expired348)tallyM348.settled++;scene.releaseSettledM383=scene.frame342;rememberReleaseM384(fs,b,sc,limit,idle);scene.release31=null;}return;}
  const apply=u=>{for(const f of fs){const z=dest[f.i];f.x=z.x;f.y=z.y;f.p=clone(z.p);blendActor(f,scene.last[f.i],1-u);}};
  solveReleaseM380(apply,delta,d,limit,true);
  rememberReleaseM384(fs,b,sc,limit,idle&&!active);
@@ -16632,8 +16643,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M389';
- document.title='FIGHT CAMP — Ver.222-M389';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M390';
+ document.title='FIGHT CAMP — Ver.222-M390';
 })();
 </script>
 
