@@ -14973,19 +14973,34 @@ function releaseHandoff31(fs,b,sc,now,tr,live,end,dt){
  let lo=0,hi=1;for(let k=0;k<9;k++){const u=(lo+hi)/2;apply(u);if(delta()<=limit)lo=u;else hi=u;}
  apply(lo);tallyM31.handoffs++;if(q.expired348){tallyM348.handoffs++;tallyM348.peakStep=Math.max(tallyM348.peakStep,delta()/sc);}
 }
+// M378: solve the shared finish-pose handoff against the actual rendered
+// landmarks. Joint IK is nonlinear: a fraction derived from endpoint distance
+// alone can overshoot after interpolation. Preserve the authored pair, and
+// leave the later planted-foot, tap and rise contact solvers authoritative.
+const tallyM378={frames:0,limited:0,refined:0,rawPeak:0,firstPeak:0,finalPeak:0,firstOver:0,finalOver:0,maxPasses:0};
+window.finishContinuityM378={diagnostics:()=>({...tallyM378})};
 function softenFinishM4(fs,b,sc,dt){
- if(!view.pair?.stop||!scene.last||!(dt>0&&dt<=100))return;
+ if(!view.pair?.stop||!scene.last||!(dt>0&&dt<=100)||!(sc>0))return;
  const rate=C(dt/(1000/30),.15,3),headLimit=8.5*sc*rate,handLimit=11.8*sc*rate;
- let k=1;
- for(const f of fs){
-   const old=scene.last[f.i],hd=D(head(old,b,sc),head(f,b,sc));
-   if(hd>headLimit)k=Math.min(k,headLimit/hd);
-   for(let j=0;j<2;j++){
-     const d=D(limb(old,j,b,sc).tipWorld,limb(f,j,b,sc).tipWorld);
-     if(d>handLimit)k=Math.min(k,handLimit/d);
-   }
- }
- if(k<1){for(const f of fs)blendActor(f,scene.last[f.i],1-k);tallyM4.softened++}
+ const points=f=>[head(f,b,sc),limb(f,0,b,sc).tipWorld,limb(f,1,b,sc).tipWorld];
+ const prior=scene.last.map(points),limits=[headLimit,handLimit,handLimit];
+ const ratio=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j])/limits[j])));
+ const raw=ratio();if(!Number.isFinite(raw))return;
+ tallyM378.frames++;tallyM378.rawPeak=Math.max(tallyM378.rawPeak,raw);
+ if(raw<=1)return;
+ const dest=fs.map(captureActor);
+ const apply=u=>{for(const f of fs){const d=dest[f.i];f.x=d.x;f.y=d.y;f.p=clone(d.p);blendActor(f,scene.last[f.i],1-u);}};
+ const k=1/raw;apply(k);
+ const first=ratio();tallyM378.firstPeak=Math.max(tallyM378.firstPeak,first);tallyM378.limited++;tallyM4.softened++;
+ // Preserve the fast path where the previous linear estimate is already safe.
+ if(Number.isFinite(first)&&first<=1.0001){tallyM378.finalPeak=Math.max(tallyM378.finalPeak,first);return;}
+ tallyM378.firstOver++;tallyM378.refined++;
+ let lo=0,hi=k,passes=0;
+ for(let i=0;i<9;i++){const u=(lo+hi)/2;apply(u);const v=ratio();passes++;if(Number.isFinite(v)&&v<=1)lo=u;else hi=u;}
+ apply(lo);let final=ratio();
+ if(!Number.isFinite(final)||final>1.0001){apply(0);final=ratio();}
+ tallyM378.finalPeak=Math.max(tallyM378.finalPeak,final);if(final>1.0001||!Number.isFinite(final))tallyM378.finalOver++;
+ tallyM378.maxPasses=Math.max(tallyM378.maxPasses,passes);
 }
 // M58: jointly evaluate the swept pair, not just its individual endpoint
 // speed. Retain the prior rendered pose only while it improves motion without
@@ -16469,8 +16484,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M377';
- document.title='FIGHT CAMP — Ver.222-M377';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M378';
+ document.title='FIGHT CAMP — Ver.222-M378';
 })();
 </script>
 
