@@ -1,0 +1,32 @@
+name: Publish verified M375
+on:
+  push:
+    branches: ['transfer/m375']
+    paths: ['.github/workflows/publish-m375.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp m375_apply.py M375-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "4ee1dfcbd05249ef5061c54c51086ba87fd62c64"
+          git checkout --detach origin/main
+          python3 /tmp/m375_apply.py
+          test "$(git hash-object index.html)" = "e9b4c81b4bf515a97bcecc8936b703ba333d3c7d"
+          cp /tmp/M375-VERIFICATION.md .
+          cat M375-VERIFICATION.md CHANGELOG.md > /tmp/m375-changelog
+          mv /tmp/m375-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M375-VERIFICATION.md
+          git commit -m 'M375: freeze replay during touch seeking and restore focus'
+          git push origin HEAD:refs/heads/main
