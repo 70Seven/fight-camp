@@ -1,0 +1,2 @@
+# M400 supplemental check (after publish workflow started)
+320×568 Chromium, seed44, counter drill, [999,100,100,100,180,180,999,180], AUTO at 1×. KO win 8 simulated seconds; mission not cleared. 101 final-floor frames, 74 settled; max settled model error before and after zero, max correction 0.0000108 canvas units; short-step path not activated. No page errors, result overflow zero, memory-backed career save unchanged. Real persistence and physical phone still unverified. Tested candidate blob e80f579b5d9f8b137a06a093e874347c21b975fa equals published main blob.
