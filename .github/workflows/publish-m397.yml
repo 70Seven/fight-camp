@@ -1,0 +1,35 @@
+name: Publish verified M397
+on:
+  push:
+    branches: ['candidate/m397']
+    paths: ['.github/workflows/publish-m397.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp build_m397.py M397-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "6cbbba2e11c38be1f66ceabe05e52819bec458fd"
+          git checkout --detach origin/main
+          test "$(git hash-object index.html)" = "ec6b717c5406c20600161d6dfa0a95fa12121ae2"
+          python3 /tmp/build_m397.py index.html /tmp/m397-index.html
+          test "$(git hash-object /tmp/m397-index.html)" = "fb166c25b5e2591891c3514cd2d64923c9fb3403"
+          echo "94ab58eb03ce7166df2a2bf27c8133377ee851c5133980eaa84ed6df01a39418  /tmp/m397-index.html" | sha256sum -c -
+          mv /tmp/m397-index.html index.html
+          cp /tmp/M397-VERIFICATION.md .
+          (cat M397-VERIFICATION.md; echo; cat CHANGELOG.md) > /tmp/m397-changelog
+          mv /tmp/m397-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M397-VERIFICATION.md
+          git commit -m 'M397: synchronize KO collapse and ease winner retreat'
+          git push origin HEAD:refs/heads/main
