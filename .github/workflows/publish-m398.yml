@@ -1,0 +1,35 @@
+name: Publish verified M398
+on:
+  push:
+    branches: ['candidate/m398']
+    paths: ['.github/workflows/publish-m398.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp build_m398.py M398-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "44dd39c33d1e66654fdcae488d0a11ca850c3fc2"
+          git checkout --detach origin/main
+          test "$(git hash-object index.html)" = "fb166c25b5e2591891c3514cd2d64923c9fb3403"
+          python3 /tmp/build_m398.py index.html /tmp/m398-index.html
+          test "$(git hash-object /tmp/m398-index.html)" = "baf8b3ce345d0d5473e6b5f68a4050cc35f84c2c"
+          echo "349b27046e12b8e53d9076ffd4bed7c5ff635581cae58fc53d3107c9128770d0  /tmp/m398-index.html" | sha256sum -c -
+          mv /tmp/m398-index.html index.html
+          cp /tmp/M398-VERIFICATION.md .
+          (cat M398-VERIFICATION.md; echo; cat CHANGELOG.md) > /tmp/m398-changelog
+          mv /tmp/m398-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M398-VERIFICATION.md
+          git commit -m 'M398: unify decisive KO contact eligibility'
+          git push origin HEAD:refs/heads/main
