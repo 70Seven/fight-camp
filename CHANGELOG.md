@@ -1,3 +1,6 @@
+# M412 — TWO-PHASE KO VICTORY GESTURE — 2027-01-02 JST
+Add shoulder windup, torso counterbalance and free-arm release before the salute. Two mobile Chromium sparring bouts and replay navigation passed; same KO outcome as M411 comparison. Exact index blob fa72bc67f8fc93807a3626a5af7ded47bd2e126e. See M412-VERIFICATION.md for limitations. V242 not recovered.
+
 # M411 — FULL-FINISH REPLAY CADENCE — 2027-01-02 JST
 Full cinematic 32ms capture target, strict bounded retention, preserve receipt changes. Mobile KO and submission complete; submission reached 116-frame cap and thinned four frames. 3000 retention cases passed on each page. Exact index blob cbd16dc60614b1ec96713ca861493586f80aea0a. See M411-VERIFICATION.md for limitations. V242 not recovered.
 
