@@ -1,0 +1,35 @@
+name: Publish verified M400
+on:
+  push:
+    branches: ['candidate/m400']
+    paths: ['.github/workflows/publish-m400.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp build_m400.py M400-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "d60dc27da1f8297b60aaa994b6c8584188125667"
+          git checkout --detach origin/main
+          test "$(git hash-object index.html)" = "5cd67448da0301a39c81c755db978a8f39e0c4f7"
+          python3 /tmp/build_m400.py index.html /tmp/m400-index.html
+          test "$(git hash-object /tmp/m400-index.html)" = "e80f579b5d9f8b137a06a093e874347c21b975fa"
+          echo "2c97517082c83bc152e9c26157cda66349d6d55233f1180c0529e2b9fa7db9ec  /tmp/m400-index.html" | sha256sum -c -
+          mv /tmp/m400-index.html index.html
+          cp /tmp/M400-VERIFICATION.md .
+          (cat M400-VERIFICATION.md; echo; cat CHANGELOG.md) > /tmp/m400-changelog
+          mv /tmp/m400-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M400-VERIFICATION.md
+          git commit -m 'M400: resolve final KO floor contact and scale short retreat'
+          git push origin HEAD:refs/heads/main
