@@ -15027,6 +15027,12 @@ function solveReleaseM380(apply,delta,d,limit,paired){
  // the release settles. The previous *painted* pose is the reference.
  const tallyM386={started:0,checked:0,limited:0,settled:0,interrupted:0,expired:0,invalid:0,extended387:0,hardExpired387:0,safeAfterDeadline387:0,lateMotion388:0,hardTravel388:0,bridge389:0,bridgeFrames389:0,bridgeSettled389:0,peakTravel389:0,sameInstant390:0};
  window.releaseTailM386={diagnostics:()=>({...tallyM386})};
+ // M393: use elapsed render time, not a minimum displacement per callback.
+ // This makes the shared release envelope consistent on 60/120Hz and bursty RAF.
+ function releaseBudgetM393(dt,sc,rate,base){
+  if(!Number.isFinite(dt)||!Number.isFinite(sc)||!Number.isFinite(rate)||!(dt>0&&dt<=100&&sc>0&&rate>0))return 0;
+  return base*sc*Math.min(dt/16.667,3)*Math.sqrt(rate);
+ }
  function releaseTailM386(fs,b,sc,now,tr,live,end,dt){
   const valid=!tr&&!end&&b.range===3&&!scene.inStand7&&!live.some(Boolean)&&scene.lastMatReady347&&scene.last?.length===2&&scene.lastPos===b.pos&&fs.every(f=>{const p=scene.last[f.i];return p&&p.dir===f.dir&&p.top===f.top;});
   if(scene.releaseSettledM383===scene.frame342&&valid){scene.releaseTailM386={until:now+180,hardUntil387:now+420,pos:b.pos,good:0,goodMs387:0,limited387:false,extended387:false};tallyM386.started++;return;}
@@ -15043,7 +15049,7 @@ function solveReleaseM380(apply,delta,d,limit,paired){
   // M388: check the current painted-frame travel before retiring the tail.
   // The preceding frame can be safe while the next idle correction jumps.
   const pastBridge=now>q.hardUntil387;
-  const limit=6.8*sc*C(dt/16.667,.25,3)*Math.sqrt(motionRate318(b));
+  const limit=releaseBudgetM393(dt,sc,motionRate318(b),6.8);
   const points=f=>releaseLandmarksM383(f,b,sc),prior=scene.last.map(points),dest=fs.map(captureActor);
   const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
   const d=delta();if(!Number.isFinite(d)||!(limit>0)){scene.releaseTailM386=null;tallyM386.invalid++;return;}
@@ -15096,7 +15102,7 @@ function solveReleaseM380(apply,delta,d,limit,paired){
   }
  if(!q.arm130&&!q.paired155){
  if(live.some(Boolean)||!scene.last)return;
- const limit=6.8*sc*C(dt/16.667,.25,3)*Math.sqrt(motionRate318(b));
+ const limit=releaseBudgetM393(dt,sc,motionRate318(b),6.8);
  const points=f=>releaseLandmarksM383(f,b,sc);
  const prior=scene.last.map(points),dest=fs.map(captureActor);
  const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
@@ -15111,7 +15117,7 @@ function solveReleaseM380(apply,delta,d,limit,paired){
  // pair-wide travel budget. Other live techniques remain protected.
  const active=!!view.pair?.release129;
  if((live.some(Boolean)&&!active)||!scene.last)return;
- const limit=(active||q.arm130||q.paired155?5.4:6.8)*sc*C(dt/16.667,.25,3)*Math.sqrt(motionRate318(b));
+ const limit=releaseBudgetM393(dt,sc,motionRate318(b),active||q.arm130||q.paired155?5.4:6.8);
  const points=f=>releaseLandmarksM383(f,b,sc);
  const prior=scene.last.map(points),dest=fs.map(captureActor);
  const delta=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j]))));
@@ -16660,8 +16666,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M392';
- document.title='FIGHT CAMP — Ver.222-M392';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M393';
+ document.title='FIGHT CAMP — Ver.222-M393';
 })();
 </script>
 
