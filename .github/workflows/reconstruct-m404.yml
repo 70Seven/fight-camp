@@ -1,0 +1,44 @@
+name: Reconstruct verified M404 candidate
+on:
+  push:
+    branches: [candidate/m404]
+    paths: [.github/workflows/reconstruct-m404.yml]
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply exact verified patches and check blob
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, hashlib, subprocess
+          f=Path('index.html')
+          data=f.read_bytes()
+          for n in (402,403,404):
+              p=json.loads(Path(f'M{n}-PATCH.json').read_text())
+              assert hashlib.sha256(data).hexdigest()==p['base_sha256']
+              text=data.decode('utf-8')
+              for a,b in p['replacements']:
+                  assert text.count(a)==1
+                  text=text.replace(a,b,1)
+              data=text.encode('utf-8')
+              assert hashlib.sha256(data).hexdigest()==p['output_sha256']
+              assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==p['output_git_blob']
+          assert len(data)==9121064
+          f.write_bytes(data)
+          PY
+          test "$(git hash-object index.html)" = "23686d4043fe6670f04b1d81af69f851c6646794"
+      - name: Store reconstructed candidate on branch only
+        shell: bash
+        run: |
+          test "$GITHUB_REF" = "refs/heads/candidate/m404"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Rebuild exact verified M404 HTML from patches"
+          git push origin HEAD:refs/heads/candidate/m404
