@@ -1,0 +1,43 @@
+name: Rebuild verified M408
+on:
+  push:
+    branches: ['candidate/m408']
+    paths: ['.github/workflows/rebuild-m408.yml']
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested HTML from pinned main
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=e3818fb5a7e4ea04e35e4328acfcecf558b5636d
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$base"
+          test "$(git hash-object build_m408.py)" = d421e137ff05efcd5c9596812a1e470c4755b762
+          git worktree add --detach "$RUNNER_TEMP/fc-main" "$base"
+          python3 build_m408.py "$RUNNER_TEMP/fc-main/index.html" "$RUNNER_TEMP/fc-m408.html"
+          echo "b592199fac5387dd59df9456f40df4384e0800dd828511216eaa3221acf0c8db  $RUNNER_TEMP/fc-m408.html" | sha256sum -c -
+          test "$(git hash-object "$RUNNER_TEMP/fc-m408.html")" = 73c85bdb2089f02d70438d074ab58bba86ef1514
+          cp "$RUNNER_TEMP/fc-m408.html" "$RUNNER_TEMP/fc-main/index.html"
+          cp M408-VERIFICATION.md "$RUNNER_TEMP/fc-main/"
+          cat >> "$RUNNER_TEMP/fc-main/M408-VERIFICATION.md" <<'EOF'
+
+          Retest 2027-01-02 JST: 320x568 4x escape, stats all180, submission victory 23 simulated seconds, mission clear, M408 camera bypassed, zero errors/overflow, memory-backed career save unchanged. 390x844 1x counter [999,100,100,100,180,180,999,180], KO/TKO victory 8 seconds, 39 camera samples/34 raised, max lift 33.81 model canvas units, zero measured vertical overflow, zero page errors/result overflow, memory-backed career save unchanged. Chromium set_content, seeded44, test stats and auto set programmatically. Native storage test at intercepted HTTP origin blocked by administrator; true persistent reload unverified. Earlier control test hold now resolved. No new motion feature in this run; completed prior M408 validation. M407 excluded.
+          EOF
+          cd "$RUNNER_TEMP/fc-main"
+          printf '# M408 — FINAL KO TABLEAU — 2027-01-02 JST\nFinal standing KO camera framing. Added complete small-screen submission control and normal-speed KO tests, no errors or result overflow. Exact index blob 73c85bdb2089f02d70438d074ab58bba86ef1514. See M408-VERIFICATION.md for limitations. M407 excluded; V242 not recovered.\n\n' > "$RUNNER_TEMP/changelog-head"
+          cat CHANGELOG.md >> "$RUNNER_TEMP/changelog-head"
+          cp "$RUNNER_TEMP/changelog-head" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M408-VERIFICATION.md
+          git commit -m 'M408: final KO camera framing, control and normal speed verified'
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$base"
+          git push origin HEAD:refs/heads/candidate/m408-ready
