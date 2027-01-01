@@ -11165,6 +11165,14 @@ function standing7(fs,b,sc,now,live,dt,target){
 const finishClock397=(elapsed,duration)=>C(elapsed/Math.max(830,duration*.52));
 const retreatWeight397=t=>step(t,.29,.425);
 const finishStats397={collapse:0,handoff:0,peakStartShift:0};
+ // M399: fit the actual settled rig rather than assume symmetrical body bounds.
+ // On a stage too narrow to fit, center the overflow instead of inverting a clamp.
+ const landingStats399={frames:0,oversize:0,maxOffset:0,maxOverflow:0};
+ function landingAxis399(desired,span,left,right,margin){
+   const lo=margin-left,hi=span-margin-right;
+   return lo<=hi?C(desired,lo,hi):(lo+hi)*.5;
+ }
+ window.landingM399={axis:landingAxis399,diagnostics:()=>({...landingStats399})};
 window.finishHandoffM397={clock:finishClock397,weight:retreatWeight397,diagnostics:()=>({...finishStats397})};
 function finish7(fs,b,sc,now){
  const e=b.cine39,h=scene42.hit,t=C((now-e.start)/e.duration),loser=e.r===1?1:0;
@@ -11176,7 +11184,7 @@ function finish7(fs,b,sc,now){
  }
  const fin=scene.final7;
  const desired=view.w*(a.i?.745:.255),start=fin.foot;
- const [sx]=body(a,b,sc),[vx]=body(v,b,sc);
+ const [sx]=body(a,b,sc);
  const back=C((start-desired)*a.dir/sx,0,259),count=back>130?2:1;
  const dest=start-a.dir*sx*back,phase=C((t-.301)/(count===1?.295:.389))*count;
  const nth=Math.min(count-1,Math.floor(phase)),frac=phase-nth;
@@ -11209,10 +11217,16 @@ function finish7(fs,b,sc,now){
  }
  // Hold the same horizontal origin through the collapse; make space for the
  // head using a gradual, bounded fall instead of recentering the loser.
- const endX=C(fin.at-v.dir*sc*10,view.w*.032+382*vx,view.w*.968-382*vx);
- v.x=L(fin.at,endX,step(fallTime,.115,.762));
  const goal=neutral(loser,0);Object.assign(goal,{angle:-1.665,dx:-10,dy:296,headTurn:.036});
  arm(goal,0,[153,632]);arm(goal,1,[117,659]);leg(goal,0,[562,747]);leg(goal,1,[448,705]);
+ const settled={...v,x:0,y:fin.base,p:goal},box=director101.bounds(settled,b,sc);
+ const margin=view.w*.032,landingDesired=fin.at-v.dir*sc*10;
+ const endX=landingAxis399(landingDesired,view.w,box.l,box.r,margin);
+ landingStats399.frames++;
+ if(box.r-box.l>view.w-2*margin)landingStats399.oversize++;
+ landingStats399.maxOffset=Math.max(landingStats399.maxOffset,Math.abs(endX-landingDesired));
+ landingStats399.maxOverflow=Math.max(landingStats399.maxOverflow,margin-endX-box.l,endX+box.r-view.w+margin);
+ v.x=L(fin.at,endX,step(fallTime,.115,.762));
  v.p=goal;v.y=fin.base;
  finishFall(fs,b,sc,now);
  const bounds=finish89.bounds(v,b,sc);
@@ -16727,8 +16741,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M398';
- document.title='FIGHT CAMP — Ver.222-M398';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M399';
+ document.title='FIGHT CAMP — Ver.222-M399';
 })();
 </script>
 
