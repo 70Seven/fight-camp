@@ -1,0 +1,35 @@
+name: Publish verified M401
+on:
+  push:
+    branches: ['candidate/m401']
+    paths: ['.github/workflows/publish-m401.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp build_m401.py M401-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "557066ea0edd49675782d8b7fddea1022c998824"
+          git checkout --detach origin/main
+          test "$(git hash-object index.html)" = "e80f579b5d9f8b137a06a093e874347c21b975fa"
+          python3 /tmp/build_m401.py index.html /tmp/m401-index.html
+          test "$(git hash-object /tmp/m401-index.html)" = "22639a11337859e566130094fce45ae0a057eabb"
+          echo "65a76d35ad00aa63cc6e01b81c751a1c5635fbcd03ecf54212689958f938fa67  /tmp/m401-index.html" | sha256sum -c -
+          mv /tmp/m401-index.html index.html
+          cp /tmp/M401-VERIFICATION.md .
+          (cat M401-VERIFICATION.md; echo; cat CHANGELOG.md) > /tmp/m401-changelog
+          mv /tmp/m401-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M401-VERIFICATION.md
+          git commit -m 'M401: final KO silhouette and torso-aligned mat impact'
+          git push origin HEAD:refs/heads/main
