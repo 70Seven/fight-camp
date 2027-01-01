@@ -1,0 +1,32 @@
+{
+  "base_git_blob": "61cd5a5c6106ab65e825cc17943c7fc3d953cb1d",
+  "base_sha256": "f8e8941f7332bb815182a666c5db41ca1e0ce2bd223a7150507d618084e1e62c",
+  "output_git_blob": "23686d4043fe6670f04b1d81af69f851c6646794",
+  "output_sha256": "6d6ed4028474a61943259e335a26a1b428c555560463d317f5fe179029d40ac0",
+  "replacements": [
+    [
+      "window.retreatM403={rail:retreatRail403,diagnostics:()=>({...retreatRailStats403})};",
+      "window.retreatM403={rail:retreatRail403,diagnostics:()=>({...retreatRailStats403})};\n// M404: a foot may reposition even with zero retreat distance. Derive lift\n// from the actual ankle displacement, and check it again at the painted pose.\nconst retreatStats404={frames:0,planted:0,adjusted:0,maxBefore:0,maxAfter:0,maxLift:0,shortShift:0};\nfunction retreatLift404(from,to,sx,sy){\n if(!(sx>0&&sy>0))return 0;\n const d=Math.hypot((to[0]-from[0])/sx,(to[1]-from[1])/sy);\n return Number.isFinite(d)?22*sy*S(C(d/66)):0;\n}\nfunction finalRetreat404(fs,b,sc){\n const q=view.retreat404;\n if(!q||!view.end||!scene.inStand7||view.b!==b||!fs.includes(q.a))return;\n const a=q.a;\n const errors=()=>q.goals.map((g,j)=>D(limb(a,j,b,sc,true).tipWorld,g)/sc);\n const before=errors();\n if(!before.every(Number.isFinite))return;\n retreatStats404.frames++;\n retreatStats404.planted+=q.lift.filter(v=>v<1e-8).length;\n retreatStats404.maxBefore=Math.max(retreatStats404.maxBefore,...before);\n // Reapply only when a later pose pass altered the target. Keep the existing\n // IK and pelvis solve, rather than translating the whole fighter.\n if(Math.max(...before)>.01){\n   for(let j=0;j<2;j++)leg(a.p,j,loc(a,b,sc,q.goals[j]));\n   sit7(a.p);retreatStats404.adjusted++;\n }\n const after=errors();\n if(after.every(Number.isFinite))retreatStats404.maxAfter=Math.max(retreatStats404.maxAfter,...after);\n}\nwindow.retreatM404={lift:retreatLift404,diagnostics:()=>({...retreatStats404})};"
+    ],
+    [
+      "const goal=retreatRail403(fin.winnerFeet[j],target,gait.feet[j],gait.lift[j],22*sy*stride);",
+      "const height=retreatLift404(fin.winnerFeet[j],target,sx,sy);\n     retreatStats404.maxLift=Math.max(retreatStats404.maxLift,height/sy);\n     if(stride<1&&height>22*sy*stride+.001)retreatStats404.shortShift++;\n     const goal=retreatRail403(fin.winnerFeet[j],target,gait.feet[j],gait.lift[j],height);"
+    ],
+    [
+      "   sit7(a.p);\n   retreatRailStats403.frames++;",
+      "   sit7(a.p);\n   view.retreat404={a,goals,lift:gait.lift};\n   retreatRailStats403.frames++;"
+    ],
+    [
+      "    finalFloor400(fs,b,sc);\n    scene.last=fs.map(captureActor);",
+      "    finalRetreat404(fs,b,sc);\n    finalFloor400(fs,b,sc);\n    scene.last=fs.map(captureActor);"
+    ],
+    [
+      "logo.textContent='222 M403'",
+      "logo.textContent='222 M404'"
+    ],
+    [
+      "document.title='FIGHT CAMP — Ver.222-M403'",
+      "document.title='FIGHT CAMP — Ver.222-M404'"
+    ]
+  ]
+}
