@@ -11164,7 +11164,27 @@ function standing7(fs,b,sc,now,live,dt,target){
 // Ease the winner from the last live stance into the authored retreat.
 const finishClock397=(elapsed,duration)=>C(elapsed/Math.max(830,duration*.52));
 const retreatWeight397=t=>step(t,.29,.425);
-const finishStats397={collapse:0,handoff:0,peakStartShift:0};
+ const finishStats397={collapse:0,handoff:0,peakStartShift:0};
+ // M400: resolve the mat contact on the final painted rig, not before later pose passes.
+ const floorStats400={frames:0,settled:0,maxBefore:0,maxAfter:0,maxShift:0,shortSteps:0};
+ function floorShift400(bottom,ground,t,scale){
+   if(![bottom,ground,t,scale].every(Number.isFinite)||scale<=0)return 0;
+   const delta=ground-bottom,weight=step(t,.58,.86);
+   // Earlier in the fall, only remove penetration gradually. At settle, close the remaining gap.
+   const pull=delta>=0?step(t,.70,.91):weight;
+   return delta*pull;
+ }
+ function finalFloor400(fs,b,sc){
+   const q=view.impactFloor;if(!q||!view.end||!scene.inStand7||view.b!==b||!fs.includes(q.v))return;
+   const v=q.v,t=q.fallTime;if(t<=.58)return;
+   const ground=view.h*.936,bottom=finish89.bounds(v,b,sc).bottom;
+   const correction=floorShift400(bottom,ground,t,sc);
+   if(!Number.isFinite(bottom))return;
+   v.y+=correction;floorStats400.frames++;
+   floorStats400.maxShift=Math.max(floorStats400.maxShift,Math.abs(correction));
+   if(t>=.91){floorStats400.settled++;floorStats400.maxBefore=Math.max(floorStats400.maxBefore,Math.abs(bottom-ground));floorStats400.maxAfter=Math.max(floorStats400.maxAfter,Math.abs(finish89.bounds(v,b,sc).bottom-ground));}
+ }
+ window.finalFloorM400={shift:floorShift400,diagnostics:()=>({...floorStats400})};
  // M399: fit the actual settled rig rather than assume symmetrical body bounds.
  // On a stage too narrow to fit, center the overflow instead of inverting a clamp.
  const landingStats399={frames:0,oversize:0,maxOffset:0,maxOverflow:0};
@@ -11193,7 +11213,9 @@ function finish7(fs,b,sc,now){
    const entry=captureActor(a),handoff=retreatWeight397(t);
    a.x=L(start,dest,walk);
    const r=a.p;
-   r.angle=L(r.angle,.017,guard);r.dy=L(r.dy,10,guard)+8*cycle7(frac,0,1);
+    const stride=C(back/66);
+    if(stride<1)floorStats400.shortSteps++;
+    r.angle=L(r.angle,.017,guard);r.dy=L(r.dy,10,guard)+8*stride*cycle7(frac,0,1);
    r.headTurn=L(r.headTurn,.015,guard);
    for(let j=0;j<2;j++){
      const stepFrom=j?.465:0,stepTo=j?1:.487;
@@ -16499,7 +16521,8 @@ director101.frame=function(b,fs,w,h,sc,dt,impact,force,rm,end,age,target){
      for(const f of fs){const p=scene.last[f.i];f.x=p.x;f.y=p.y;f.p=clone(p.p);}
      scene.releaseRepaint391=null;
    }
-   scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;
+    finalFloor400(fs,b,sc);
+    scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;
    scene.lastMatReady347=b.range===3&&!tr&&!end&&!scene.inStand7;
     const pair348=view.pair,action348=pair348&&live[pair348.w];
     scene.lastPair348=scene.lastMatReady347&&pair348&&!pair348.stop&&action348?.k==='submission'?{action:action348,at:now}:null;
@@ -16741,8 +16764,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M399';
- document.title='FIGHT CAMP — Ver.222-M399';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M400';
+ document.title='FIGHT CAMP — Ver.222-M400';
 })();
 </script>
 
