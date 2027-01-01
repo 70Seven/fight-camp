@@ -1,3 +1,6 @@
+# M411 — FULL-FINISH REPLAY CADENCE — 2027-01-02 JST
+Full cinematic 32ms capture target, strict bounded retention, preserve receipt changes. Mobile KO and submission complete; submission reached 116-frame cap and thinned four frames. 3000 retention cases passed on each page. Exact index blob cbd16dc60614b1ec96713ca861493586f80aea0a. See M411-VERIFICATION.md for limitations. V242 not recovered.
+
 # M410 — BOUNDED REPLAY COVERAGE — 2027-01-02 JST
 Avoid end-of-clip freeze when the retained frame budget fills. Keep newest real frame, thin crowded older intervals. Two mobile sparring bouts passed and 2500 synthetic frame inserts passed; live cap not reached. Exact blob d021e05f6c312081cea155dc799fa3fa7d3e8ea8. See M410-VERIFICATION.md. V242 still unavailable.
 
