@@ -1,0 +1,25 @@
+name: Rebuild verified M410 candidate
+on:
+  push:
+    branches: [candidate/m410]
+    paths: ['.github/workflows/rebuild-m410.yml']
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: candidate/m410
+      - name: Rebuild and verify exact local candidate
+        run: |
+          python3 build_m410.py
+          test "$(git hash-object index.html)" = d021e05f6c312081cea155dc799fa3fa7d3e8ea8
+      - name: Preserve candidate HTML
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Rebuild exact verified M410 HTML'
+          git push origin HEAD:refs/heads/candidate/m410
