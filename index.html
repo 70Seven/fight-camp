@@ -15136,7 +15136,9 @@ const tallyM378={frames:0,limited:0,refined:0,rawPeak:0,firstPeak:0,finalPeak:0,
 window.finishContinuityM378={diagnostics:()=>({...tallyM378})};
 function softenFinishM4(fs,b,sc,dt){
  if(!view.pair?.stop||!scene.last||!(dt>0&&dt<=100)||!(sc>0))return;
- const rate=C(dt/(1000/30),.15,3),headLimit=8.5*sc*rate,handLimit=11.8*sc*rate;
+ // M394: a submission finish must not gain extra head/hand travel from
+ // closely spaced render callbacks. Preserve the 30Hz authored velocity.
+ const rate=dt/(1000/30),headLimit=8.5*sc*rate,handLimit=11.8*sc*rate;
  const points=f=>[head(f,b,sc),limb(f,0,b,sc).tipWorld,limb(f,1,b,sc).tipWorld];
  const prior=scene.last.map(points),limits=[headLimit,handLimit,handLimit];
  const ratio=()=>Math.max(...fs.flatMap(f=>points(f).map((p,j)=>D(p,prior[f.i][j])/limits[j])));
@@ -16666,8 +16668,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M393';
- document.title='FIGHT CAMP — Ver.222-M393';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M394';
+ document.title='FIGHT CAMP — Ver.222-M394';
 })();
 </script>
 
