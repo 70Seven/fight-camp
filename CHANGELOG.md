@@ -1,3 +1,6 @@
+# M410 — BOUNDED REPLAY COVERAGE — 2027-01-02 JST
+Avoid end-of-clip freeze when the retained frame budget fills. Keep newest real frame, thin crowded older intervals. Two mobile sparring bouts passed and 2500 synthetic frame inserts passed; live cap not reached. Exact blob d021e05f6c312081cea155dc799fa3fa7d3e8ea8. See M410-VERIFICATION.md. V242 still unavailable.
+
 # M409 — FULL-CADENCE FINISH REPLAY — 2027-01-02 JST
 Higher actual captured frame density in KO and submission replay. Two mobile Chromium sparring bouts passed. Exact blob d598ef6a2ff88613f627a4204c411ae6a97f6de5. See M409-VERIFICATION.md for limitations. V242 not recovered.
 
