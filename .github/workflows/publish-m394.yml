@@ -1,0 +1,35 @@
+name: Publish verified M394
+on:
+  push:
+    branches: ['candidate/m394']
+    paths: ['.github/workflows/publish-m394.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp build_m394.py M394-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "cd371543a95e52e63384c79bd82fb6d6691fc2e6"
+          git checkout --detach origin/main
+          test "$(git hash-object index.html)" = "4c27aa387bcc5ebac24649a31784d81ae2dd3219"
+          python3 /tmp/build_m394.py index.html /tmp/m394-index.html
+          test "$(git hash-object /tmp/m394-index.html)" = "42de3b2d8343eb3cfa09000a8685b2a59f2a4b9b"
+          echo "677f1c2e97e2e5a8fa80f33854b31f624aab0947e9457599517c11002df6032e  /tmp/m394-index.html" | sha256sum -c -
+          mv /tmp/m394-index.html index.html
+          cp /tmp/M394-VERIFICATION.md .
+          (cat M394-VERIFICATION.md; echo; cat CHANGELOG.md) > /tmp/m394-changelog
+          mv /tmp/m394-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M394-VERIFICATION.md
+          git commit -m 'M394: elapsed-time submission finish velocity envelope'
+          git push origin HEAD:refs/heads/main
