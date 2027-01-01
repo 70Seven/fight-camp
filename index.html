@@ -12236,6 +12236,8 @@ function choreograph(fs,live,b,sc,now,tr,end){
 }
 // A decisive strike follows its own contact instant (different for a jab and a kick).
 // Let the head react first and the hips reach the floor before the back settles.
+const tallyM395={punch:0,knee:0,lowkick:0,highkick:0};
+window.strikeFallM395={diagnostics:()=>({...tallyM395})};
 function finishFall(fs,b,sc,now){
  const e=b.cine39,hit=scene42.hit;if(!e||e.m!=='KO/TKO'||b.range===3||!e.r||!hit||!kinds.has(hit.k)||hit.t<e.start-40||hit.t>e.start+720)return;
  const loser=e.r===1?1:0;if(hit.w===loser||now<hit.t)return;
@@ -12254,7 +12256,26 @@ function finishFall(fs,b,sc,now){
    const hip=pose(-1.015,-17,266,-.02,[[99,579],[208,536]],[[392,710],[462,694]]);
    const back=pose(-1.626,-12,295,.025,[[148,615],[122,643]],[[514,675],[465,686]]);
    const settle=pose(-1.665,-10,296,.036,[[153,632],[117,659]],[[562,747],[448,705]]);
-   scene.fall={e,keys:[[0,clone(start)],[.079,recoil],[.242,hinge],[.49,knee],[.681,hip],[.828,back],[1,settle]]}
+   // M395: individual strike reactions share the existing hip/back landing
+   // and ground-contact solver, but do not all use the same upright collapse.
+   // Local rig-space poses; never change the hit, winner, or action clock.
+   let reaction='punch', middle=hinge, buckle=knee, first=recoil;
+   if(body){
+     reaction='knee';
+     middle=pose(.18,-16,117,.045,[[279,342],[391,315]],[[101,706],[348,701]]);
+     buckle=pose(-.40,-24,194,-.025,[[174,475],[318,410]],[[124,718],[399,714]]);
+   }else if(low){
+     reaction='lowkick';
+     middle=pose(-.12,-17,100,-.045,[[210,276],[365,300]],[[112,706],[368,710]]);
+     buckle=pose(-.49,-24,188,-.04,[[147,483],[338,370]],[[138,723],[414,718]]);
+   }else if(hit.k==='highkick'){
+     reaction='highkick';
+     first=pose(-.35,-24,22,-.28,[[214,164],[371,190]],[[108,701],[325,695]]);
+     middle=pose(-.43,-25,86,-.12,[[173,272],[365,262]],[[93,701],[345,700]]);
+     buckle=pose(-.66,-24,168,-.045,[[126,468],[332,394]],[[121,713],[399,712]]);
+   }
+   scene.fall={e,keys:[[0,clone(start)],[.079,first],[.242,middle],[.49,buckle],[.681,hip],[.828,back],[1,settle]]};
+   tallyM395[reaction]++;
  }
  const p=scrambleSpline116.path(scene.fall.keys,t),bounce=gate(t,.828,.86,.875,.956);
  p.dy-=8*bounce;p.headTurn+=.048*bounce;
@@ -16668,8 +16689,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M394';
- document.title='FIGHT CAMP — Ver.222-M394';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M395';
+ document.title='FIGHT CAMP — Ver.222-M395';
 })();
 </script>
 
