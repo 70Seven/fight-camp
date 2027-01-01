@@ -1,3 +1,6 @@
+# M409 — FULL-CADENCE FINISH REPLAY — 2027-01-02 JST
+Higher actual captured frame density in KO and submission replay. Two mobile Chromium sparring bouts passed. Exact blob d598ef6a2ff88613f627a4204c411ae6a97f6de5. See M409-VERIFICATION.md for limitations. V242 not recovered.
+
 # M408 — FINAL KO TABLEAU — 2027-01-02 JST
 Final standing KO camera framing. Added complete small-screen submission control and normal-speed KO tests, no errors or result overflow. Exact index blob 73c85bdb2089f02d70438d074ab58bba86ef1514. See M408-VERIFICATION.md for limitations. M407 excluded; V242 not recovered.
 

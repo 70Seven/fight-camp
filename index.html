@@ -1225,7 +1225,10 @@ const pause39=togglePause;togglePause=function(){if(!bout?.cine39)pause39()};
  // M357: one visual gate for live HUD and recorded frame metadata.
  function visualGate357(b,now,hit){const end=b.cine39,wait=!!(end&&end.duration>300&&now<end.start+end.duration*(end.m==='一本'?.245:end.m==='判定'?.48:.18));return {wait,pending:!!(!end&&hit&&now<hit.t&&hit.t-now<900)};}
  window.visualGateM357=visualGate357;
- function capture(now,c,b){if(reduced()||paused||now-J.lastCapture<44)return;if(J.lastCapture>=0&&now-J.lastCapture>1000)J.frames=[];J.lastCapture=now;let f;if(J.frames.length>=84){f=J.frames.shift();if(J.highlight221?.frames.includes(f)||J.highlight221?.resultFrames240?.includes(f)||J.highlight221?.last240===f)f=null;}if(!f)f={canvas:document.createElement('canvas')};const max=Math.min(448,Math.floor(Math.sqrt(141000*c.width/c.height))),w=Math.min(max,c.width),h=Math.max(1,Math.round(w*c.height/c.width));if(f.canvas.width!==w||f.canvas.height!==h){f.canvas.width=w;f.canvas.height=h;}f.canvas.getContext('2d').drawImage(c,0,0,w,h);// M358: retain a monotonic clip clock even if the rolling frame buffer is cleared after a rendering gap.
+ function capture(now,c,b){// M409: capture real cinematic frames at a higher cadence near the decision.
+ const clip409=J.highlight221,e409=b.cine39;
+ const dense409=clip409?.b===b&&e409&&e409.m!=='判定'&&now-e409.start>=0&&now-e409.start<=1550;
+ if(reduced()||paused||now-J.lastCapture<(dense409?32:44))return;if(J.lastCapture>=0&&now-J.lastCapture>1000)J.frames=[];J.lastCapture=now;let f;if(J.frames.length>=84){f=J.frames.shift();if(J.highlight221?.frames.includes(f)||J.highlight221?.resultFrames240?.includes(f)||J.highlight221?.last240===f)f=null;}if(!f)f={canvas:document.createElement('canvas')};const max=Math.min(448,Math.floor(Math.sqrt(141000*c.width/c.height))),w=Math.min(max,c.width),h=Math.max(1,Math.round(w*c.height/c.width));if(f.canvas.width!==w||f.canvas.height!==h){f.canvas.width=w;f.canvas.height=h;}f.canvas.getContext('2d').drawImage(c,0,0,w,h);// M358: retain a monotonic clip clock even if the rolling frame buffer is cleared after a rendering gap.
  f.t=J.captureTime358==null?0:J.captureTime358+Math.min(110,Math.max(1,now-(J.prevWall??now-55)));J.captureTime358=f.t;J.prevWall=now;f.round=b.r;f.time=b.time;// M305: freeze the authoritative receipt labels with the actual captured frame. No recomputation at replay time.
  const gate357=visualGate357(b,now,J.hit),blocked357=gate357.wait||gate357.pending,previous357=J.visible359?.round===b.r?J.visible359:null;
  // M359: retain the last actually visible metadata independently of the rolling canvas buffer.
@@ -16918,8 +16921,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M408';
- document.title='FIGHT CAMP — Ver.222-M408';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M409';
+ document.title='FIGHT CAMP — Ver.222-M409';
 })();
 </script>
 
@@ -17487,7 +17490,12 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    // from the short live broadcast clip. Never retain the automatic replay itself.
    const e=b.cine39;if(!e||performance.now()-e.start>e.duration+20)return;
    const rows=q.resultFrames240;if(f.t<=rows.at(-1).t)return;
-   q.last240=f;if(rows.length<88&&f.t-rows.at(-1).t>=72)rows.push(f);
+   q.last240=f;// M409: preserve actual source frames rather than throwing away every other
+   // finishing frame. Cap retained pixel storage; the final frame is always
+   // appended by finish even if the budget is exhausted.
+   const pixels=q.pixels409??(q.pixels409=rows.reduce((n,v)=>n+v.canvas.width*v.canvas.height,0));
+   const cost=f.canvas.width*f.canvas.height;
+   if(rows.length<116&&pixels+cost<=15000000){rows.push(f);q.pixels409=pixels+cost;stats.dense409=(stats.dense409||0)+1;}else stats.capped409=(stats.capped409||0)+1;
  }
  function frames(b){const q=J.highlight221;return q?.b===b&&q.frames.length>=5?q.frames:null;}
  // Spend more of the replay on the action just after the decision, without interpolating or inventing frames.
