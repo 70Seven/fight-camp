@@ -11215,6 +11215,23 @@ function finalRetreat404(fs,b,sc){
  if(after.every(Number.isFinite))retreatStats404.maxAfter=Math.max(retreatStats404.maxAfter,...after);
 }
 window.retreatM404={lift:retreatLift404,diagnostics:()=>({...retreatStats404})};
+// M405: freeze the actual last live pose as the victory transition origin.
+// No idle-motion samples may leak into the held salute or change its shoulder,
+// pelvis, foot-angle or torso channels from frame to frame.
+const victoryStats405={frames:0,held:0,maxHoldDelta:0};
+function victoryPose405(entry,t,stride,bob){
+ const guard=step(t,.301,.51),salute=step(t,.693,.899);
+ const target=clone(entry);
+ Object.assign(target,{angle:.017,dx:0,dy:10,headTurn:.015,root:0,turnM1:0,toeM1:0,plantM1:0,farM1:0,heel7:0});
+ arm(target,0,[205,344]);arm(target,1,[435,264]);
+ const r=mixPose(entry,target,guard);
+ r.dy+=5*stride*bob*guard;
+ const lifted=P([435,264],[400,8],salute);
+ lifted[0]+=38*4*salute*(1-salute);
+ if(salute>0)arm(r,1,lifted);
+ return r;
+}
+window.victoryM405={pose:victoryPose405,diagnostics:()=>({...victoryStats405})};
  const finishStats397={collapse:0,handoff:0,peakStartShift:0};
  // M400: resolve the mat contact on the final painted rig, not before later pose passes.
  const floorStats400={frames:0,settled:0,maxBefore:0,maxAfter:0,maxShift:0,shortSteps:0};
@@ -11296,28 +11313,15 @@ function finish7(fs,b,sc,now){
  const dest=start-a.dir*sx*back,phase=C((t-.301)/(count===1?.295:.389))*count;
  const gait=retreatGait402(phase,count),walk=gait.root,guard=step(t,.316,.51),salute=step(t,.693,.899);
  if(t>.29){
-   const entry=fin.winnerEntry,handoff=retreatWeight397(t);
-   a.x=L(start,dest,walk);
-   const r=a.p;
-    const stride=C(back/66);
-    if(stride<1)floorStats400.shortSteps++;
-    r.angle=L(r.angle,.017,guard);r.dy=L(r.dy,10,guard)+5*stride*gait.bob;
-    retreatStats402.frames++;if(count===2)retreatStats402.double++;if(stride<1)retreatStats402.short++;
-   r.headTurn=L(r.headTurn,.015,guard);
-   // Move the torso toward the victory guard first; do not interpolate the
-   // feet with this upper-body pose. Each ankle has its own world-space rail.
-   arm(r,0,[205,344],guard);
-   const lifted=P([435,264],[400,8],salute);
-   lifted[0]+=38*4*salute*(1-salute);
-   arm(r,1,lifted,guard);
-   // Preserve the live root and all rig channels at the first retreat frame.
-   // At full weight the authored retreat/salute is exactly the old motion.
-   if(handoff<1){
-     const wanted=a.x;
-     blendActor(a,entry,1-handoff);
-     finishStats397.handoff++;
-     finishStats397.peakStartShift=Math.max(finishStats397.peakStartShift,Math.abs(wanted-a.x));
-   }
+   const entry=fin.winnerEntry,handoff=retreatWeight397(t),stride=C(back/66);
+   // Use the same captured origin for every frame. The root follows the foot
+   // gait; y stays fixed so the final ankle rails and pelvis solve own contact.
+   a.x=L(start,dest,walk*handoff);a.y=entry.y;
+   a.p=victoryPose405(entry.p,t,stride,gait.bob);
+   victoryStats405.frames++;
+   if(stride<1)floorStats400.shortSteps++;
+   retreatStats402.frames++;if(count===2)retreatStats402.double++;if(stride<1)retreatStats402.short++;
+   if(handoff<1){finishStats397.handoff++;finishStats397.peakStartShift=Math.max(finishStats397.peakStartShift,Math.abs(L(start,dest,walk)-a.x));}
    const goals=[];
    for(let j=0;j<2;j++){
      const rest=restFoot7(j,b.range,b,a.i);
@@ -11329,6 +11333,13 @@ function finish7(fs,b,sc,now){
      goals.push(goal);leg(a.p,j,loc(a,b,sc,goal));
    }
    sit7(a.p);
+   if(t>=.90){
+     const p=a.p,values=[a.x,a.y,p.angle,p.dx,p.dy,p.headTurn,p.root,p.turnM1,p.toeM1,p.plantM1,p.farM1,p.heel7,...p.arms.flatMap(q=>q.target),...p.legs.flatMap(q=>q.target)];
+     if(values.every(Number.isFinite)){
+       if(fin.hold405)victoryStats405.maxHoldDelta=Math.max(victoryStats405.maxHoldDelta,...values.map((v,i)=>Math.abs(v-fin.hold405[i])));
+       fin.hold405=values;victoryStats405.held++;
+     }
+   }
    view.retreat404={a,goals,lift:gait.lift};
    retreatRailStats403.frames++;
    for(let j=0;j<2;j++){
@@ -16864,8 +16875,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M404';
- document.title='FIGHT CAMP — Ver.222-M404';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M405';
+ document.title='FIGHT CAMP — Ver.222-M405';
 })();
 </script>
 

@@ -1,3 +1,6 @@
+# M405 — VICTORY POSE STABILITY — 2027-01-01 JST
+Use the last live pose as a fixed origin for KO retreat and salute, avoiding live idle pose bleed into the finished pose. Two mobile Chromium sparring bouts passed; 79 new pose frames and 13 settled samples with zero measured channel drift, no script errors or result overflow. Exact blob 23504d4a49976927929dd7b0c4b26c197c0b4889, details and limitations in M405-VERIFICATION.md. V242 original remains unavailable.
+
 # M404 — ANKLE DISPLACEMENT & FINAL POSE — 2027-01-01 JST
 Restores the validated M402/M403 changes that had been blocked by large HTML upload. M404 computes lift from actual foot displacement and verifies the ankle rail after the final pose passes. Two Chromium mobile emulated sparring bouts complete, 288 distinct lift cases, 170 scripts syntax pass; full details and limitations in M404-VERIFICATION.md. Exact candidate SHA-256 6d6ed4028474a61943259e335a26a1b428c555560463d317f5fe179029d40ac0; Git blob 23686d4043fe6670f04b1d81af69f851c6646794. Rebuilt on candidate/m404 by GitHub Actions run 53145446053 (success), resolving the large upload error. V242 original still unavailable, integration incomplete.
 
