@@ -1,0 +1,44 @@
+{
+  "base_git_blob": "22639a11337859e566130094fce45ae0a057eabb",
+  "base_sha256": "65a76d35ad00aa63cc6e01b81c751a1c5635fbcd03ecf54212689958f938fa67",
+  "output_git_blob": "fc7b256e49ba5c585c297fb814abffc7a1c2babb",
+  "output_sha256": "f535a690884736bf27b144f2d53ff496cb8e1bf1f619f447e5618a4a19e4f1ef",
+  "replacements": [
+    [
+      "const retreatWeight397=t=>step(t,.29,.425);",
+      "const retreatWeight397=t=>step(t,.29,.425);\n// M402: sync the victory retreat to the actual strike, then move the root\n// between the two feet instead of dragging both feet along an independent path.\nconst retreatStats402={frames:0,short:0,double:0};\nfunction retreatGait402(phase,count){\n count=count===2?2:1;\n const q=C(phase,0,count),n=Math.min(count-1,Math.floor(q)),u=q-n;\n // The rear foot opens the distance; the lead foot follows. The shared\n // midpoint advances only with a stepping foot, leaving the support foot fixed.\n const rear=(n+step(u,.035,.48))/count,lead=(n+step(u,.52,.965))/count;\n return {root:(rear+lead)*.5,feet:[rear,lead],lift:[cycle7(u,.035,.48),cycle7(u,.52,.965)],bob:Math.sin(pi*u*2)**2};\n}\nfunction retreatPhase402(now,contact,start,duration){\n return C((now-contact)/Math.max(1,start+duration-contact));\n}\nwindow.retreatM402={gait:retreatGait402,phase:retreatPhase402,diagnostics:()=>({...retreatStats402})};"
+    ],
+    [
+      "const e=b.cine39,h=scene42.hit,t=C((now-e.start)/e.duration),loser=e.r===1?1:0;",
+      "const e=b.cine39,h=scene42.hit,loser=e.r===1?1:0;"
+    ],
+    [
+      "const a=fs[1-loser],v=fs[loser],elapsed=now-h.t,fallTime=finishClock397(elapsed,e.duration);",
+      "const a=fs[1-loser],v=fs[loser],elapsed=now-h.t,fallTime=finishClock397(elapsed,e.duration),t=retreatPhase402(now,h.t,e.start,e.duration);"
+    ],
+    [
+      "const nth=Math.min(count-1,Math.floor(phase)),frac=phase-nth;\n const walk=(nth+step(frac,.046,.94))/count,guard=step(t,.316,.51),salute=step(t,.693,.899);",
+      "const gait=retreatGait402(phase,count),walk=gait.root,guard=step(t,.316,.51),salute=step(t,.693,.899);"
+    ],
+    [
+      "const entry=captureActor(a),handoff=retreatWeight397(t);",
+      "const entry=fin.winnerEntry||(fin.winnerEntry=captureActor(scene.last?.[a.i]||a)),handoff=retreatWeight397(t);"
+    ],
+    [
+      "r.angle=L(r.angle,.017,guard);r.dy=L(r.dy,10,guard)+8*stride*cycle7(frac,0,1);",
+      "r.angle=L(r.angle,.017,guard);r.dy=L(r.dy,10,guard)+5*stride*gait.bob;\n    retreatStats402.frames++;if(count===2)retreatStats402.double++;if(stride<1)retreatStats402.short++;"
+    ],
+    [
+      "const stepFrom=j?.465:0,stepTo=j?1:.487;\n     const anchored=restFoot7(j,b.range,b,a.i);\n     const x=L(start,dest,(nth+step(frac,stepFrom,stepTo))/count);\n     leg(r,j,[anchored[0]+a.dir*(x-a.x)/sx,anchored[1]-25*cycle7(frac,stepFrom,stepTo)*C(back/66)]);",
+      "const anchored=restFoot7(j,b.range,b,a.i);\n     const x=L(start,dest,gait.feet[j]);\n     leg(r,j,[anchored[0]+a.dir*(x-a.x)/sx,anchored[1]-22*gait.lift[j]*stride]);"
+    ],
+    [
+      "logo.textContent='222 M401'",
+      "logo.textContent='222 M402'"
+    ],
+    [
+      "document.title='FIGHT CAMP — Ver.222-M401'",
+      "document.title='FIGHT CAMP — Ver.222-M402'"
+    ]
+  ]
+}
