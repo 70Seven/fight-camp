@@ -1,3 +1,6 @@
+# M408 — FINAL KO TABLEAU — 2027-01-02 JST
+Final standing KO camera framing. Added complete small-screen submission control and normal-speed KO tests, no errors or result overflow. Exact index blob 73c85bdb2089f02d70438d074ab58bba86ef1514. See M408-VERIFICATION.md for limitations. M407 excluded; V242 not recovered.
+
 # M406 — VICTORY ARM ARTICULATION — 2027-01-02 JST
 Curved wrist travel and guided elbow during standing KO salute. Three mobile Chromium bouts passed including small-screen KO and submission and normal-speed KO. Exact blob 07e21bada916dd4fd04ec8c5bffa7d8dc2aac147; limitations in M406-VERIFICATION.md. V242 original remains unavailable.
 
