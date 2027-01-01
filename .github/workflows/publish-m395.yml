@@ -1,0 +1,35 @@
+name: Publish verified M395
+on:
+  push:
+    branches: ['candidate/m395']
+    paths: ['.github/workflows/publish-m395.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp build_m395.py M395-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "7f385a5e12a94f2ff19484a07ca8339c9e7d9827"
+          git checkout --detach origin/main
+          test "$(git hash-object index.html)" = "42de3b2d8343eb3cfa09000a8685b2a59f2a4b9b"
+          python3 /tmp/build_m395.py index.html /tmp/m395-index.html
+          test "$(git hash-object /tmp/m395-index.html)" = "5bf51aa0486b1508cc6b3d1dab90c887d053b992"
+          echo "cb55e89259d8a28fc1d5cd8937c86271682ed040afd8204346500cd485152add  /tmp/m395-index.html" | sha256sum -c -
+          mv /tmp/m395-index.html index.html
+          cp /tmp/M395-VERIFICATION.md .
+          (cat M395-VERIFICATION.md; echo; cat CHANGELOG.md) > /tmp/m395-changelog
+          mv /tmp/m395-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M395-VERIFICATION.md
+          git commit -m 'M395: strike-specific KO collapse poses'
+          git push origin HEAD:refs/heads/main
