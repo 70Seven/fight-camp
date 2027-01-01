@@ -1227,7 +1227,7 @@ const pause39=togglePause;togglePause=function(){if(!bout?.cine39)pause39()};
  window.visualGateM357=visualGate357;
  function capture(now,c,b){// M409: capture real cinematic frames at a higher cadence near the decision.
  const clip409=J.highlight221,e409=b.cine39;
- const dense409=clip409?.b===b&&e409&&e409.m!=='判定'&&now-e409.start>=0&&now-e409.start<=1550;
+ const dense409=clip409?.b===b&&e409&&e409.m!=='判定'&&now-e409.start>=0&&now-e409.start<=e409.duration+20;
  if(reduced()||paused||now-J.lastCapture<(dense409?32:44))return;if(J.lastCapture>=0&&now-J.lastCapture>1000)J.frames=[];J.lastCapture=now;let f;if(J.frames.length>=84){f=J.frames.shift();if(J.highlight221?.frames.includes(f)||J.highlight221?.resultFrames240?.includes(f)||J.highlight221?.last240===f)f=null;}if(!f)f={canvas:document.createElement('canvas')};const max=Math.min(448,Math.floor(Math.sqrt(141000*c.width/c.height))),w=Math.min(max,c.width),h=Math.max(1,Math.round(w*c.height/c.width));if(f.canvas.width!==w||f.canvas.height!==h){f.canvas.width=w;f.canvas.height=h;}f.canvas.getContext('2d').drawImage(c,0,0,w,h);// M358: retain a monotonic clip clock even if the rolling frame buffer is cleared after a rendering gap.
  f.t=J.captureTime358==null?0:J.captureTime358+Math.min(110,Math.max(1,now-(J.prevWall??now-55)));J.captureTime358=f.t;J.prevWall=now;f.round=b.r;f.time=b.time;// M305: freeze the authoritative receipt labels with the actual captured frame. No recomputation at replay time.
  const gate357=visualGate357(b,now,J.hit),blocked357=gate357.wait||gate357.pending,previous357=J.visible359?.round===b.r?J.visible359:null;
@@ -16921,8 +16921,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M410';
- document.title='FIGHT CAMP — Ver.222-M410';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M411';
+ document.title='FIGHT CAMP — Ver.222-M411';
 })();
 </script>
 
@@ -17484,26 +17484,31 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    const resultFrames240=[...context,...frames];
    J.highlight221={b,r,m,anchor,frames,resultFrames240,last240:null};stats.starts++;stats.context376=(stats.context376||0)+context.length;
  }
- // M410: bounded temporal coverage. Protect clip start, newest frame and first
- // visible decision frame. Prefer detail around the decision and recent motion.
+ // M411: transactional bounded retention, including late release/rise/salute.
+ // The clip start, first visible decision and newest real frame are protected.
+ // Prefer receipt transitions so analysis stays useful when thinning is required.
  function retain410(rows,frame,anchor,pixels,maxFrames,maxPixels){
    const cost=v=>v.canvas.width*v.canvas.height;
-   pixels=Number.isFinite(pixels)?pixels:rows.reduce((n,v)=>n+cost(v),0);
-   if(cost(frame)>maxPixels||maxFrames<3)return {pixels,kept:false,removed:0};
-   rows.push(frame);pixels+=cost(frame);let removed=0;
-   while(rows.length>maxFrames||pixels>maxPixels){
-     const decision=rows.findIndex(v=>v.decision357===true);let best=-1,score=Infinity;
-     for(let i=1;i<rows.length-1;i++){
+   const original=rows.reduce((n,v)=>n+cost(v),0);
+   if(!Number.isFinite(frame.t)||!Number.isFinite(cost(frame))||cost(frame)<=0||cost(frame)>maxPixels||maxFrames<3||frame.t<=(rows.at(-1)?.t??-Infinity))return {pixels:original,kept:false,removed:0};
+   const next=[...rows,frame];pixels=original+cost(frame);let removed=0;
+   const key=v=>(v.receipts305||[]).map(a=>a.w+':'+a.seq).join('|');
+   while(next.length>maxFrames||pixels>maxPixels){
+     const decision=next.findIndex(v=>v.decision357===true);let best=-1,score=Infinity;
+     for(let i=1;i<next.length-1;i++){
        if(i===decision)continue;
-       const v=rows[i],a=rows[i-1],b=rows[i+1];
+       const v=next[i],a=next[i-1],b=next[i+1];
        const near=Math.abs(v.t-anchor)<=650?2:1;
        const recent=frame.t-v.t<=450?2:1;
-       const loss=(b.t-a.t)*near*recent;
+       const chapter=key(a)!==key(v)?3:1;
+       const loss=(b.t-a.t)*near*recent*chapter;
        if(loss<score){score=loss;best=i;}
      }
-     if(best<0){pixels-=cost(rows.pop());return {pixels,kept:false,removed};}
-     pixels-=cost(rows[best]);rows.splice(best,1);removed++;
+     // If the protected frames alone exceed the budget, leave the prior clip intact.
+     if(best<0)return {pixels:original,kept:false,removed:0};
+     pixels-=cost(next[best]);next.splice(best,1);removed++;
    }
+   rows.splice(0,rows.length,...next);
    return {pixels,kept:true,removed};
  }
  function capture(b,f){const q=J.highlight221;if(q?.b!==b||q.m==='判定'||f.round!==b.r||f.t<=q.anchor)return;
@@ -17512,12 +17517,9 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    // from the short live broadcast clip. Never retain the automatic replay itself.
    const e=b.cine39;if(!e||performance.now()-e.start>e.duration+20)return;
    const rows=q.resultFrames240;if(f.t<=rows.at(-1).t)return;
-   q.last240=f;// M409: preserve actual source frames rather than throwing away every other
-   // finishing frame. Cap retained pixel storage; the final frame is always
-   // appended by finish even if the budget is exhausted.
-   // M410: a full budget must not freeze the ending and then jump to the final pose.
-   // Retain the newest real frame, thinning crowded older intervals when necessary.
+   // M411: never retain a rejected frame outside the same budget.
    const result=retain410(rows,f,q.anchor,q.pixels409,116,15000000);
+   if(result.kept)q.last240=f;
    q.pixels409=result.pixels;stats.dense409=(stats.dense409||0)+Number(result.kept);
    stats.thinned410=(stats.thinned410||0)+result.removed;
  }
@@ -17596,7 +17598,6 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
  }
  const fin=finish;
  finish=function(r,m){const b=bout,practice=!!window.sparring122?.active(),q=J.highlight221,clip=q?.b===b&&q.frames.length>=5?(q.resultFrames240||q.frames).slice():null;
-   if(clip&&q.last240&&q.last240.t>clip.at(-1).t)clip.push(q.last240);
    const data=clip&&b?{frames:clip,name:s.name,opponent:b.o.name,method:m,anchor:q.anchor}:null;
    const out=fin.apply(this,arguments);
    if(data){if(practice)queueMicrotask(()=>mount(data,true));else mount(data,false);}return out;};
