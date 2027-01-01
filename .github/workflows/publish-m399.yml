@@ -1,0 +1,35 @@
+name: Publish verified M399
+on:
+  push:
+    branches: ['candidate/m399']
+    paths: ['.github/workflows/publish-m399.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp build_m399.py M399-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "09ad55cfc49952806b78ae3884aa00f1a96c99b3"
+          git checkout --detach origin/main
+          test "$(git hash-object index.html)" = "baf8b3ce345d0d5473e6b5f68a4050cc35f84c2c"
+          python3 /tmp/build_m399.py index.html /tmp/m399-index.html
+          test "$(git hash-object /tmp/m399-index.html)" = "5cd67448da0301a39c81c755db978a8f39e0c4f7"
+          echo "35a63fa978ad8b7baeacc60630e5ee383be858539dd379bf93dbfb9cd03e8ed6  /tmp/m399-index.html" | sha256sum -c -
+          mv /tmp/m399-index.html index.html
+          cp /tmp/M399-VERIFICATION.md .
+          (cat M399-VERIFICATION.md; echo; cat CHANGELOG.md) > /tmp/m399-changelog
+          mv /tmp/m399-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M399-VERIFICATION.md
+          git commit -m 'M399: fit settled KO landing to actual rig bounds'
+          git push origin HEAD:refs/heads/main
