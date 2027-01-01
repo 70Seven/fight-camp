@@ -1,0 +1,36 @@
+name: Publish verified M393
+on:
+  push:
+    branches: ['candidate/m393']
+    paths: ['.github/workflows/publish-m393.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp build_m393.py M393-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "ac212f438466bf2a362319fafd5bed82b15e5f19"
+          git checkout --detach origin/main
+          test "$(git hash-object index.html)" = "58c665ca2afbfdbfa1813a8516294bf519fc210e"
+          python3 /tmp/build_m393.py index.html /tmp/m393-index.html
+          test "$(git hash-object /tmp/m393-index.html)" = "4c27aa387bcc5ebac24649a31784d81ae2dd3219"
+          echo "ba4c62ab86094df9b4ee2bf062147042d8268d3e7195e3bb855103ca5a20d52d  /tmp/m393-index.html" | sha256sum -c -
+          mv /tmp/m393-index.html index.html
+          cp /tmp/M393-VERIFICATION.md .
+          printf '\nRelease: candidate reconstructed from hash-checked M392; exact verified M393 blob. Prior browser results retained; physical devices and live Pages not confirmed.\n' >> M393-VERIFICATION.md
+          (cat M393-VERIFICATION.md; echo; cat CHANGELOG.md) > /tmp/m393-changelog
+          mv /tmp/m393-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M393-VERIFICATION.md
+          git commit -m 'M393: frame-rate proportional release motion'
+          git push origin HEAD:refs/heads/main
