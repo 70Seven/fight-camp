@@ -1,3 +1,6 @@
+# M404 — ANKLE DISPLACEMENT & FINAL POSE — 2027-01-01 JST
+Restores the validated M402/M403 changes that had been blocked by large HTML upload. M404 computes lift from actual foot displacement and verifies the ankle rail after the final pose passes. Two Chromium mobile emulated sparring bouts complete, 288 distinct lift cases, 170 scripts syntax pass; full details and limitations in M404-VERIFICATION.md. Exact candidate SHA-256 6d6ed4028474a61943259e335a26a1b428c555560463d317f5fe179029d40ac0; Git blob 23686d4043fe6670f04b1d81af69f851c6646794. Rebuilt on candidate/m404 by GitHub Actions run 53145446053 (success), resolving the large upload error. V242 original still unavailable, integration incomplete.
+
 # M401 FINAL KO SILHOUETTE & MAT IMPACT — 2027-01-01 JST
 Base main 557066ea0edd49675782d8b7fddea1022c998824, index blob e80f579b5d9f8b137a06a093e874347c21b975fa matched mounted M400. Candidate 9117040 bytes, SHA256 65a76d35ad00aa63cc6e01b81c751a1c5635fbcd03ecf54212689958f938fa67, Git blob 22639a11337859e566130094fce45ae0a057eabb.
 ## Changes
