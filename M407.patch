@@ -1,0 +1,62 @@
+--- a/index.html
++++ b/index.html
+@@ -11249,4 +11249,31 @@
+  return {target,hint,origin,limit};
+ }
++// M407: the foot solver can change pelvis height after the salute was
++// authored. Carry the wrist and elbow guide with the final shoulder, then
++// recheck reach. This preserves the actual joint-space arc, not an absolute
++// canvas coordinate, even during final ankle correction.
++const saluteStats407={frames:0,shifted:0,maxShoulderShift:0,maxReachExcess:0,held:0,maxHoldDelta:0};
++function saluteAttach407(p,rail){
++ const origin=sh(p,1),dx=origin[0]-rail.origin[0],dy=origin[1]-rail.origin[1];
++ const target=[rail.target[0]+dx,rail.target[1]+dy],hint=[rail.hint[0]+dx,rail.hint[1]+dy];
++ return {target,hint,origin,shift:Math.hypot(dx,dy)};
++}
++function finalSalute407(fs,b){
++ const q=view.retreat404,rail=q?.salute407;
++ if(!rail||!view.end||!scene.inStand7||view.b!==b||!fs.includes(q.a))return;
++ const p=q.a.p,next=saluteAttach407(p,rail);
++ p.arms[1]={target:next.target,hint:next.hint};
++ saluteStats407.frames++;
++ if(next.shift>.001)saluteStats407.shifted++;
++ saluteStats407.maxShoulderShift=Math.max(saluteStats407.maxShoulderShift,next.shift);
++ const reach=localBones[0][1].l+localBones[0][1].r;
++ saluteStats407.maxReachExcess=Math.max(saluteStats407.maxReachExcess,D(next.origin,next.target)-reach);
++ if(q.saluteTime407>=.90){
++   const vals=[...next.target,...next.hint,...next.origin],fin=scene.final7;
++   if(fin.hold407)saluteStats407.maxHoldDelta=Math.max(saluteStats407.maxHoldDelta,...vals.map((x,i)=>Math.abs(x-fin.hold407[i])));
++   fin.hold407=vals;saluteStats407.held++;
++ }
++}
++window.victoryM407={attach:saluteAttach407,diagnostics:()=>({...saluteStats407})};
+ window.victoryM406={rail:saluteRail406};
+ window.victoryM405={pose:victoryPose405,diagnostics:()=>({...victoryStats405})};
+@@ -11341,4 +11368,5 @@
+    retreatStats402.frames++;if(count===2)retreatStats402.double++;if(stride<1)retreatStats402.short++;
+    if(handoff<1){finishStats397.handoff++;finishStats397.peakStartShift=Math.max(finishStats397.peakStartShift,Math.abs(L(start,dest,walk)-a.x));}
++   const salute407=salute>0?{origin:sh(a.p,1),target:a.p.arms[1].target.slice(),hint:a.p.arms[1].hint.slice()}:null;
+    const goals=[];
+    for(let j=0;j<2;j++){
+@@ -11359,5 +11387,5 @@
+      }
+    }
+-   view.retreat404={a,goals,lift:gait.lift};
++   view.retreat404={a,goals,lift:gait.lift,salute407,saluteTime407:t};
+    retreatRailStats403.frames++;
+    for(let j=0;j<2;j++){
+@@ -16651,4 +16679,5 @@
+    }
+     finalRetreat404(fs,b,sc);
++    finalSalute407(fs,b);
+     finalFloor400(fs,b,sc);
+     scene.last=fs.map(captureActor);scene.lastPos=b.range===3?b.pos:0;
+@@ -16894,6 +16923,6 @@
+  };
+  window.identityM169={face,ownFace};
+- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M406';
+- document.title='FIGHT CAMP — Ver.222-M406';
++ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M407';
++ document.title='FIGHT CAMP — Ver.222-M407';
+ })();
+ </script>
