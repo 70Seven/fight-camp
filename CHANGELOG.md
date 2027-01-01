@@ -1,3 +1,12 @@
+# M398 DECISIVE CONTACT CONSISTENCY — 2027-01-01 JST
+Base main 44dd39c33d1e66654fdcae488d0a11ca850c3fc2, index blob fb166c25b5e2591891c3514cd2d64923c9fb3403 matched mounted M397. Candidate 9113014 bytes; SHA256 349b27046e12b8e53d9076ffd4bed7c5ff635581cae58fc53d3107c9128770d0; Git blob baf8b3ce345d0d5473e6b5f68a4050cc35f84c2c.
+## Changes
+Share a decisive-contact eligibility predicate across standing KO, collapse and close-up camera. Reject stale, future out-of-window, non-strike, nonpositive-damage and losing-side contacts. Existing fallback animation remains, combat results and save schema unchanged. All 86 long embedded runs unchanged.
+## Verification
+170 inline scripts combined Node syntax check passed. Chromium set_content with memory-backed localStorage because file URL navigation is blocked by administrator. First fallback failed due to destroyed navigation context; fresh page retry succeeded. Seed44, registration opened programmatically and UI career start clicked; sparring drill/difficulty/start clicked, AUTO and 4x speed set programmatically, test abilities adjusted. 576 predicate cases in each browser (same matrix, not independent unique cases). 390x844 counter [999,100,100,100,180,180,999,180]: natural KO victory in 8 simulated seconds; 71 collapse frames, 22 handoff frames, 74 camera frames, max camera overflow 0. 320x568 escape all180: natural submission victory in 23 simulated seconds, mission cleared; no KO path activation. Both result dialogs 0px scroll overflow, zero page errors, memory-backed career save unchanged. No forced invalid-hit full cinematic, natural KO loss, comparative visual quality, normal speed, physical device, true reload/persistence, official fight, weigh-in/injury verified this run.
+## V242
+No original in mounted files, exact title search of conversation/library returned only V222, ver-242 branch search empty. Original bytes/hash unknown, zero parts, no archive/integration. Direct Pages web lookup inaccessible; container DNS failed. Reconstruct using build_m398.py on candidate/m398 base; publish only if input/output hashes and main head match.
+
 # M397 KO FINISH HANDOFF — 2027-01-01 JST
 Base main 6cbbba2e11c38be1f66ceabe05e52819bec458fd, index blob ec6b717c5406c20600161d6dfa0a95fa12121ae2 matched mounted M396. Candidate 9112717 bytes, SHA256 94ab58eb03ce7166df2a2bf27c8133377ee851c5133980eaa84ed6df01a39418, Git blob fb166c25b5e2591891c3514cd2d64923c9fb3403. Reproduce with build_m397.py on this branch; checked source and output hashes.
 ## Changes

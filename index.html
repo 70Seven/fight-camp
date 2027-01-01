@@ -8475,9 +8475,15 @@ function neutral(i,now){
 // M7. A single pair of world-space foot tracks owns upright motion. Animation is
 // sampled from the existing action clock. No timers or changes to the fight state.
 const motion7={frames:0,steps:0,transfers:0,contacts:0,checks:0,feints:0,interruptions:0,simultaneous:0};
+// M398: all standing KO passes must agree on the actual decisive contact.
+// A stale hit, a miss, or a blow from the defeated fighter cannot author a collapse.
+function decisiveContact398(e,h){
+ return !!(e?.m==='KO/TKO'&&[1,-1].includes(e.r)&&h&&kinds.has(h.k)&&h.w===(e.r===1?0:1)&&Number.isFinite(h.t)&&h.t>=e.start-40&&h.t<=e.start+720&&h.damage>0);
+}
+window.decisiveContactM398=decisiveContact398;
 const isStand=(b,tr,rm)=>!rm&&((!tr&&b.range!==3)||
  (tr?.kind51==='down'&&tr.from<3&&scene35.lastTime<=tr.t+tr.d*.045))&&(!b.cine39||
- (b.cine39.m==='KO/TKO'&&b.cine39.r&&kinds.has(scene42.hit?.k)&&scene42.hit.t>=b.cine39.start-40));
+ decisiveContact398(b.cine39,scene42.hit));
 const styles7={ // apex lean, shoulder advance, hip height, chamber, dwell in ms, recoil
  jab:     [.166, -21, 13,.070, 12,.109],
  punch:   [.249,  71, 20,.138, 21,.207],
@@ -11162,7 +11168,7 @@ const finishStats397={collapse:0,handoff:0,peakStartShift:0};
 window.finishHandoffM397={clock:finishClock397,weight:retreatWeight397,diagnostics:()=>({...finishStats397})};
 function finish7(fs,b,sc,now){
  const e=b.cine39,h=scene42.hit,t=C((now-e.start)/e.duration),loser=e.r===1?1:0;
- if(!h||now<h.t)return;
+ if(!decisiveContact398(e,h)||now<h.t)return;
  const a=fs[1-loser],v=fs[loser],elapsed=now-h.t,fallTime=finishClock397(elapsed,e.duration);
  if(scene.final7?.token!==e){
    if(scene.finish!==e){scene.finish=e;stats.finishes++;}
@@ -12270,7 +12276,7 @@ function fallPath396(keys,t){
  return p;
 }
 function finishFall(fs,b,sc,now){
- const e=b.cine39,hit=scene42.hit;if(!e||e.m!=='KO/TKO'||b.range===3||!e.r||!hit||!kinds.has(hit.k)||hit.t<e.start-40||hit.t>e.start+720)return;
+ const e=b.cine39,hit=scene42.hit;if(b.range===3||!decisiveContact398(e,hit))return;
  const loser=e.r===1?1:0;if(hit.w===loser||now<hit.t)return;
  const f=fs[loser],t=finishClock397(now-hit.t,e.duration);if(t>=1)return;
  finishStats397.collapse++;
@@ -16147,7 +16153,7 @@ window.finishAnchorM371={diagnostics:()=>({...tallyM371})};
 const tallyM360={frames:0,close:0,raised:0,maxExtra:0,maxLift:0,maxOverflow:0};
 function koLens360(cam,b,fs,w,h,sc,dt,rm,end,tr){
  const e=b.cine39,hit=scene42.hit;
- if(rm||!end||e?.m!=='KO/TKO'||!hit||hit.t<e.start-80||view.now<hit.t||tr||!(dt>=0&&dt<=100)||!(sc>0)){scene.koLens360=null;return cam;}
+ if(rm||!end||!decisiveContact398(e,hit)||view.now<hit.t||tr||!(dt>=0&&dt<=100)||!(sc>0)){scene.koLens360=null;return cam;}
  const phase=C((view.now-e.start)/e.duration),weight=gate(phase,.19,.37,.57,.82);
  if(!weight){scene.koLens360=null;return cam;}
  const boxes=fs.map(f=>director101.bounds(f,b,sc));
@@ -16721,8 +16727,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M397';
- document.title='FIGHT CAMP — Ver.222-M397';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M398';
+ document.title='FIGHT CAMP — Ver.222-M398';
 })();
 </script>
 
