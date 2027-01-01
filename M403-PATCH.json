@@ -1,0 +1,36 @@
+{
+  "base_git_blob": "fc7b256e49ba5c585c297fb814abffc7a1c2babb",
+  "base_sha256": "f535a690884736bf27b144f2d53ff496cb8e1bf1f619f447e5618a4a19e4f1ef",
+  "output_git_blob": "61cd5a5c6106ab65e825cc17943c7fc3d953cb1d",
+  "output_sha256": "f8e8941f7332bb815182a666c5db41ca1e0ce2bd223a7150507d618084e1e62c",
+  "replacements": [
+    [
+      "window.retreatM402={gait:retreatGait402,phase:retreatPhase402,diagnostics:()=>({...retreatStats402})};",
+      "window.retreatM402={gait:retreatGait402,phase:retreatPhase402,diagnostics:()=>({...retreatStats402})};\n// M403: world-space ankle rails for the KO winner. Blend the upper body\n// independently from the feet. A planted foot retains its captured position\n// until its own step, even while the root and torso are moving.\nconst retreatRailStats403={frames:0,held:0,maxHeldError:0,maxGoalError:0};\nfunction retreatRail403(from,to,progress,lift,height){\n return [L(from[0],to[0],progress),L(from[1],to[1],progress)-lift*height];\n}\nwindow.retreatM403={rail:retreatRail403,diagnostics:()=>({...retreatRailStats403})};"
+    ],
+    [
+      " const desired=view.w*(a.i?.745:.255),start=fin.foot;\n const [sx]=body(a,b,sc);",
+      " // Capture the last painted winner at the actual start of retreat, rather\n // than using the position at the start of the KO collapse.\n if(t>.29&&!fin.winnerEntry){\n   fin.winnerEntry=captureActor(scene.last?.[a.i]||a);\n   fin.winnerFeet=[0,1].map(j=>limb(fin.winnerEntry,j,b,sc,true).tipWorld.slice());\n }\n const desired=view.w*(a.i?.745:.255),start=fin.winnerEntry?.x??fin.foot;\n const [sx,sy]=body(a,b,sc);"
+    ],
+    [
+      "   const entry=fin.winnerEntry||(fin.winnerEntry=captureActor(scene.last?.[a.i]||a)),handoff=retreatWeight397(t);",
+      "   const entry=fin.winnerEntry,handoff=retreatWeight397(t);"
+    ],
+    [
+      "   for(let j=0;j<2;j++){\n     const anchored=restFoot7(j,b.range,b,a.i);\n     const x=L(start,dest,gait.feet[j]);\n     leg(r,j,[anchored[0]+a.dir*(x-a.x)/sx,anchored[1]-22*gait.lift[j]*stride]);\n   }\n   sit7(r);\n   arm(r,0,[205,344],guard);",
+      "   // Move the torso toward the victory guard first; do not interpolate the\n   // feet with this upper-body pose. Each ankle has its own world-space rail.\n   arm(r,0,[205,344],guard);"
+    ],
+    [
+      "     finishStats397.peakStartShift=Math.max(finishStats397.peakStartShift,Math.abs(wanted-a.x));\n   }\n }\n // Hold the same horizontal origin",
+      "     finishStats397.peakStartShift=Math.max(finishStats397.peakStartShift,Math.abs(wanted-a.x));\n   }\n   const goals=[];\n   for(let j=0;j<2;j++){\n     const rest=restFoot7(j,b.range,b,a.i);\n     const target=[dest+a.dir*sx*(rest[0]-256),entry.y+sy*(rest[1]-758)];\n     const goal=retreatRail403(fin.winnerFeet[j],target,gait.feet[j],gait.lift[j],22*sy*stride);\n     goals.push(goal);leg(a.p,j,loc(a,b,sc,goal));\n   }\n   sit7(a.p);\n   retreatRailStats403.frames++;\n   for(let j=0;j<2;j++){\n     const error=D(limb(a,j,b,sc,true).tipWorld,goals[j])/sc;\n     if(Number.isFinite(error)){\n       retreatRailStats403.maxGoalError=Math.max(retreatRailStats403.maxGoalError,error);\n       if(gait.feet[j]===0){retreatRailStats403.held++;retreatRailStats403.maxHeldError=Math.max(retreatRailStats403.maxHeldError,error);}\n     }\n   }\n }\n // Hold the same horizontal origin"
+    ],
+    [
+      "logo.textContent='222 M402'",
+      "logo.textContent='222 M403'"
+    ],
+    [
+      "document.title='FIGHT CAMP — Ver.222-M402'",
+      "document.title='FIGHT CAMP — Ver.222-M403'"
+    ]
+  ]
+}
