@@ -11226,11 +11226,29 @@ function victoryPose405(entry,t,stride,bob){
  arm(target,0,[205,344]);arm(target,1,[435,264]);
  const r=mixPose(entry,target,guard);
  r.dy+=5*stride*bob*guard;
- const lifted=P([435,264],[400,8],salute);
- lifted[0]+=38*4*salute*(1-salute);
- if(salute>0)arm(r,1,lifted);
+ // M406: articulate the salute from shoulder to elbow to wrist. The old
+ // straight wrist path reused the combat elbow hint and could request a
+ // fully extended arm beyond its anatomical reach. Use a side arc, then
+ // raise the fist, with a continuous outward elbow guide.
+ if(salute>0){
+   r.angle+=.045*salute;r.dy-=8*salute;r.headTurn-=.028*salute;
+   const q=saluteRail406(r,salute);
+   r.arms[1]={target:q.target,hint:q.hint};
+ }
  return r;
 }
+function saluteRail406(p,u){
+ u=C(u);const start=[435,264],way=[458,115],end=[351,14];
+ // Quadratic Bezier creates a continuous wrist velocity through the arc.
+ const desired=P(P(start,way,u),P(way,end,u),u),origin=sh(p,1),bones=localBones[0][1];
+ const distance=D(origin,desired),limit=(bones.l+bones.r)*.97;
+ // The capture may already be near extension: fade the reach margin in
+ // instead of snapping the first raised-hand sample.
+ const weight=step(u,0,.20),target=distance>limit?P(desired,P(origin,desired,limit/distance),weight):desired;
+ const hint=P(p.arms[1].hint,[420,150],step(u,0,.55));
+ return {target,hint,origin,limit};
+}
+window.victoryM406={rail:saluteRail406};
 window.victoryM405={pose:victoryPose405,diagnostics:()=>({...victoryStats405})};
  const finishStats397={collapse:0,handoff:0,peakStartShift:0};
  // M400: resolve the mat contact on the final painted rig, not before later pose passes.
@@ -16875,8 +16893,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M405';
- document.title='FIGHT CAMP — Ver.222-M405';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M406';
+ document.title='FIGHT CAMP — Ver.222-M406';
 })();
 </script>
 

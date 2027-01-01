@@ -1,3 +1,6 @@
+# M406 — VICTORY ARM ARTICULATION — 2027-01-02 JST
+Curved wrist travel and guided elbow during standing KO salute. Three mobile Chromium bouts passed including small-screen KO and submission and normal-speed KO. Exact blob 07e21bada916dd4fd04ec8c5bffa7d8dc2aac147; limitations in M406-VERIFICATION.md. V242 original remains unavailable.
+
 # M405 — VICTORY POSE STABILITY — 2027-01-01 JST
 Use the last live pose as a fixed origin for KO retreat and salute, avoiding live idle pose bleed into the finished pose. Two mobile Chromium sparring bouts passed; 79 new pose frames and 13 settled samples with zero measured channel drift, no script errors or result overflow. Exact blob 23504d4a49976927929dd7b0c4b26c197c0b4889, details and limitations in M405-VERIFICATION.md. V242 original remains unavailable.
 
