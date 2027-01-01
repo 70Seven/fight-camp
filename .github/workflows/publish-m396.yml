@@ -1,0 +1,35 @@
+name: Publish verified M396
+on:
+  push:
+    branches: ['candidate/m396']
+    paths: ['.github/workflows/publish-m396.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct verified candidate and fast-forward main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp build_m396.py M396-VERIFICATION.md /tmp/
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "791043fa0137de09d6fe867e9d1ce810c8e954f2"
+          git checkout --detach origin/main
+          test "$(git hash-object index.html)" = "5bf51aa0486b1508cc6b3d1dab90c887d053b992"
+          python3 /tmp/build_m396.py index.html /tmp/m396-index.html
+          test "$(git hash-object /tmp/m396-index.html)" = "ec6b717c5406c20600161d6dfa0a95fa12121ae2"
+          echo "7de3e2625e36a9b50676c3d6c81acf5f1a6cd2626cff602a786e5e173cdced61  /tmp/m396-index.html" | sha256sum -c -
+          mv /tmp/m396-index.html index.html
+          cp /tmp/M396-VERIFICATION.md .
+          (cat M396-VERIFICATION.md; echo; cat CHANGELOG.md) > /tmp/m396-changelog
+          mv /tmp/m396-changelog CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M396-VERIFICATION.md
+          git commit -m 'M396: preserve extra rig channels through KO collapse'
+          git push origin HEAD:refs/heads/main
