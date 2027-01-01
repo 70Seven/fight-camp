@@ -11154,13 +11154,19 @@ function standing7(fs,b,sc,now,live,dt,target){
 }
 // Commit the final blow before the stoppage animation. The winner steps away
 // without splitting the stance. The loser settles on hip, shoulder, then back.
+// M397: shared collapse clock for pose, floor and horizontal travel.
+// Ease the winner from the last live stance into the authored retreat.
+const finishClock397=(elapsed,duration)=>C(elapsed/Math.max(830,duration*.52));
+const retreatWeight397=t=>step(t,.29,.425);
+const finishStats397={collapse:0,handoff:0,peakStartShift:0};
+window.finishHandoffM397={clock:finishClock397,weight:retreatWeight397,diagnostics:()=>({...finishStats397})};
 function finish7(fs,b,sc,now){
  const e=b.cine39,h=scene42.hit,t=C((now-e.start)/e.duration),loser=e.r===1?1:0;
  if(!h||now<h.t)return;
- const a=fs[1-loser],v=fs[loser],elapsed=now-h.t,fallTime=C(elapsed/Math.max(830,e.duration*.52));
+ const a=fs[1-loser],v=fs[loser],elapsed=now-h.t,fallTime=finishClock397(elapsed,e.duration);
  if(scene.final7?.token!==e){
    if(scene.finish!==e){scene.finish=e;stats.finishes++;}
-   scene.final7={token:e,at:v.x,foot:a.x,base:a.y,face:clone(v.p)};
+   scene.final7={token:e,at:v.x,foot:a.x,base:v.y,face:clone(v.p)};
  }
  const fin=scene.final7;
  const desired=view.w*(a.i?.745:.255),start=fin.foot;
@@ -11170,6 +11176,7 @@ function finish7(fs,b,sc,now){
  const nth=Math.min(count-1,Math.floor(phase)),frac=phase-nth;
  const walk=(nth+step(frac,.046,.94))/count,guard=step(t,.316,.51),salute=step(t,.693,.899);
  if(t>.29){
+   const entry=captureActor(a),handoff=retreatWeight397(t);
    a.x=L(start,dest,walk);
    const r=a.p;
    r.angle=L(r.angle,.017,guard);r.dy=L(r.dy,10,guard)+8*cycle7(frac,0,1);
@@ -11185,6 +11192,14 @@ function finish7(fs,b,sc,now){
    const lifted=P([435,264],[400,8],salute);
    lifted[0]+=38*4*salute*(1-salute);
    arm(r,1,lifted,guard);
+   // Preserve the live root and all rig channels at the first retreat frame.
+   // At full weight the authored retreat/salute is exactly the old motion.
+   if(handoff<1){
+     const wanted=a.x;
+     blendActor(a,entry,1-handoff);
+     finishStats397.handoff++;
+     finishStats397.peakStartShift=Math.max(finishStats397.peakStartShift,Math.abs(wanted-a.x));
+   }
  }
  // Hold the same horizontal origin through the collapse; make space for the
  // head using a gradual, bounded fall instead of recentering the loser.
@@ -12257,7 +12272,8 @@ function fallPath396(keys,t){
 function finishFall(fs,b,sc,now){
  const e=b.cine39,hit=scene42.hit;if(!e||e.m!=='KO/TKO'||b.range===3||!e.r||!hit||!kinds.has(hit.k)||hit.t<e.start-40||hit.t>e.start+720)return;
  const loser=e.r===1?1:0;if(hit.w===loser||now<hit.t)return;
- const f=fs[loser],t=C((now-hit.t)/(e.duration*.52));if(t>=1)return;
+ const f=fs[loser],t=finishClock397(now-hit.t,e.duration);if(t>=1)return;
+ finishStats397.collapse++;
  if(scene.fall?.e!==e){
    const start=scene.final7?.face||scene.last?.[loser]?.p||neutral(loser,now);
    const pose=(angle,dx,dy,headTurn,hands,ankles)=>{
@@ -16705,8 +16721,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M396';
- document.title='FIGHT CAMP — Ver.222-M396';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M397';
+ document.title='FIGHT CAMP — Ver.222-M397';
 })();
 </script>
 
