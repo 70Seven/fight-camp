@@ -11174,6 +11174,13 @@ const retreatWeight397=t=>step(t,.29,.425);
    const pull=delta>=0?step(t,.70,.91):weight;
    return delta*pull;
  }
+ // M401: constrain the actual late-fall silhouette, not only the authored endpoint.
+ const landingStats401={frames:0,adjusted:0,settled:0,maxBefore:0,maxAfter:0,dust:0,dustGap:0};
+ function landingShift401(x,span,left,right,t){
+   if(![x,span,left,right,t].every(Number.isFinite)||span<=0||right<left)return 0;
+   const target=landingAxis399(x,span,left-x,right-x,span*.032);
+   return (target-x)*step(t,.66,.94);
+ }
  function finalFloor400(fs,b,sc){
    const q=view.impactFloor;if(!q||!view.end||!scene.inStand7||view.b!==b||!fs.includes(q.v))return;
    const v=q.v,t=q.fallTime;if(t<=.58)return;
@@ -11181,10 +11188,33 @@ const retreatWeight397=t=>step(t,.29,.425);
    const correction=floorShift400(bottom,ground,t,sc);
    if(!Number.isFinite(bottom))return;
    v.y+=correction;floorStats400.frames++;
+   const bb=director101.bounds(v,b,sc),margin=view.w*.032;
+   const dx=landingShift401(v.x,view.w,bb.l,bb.r,t);
+   v.x+=dx;landingStats401.frames++;
+   if(Math.abs(dx)>.001)landingStats401.adjusted++;
+   if(t>=.94){
+     landingStats401.settled++;
+     // For oversized poses the balanced minimum overflow is unavoidable.
+     const excess=Math.max(0,(bb.r-bb.l-(view.w-2*margin))*.5);
+     const overflow=(l,r)=>Math.max(0,margin-l,r-view.w+margin)-excess;
+     landingStats401.maxBefore=Math.max(landingStats401.maxBefore,overflow(bb.l,bb.r));
+     landingStats401.maxAfter=Math.max(landingStats401.maxAfter,overflow(bb.l+dx,bb.r+dx));
+   }
+   // One floor impact, anchored to the torso after the final pose/floor passes.
+   // Wait for the rig to approach the mat; at full settle allow the fallback.
+   const e=b.cine39, gap=ground-finish89.bounds(v,b,sc).bottom;
+   if(e&&scene.landing?.token!==e&&t>=.74&&(Math.abs(gap)<=3.5*sc||t>=.94)){
+     const hip=world(v,b,sc,rot(v.p,R.hip)),shoulder=world(v,b,sc,rot(v.p,R.sh[0]));
+     if([hip[0],shoulder[0],gap].every(Number.isFinite)){
+       scene.landing={token:e,t:view.now,x:L(hip[0],shoulder[0],.57),y:ground-1.4*sc,dir:-v.dir};
+       landingStats401.dust++;landingStats401.dustGap=Math.max(landingStats401.dustGap,Math.abs(gap)/sc);
+     }
+   }
    floorStats400.maxShift=Math.max(floorStats400.maxShift,Math.abs(correction));
    if(t>=.91){floorStats400.settled++;floorStats400.maxBefore=Math.max(floorStats400.maxBefore,Math.abs(bottom-ground));floorStats400.maxAfter=Math.max(floorStats400.maxAfter,Math.abs(finish89.bounds(v,b,sc).bottom-ground));}
  }
  window.finalFloorM400={shift:floorShift400,diagnostics:()=>({...floorStats400})};
+ window.finalLandingM401={shift:landingShift401,diagnostics:()=>({...landingStats401})};
  // M399: fit the actual settled rig rather than assume symmetrical body bounds.
  // On a stage too narrow to fit, center the overflow instead of inverting a clamp.
  const landingStats399={frames:0,oversize:0,maxOffset:0,maxOverflow:0};
@@ -11254,10 +11284,7 @@ function finish7(fs,b,sc,now){
  const bounds=finish89.bounds(v,b,sc);
  view.impactFloor={v,fallTime,weight:step(fallTime,.46,.853)};
  v.y+=(view.h*.936-bounds.bottom)*step(fallTime,.245,.715);
- if(fallTime>.74&&scene.landing?.token!==e){
-   const face=head(v,b,sc);
-   scene.landing={token:e,t:now,x:face[0]+v.dir*sc*15,y:view.h*.922,dir:-v.dir}
- }
+ // M401: finalFloor400 emits the landing effect after all pose passes.
 }
 // The last pose pass can change a wrist or ankle. Read what will actually be drawn.
 // M6: converge simultaneous head strikes on a shared final-pose snapshot.
@@ -16764,8 +16791,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M400';
- document.title='FIGHT CAMP — Ver.222-M400';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M401';
+ document.title='FIGHT CAMP — Ver.222-M401';
 })();
 </script>
 
