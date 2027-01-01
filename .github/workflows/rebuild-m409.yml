@@ -1,0 +1,39 @@
+name: Rebuild verified M409
+on:
+  push:
+    branches: ['candidate/m409']
+    paths: ['.github/workflows/rebuild-m409.yml']
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct tested HTML from pinned main
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=65ba509201de78bf6e0a2e17607b371ad1f0b4c1
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$base"
+          test "$(git hash-object build_m409.py)" = a401c4ef1bae453c7f8806880e321cc5880ace3d
+          git worktree add --detach "$RUNNER_TEMP/fc-main" "$base"
+          python3 build_m409.py "$RUNNER_TEMP/fc-main/index.html" "$RUNNER_TEMP/fc-m409.html"
+          echo "ebe94a99e2ccee441f3aae68b6d9c247eb299cda98a8fcb88941ccae02dc7d84  $RUNNER_TEMP/fc-m409.html" | sha256sum -c -
+          test "$(git hash-object "$RUNNER_TEMP/fc-m409.html")" = d598ef6a2ff88613f627a4204c411ae6a97f6de5
+          cp "$RUNNER_TEMP/fc-m409.html" "$RUNNER_TEMP/fc-main/index.html"
+          cp M409-VERIFICATION.md "$RUNNER_TEMP/fc-main/"
+          cd "$RUNNER_TEMP/fc-main"
+          printf '# M409 — FULL-CADENCE FINISH REPLAY — 2027-01-02 JST\nHigher actual captured frame density in KO and submission replay. Two mobile Chromium sparring bouts passed. Exact blob d598ef6a2ff88613f627a4204c411ae6a97f6de5. See M409-VERIFICATION.md for limitations. V242 not recovered.\n\n' > "$RUNNER_TEMP/changelog-head"
+          cat CHANGELOG.md >> "$RUNNER_TEMP/changelog-head"
+          cp "$RUNNER_TEMP/changelog-head" CHANGELOG.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html CHANGELOG.md M409-VERIFICATION.md
+          git commit -m 'M409: increase actual finish replay frame density'
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$base"
+          git push origin HEAD:refs/heads/candidate/m409-ready
