@@ -9651,7 +9651,9 @@ function kneeRelease247(p,until){
  const start=Math.max(.64,until+.065),end=.95;
  if(!Number.isFinite(p)||!Number.isFinite(until)||end-start<.14)return null;
  const u=C((p-start)/(end-start));
- return {foot:ease242(u),hands:ease242((u-.06)/.94)};
+ // M420: release the near glove first, then the far glove, before the
+ // airborne leg settles. The existing quintic curve keeps both endpoints still.
+ return {foot:ease242(u),hands:ease242(u/.88),farHand:ease242((u-.08)/.84)};
 }
 window.ringsideKneeM247={sample:kneeRelease247,diagnostics:()=>({...knee247})};
 // M419: recover the knee through a compact airborne chamber, not a straight
@@ -10155,7 +10157,7 @@ function strike7(a,v,q,t,b,sc,opBeat){
        const rest=r.arms[j].target.slice();
        reach(a,j,shift(neck,-a.dir*(j?38:115)*sx,(j?39:82)*sy),b,sc,hip*(q.avoid?.28:j?.93:.74));
        if(release247?.hands>0){
-         const target=r.arms[j].target,next=P(target,rest,release247.hands);
+         const target=r.arms[j].target,w=j?release247.hands:release247.farHand,next=P(target,rest,w);
          knee247.maxGlove=Math.max(knee247.maxGlove,D(target,next));arm(r,j,next);
        }
      }
@@ -17048,8 +17050,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M419';
- document.title='FIGHT CAMP — Ver.222-M419';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M420';
+ document.title='FIGHT CAMP — Ver.222-M420';
 })();
 </script>
 
