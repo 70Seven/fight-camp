@@ -1,3 +1,6 @@
+# M422 — CLINCH KNEE TAKEOFF CONTINUITY — 2027-01-02 JST
+Blend attacking ankle from live stance into existing chamber before protected contact. Two mobile Chromium sparring bouts completed, 11514 interpolation cases passed, two live takeoff frames; exact index blob 183e05d63008ee1d66d3f27481f57ca2766840da. See M422-VERIFICATION.md. V242 original not recovered.
+
 # M421 — STAGGERED CLINCH KNEE ENTRY — 2027-01-02 JST
 Ease near/far glove approach independently before protected contact; reduce missed-knee grip. Two mobile Chromium sparring bouts, 14544 grip samples and 26 live modified hand samples passed. Exact index blob 86d5c547978ff4d10fbf39609457430806a01351. See M421-VERIFICATION.md. V242 original not recovered.
 
