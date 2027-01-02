@@ -11226,11 +11226,15 @@ const victoryStats405={frames:0,held:0,maxHoldDelta:0};
 const victoryStats413={frames:0,dual:0,held:0,maxReachRatio:0};
 function dualSalute413(p,j,load,salute){
   const shoulder=sh(p,j),bone=localBones[0][j],limit=(bone.l+bone.r)*.94;
-  const wind=j?[54,-74]:[-64,-68],high=j?[91,-174]:[-104,-148];
-  const offset=P(wind,high,salute),desired=shift(shoulder,...offset);
+  // M414: curve each glove through a shoulder-local arc into a compact V.
+  const wind=j?[54,-74]:[-64,-68],arc=j?[132,-110]:[-126,-106],high=j?[68,-190]:[-76,-184];
+  const offset=P(P(wind,arc,salute),P(arc,high,salute),salute),desired=shift(shoulder,...offset);
   const dist=D(shoulder,desired),bounded=dist>limit?P(shoulder,desired,limit/dist):desired;
-  const old=p.arms[j];
-  return {target:P(old.target,bounded,load),hint:P(old.hint,shift(shoulder,j?105:-98,-35-30*salute),load)};
+  const old=p.arms[j],raw=P(old.target,bounded,load);
+  const reach=D(shoulder,raw),cap=Math.max(limit,D(shoulder,old.target)*(1-load)+limit*load);
+  const target=reach>cap?P(shoulder,raw,cap/reach):raw;
+  const elbow=shift(shoulder,j?118:-112,-24-52*salute);
+  return {target,hint:P(old.hint,elbow,load)};
 }
 function victoryPose405(entry,t,stride,bob,dual=false){
  const guard=step(t,.301,.51),salute=step(t,.693,.899),load=step(t,.53,.693);
@@ -16952,8 +16956,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M413';
- document.title='FIGHT CAMP — Ver.222-M413';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M414';
+ document.title='FIGHT CAMP — Ver.222-M414';
 })();
 </script>
 
