@@ -1,0 +1,12 @@
+# M426 — Staged receiver posture recovery — 2027-01-02 JST
+
+Base main f91f31524c76478f0c1f1530d64bc768b182172f, exact mounted M425 Git blob 54bb2a3f624cbf87bfb5a837cedb63fa98c541e1. Candidate 9,142,093 bytes; SHA-256 d2adccd193714f9fd296c085797f8ffe6047f7fbe8671767bdadc30166b764cc; Git blob 47d3dfd1faca41a8ccbf5674d996968068d91b7e.
+
+## Implementation
+Clean clinch-knee receiver releases head turn first, then shoulder rotation and chest bend, then hip compression and retreat; existing cover and staggered glove recovery retained. Only the post-contact interval changes; short or invalid timing windows preserve previous behavior. Foot targets, damage, combat AI, career and save schema unchanged. All 86 embedded image strings byte-identical. Limited posture adjustment, not a replacement animation.
+
+## Verification
+170 combined inline scripts passed Node syntax check. Headless Chromium mobile emulation with set_content (network navigation blocked), seeded RNG 44 and memory-backed localStorage. Two fresh careers, eight abilities set to 180 for drills; normal-speed combat via scripted attack commands. 22,624 timing cases per viewport, 45,248 total: finite, monotonic, bounded outputs, head/chest/hip ordering, no pre-release change and short-window fallback. 390x844: close-range drill vs basic wrestler, submission victory 8 seconds, mission 1/1, 5/5 attacks hit, six modified red-side pose samples (max bend change .03913 radians, max rise 2.336 rig units). 320x568: top-control drill vs basic wrestler, submission victory 11 seconds, mission 8/8, no knee recovery frames. No page errors in completed runs; selected career fields unchanged. Combined first browser process timed out on second viewport; separate second-viewport rerun completed. Screenshots sampled, not before/after motion comparison. Blue receiver, final pixel-level joint trajectory, official matches, durable storage, migration, weigh-in, injury and physical iPhone not verified.
+
+## Recovery / transfer
+V242 not found in mounted files or title search (only V222 match); GitHub ver-242 branch search empty. No original bytes/hash, 0 parts, archive and integration incomplete. Pinned fc_delta.py excerpt inspected, not executed. Isolated candidate/m426 commit 6fcf69fbb18f4e3fbbfd0e75ec76f05db57fc027 rebuilt exact verified HTML; Actions run 53305046964 successful and resulting Git blob verified. Public Pages lookup inaccessible; deployment unverified.

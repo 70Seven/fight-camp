@@ -9140,6 +9140,17 @@ function kneeGuardRecovery425(p,at,until,j){
  return C(ease242(j?(u-.23)/.77:u/.70));
 }
 window.kneeGuardM425={sample:kneeGuardRecovery425,diagnostics:()=>({...kneeGuard425,side:[...kneeGuard425.side]})};
+// M426: restore the receiver's posture in a head / chest / pelvis sequence.
+// The contact beat and foot targets remain unchanged; only the late clean
+// clinch-knee recovery is affected. Short or invalid windows retain M425.
+const kneeBody426={frames:0,side:[0,0],maxAngle:0,maxRise:0};
+function kneeBodyRecovery426(p,at,until){
+ const begin=Math.max(at+.23,until+.15),end=.985;
+ if(![p,at,until].every(Number.isFinite)||until<at||end-begin<.12)return [0,0,0];
+ const u=C((p-begin)/(end-begin));
+ return [C(ease242(u/.68)),C(ease242((u-.12)/.78)),C(ease242((u-.30)/.70))];
+}
+window.kneeBodyM426={sample:kneeBodyRecovery426,diagnostics:()=>({...kneeBody426,side:[...kneeBody426.side]})};
 function receive7(v,q,t,b,sc){
  const {k,high,low,knee,blocked,avoid,force}=q,{p,t:at,until}=t,r=v.p;
  const oldN=rot(r,R.neck),headshot=!knee&&!low;
@@ -9231,8 +9242,14 @@ function receive7(v,q,t,b,sc){
  const cover226=knee&&q.hit&&!blocked&&!avoid&&!q.feint&&!view.rm&&!view.tr&&!view.end&&!view.duel21
    ?gate(p,Math.max(at+.105,until+.035),Math.max(at+.23,until+.15),.78,.985)*C(force,.48,1):0;
  if(cover226>0){
-   r.angle+=.16*cover226;r.dy+=22*cover226;r.dx-=12*cover226;
-   r.headTurn-=.09*cover226;r.turnM1-=13*cover226;
+   const [headRelease,chestRelease,hipRelease]=b.range===2?kneeBodyRecovery426(p,at,until):[0,0,0];
+   const bend=.16*cover226*(1-.62*chestRelease),rise=22*cover226*.48*hipRelease;
+   r.angle+=bend;r.dy+=22*cover226-rise;r.dx-=12*cover226*(1-.45*hipRelease);
+   r.headTurn-=.09*cover226*(1-.90*headRelease);r.turnM1-=13*cover226*(1-.65*chestRelease);
+   if(headRelease>0){kneeBody426.frames++;kneeBody426.side[v.i]++;
+     kneeBody426.maxAngle=Math.max(kneeBody426.maxAngle,.16*cover226-bend);
+     kneeBody426.maxRise=Math.max(kneeBody426.maxRise,rise);}
+
    body226.frames++;body226[v.i?'red':'blue']++;body226.maxCover=Math.max(body226.maxCover,cover226);
  }
  const start227=Math.max(at+.15,until+.035), peak227=start227+.12;
@@ -17163,8 +17180,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M425';
- document.title='FIGHT CAMP — Ver.222-M425';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M426';
+ document.title='FIGHT CAMP — Ver.222-M426';
 })();
 </script>
 

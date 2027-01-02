@@ -1,3 +1,6 @@
+# M426 — STAGED RECEIVER POSTURE RECOVERY — 2027-01-02 JST
+Clean clinch-knee receiver releases head, chest, then hips, preserving contact and foot targets. Two mobile Chromium sparring bouts completed; 45,248 timing cases passed, six live red-side pose samples. Exact index blob 47d3dfd1faca41a8ccbf5674d996968068d91b7e. See M426-VERIFICATION.md. V242 original not recovered.
+
 # M425 — STAGGERED RECEIVER GUARD RECOVERY — 2027-01-02 JST
 Clean clinch knee receiver raises rear glove first, then rib-side glove, with bounded post-contact interpolation. Two mobile Chromium sparring bouts completed; 37,168 timing cases passed, two live red-side modified hand samples. Exact index blob 54bb2a3f624cbf87bfb5a837cedb63fa98c541e1. See M425-VERIFICATION.md. V242 original not recovered.
 
