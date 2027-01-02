@@ -1,0 +1,36 @@
+name: Rebuild verified M417 candidate
+on:
+  push:
+    branches: ['candidate/m417']
+    paths: ['.github/workflows/rebuild-m417.yml']
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='242d59fdce9503b65251566327f7bd115c555a13e283538f6ca64f94fced6a89'
+          s=b.decode()
+          for a,c in [["if(!prev||prev.error>error)markers.set(hit,{point:loc,error,angle416});","if(prev?.shown417)return;\n if(!prev||prev.error>error)markers.set(hit,{point:loc,error,angle416});"],["const age=v.now-hit.t,guard=hit.exchange103?.guard||false;","// M417: lock the contact origin once it has appeared; no spark teleport.\n mark.shown417=true;\n const age=v.now-hit.t,guard=hit.exchange103?.guard||false;"],["function track(q,a,tip,mid,t){","// M417: use a time-bounded trail at high refresh rates; never bridge a pose discontinuity.\nconst trailStats417={samples:0,resets:0,draws:0,peak:0};\nfunction retainTrail417(seq,now,tip,mid,sc){\n if(![now,sc,...tip,...mid].every(Number.isFinite)||sc<=0)return false;\n const last=seq.at(-1);\n if(last){\n   const dt=now-last.now;\n   if(dt===0)return false;\n   if(dt<0||dt>95||D(tip,last.tip)>sc*(9+1.8*dt)||D(mid,last.mid)>sc*(9+1.8*dt)){seq.length=0;trailStats417.resets++;}\n }\n seq.push({now,tip:tip.slice(),mid:mid.slice()});\n while(seq.length>24||(seq.length>1&&now-seq[0].now>83))seq.shift();\n trailStats417.samples++;trailStats417.peak=Math.max(trailStats417.peak,seq.length);\n return true;\n}\nwindow.trailM417={retain:retainTrail417,diagnostics:()=>({...trailStats417})};\nfunction track(q,a,tip,mid,t){"],[" if(seq.length&&(now-seq.at(-1).now>95||now<seq.at(-1).now))seq.length=0;\n if(!seq.length||seq.at(-1).now!==now)seq.push({now,tip,mid});\n while(seq.length>8||seq.length&&now-seq[0].now>83)seq.shift();"," if(!retainTrail417(seq,now,tip,mid,view.sc))return;"],[" if(speed>4)view.streaks.push({seq,i:a.i,k:q.k,power:C((speed-4)/24)*gate(t.p,.18,.32,t.t,t.until+.096)});"," if(speed>4){trailStats417.draws++;view.streaks.push({seq,i:a.i,k:q.k,power:C((speed-4)/24)*gate(t.p,.18,.32,t.t,t.until+.096)});}"],["222 M416';","222 M417';"],["Ver.222-M416';","Ver.222-M417';"]]:
+              assert s.count(a)==1
+              s=s.replace(a,c)
+          b=s.encode()
+          assert hashlib.sha256(b).hexdigest()=='4479060cff99230db0b868cb6bd4926ec423cbeb95dcbdd251e6eda05bb174a1'
+          p.write_bytes(b)
+          PY
+          test "$(git hash-object index.html)" = bac749964b4ac2e974e765013d56a51f1094b4a0
+      - name: Preserve verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Rebuild exact verified M417 HTML'
+          git push origin HEAD:refs/heads/candidate/m417
