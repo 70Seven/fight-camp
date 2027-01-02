@@ -1,0 +1,36 @@
+name: Rebuild verified M415 candidate
+on:
+  push:
+    branches: ['candidate/m415']
+    paths: ['.github/workflows/rebuild-m415.yml']
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='3b3c982616ef7c26ddb9046b68ded8239f6f250bfb8b0147a0d62c87a3b9d5dc'
+          s=b.decode()
+          for a,c in [["function sampleStrikeM5(a,q,t,b,sc){","// M415: locate the visible striking edge along the solved limb rather than\n// always adding a horizontal offset. Keep the old forward fallback for\n// degenerate or backward-facing joints. No timing or damage changes.\nconst edgeStats415={marks:0,angled:0,fallback:0,byKind:{},maxShift:0};\nfunction strikeEdge415(tip,base,dir,r){\n const dx=tip[0]-base[0],dy=tip[1]-base[1],d=Math.hypot(dx,dy);\n const valid=Number.isFinite(d)&&d>1e-6&&dx*dir>=0;\n return valid?[tip[0]+r*dx/d,tip[1]+r*dy/d]:[tip[0]+dir*r,tip[1]];\n}\nwindow.strikeEdgeM415={sample:strikeEdge415,diagnostics:()=>({...edgeStats415,byKind:{...edgeStats415.byKind}})};\nfunction sampleStrikeM5(a,q,t,b,sc){"],["    const err=Math.abs(p-t.t);record(scene42.hit,a,b,shift(tip,a.dir*(knee?3.8:lower?4:4.6)*sc,0),err);","    const err=Math.abs(p-t.t),radius=(knee?3.8:lower?4:4.6)*sc;\n    const base=knee?world(a,b,sc,l.origin):l.midWorld;\n    const point=strikeEdge415(tip,base,a.dir,radius),delta=D(point,shift(tip,a.dir*radius,0));\n    record(scene42.hit,a,b,point,err);\n    edgeStats415.marks++;edgeStats415.byKind[k]=(edgeStats415.byKind[k]||0)+1;\n    if(delta>.001)edgeStats415.angled++;else edgeStats415.fallback++;\n    edgeStats415.maxShift=Math.max(edgeStats415.maxShift,delta/sc);"],["   for(const {q,t} of view.struck)sampleStrikeM5(fs[q.i],q,t,b,sc);\n   sweepFlow276","   sweepFlow276"],["    finalFloor400(fs,b,sc);\n    scene.last=","    finalFloor400(fs,b,sc);\n    // Sample after the last pose overwrite so streaks and hit sparks use\n    // the same joints as the rendered fighter, including the KO transition.\n    for(const {q,t} of view.struck)sampleStrikeM5(fs[q.i],q,t,b,sc);\n    scene.last="],["222 M414","222 M415"],["Ver.222-M414","Ver.222-M415"]]:
+              assert s.count(a)==1
+              s=s.replace(a,c)
+          b=s.encode()
+          assert hashlib.sha256(b).hexdigest()=='f49f93f389faf63c0b550e4194da0541611d90d344661e584dd7399da9b64027'
+          p.write_bytes(b)
+          PY
+          test "$(git hash-object index.html)" = 183241398bbbe6c66c7187002672bab649bd59fc
+      - name: Preserve verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Rebuild exact verified M415 HTML'
+          git push origin HEAD:refs/heads/candidate/m415
