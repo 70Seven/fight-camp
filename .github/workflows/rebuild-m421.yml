@@ -1,0 +1,33 @@
+name: Rebuild verified M421 candidate
+on:
+  push:
+    branches: [candidate/m421]
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply exact tested replacements
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='c6a2bb0fa5048c71910a5288a35409bbcbbd7dd9015418fea4f85e24af59795d'
+          s=raw.decode('utf-8')
+          for a,b in json.loads("[[\"window.ringsideKneeM247={sample:kneeRelease247,diagnostics:()=>({...knee247})};\",\"window.ringsideKneeM247={sample:kneeRelease247,diagnostics:()=>({...knee247})};\\n// M421: stagger the clinch entry without changing the protected impact pose.\\n// Near hand establishes the tie first, far hand follows; missed knees do not\\n// pull both gloves toward an opponent that is no longer in reach.\\nconst kneeEntry421={frames:0,near:0,far:0,miss:0,maxReduction:0};\\nfunction kneeGrip421(p,impact,until,j,miss){\\n if(![p,impact,until].every(Number.isFinite)||impact<.21||until<impact)return 1;\\n const end=impact-.035,start=j?.035:.095;\\n if(end-start<.07)return 1;\\n const entry=ease242((p-start)/(end-start));\\n // Preserve the hit pose; for a miss reduce the approach and restore the guard.\\n const missEnvelope=ease242((p-.04)/.12)*(1-ease242((p-until)/.12));\\n return C(entry*(1-(miss?.38:0)*missEnvelope));\\n}\\nwindow.kneeGripM421={sample:kneeGrip421,diagnostics:()=>({...kneeEntry421})};\"],[\"       reach(a,j,shift(neck,-a.dir*(j?38:115)*sx,(j?39:82)*sy),b,sc,hip*(q.avoid?.28:j?.93:.74));\",\"       const grip421=!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range===2?kneeGrip421(p,t.t,t.until,j,!!q.avoid):1;\\n       if(grip421<.999){kneeEntry421.frames++;kneeEntry421[j?'near':'far']++;if(q.avoid)kneeEntry421.miss++;kneeEntry421.maxReduction=Math.max(kneeEntry421.maxReduction,1-grip421);}\\n       reach(a,j,shift(neck,-a.dir*(j?38:115)*sx,(j?39:82)*sy),b,sc,hip*(q.avoid?.28:j?.93:.74)*grip421);\"],[\"'222 M420'\",\"'222 M421'\"],[\"'FIGHT CAMP — Ver.222-M420'\",\"'FIGHT CAMP — Ver.222-M421'\"]]"):
+              assert s.count(a)==1
+              s=s.replace(a,b)
+          out=s.encode('utf-8')
+          assert hashlib.sha256(out).hexdigest()=='f176305a5eab214f98fad5ea90a295687b6356d1d5c27b41e2756a1ef4c9cef5'
+          p.write_bytes(out)
+          PY
+          test "$(git hash-object index.html)" = "86d5c547978ff4d10fbf39609457430806a01351"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Rebuild exact verified M421 HTML"
+          git push origin HEAD:refs/heads/candidate/m421
