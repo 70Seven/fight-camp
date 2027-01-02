@@ -1,3 +1,6 @@
+# M414 — CURVED TWO-ARM KO SALUTE — 2027-01-02 JST
+Curved shoulder-local glove trajectory, tighter high V and bounded reach. Two mobile sparring bouts and replay navigation passed. Exact index blob 36d96071227df9dd040dfa1d282f3cbe52846d7e. See M414-VERIFICATION.md; V242 not recovered.
+
 # M413 — STYLE-SPECIFIC TWO-ARM KO VICTORY — 2027-01-02 JST
 Add staggered two-arm salute for balanced/wrestling player tactics and wrestler opponents; original single-arm path preserved. Three mobile sparring bouts and replay navigation passed. Exact index blob 1528656f82f2121f23983877277b3d2cd2ce26eb. See M413-VERIFICATION.md for limitations. V242 original remains unavailable.
 
