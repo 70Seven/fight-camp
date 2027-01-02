@@ -1,3 +1,6 @@
+# M421 — STAGGERED CLINCH KNEE ENTRY — 2027-01-02 JST
+Ease near/far glove approach independently before protected contact; reduce missed-knee grip. Two mobile Chromium sparring bouts, 14544 grip samples and 26 live modified hand samples passed. Exact index blob 86d5c547978ff4d10fbf39609457430806a01351. See M421-VERIFICATION.md. V242 original not recovered.
+
 # M420 — STAGGERED CLINCH KNEE HAND RELEASE — 2027-01-02 JST
 Independent smooth near/far glove release, completed before leg settles; retain M419 foot fold. Two mobile Chromium sparring bouts, 4242 timing cases passed; nine knee recovery frames observed. Exact index blob c65c50387c548299cf660f0ede66000895e28f62. See M420-VERIFICATION.md. V242 original not recovered.
 
