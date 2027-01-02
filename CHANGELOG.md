@@ -1,3 +1,6 @@
+# M420 — STAGGERED CLINCH KNEE HAND RELEASE — 2027-01-02 JST
+Independent smooth near/far glove release, completed before leg settles; retain M419 foot fold. Two mobile Chromium sparring bouts, 4242 timing cases passed; nine knee recovery frames observed. Exact index blob c65c50387c548299cf660f0ede66000895e28f62. See M420-VERIFICATION.md. V242 original not recovered.
+
 # M419 — COMPACT CLINCH KNEE RECOVERY — 2027-01-02 JST
 Add bounded airborne knee-fold recovery and coordinated release on missed knees. Native-speed knee commands then AUTO 4x KO, small-screen submission, 4040 geometric cases and two mobile bouts passed; actual fold observed in two frames. Exact index blob 11fed1dd044e522fbd783cc6f3bd8764cb9bdc01. See M419-VERIFICATION.md. V242 original not recovered.
 
