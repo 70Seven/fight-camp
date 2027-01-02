@@ -1,0 +1,36 @@
+name: Rebuild verified M416 candidate
+on:
+  push:
+    branches: ['candidate/m416']
+    paths: ['.github/workflows/rebuild-m416.yml']
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='f49f93f389faf63c0b550e4194da0541611d90d344661e584dd7399da9b64027'
+          s=b.decode()
+          for a,c in [["function record(hit,a,b,loc,error){","function record(hit,a,b,loc,error,angle416=null){"],["markers.set(hit,{point:loc,error});","markers.set(hit,{point:loc,error,angle416});"],["function sampleStrikeM5(a,q,t,b,sc){","// M416: orient standing contact sparks along the solved striking segment.\n// Particle gravity stays vertical even when the spark cone is rotated/mirrored.\nconst fx416={oriented:0,drawn:0,kneeTrails:0};\nfunction direction416(tip,base,dir){\n const dx=(tip[0]-base[0])*dir,dy=tip[1]-base[1];\n return Number.isFinite(dx)&&Number.isFinite(dy)&&dx>=0&&Math.hypot(dx,dy)>1e-6?Math.atan2(dy,dx):null;\n}\nfunction gravity416(angle,t){return [Math.sin(angle)*19*t*t,Math.cos(angle)*19*t*t];}\nwindow.impactM416={direction:direction416,gravity:gravity416,diagnostics:()=>({...fx416})};\nfunction sampleStrikeM5(a,q,t,b,sc){"],["record(scene42.hit,a,b,point,err);","const angle416=direction416(tip,base,a.dir);\n    record(scene42.hit,a,b,point,err,angle416);\n    if(angle416!==null)fx416.oriented++;"],["track(q,a,tip,l.midWorld,t);\n}","// A knee is the mid joint itself: use the proximal segment, not a zero-length trail.\n if(knee)fx416.kneeTrails++;\n track(q,a,tip,knee?world(a,b,sc,l.origin):l.midWorld,t);\n}"],["ctx.save();ctx.translate(...mark.point);ctx.scale(d*v.sc,v.sc);ctx.rotate(down?.89:hit.k==='highkick'?-.53:leg?.28:-.10);","const angle416=mark.angle416??(down?.89:hit.k==='highkick'?-.53:leg?.28:-.10);\n if(mark.angle416!==null&&mark.angle416!==undefined)fx416.drawn++;\n ctx.save();ctx.translate(...mark.point);ctx.scale(d*v.sc,v.sc);ctx.rotate(angle416);"],["px=2+vx*t,py=vy*t+19*t*t,dx=vx*(.10-.075*t),dy=(vy+38*t)*(.10-.075*t);","g=gravity416(angle416,t),px=2+vx*t+g[0],py=vy*t+g[1],\n      dx=(vx+38*t*Math.sin(angle416))*(.10-.075*t),dy=(vy+38*t*Math.cos(angle416))*(.10-.075*t);"],["222 M415';","222 M416';"],["Ver.222-M415';","Ver.222-M416';"]]:
+              assert s.count(a)==1
+              s=s.replace(a,c)
+          b=s.encode()
+          assert hashlib.sha256(b).hexdigest()=='242d59fdce9503b65251566327f7bd115c555a13e283538f6ca64f94fced6a89'
+          p.write_bytes(b)
+          PY
+          test "$(git hash-object index.html)" = 1f7dac2b034028170087297bd4ce8015d6cfe69a
+      - name: Preserve verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Rebuild exact verified M416 HTML'
+          git push origin HEAD:refs/heads/candidate/m416
