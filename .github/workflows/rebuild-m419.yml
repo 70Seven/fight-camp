@@ -1,0 +1,37 @@
+name: Rebuild verified M419 candidate
+on:
+  push:
+    branches: ['candidate/m419']
+    paths: ['.github/workflows/rebuild-m419.yml']
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='98f3d72dd0142b506936800078faac56b473b998237453f4869f047814da1415'
+          s=b.decode()
+          edits=[["window.ringsideKneeM247={sample:kneeRelease247,diagnostics:()=>({...knee247})};","window.ringsideKneeM247={sample:kneeRelease247,diagnostics:()=>({...knee247})};\n// M419: recover the knee through a compact airborne chamber, not a straight\n// extension toward the stance. The radial offset vanishes at both ends.\n// The planted rear leg, protected impact and original hand release remain intact.\nconst knee419={frames:0,folded:0,miss:0,settled:0,maxFold:0};\nfunction kneeLanding419(o,foot,rest,w,length){\n const z=P(foot,rest,w),d=D(o,z);\n const air=C((rest[1]-z[1]-10)/70),pulse=16*w*w*(1-w)*(1-w);\n const amount=Math.min(length*.06,Math.max(0,d-length*.62))*pulse*air;\n return {foot:amount>0&&d>0?P(z,o,amount/d):z,amount};\n}\nwindow.kneeLandingM419={sample:kneeLanding419,diagnostics:()=>({...knee419})};"],["b.range===2&&!q.avoid?kneeRelease247(p,t.until):null;","b.range===2?kneeRelease247(p,t.until):null;"],["const next=P(foot,from,release247.foot),delta=D(foot,next);","const folded=kneeLanding419(o,foot,from,release247.foot,l.l+l.r),next=folded.foot,delta=D(foot,next);\n     knee419.frames++;if(q.avoid)knee419.miss++;if(folded.amount>0)knee419.folded++;\n     if(release247.foot===1)knee419.settled++;\n     knee419.maxFold=Math.max(knee419.maxFold,folded.amount);"],["logo.textContent='222 M418'","logo.textContent='222 M419'"],["document.title='FIGHT CAMP — Ver.222-M418'","document.title='FIGHT CAMP — Ver.222-M419'"]]
+          for a,c in edits:
+              assert s.count(a)==1
+              s=s.replace(a,c)
+          b=s.encode()
+          assert hashlib.sha256(b).hexdigest()=='51bf6fcd571d9beb6bf3307c29a93cdfeccb31019d5ecdada0dc248a4ab59d10'
+          p.write_bytes(b)
+          PY
+          test "$(git hash-object index.html)" = 11fed1dd044e522fbd783cc6f3bd8764cb9bdc01
+      - name: Preserve verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Rebuild exact verified M419 HTML'
+          git push origin HEAD:refs/heads/candidate/m419
