@@ -1,3 +1,6 @@
+# M418 — REFRESH-INDEPENDENT STRIKE TRAILS — 2027-01-02 JST
+Resample solved joint history at 10ms intervals; fractional endpoint opacity and scene-bound contact coordinates. Two mobile Chromium sparring bouts completed, 8400 interpolation cases per viewport. Exact index blob 565b5fcdd8f6067b7d888a1158296c073f5656eb. See M418-VERIFICATION.md. V242 original not recovered.
+
 # M417 — STABLE CONTACT ORIGIN & STRIKE TRAILS — 2027-01-02 JST
 Freeze displayed contact mark and retain time-bounded trail samples across refresh rates; reject discontinuities. Two mobile sparring bouts passed, 1776 retention cases per browser. Exact index blob bac749964b4ac2e974e765013d56a51f1094b4a0. See M417-VERIFICATION.md; V242 not recovered.
 
