@@ -1,3 +1,6 @@
+# M413 — STYLE-SPECIFIC TWO-ARM KO VICTORY — 2027-01-02 JST
+Add staggered two-arm salute for balanced/wrestling player tactics and wrestler opponents; original single-arm path preserved. Three mobile sparring bouts and replay navigation passed. Exact index blob 1528656f82f2121f23983877277b3d2cd2ce26eb. See M413-VERIFICATION.md for limitations. V242 original remains unavailable.
+
 # M412 — TWO-PHASE KO VICTORY GESTURE — 2027-01-02 JST
 Add shoulder windup, torso counterbalance and free-arm release before the salute. Two mobile Chromium sparring bouts and replay navigation passed; same KO outcome as M411 comparison. Exact index blob fa72bc67f8fc93807a3626a5af7ded47bd2e126e. See M412-VERIFICATION.md for limitations. V242 not recovered.
 
