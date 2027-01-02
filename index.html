@@ -8466,7 +8466,8 @@ const oldPoint=contact85.point;
 contact85.point=h=>markers.get(h)?.point||oldPoint(h);
 function record(hit,a,b,loc,error,angle416=null){
  if(!hit||hit.w!==a.i||hit.k!==a.k||!loc?.every(Number.isFinite))return;
- let prev=markers.get(hit);if(!prev||prev.error>error)markers.set(hit,{point:loc,error,angle416});
+ let prev=markers.get(hit);if(prev?.shown417)return;
+ if(!prev||prev.error>error)markers.set(hit,{point:loc,error,angle416});
 }
 function captureActor(f){return {...f,p:clone(f.p)}}
 function neutral(i,now){
@@ -13226,16 +13227,30 @@ rig41.draw=function(ctx,x,y,dir,sc,p,col,i,opp){
 
 // Render from sampled joint paths, with a bounded history per action. No random calls
 // in the animation pass: drawing more frames cannot change the combat RNG stream.
+// M417: use a time-bounded trail at high refresh rates; never bridge a pose discontinuity.
+const trailStats417={samples:0,resets:0,draws:0,peak:0};
+function retainTrail417(seq,now,tip,mid,sc){
+ if(![now,sc,...tip,...mid].every(Number.isFinite)||sc<=0)return false;
+ const last=seq.at(-1);
+ if(last){
+   const dt=now-last.now;
+   if(dt===0)return false;
+   if(dt<0||dt>95||D(tip,last.tip)>sc*(9+1.8*dt)||D(mid,last.mid)>sc*(9+1.8*dt)){seq.length=0;trailStats417.resets++;}
+ }
+ seq.push({now,tip:tip.slice(),mid:mid.slice()});
+ while(seq.length>24||(seq.length>1&&now-seq[0].now>83))seq.shift();
+ trailStats417.samples++;trailStats417.peak=Math.max(trailStats417.peak,seq.length);
+ return true;
+}
+window.trailM417={retain:retainTrail417,diagnostics:()=>({...trailStats417})};
 function track(q,a,tip,mid,t){
  if(!tip.every(Number.isFinite))return;
  let seq=history.get(q.act);if(!seq){seq=[];history.set(q.act,seq)}
  const now=view.now;
- if(seq.length&&(now-seq.at(-1).now>95||now<seq.at(-1).now))seq.length=0;
- if(!seq.length||seq.at(-1).now!==now)seq.push({now,tip,mid});
- while(seq.length>8||seq.length&&now-seq[0].now>83)seq.shift();
+ if(!retainTrail417(seq,now,tip,mid,view.sc))return;
  if(seq.length<2||t.p<.18||t.p>t.until+.12)return;
  const speed=D(seq.at(-1).tip,seq[0].tip)/view.sc;
- if(speed>4)view.streaks.push({seq,i:a.i,k:q.k,power:C((speed-4)/24)*gate(t.p,.18,.32,t.t,t.until+.096)});
+ if(speed>4){trailStats417.draws++;view.streaks.push({seq,i:a.i,k:q.k,power:C((speed-4)/24)*gate(t.p,.18,.32,t.t,t.until+.096)});}
 }
 function trail(ctx,seq,i,k,power){
  const kick=k==='highkick'||k==='kick',rgb=i?'147,213,255':'255,222,177',v=view.sc;
@@ -13898,6 +13913,8 @@ matPresence198.shadows=function(ctx,...params){
 function afterActors(ctx,v){
  const hit=scene42.hit,mark=hit&&markers.get(hit);
  if(!mark||hit.damage<=0||v.now<hit.t||v.now-hit.t>395)return;
+ // M417: lock the contact origin once it has appeared; no spark teleport.
+ mark.shown417=true;
  const age=v.now-hit.t,guard=hit.exchange103?.guard||false;
  const leg=hit.k==='kick',down=hit.k==='ground',power=C(hit.damage/20,.31,1.2),d=hit.w?-1:1;
  const color=guard?'152,226,246':'255,226,179';
@@ -16990,8 +17007,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M416';
- document.title='FIGHT CAMP — Ver.222-M416';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M417';
+ document.title='FIGHT CAMP — Ver.222-M417';
 })();
 </script>
 

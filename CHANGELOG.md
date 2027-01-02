@@ -1,3 +1,6 @@
+# M417 — STABLE CONTACT ORIGIN & STRIKE TRAILS — 2027-01-02 JST
+Freeze displayed contact mark and retain time-bounded trail samples across refresh rates; reject discontinuities. Two mobile sparring bouts passed, 1776 retention cases per browser. Exact index blob bac749964b4ac2e974e765013d56a51f1094b4a0. See M417-VERIFICATION.md; V242 not recovered.
+
 # M416 — DIRECTIONAL IMPACT PARTICLES — 2027-01-02 JST
 Solved strike direction controls the spark cone; gravity remains vertical after rotation and reflection. Knee trail uses proximal segment. Two mobile sparring bouts passed; 1448 direction/gravity cases per browser. Exact verified index blob 1f7dac2b034028170087297bd4ce8015d6cfe69a. See M416-VERIFICATION.md; V242 not recovered.
 
