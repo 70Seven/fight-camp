@@ -9151,6 +9151,15 @@ function kneeBodyRecovery426(p,at,until){
  return [C(ease242(u/.68)),C(ease242((u-.12)/.78)),C(ease242((u-.30)/.70))];
 }
 window.kneeBodyM426={sample:kneeBodyRecovery426,diagnostics:()=>({...kneeBody426,side:[...kneeBody426.side]})};
+// M427: a compact, curved guard recovery follows the ribs up to the cheek.
+// The glove follows an inward/upward arc instead of sweeping diagonally away
+// from the body. The original endpoints, contact and arm blend remain intact.
+const kneeGuard427={samples:0,side:[0,0],maxTuck:0,maxLift:0};
+function kneeGuardPath427(j,progress,original,returning){
+ const u=C(progress), arc=16*u*u*(1-u)*(1-u), path=P(original,returning,u);
+ return [path[0]-(j?18:4)*arc,path[1]-(j?9:3)*arc];
+}
+window.kneeGuardM427={sample:kneeGuardPath427,diagnostics:()=>({...kneeGuard427,side:[...kneeGuard427.side]})};
 function receive7(v,q,t,b,sc){
  const {k,high,low,knee,blocked,avoid,force}=q,{p,t:at,until}=t,r=v.p;
  const oldN=rot(r,R.neck),headshot=!knee&&!low;
@@ -9312,8 +9321,12 @@ function receive7(v,q,t,b,sc){
        if(b.range===2){
          const progress=kneeGuardRecovery425(p,at,until,j);
          const returning=shift(n,j?91:23,j?12:-23);
-         const next=P(original,returning,progress);
+         const straight=P(original,returning,progress),next=kneeGuardPath427(j,progress,original,returning);
          const amount=cover226*(j?.84:.72),travel=D(next,original)*amount;
+         const tuck=(straight[0]-next[0])*amount,lift=(straight[1]-next[1])*amount;
+         if(tuck>.001){kneeGuard427.samples++;kneeGuard427.side[v.i]++;
+           kneeGuard427.maxTuck=Math.max(kneeGuard427.maxTuck,tuck);
+           kneeGuard427.maxLift=Math.max(kneeGuard427.maxLift,lift); }
          if(travel>.001){kneeGuard425.frames++;kneeGuard425.side[v.i]++;kneeGuard425.maxTravel=Math.max(kneeGuard425.maxTravel,travel);}
          arm(r,j,next,amount);
        }else arm(r,j,original,cover226*(j?.84:.72));
@@ -17180,8 +17193,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M426';
- document.title='FIGHT CAMP — Ver.222-M426';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M427';
+ document.title='FIGHT CAMP — Ver.222-M427';
 })();
 </script>
 

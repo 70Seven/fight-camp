@@ -1,3 +1,6 @@
+# M427 — CURVED CLINCH-KNEE GUARD RECOVERY — 2027-01-02 JST
+Bounded inward/upward glove path during receiver recovery, retaining contact and endpoints. Two mobile Chromium drills completed; 4,004 curve cases and ten red-side arm samples. M426 save loaded in memory-backed test. Exact index blob 51c1eaa20d1a9a071df8479c6b7f168b22e6cd12. See M427-VERIFICATION.md. V242 original not recovered.
+
 # M426 — STAGED RECEIVER POSTURE RECOVERY — 2027-01-02 JST
 Clean clinch-knee receiver releases head, chest, then hips, preserving contact and foot targets. Two mobile Chromium sparring bouts completed; 45,248 timing cases passed, six live red-side pose samples. Exact index blob 47d3dfd1faca41a8ccbf5674d996968068d91b7e. See M426-VERIFICATION.md. V242 original not recovered.
 
