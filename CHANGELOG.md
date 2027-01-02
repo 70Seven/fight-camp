@@ -1,3 +1,6 @@
+# M423 — CLINCH KNEE SUPPORT-FOOT STABILIZATION — 2027-01-02 JST
+Bounded horizontal support-foot anchoring during loaded clinch knees, preserving authored transfer and heel roll. Two mobile Chromium sparring bouts completed, 20402 helper cases passed and five live corrected frames observed. Exact index blob c7a49d73e7b9a197d453f34da600dd31f59caefd. See M423-VERIFICATION.md. V242 original not recovered.
+
 # M422 — CLINCH KNEE TAKEOFF CONTINUITY — 2027-01-02 JST
 Blend attacking ankle from live stance into existing chamber before protected contact. Two mobile Chromium sparring bouts completed, 11514 interpolation cases passed, two live takeoff frames; exact index blob 183e05d63008ee1d66d3f27481f57ca2766840da. See M422-VERIFICATION.md. V242 original not recovered.
 
