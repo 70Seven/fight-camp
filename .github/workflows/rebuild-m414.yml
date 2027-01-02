@@ -1,0 +1,36 @@
+name: Rebuild verified M414 candidate
+on:
+  push:
+    branches: ['candidate/m414']
+    paths: ['.github/workflows/rebuild-m414.yml']
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='298d7c6c1d95dc7b9623931a56217a549c6a8559735602b26c375ef0b369ade4'
+          s=b.decode()
+          for a,c in [["  const wind=j?[54,-74]:[-64,-68],high=j?[91,-174]:[-104,-148];\n  const offset=P(wind,high,salute),desired=shift(shoulder,...offset);\n  const dist=D(shoulder,desired),bounded=dist>limit?P(shoulder,desired,limit/dist):desired;\n  const old=p.arms[j];\n  return {target:P(old.target,bounded,load),hint:P(old.hint,shift(shoulder,j?105:-98,-35-30*salute),load)};","  // M414: curve each glove through a shoulder-local arc into a compact V.\n  const wind=j?[54,-74]:[-64,-68],arc=j?[132,-110]:[-126,-106],high=j?[68,-190]:[-76,-184];\n  const offset=P(P(wind,arc,salute),P(arc,high,salute),salute),desired=shift(shoulder,...offset);\n  const dist=D(shoulder,desired),bounded=dist>limit?P(shoulder,desired,limit/dist):desired;\n  const old=p.arms[j],raw=P(old.target,bounded,load);\n  const reach=D(shoulder,raw),cap=Math.max(limit,D(shoulder,old.target)*(1-load)+limit*load);\n  const target=reach>cap?P(shoulder,raw,cap/reach):raw;\n  const elbow=shift(shoulder,j?118:-112,-24-52*salute);\n  return {target,hint:P(old.hint,elbow,load)};"],["222 M413","222 M414"],["Ver.222-M413","Ver.222-M414"]]:
+              assert s.count(a)==1
+              s=s.replace(a,c)
+          b=s.encode()
+          assert hashlib.sha256(b).hexdigest()=='3b3c982616ef7c26ddb9046b68ded8239f6f250bfb8b0147a0d62c87a3b9d5dc'
+          p.write_bytes(b)
+          PY
+          test "$(git hash-object index.html)" = 36d96071227df9dd040dfa1d282f3cbe52846d7e
+      - name: Preserve verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Rebuild exact verified M414 HTML'
+          git push origin HEAD:refs/heads/candidate/m414
