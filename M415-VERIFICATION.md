@@ -1,0 +1,9 @@
+# M415 — Solved-limb impact marks — 2027-01-02 JST
+
+Base main f26f3c44ef929343cf456b24f171b1b43dc78bde, index 36d96071227df9dd040dfa1d282f3cbe52846d7e matched mounted M414. Candidate 9,129,862 bytes, SHA-256 f49f93f389faf63c0b550e4194da0541611d90d344661e584dd7399da9b64027, Git blob 183241398bbbe6c66c7187002672bab649bd59fc.
+
+Derive strike spark location from solved limb segment direction rather than horizontal offset, with forward fallback for degenerate/backward limbs. Sample strike trails and marks after final pose passes. Combat mechanics, timing, damage, save schema and 86 embedded image strings unchanged. All 170 inline scripts combined Node syntax passed.
+
+Chromium mobile emulation with seeded RNG, set_content, memory-backed localStorage. Registration opened programmatically, name and career start clicked, stats and 4x speed set programmatically, drill/difficulty/start clicked. 390x844 free sparring, seed 44, [999,100,100,100,180,180,999,180]: 8s KO win, five actual jab mark samples, all angular adjustments, max 4.25 normalized units. 320x568 control drill, seed 44, all 180: 20s submission win, mission 8/8. Each completed session: 968 geometry cases passed, max radius error 1.78e-15; zero page errors, zero dialog overflow, unchanged in-memory career state, replay opened. Third additional test interrupted by tool timeout and excluded. No pixel-level spark alignment, live kick/knee, opponent KO, normal speed, replay seek/return, official fight, weigh-in, injury, true save reload, physical device verified.
+
+V242 original absent from mounted files and 216 Library HTML files; archive/ver-242 and transfer/ver-242 lookups 404. Size/hash unknown, zero parts; archive/integration incomplete. Public Pages direct web access failed. Large blob upload failed with HTTP/2 body connection error. Isolated candidate/m415 workflow 53236911985 succeeded; candidate blob matches local exactly. Main promotion uses expected head without force.

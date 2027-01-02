@@ -1,3 +1,6 @@
+# M415 — SOLVED-LIMB IMPACT MARKS — 2027-01-02 JST
+Sample actual striking edge along the limb direction after final pose passes. Two mobile sparring bouts and replay opening passed; exact blob 183241398bbbe6c66c7187002672bab649bd59fc. See M415-VERIFICATION.md; V242 not recovered.
+
 # M414 — CURVED TWO-ARM KO SALUTE — 2027-01-02 JST
 Curved shoulder-local glove trajectory, tighter high V and bounded reach. Two mobile sparring bouts and replay navigation passed. Exact index blob 36d96071227df9dd040dfa1d282f3cbe52846d7e. See M414-VERIFICATION.md; V242 not recovered.
 
