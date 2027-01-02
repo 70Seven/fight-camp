@@ -1,3 +1,6 @@
+# M424 — CLINCH KNEE CONTACT ALIGNMENT — 2027-01-02 JST
+Small eased pelvis correction for successful solo clinch knee, with support ankle fixed and reach-limited. Two mobile Chromium sparring bouts completed; 16,810 constraint samples passed and two live nonzero corrections observed. Exact index blob 52079a5fff5c3456c6175df6b09def08106a83ce. See M424-VERIFICATION.md. V242 original not recovered.
+
 # M423 — CLINCH KNEE SUPPORT-FOOT STABILIZATION — 2027-01-02 JST
 Bounded horizontal support-foot anchoring during loaded clinch knees, preserving authored transfer and heel roll. Two mobile Chromium sparring bouts completed, 20402 helper cases passed and five live corrected frames observed. Exact index blob c7a49d73e7b9a197d453f34da600dd31f59caefd. See M423-VERIFICATION.md. V242 original not recovered.
 
