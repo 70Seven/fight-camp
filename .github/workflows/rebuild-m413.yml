@@ -1,0 +1,105 @@
+name: Rebuild verified M413 candidate
+on:
+  push:
+    branches: ['candidate/m413']
+    paths: ['.github/workflows/rebuild-m413.yml']
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify
+        run: |
+          echo 'c3814f421c681b99896b1bb20e77361b16eefe826184f5d102ceccb69ac2520c  index.html' | sha256sum -c -
+          cat > /tmp/m413.patch <<'PATCH'
+          --- a/index.html
+          +++ b/index.html
+          @@ -11222,7 +11222,17 @@
+           // No idle-motion samples may leak into the held salute or change its shoulder,
+           // pelvis, foot-angle or torso channels from frame to frame.
+           const victoryStats405={frames:0,held:0,maxHoldDelta:0};
+          -function victoryPose405(entry,t,stride,bob){
+          +// M413: a distinct two-arm celebration for balanced and wrestling styles.
+          +const victoryStats413={frames:0,dual:0,held:0,maxReachRatio:0};
+          +function dualSalute413(p,j,load,salute){
+          +  const shoulder=sh(p,j),bone=localBones[0][j],limit=(bone.l+bone.r)*.94;
+          +  const wind=j?[54,-74]:[-64,-68],high=j?[91,-174]:[-104,-148];
+          +  const offset=P(wind,high,salute),desired=shift(shoulder,...offset);
+          +  const dist=D(shoulder,desired),bounded=dist>limit?P(shoulder,desired,limit/dist):desired;
+          +  const old=p.arms[j];
+          +  return {target:P(old.target,bounded,load),hint:P(old.hint,shift(shoulder,j?105:-98,-35-30*salute),load)};
+          +}
+          +function victoryPose405(entry,t,stride,bob,dual=false){
+            const guard=step(t,.301,.51),salute=step(t,.693,.899),load=step(t,.53,.693);
+            const target=clone(entry);
+            Object.assign(target,{angle:.017,dx:0,dy:10,headTurn:.015,root:0,turnM1:0,toeM1:0,plantM1:0,farM1:0,heel7:0});
+          @@ -11239,10 +11249,23 @@
+            if(load>0){
+              const wind=load*(1-salute);
+              r.angle+=.045*salute-.024*wind;r.dy-=8*salute;r.dy+=5*wind;r.headTurn-=.028*salute;
+          -   const q=saluteRail406(r,salute,load);
+          -   r.arms[1]={target:q.target,hint:q.hint};
+          -   const free=r.arms[0],ease=step(t,.66,.899);
+          -   r.arms[0]={target:P(free.target,[151,324],ease),hint:P(free.hint,[137,246],ease)};
+          +    if(dual){
+          +      // Shoulder-local targets and staggered timing; retain the original retreat.
+          +      const second=step(t,.724,.899);
+          +      r.angle-=.036*salute;
+          +      r.arms[0]=dualSalute413(r,0,load,second);
+          +      r.arms[1]=dualSalute413(r,1,load,salute);
+          +      for(let j=0;j<2;j++){
+          +        const bone=localBones[0][j];
+          +        victoryStats413.maxReachRatio=Math.max(victoryStats413.maxReachRatio,D(sh(r,j),r.arms[j].target)/(bone.l+bone.r));
+          +      }
+          +      victoryStats413.dual++;if(t>=.90)victoryStats413.held++;
+          +    }else{
+          +      const q=saluteRail406(r,salute,load);
+          +      r.arms[1]={target:q.target,hint:q.hint};
+          +      const free=r.arms[0],ease=step(t,.66,.899);
+          +      r.arms[0]={target:P(free.target,[151,324],ease),hint:P(free.hint,[137,246],ease)};
+          +    }
+            }
+            return r;
+           }
+          @@ -11259,6 +11282,7 @@
+           }
+           window.victoryM406={rail:saluteRail406};
+           window.victoryM405={pose:victoryPose405,diagnostics:()=>({...victoryStats405})};
+          +window.victoryM413={sample:dualSalute413,diagnostics:()=>({...victoryStats413})};
+            const finishStats397={collapse:0,handoff:0,peakStartShift:0};
+            // M400: resolve the mat contact on the final painted rig, not before later pose passes.
+            const floorStats400={frames:0,settled:0,maxBefore:0,maxAfter:0,maxShift:0,shortSteps:0};
+          @@ -11344,7 +11368,8 @@
+              // Use the same captured origin for every frame. The root follows the foot
+              // gait; y stays fixed so the final ankle rails and pelvis solve own contact.
+              a.x=L(start,dest,walk*handoff);a.y=entry.y;
+          -   a.p=victoryPose405(entry.p,t,stride,gait.bob);
+          +   a.p=victoryPose405(entry.p,t,stride,gait.bob,a.i?b.o?.style===1:b.t===3||b.t===1);
+          +    victoryStats413.frames++;
+              victoryStats405.frames++;
+              if(stride<1)floorStats400.shortSteps++;
+              retreatStats402.frames++;if(count===2)retreatStats402.double++;if(stride<1)retreatStats402.short++;
+          @@ -16927,8 +16952,8 @@
+              return out;
+            };
+            window.identityM169={face,ownFace};
+          - const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M412';
+          - document.title='FIGHT CAMP — Ver.222-M412';
+          + const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M413';
+          + document.title='FIGHT CAMP — Ver.222-M413';
+           })();
+           </script>
+           
+          PATCH
+          git apply /tmp/m413.patch
+          echo '298d7c6c1d95dc7b9623931a56217a549c6a8559735602b26c375ef0b369ade4  index.html' | sha256sum -c -
+          test "$(git hash-object index.html)" = 1528656f82f2121f23983877277b3d2cd2ce26eb
+      - name: Preserve verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Rebuild exact verified M413 HTML'
+          git push origin HEAD:refs/heads/candidate/m413
