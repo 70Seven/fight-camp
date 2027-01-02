@@ -1,0 +1,87 @@
+name: Rebuild verified M418 candidate
+on:
+  push:
+    branches: ['candidate/m418']
+    paths: ['.github/workflows/rebuild-m418.yml']
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='4479060cff99230db0b868cb6bd4926ec423cbeb95dcbdd251e6eda05bb174a1'
+          s=b.decode()
+          start=s.index('function trail(ctx,seq,i,k,power){',s.index('const trailStats417='))
+          end=s.index('\nfunction sweep(ctx',start)
+          s=s[:start]+'''// M418: resample the recorded joint path on a fixed time grid. The same
+          // movement no longer paints 3x as many overlapping strokes on a fast screen.
+          const trailStats418={paths:0,segments:0,peak:0};
+          function resampleTrail418(seq,now){
+           if(seq.length<2||!Number.isFinite(now))return [];
+           const first=seq[0].now,last=seq.at(-1).now;
+           if(!(last>first)||now<last||now-last>95)return [];
+           const times=[Math.max(first,now-80)];
+           if(times[0]>=last)return [];
+           for(let t=now-70;t<last;t+=10)if(t>times[0]+.001)times.push(t);
+           if(last-times.at(-1)<.001)times[times.length-1]=last;else times.push(last);
+           let j=1;const path=[];
+           for(const time of times){
+             while(j<seq.length-1&&seq[j].now<time)j++;
+             const a=seq[j-1],b=seq[j],dt=b.now-a.now;
+             if(!(dt>0))return [];
+             const u=C((time-a.now)/dt);
+             path.push({now:time,tip:P(a.tip,b.tip,u),mid:P(a.mid,b.mid,u)});
+           }
+           return path;
+          }
+          window.trailM418={resample:resampleTrail418,diagnostics:()=>({...trailStats418})};
+          function trail(ctx,seq,i,k,power){
+           const path=resampleTrail418(seq,view.now);if(path.length<2)return;
+           const kick=k==='highkick'||k==='kick'||k==='knee',rgb=i?'147,213,255':'255,222,177',v=view.sc;
+           trailStats418.paths++;trailStats418.segments+=path.length-1;trailStats418.peak=Math.max(trailStats418.peak,path.length-1);
+           ctx.save();ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
+           for(let j=1;j<path.length;j++){
+            const s=path[j-1],e=path[j],w=C(1-(view.now-(s.now+e.now)*.5)/94);
+            // Fractional end segments get proportional opacity, so a new sample
+            // does not flash more brightly simply because of a tiny partial interval.
+            const coverage=C((e.now-s.now)/10);
+            for(const [t,size,opacity] of [[.06,3.3,.10],[.02,.61,.42],[.30,.57,.18]]){
+              const a=P(s.tip,s.mid,t),z=P(e.tip,e.mid,t);
+              if(D(a,z)<.02*v)continue;
+              ctx.lineWidth=(kick?1.3:1)*size*v*w;ctx.strokeStyle='rgba('+rgb+','+power*opacity*w*w*coverage+')';
+              ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...z);ctx.stroke()
+            }
+           }
+           ctx.restore()
+          }'''+s[end:]
+          edits=[
+          ("let seq=history.get(q.act);if(!seq){seq=[];history.set(q.act,seq)}","let seq=history.get(q.act);if(!seq||seq.scene418!==scene){seq=[];seq.scene418=scene;history.set(q.act,seq)}"),
+          ("contact85.point=h=>markers.get(h)?.point||oldPoint(h);","contact85.point=h=>{const m=markers.get(h);return m?.scene418===scene?m.point:oldPoint(h);};"),
+          ("let prev=markers.get(hit);if(prev?.shown417)return;\n if(!prev||prev.error>error)markers.set(hit,{point:loc,error,angle416});","let prev=markers.get(hit);if(prev?.scene418!==scene)prev=null;if(prev?.shown417)return;\n if(!prev||prev.error>error)markers.set(hit,{point:loc,error,angle416,scene418:scene});"),
+          ("matStrike195.point=h=>markers.get(h)?.point||matPoint(h);","matStrike195.point=h=>{const m=markers.get(h);return m?.scene418===scene?m.point:matPoint(h);};"),
+          ("if(!mark||hit.damage<=0||v.now<hit.t||v.now-hit.t>395)return;","if(!mark||mark.scene418!==scene||hit.damage<=0||v.now<hit.t||v.now-hit.t>395)return;"),
+          ("logo.textContent='222 M417'","logo.textContent='222 M418'"),
+          ("document.title='FIGHT CAMP — Ver.222-M417'","document.title='FIGHT CAMP — Ver.222-M418'")]
+          for a,c in edits:
+              assert s.count(a)==1
+              s=s.replace(a,c)
+          b=s.encode()
+          assert hashlib.sha256(b).hexdigest()=='98f3d72dd0142b506936800078faac56b473b998237453f4869f047814da1415'
+          p.write_bytes(b)
+          PY
+          test "$(git hash-object index.html)" = 565b5fcdd8f6067b7d888a1158296c073f5656eb
+      - name: Preserve verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Rebuild exact verified M418 HTML'
+          git push origin HEAD:refs/heads/candidate/m418
