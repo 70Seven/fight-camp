@@ -8464,9 +8464,9 @@ contact85.limb=function(f,lower,j,b,sc){
 };
 const oldPoint=contact85.point;
 contact85.point=h=>markers.get(h)?.point||oldPoint(h);
-function record(hit,a,b,loc,error){
+function record(hit,a,b,loc,error,angle416=null){
  if(!hit||hit.w!==a.i||hit.k!==a.k||!loc?.every(Number.isFinite))return;
- let prev=markers.get(hit);if(!prev||prev.error>error)markers.set(hit,{point:loc,error});
+ let prev=markers.get(hit);if(!prev||prev.error>error)markers.set(hit,{point:loc,error,angle416});
 }
 function captureActor(f){return {...f,p:clone(f.p)}}
 function neutral(i,now){
@@ -11584,6 +11584,15 @@ function strikeEdge415(tip,base,dir,r){
  return valid?[tip[0]+r*dx/d,tip[1]+r*dy/d]:[tip[0]+dir*r,tip[1]];
 }
 window.strikeEdgeM415={sample:strikeEdge415,diagnostics:()=>({...edgeStats415,byKind:{...edgeStats415.byKind}})};
+// M416: orient standing contact sparks along the solved striking segment.
+// Particle gravity stays vertical even when the spark cone is rotated/mirrored.
+const fx416={oriented:0,drawn:0,kneeTrails:0};
+function direction416(tip,base,dir){
+ const dx=(tip[0]-base[0])*dir,dy=tip[1]-base[1];
+ return Number.isFinite(dx)&&Number.isFinite(dy)&&dx>=0&&Math.hypot(dx,dy)>1e-6?Math.atan2(dy,dx):null;
+}
+function gravity416(angle,t){return [Math.sin(angle)*19*t*t,Math.cos(angle)*19*t*t];}
+window.impactM416={direction:direction416,gravity:gravity416,diagnostics:()=>({...fx416})};
 function sampleStrikeM5(a,q,t,b,sc){
  const {k,act}=q,p=t.p,knee=k==='knee',lower=knee||k==='kick'||k==='highkick',j=lower||k==='jab'?1:0;
  const l=limb(a,j,b,sc,lower),tip=knee?l.midWorld:l.tipWorld;
@@ -11592,12 +11601,16 @@ function sampleStrikeM5(a,q,t,b,sc){
     const err=Math.abs(p-t.t),radius=(knee?3.8:lower?4:4.6)*sc;
     const base=knee?world(a,b,sc,l.origin):l.midWorld;
     const point=strikeEdge415(tip,base,a.dir,radius),delta=D(point,shift(tip,a.dir*radius,0));
-    record(scene42.hit,a,b,point,err);
+    const angle416=direction416(tip,base,a.dir);
+    record(scene42.hit,a,b,point,err,angle416);
+    if(angle416!==null)fx416.oriented++;
     edgeStats415.marks++;edgeStats415.byKind[k]=(edgeStats415.byKind[k]||0)+1;
     if(delta>.001)edgeStats415.angled++;else edgeStats415.fallback++;
     edgeStats415.maxShift=Math.max(edgeStats415.maxShift,delta/sc);
  }
- track(q,a,tip,l.midWorld,t);
+ // A knee is the mid joint itself: use the proximal segment, not a zero-length trail.
+ if(knee)fx416.kneeTrails++;
+ track(q,a,tip,knee?world(a,b,sc,l.origin):l.midWorld,t);
 }
 
 // In a successful entry the two fighters share one clock from lock to landing.
@@ -13888,7 +13901,9 @@ function afterActors(ctx,v){
  const age=v.now-hit.t,guard=hit.exchange103?.guard||false;
  const leg=hit.k==='kick',down=hit.k==='ground',power=C(hit.damage/20,.31,1.2),d=hit.w?-1:1;
  const color=guard?'152,226,246':'255,226,179';
- ctx.save();ctx.translate(...mark.point);ctx.scale(d*v.sc,v.sc);ctx.rotate(down?.89:hit.k==='highkick'?-.53:leg?.28:-.10);
+ const angle416=mark.angle416??(down?.89:hit.k==='highkick'?-.53:leg?.28:-.10);
+ if(mark.angle416!==null&&mark.angle416!==undefined)fx416.drawn++;
+ ctx.save();ctx.translate(...mark.point);ctx.scale(d*v.sc,v.sc);ctx.rotate(angle416);
  ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
  const u=C(age/(guard?103:82));
  if(u<1){
@@ -13907,7 +13922,8 @@ function afterActors(ctx,v){
     const t=(age-j%4*5)/(guard?155:238+(j%5)*34);if(t<0||t>=1)continue;
     const theta=-1.46+(j*2.396%2.25),energy=(.46+power*.61)*(guard?.53:1),
       vx=(14+(j*31)%27)*Math.cos(theta)*energy,vy=(23+(j*19)%29)*Math.sin(theta)*energy,
-      px=2+vx*t,py=vy*t+19*t*t,dx=vx*(.10-.075*t),dy=(vy+38*t)*(.10-.075*t);
+      g=gravity416(angle416,t),px=2+vx*t+g[0],py=vy*t+g[1],
+      dx=(vx+38*t*Math.sin(angle416))*(.10-.075*t),dy=(vy+38*t*Math.cos(angle416))*(.10-.075*t);
     ctx.strokeStyle=guard?'#a1e8fc':'#fff7dc';ctx.globalAlpha=step(t,0,.075)*(1-t)**1.3*.78;ctx.lineWidth=.30+.19*(j%3);
     ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+dx,py+dy);ctx.stroke();
  }
@@ -16974,8 +16990,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M415';
- document.title='FIGHT CAMP — Ver.222-M415';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M416';
+ document.title='FIGHT CAMP — Ver.222-M416';
 })();
 </script>
 
