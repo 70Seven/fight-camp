@@ -1,3 +1,6 @@
+# M419 — COMPACT CLINCH KNEE RECOVERY — 2027-01-02 JST
+Add bounded airborne knee-fold recovery and coordinated release on missed knees. Native-speed knee commands then AUTO 4x KO, small-screen submission, 4040 geometric cases and two mobile bouts passed; actual fold observed in two frames. Exact index blob 11fed1dd044e522fbd783cc6f3bd8764cb9bdc01. See M419-VERIFICATION.md. V242 original not recovered.
+
 # M418 — REFRESH-INDEPENDENT STRIKE TRAILS — 2027-01-02 JST
 Resample solved joint history at 10ms intervals; fractional endpoint opacity and scene-bound contact coordinates. Two mobile Chromium sparring bouts completed, 8400 interpolation cases per viewport. Exact index blob 565b5fcdd8f6067b7d888a1158296c073f5656eb. See M418-VERIFICATION.md. V242 original not recovered.
 
