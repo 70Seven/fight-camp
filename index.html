@@ -9670,6 +9670,17 @@ function kneeGrip421(p,impact,until,j,miss){
  return C(entry*(1-(miss?.38:0)*missEnvelope));
 }
 window.kneeGripM421={sample:kneeGrip421,diagnostics:()=>({...kneeEntry421})};
+// M422: blend the airborne knee from the solved live stance, rather than
+// snapping into the minimum-bend angular pose at the beginning of an action.
+// The blend is fully released before protected contact and never moves the support foot.
+const kneeTakeoff422={frames:0,side:[0,0],maxOffset:0};
+function kneeLaunch422(rest,angular,p,impact){
+ if(![p,impact,...rest,...angular].every(Number.isFinite)||impact<.24)return angular;
+ const end=Math.min(.28,impact-.075);
+ const w=ease242(p/end);
+ return P(rest,angular,w);
+}
+window.kneeTakeoffM422={sample:kneeLaunch422,diagnostics:()=>({...kneeTakeoff422,side:[...kneeTakeoff422.side]})};
 // M419: recover the knee through a compact airborne chamber, not a straight
 // extension toward the stance. The radial offset vanishes at both ends.
 // The planted rear leg, protected impact and original hand release remain intact.
@@ -10096,6 +10107,11 @@ function strike7(a,v,q,t,b,sc,opBeat){
     bottom=L(L(b0,(high?1.36:knee?1.95:1.62)+fold*.31,lift),beta,ext);
    const bend=C(bottom-upper,.111,2.49);
    let foot=polar(polar(o,l.l,upper),l.r,upper+bend);
+   if(knee&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&!opBeat&&b.range===2){
+     const next=kneeLaunch422(from,foot,p,t.t),delta=D(foot,next);
+     if(delta>.001){kneeTakeoff422.frames++;kneeTakeoff422.side[a.i]++;kneeTakeoff422.maxOffset=Math.max(kneeTakeoff422.maxOffset,delta);}
+     foot=next;
+   }
    if(!knee&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range<2&&!q.feint){
      const next=kickChamber265(o,upper,bend,l.l,l.r,from,p,t.t,lift,a.i?b.o?.style:b.t,high),delta=D(foot,next);
      if(delta>.001){chamber265.frames++;chamber265[a.i?'red':'blue']++;chamber265[high?'high':'low']++;chamber265.maxOffset=Math.max(chamber265.maxOffset,delta);foot=next;}
@@ -17066,8 +17082,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M421';
- document.title='FIGHT CAMP — Ver.222-M421';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M422';
+ document.title='FIGHT CAMP — Ver.222-M422';
 })();
 </script>
 
