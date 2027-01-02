@@ -1,0 +1,37 @@
+name: Rebuild verified M420 candidate
+on:
+  push:
+    branches: ['candidate/m420']
+    paths: ['.github/workflows/rebuild-m420.yml']
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and verify
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('index.html')
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='51bf6fcd571d9beb6bf3307c29a93cdfeccb31019d5ecdada0dc248a4ab59d10'
+          s=b.decode()
+          edits=[["return {foot:ease242(u),hands:ease242((u-.06)/.94)};","// M420: release the near glove first, then the far glove, before the\n // airborne leg settles. The existing quintic curve keeps both endpoints still.\n return {foot:ease242(u),hands:ease242(u/.88),farHand:ease242((u-.08)/.84)};"],["const target=r.arms[j].target,next=P(target,rest,release247.hands);","const target=r.arms[j].target,w=j?release247.hands:release247.farHand,next=P(target,rest,w);"],["logo.textContent='222 M419'","logo.textContent='222 M420'"],["document.title='FIGHT CAMP — Ver.222-M419'","document.title='FIGHT CAMP — Ver.222-M420'"]]
+          for a,c in edits:
+              assert s.count(a)==1
+              s=s.replace(a,c)
+          b=s.encode()
+          assert hashlib.sha256(b).hexdigest()=='c6a2bb0fa5048c71910a5288a35409bbcbbd7dd9015418fea4f85e24af59795d'
+          p.write_bytes(b)
+          PY
+          test "$(git hash-object index.html)" = c65c50387c548299cf660f0ede66000895e28f62
+      - name: Preserve verified candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Rebuild exact verified M420 HTML'
+          git push origin HEAD:refs/heads/candidate/m420
