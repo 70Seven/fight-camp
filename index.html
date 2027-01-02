@@ -10075,6 +10075,25 @@ function kickCoverWeight317(p,impact,until){
  return step(p,start,peak)*(1-step(p,release,end));
 }
 window.ringsideKickCoverM317={sample:kickCoverWeight317,diagnostics:()=>({...kickCover317,side:[...kickCover317.side],kind:[...kickCover317.kind]})};
+// M424: close a small visual gap between the knee and the receiving body.
+// Keep the support ankle fixed; reject hip translations that worsen its reach.
+// This is a render-only constraint, with zero weight outside the contact beat.
+const kneeContact424={eligible:0,frames:0,side:[0,0],before:0,after:0,maxShift:0};
+function kneeContactShift424(o,target,base,ankle,upper,support,w){
+ if(![...o,...target,...base,...ankle,upper,support,w].every(Number.isFinite)||upper<=0||support<=0||w<=0)return [0,0];
+ const error=z=>D(polar(z,upper,C(A(z,target),-1.24,.31)),target);
+ const before=error(o),limit=Math.max(support,D(base,ankle));
+ if(before<.5)return [0,0];
+ const k=polar(o,upper,C(A(o,target),-1.24,.31)),dx=target[0]-k[0],dy=target[1]-k[1];
+ const strength=Math.min(1,24/Math.max(.001,Math.hypot(dx,dy)))*C(w);
+ // Keep the original contact direction, searching only along its correction.
+ for(const f of [1,.75,.5,.25,.125]){
+   const x=dx*strength*f,y=dy*strength*f;
+   if(D(shift(base,x,y),ankle)<=limit+.001&&error(shift(o,x,y))<before-.01)return [x,y];
+ }
+ return [0,0];
+}
+window.kneeContactM424={sample:kneeContactShift424,diagnostics:()=>({...kneeContact424,side:[...kneeContact424.side]})};
 function strike7(a,v,q,t,b,sc,opBeat){
  if(q.feint)return;
  const r=a.p,{high,knee,leggy,hand}=q,{extension:ext,hip,p}=t;
@@ -10118,8 +10137,23 @@ function strike7(a,v,q,t,b,sc,opBeat){
      if(Math.hypot(dx,dy)>.01){if(middle)cover316.attempts[a.i]++;const next=safeCover311(a,v,j,b,sc,from,[dx,dy]),travel=D(next,from);if(travel>.01){arm(r,j,next);cover310.frames[a.i]++;cover310.maxOffset=Math.max(cover310.maxOffset,travel);if(middle){cover316.middle[a.i]++;cover316.maxOffset=Math.max(cover316.maxOffset,travel);}}}
    }
  }else{
-   const o=rot(r,R.th[1]),l=localBones[1][1],from=r.legs[1].target,
-    lift=gate(p,.108,t.t-.122,t.until+.051,.849),
+   const l=localBones[1][1],from=r.legs[1].target;
+   if(knee&&q.hit&&!q.avoid&&!q.blocked&&!view.rm&&!view.tr&&!view.end&&!view.duel21&&!opBeat&&b.range===2){
+     const weight=ease242((p-(t.t-.13))/.10)*(1-ease242((p-t.until)/.13));
+     if(weight>0){
+       const o=rot(r,R.th[1]),base=rot(r,R.th[0]),support=localBones[1][0];
+       const d=kneeContactShift424(o,target,base,r.legs[0].target,l.l,support.l+support.r-1.8,weight);
+       kneeContact424.eligible++;
+       if(Math.hypot(...d)>.001){
+         const error=z=>D(polar(z,l.l,C(A(z,target),-1.24,.31)),target);
+         r.dx+=d[0];r.dy+=d[1];
+         kneeContact424.frames++;kneeContact424.side[a.i]++;
+         kneeContact424.before+=error(o);kneeContact424.after+=error(rot(r,R.th[1]));
+         kneeContact424.maxShift=Math.max(kneeContact424.maxShift,Math.hypot(...d));
+       }
+     }
+   }
+   const o=rot(r,R.th[1]),lift=gate(p,.108,t.t-.122,t.until+.051,.849),
     turn=gate(p,.194,t.t-.021,t.until+.019,.794);
    const [k0,z0]=rig41.solve(o,from,l.l,l.r,R.knee[1]),a0=A(o,k0),b0=A(k0,z0);
    const [kt,zt]=rig41.solve(o,target,l.l,l.r,R.knee[1]);
@@ -17107,8 +17141,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M423';
- document.title='FIGHT CAMP — Ver.222-M423';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M424';
+ document.title='FIGHT CAMP — Ver.222-M424';
 })();
 </script>
 
