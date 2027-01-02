@@ -9656,6 +9656,20 @@ function kneeRelease247(p,until){
  return {foot:ease242(u),hands:ease242(u/.88),farHand:ease242((u-.08)/.84)};
 }
 window.ringsideKneeM247={sample:kneeRelease247,diagnostics:()=>({...knee247})};
+// M421: stagger the clinch entry without changing the protected impact pose.
+// Near hand establishes the tie first, far hand follows; missed knees do not
+// pull both gloves toward an opponent that is no longer in reach.
+const kneeEntry421={frames:0,near:0,far:0,miss:0,maxReduction:0};
+function kneeGrip421(p,impact,until,j,miss){
+ if(![p,impact,until].every(Number.isFinite)||impact<.21||until<impact)return 1;
+ const end=impact-.035,start=j?.035:.095;
+ if(end-start<.07)return 1;
+ const entry=ease242((p-start)/(end-start));
+ // Preserve the hit pose; for a miss reduce the approach and restore the guard.
+ const missEnvelope=ease242((p-.04)/.12)*(1-ease242((p-until)/.12));
+ return C(entry*(1-(miss?.38:0)*missEnvelope));
+}
+window.kneeGripM421={sample:kneeGrip421,diagnostics:()=>({...kneeEntry421})};
 // M419: recover the knee through a compact airborne chamber, not a straight
 // extension toward the stance. The radial offset vanishes at both ends.
 // The planted rear leg, protected impact and original hand release remain intact.
@@ -10155,7 +10169,9 @@ function strike7(a,v,q,t,b,sc,opBeat){
      const neck=contact56(v,R.neck,sc,b),[sx,sy]=body(v,b,sc);
      for(let j=0;j<2;j++){
        const rest=r.arms[j].target.slice();
-       reach(a,j,shift(neck,-a.dir*(j?38:115)*sx,(j?39:82)*sy),b,sc,hip*(q.avoid?.28:j?.93:.74));
+       const grip421=!view.rm&&!view.tr&&!view.end&&!view.duel21&&b.range===2?kneeGrip421(p,t.t,t.until,j,!!q.avoid):1;
+       if(grip421<.999){kneeEntry421.frames++;kneeEntry421[j?'near':'far']++;if(q.avoid)kneeEntry421.miss++;kneeEntry421.maxReduction=Math.max(kneeEntry421.maxReduction,1-grip421);}
+       reach(a,j,shift(neck,-a.dir*(j?38:115)*sx,(j?39:82)*sy),b,sc,hip*(q.avoid?.28:j?.93:.74)*grip421);
        if(release247?.hands>0){
          const target=r.arms[j].target,w=j?release247.hands:release247.farHand,next=P(target,rest,w);
          knee247.maxGlove=Math.max(knee247.maxGlove,D(target,next));arm(r,j,next);
@@ -17050,8 +17066,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M420';
- document.title='FIGHT CAMP — Ver.222-M420';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M421';
+ document.title='FIGHT CAMP — Ver.222-M421';
 })();
 </script>
 
