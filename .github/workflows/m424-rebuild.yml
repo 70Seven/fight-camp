@@ -1,0 +1,22 @@
+name: Rebuild verified M424 candidate
+on:
+  push:
+    branches:
+      - candidate/m424
+    paths:
+      - m424-patch.json
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply and verify exact candidate
+        run: |
+          python3 m424-rebuild.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Rebuild exact verified M424 HTML"
+          git push origin HEAD:candidate/m424
