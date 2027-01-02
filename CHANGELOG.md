@@ -1,3 +1,6 @@
+# M425 — STAGGERED RECEIVER GUARD RECOVERY — 2027-01-02 JST
+Clean clinch knee receiver raises rear glove first, then rib-side glove, with bounded post-contact interpolation. Two mobile Chromium sparring bouts completed; 37,168 timing cases passed, two live red-side modified hand samples. Exact index blob 54bb2a3f624cbf87bfb5a837cedb63fa98c541e1. See M425-VERIFICATION.md. V242 original not recovered.
+
 # M424 — CLINCH KNEE CONTACT ALIGNMENT — 2027-01-02 JST
 Small eased pelvis correction for successful solo clinch knee, with support ankle fixed and reach-limited. Two mobile Chromium sparring bouts completed; 16,810 constraint samples passed and two live nonzero corrections observed. Exact index blob 52079a5fff5c3456c6175df6b09def08106a83ce. See M424-VERIFICATION.md. V242 original not recovered.
 

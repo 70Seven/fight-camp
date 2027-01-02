@@ -9126,6 +9126,20 @@ function evadePose264(kind,style,phase,contact,until){
  return {mode,w,dx:-25*w,dy:4*w,angle:-.072*w,head:.034*w,turn:-5*w};
 }
 window.ringsideEvadeM264={sample:evadePose264,diagnostics:()=>({...evade264Stats})};
+// M425: a clean clinch knee makes the receiver protect the ribs, then
+// recover the two gloves in sequence. Preserve M226 torso recoil, hit clock,
+// original impact guard, and both stance ankle targets.
+const kneeGuard425={frames:0,side:[0,0],maxTravel:0};
+function kneeGuardRecovery425(p,at,until,j){
+ if(![p,at,until].every(Number.isFinite)||until<at)return 0;
+ const begin=Math.max(at+.23,until+.15),end=.985;
+ if(end-begin<.12)return 0;
+ const u=C((p-begin)/(end-begin));
+ // The rear glove (j=0) returns early; the rib-side glove (j=1)
+ // rises through a delayed path. Both blends finish with zero slope.
+ return C(ease242(j?(u-.23)/.77:u/.70));
+}
+window.kneeGuardM425={sample:kneeGuardRecovery425,diagnostics:()=>({...kneeGuard425,side:[...kneeGuard425.side]})};
 function receive7(v,q,t,b,sc){
  const {k,high,low,knee,blocked,avoid,force}=q,{p,t:at,until}=t,r=v.p;
  const oldN=rot(r,R.neck),headshot=!knee&&!low;
@@ -9277,7 +9291,15 @@ function receive7(v,q,t,b,sc){
      if(cover226){
        // One elbow shields the ribs while the other glove stays high.
        // The existing IK and later continuity passes remain authoritative.
-       arm(r,j,shift(n,j?72:22,j?112:-11),cover226*(j?.84:.72));
+       const original=shift(n,j?72:22,j?112:-11);
+       if(b.range===2){
+         const progress=kneeGuardRecovery425(p,at,until,j);
+         const returning=shift(n,j?91:23,j?12:-23);
+         const next=P(original,returning,progress);
+         const amount=cover226*(j?.84:.72),travel=D(next,original)*amount;
+         if(travel>.001){kneeGuard425.frames++;kneeGuard425.side[v.i]++;kneeGuard425.maxTravel=Math.max(kneeGuard425.maxTravel,travel);}
+         arm(r,j,next,amount);
+       }else arm(r,j,original,cover226*(j?.84:.72));
      }
    }
  }
@@ -17141,8 +17163,8 @@ const logo=document.querySelector('.logo small');if(logo&&logo.textContent==='22
    return out;
  };
  window.identityM169={face,ownFace};
- const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M424';
- document.title='FIGHT CAMP — Ver.222-M424';
+ const logo=document.querySelector('.logo small');if(logo)logo.textContent='222 M425';
+ document.title='FIGHT CAMP — Ver.222-M425';
 })();
 </script>
 

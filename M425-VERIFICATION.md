@@ -1,0 +1,12 @@
+# M425 — Staggered receiver guard recovery — 2027-01-02 JST
+
+Base main 54a683f113e6293cdaf3b20606f5002081263404, mounted M424 blob 52079a5fff5c3456c6175df6b09def08106a83ce matched remote. Candidate 9,140,960 bytes; SHA-256 9b68cc838c094d0c5a57afa6611dd6566d13f3536a37e614029d9d6d8b1c0d6f; Git blob 54bb2a3f624cbf87bfb5a837cedb63fa98c541e1.
+
+## Implementation
+On clean clinch knee reception, retain M226 recoil, impact and stance ankle targets. Rear glove rises first; rib-side glove returns later with bounded quintic blending of the existing target into a high guard. Only after the existing cover peak; short windows unchanged. Combat rules, career, saves and 86 embedded image strings unchanged. This is a partial guard motion improvement, not a full new animation.
+
+## Verification
+170 combined inline scripts passed Node syntax check. Headless Chromium mobile via set_content, seeded RNG 44, memory-backed localStorage; freshly registered each viewport, eight abilities set to 180 for drills. 18,584 timing cases per viewport, 37,168 total, checked finite values, bounds, monotonicity, rear hand leading, no early change. Initial test exposed numerical overshoot; bounded output then retested. 390×844: close-range drill, basic wrestler, native-speed programmatic normal attack commands, submission victory at 8 simulated seconds, mission 1/1, five attacks hit; two modified red-side hand samples, max modeled target travel 19.57 rig units. Screenshot is sampled, not before/after visual proof. 320×568: top-control drill vs basic wrestler, native-speed normal attack calls, submission victory 11 seconds, mission 8/8. Both no page errors, zero result scroll overflow, selected career fields unchanged. Blue receiver, actual final pixel path, before/after video, official matches, weigh-in, injuries, durable storage, migration, physical iPhone not verified. File navigation blocked; set_content used.
+
+## Recovery / transfer
+V242 absent from mounted data, 216 library HTML entries checked by name, ver-242 branch search empty. Original bytes/hash unknown, 0 parts, archive and integration incomplete. Pinned fc_delta.py Git blob matched requested value, not executed. Direct large blob write failed with HTTP/2 body error. Isolated candidate/m425 reconstruction commit 29403be37596014e5e4a324e11653fb540da45dc; Actions run 53298326724 success and exact candidate Git blob verified. Public Pages web open inaccessible; deployment unverified at time of writing.
