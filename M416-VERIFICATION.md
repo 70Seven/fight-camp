@@ -1,0 +1,9 @@
+# M416 — Directional impact particles — 2027-01-02 JST
+
+Base main 737c0e33d3e1b991d51c2fa8891028736f7a2b60, index Git blob 183241398bbbe6c66c7187002672bab649bd59fc matched mounted M415. Candidate 9,130,892 bytes, SHA-256 242d59fdce9503b65251566327f7bd115c555a13e283538f6ca64f94fced6a89, Git blob 1f7dac2b034028170087297bd4ce8015d6cfe69a.
+
+Solved striking segment direction orients contact particle cone. Particle gravity and its derivative corrected for rotated and mirrored axes. Knee trail uses hip-to-knee segment rather than coincident knee endpoints. Ground and other marks keep authored angle fallback. Combat rules and save schema untouched; 86 embedded strings unchanged. 170 inline scripts combined Node syntax check passed.
+
+Chromium mobile emulation, set_content, seeded RNG 44, memory-backed localStorage. Registration programmatically opened, career start clicked; abilities and speed set programmatically, sparring mode/difficulty/start clicked. 390x844 free sparring [999,100,100,100,180,180,999,180], 4x: KO victory 8 simulated seconds, 6 oriented contact samples, 57 directional draw calls, zero page errors. 320x568 control all 180, 4x: submission victory 20 simulated seconds, mission 8/8, zero page errors. 1448 direction/gravity transform cases per browser passed; backward fallback checked. No actual knee samples, comparative pixel-level motion, replay operation, true save reload, normal speed, official fight, weigh-in, injury or physical device testing. Not a whole-body animation redesign.
+
+V242 original absent from mounted files; exact-title search returned V222 only; ver-242 branch search no matches. Size/hash unknown, zero parts, archive/integration incomplete. Pages web lookup inaccessible and container DNS failed. Hash-checked rebuild on candidate/m416 workflow 53242577418 succeeded; exact candidate blob confirmed. Promote only with expected-head and non-force update.

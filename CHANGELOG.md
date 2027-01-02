@@ -1,3 +1,6 @@
+# M416 — DIRECTIONAL IMPACT PARTICLES — 2027-01-02 JST
+Solved strike direction controls the spark cone; gravity remains vertical after rotation and reflection. Knee trail uses proximal segment. Two mobile sparring bouts passed; 1448 direction/gravity cases per browser. Exact verified index blob 1f7dac2b034028170087297bd4ce8015d6cfe69a. See M416-VERIFICATION.md; V242 not recovered.
+
 # M415 — SOLVED-LIMB IMPACT MARKS — 2027-01-02 JST
 Sample actual striking edge along the limb direction after final pose passes. Two mobile sparring bouts and replay opening passed; exact blob 183241398bbbe6c66c7187002672bab649bd59fc. See M415-VERIFICATION.md; V242 not recovered.
 
